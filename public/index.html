@@ -25,7 +25,7 @@ h1{font-size:clamp(28px,6vw,42px);color:var(--gold)}
 .tier i{width:22px;height:14px;border-radius:3px;display:inline-block}
 .hbtn{background:#ffffff14;border:1px solid #ffffff30;color:#f6efdc;font-weight:700;border-radius:999px}
 .hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;padding-block:16px;align-items:stretch}
-@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}#city{height:auto;min-height:0}}
 #city{width:100%;height:100%;min-height:220px;display:block;border-radius:18px;background:#0b3d2e}
 .bank{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;justify-content:center}
 .big{font-size:clamp(34px,7vw,52px);color:var(--g2)}
@@ -112,6 +112,43 @@ section{padding-block:16px 40px}
 .lb .ban{background:var(--red);color:#fff;min-height:32px;padding:0 10px;font-size:13px;margin-inline-start:8px}
 .mine{max-width:820px;display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
 .mine>div{flex:1 1 220px}
+.acts{grid-column:1/-1;display:flex;gap:8px}
+.acts .buy{flex:1}
+.sellb{background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:700}
+.subt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.subt button{background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:700}
+.subt button.on{background:var(--g);color:var(--gold);border-color:var(--g)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;max-width:820px}
+.sum div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px}
+.sum b{display:block;font:24px Lalezar;color:var(--g2)}
+.stk{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:6px 12px;align-items:center}
+.stk .tk{display:block;color:var(--mute);font-size:13px;font-weight:700}
+#stkList{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))}
+.stk .pr{text-align:end}
+.stk .pr b{display:block;font-size:18px}
+.up1{color:var(--g2)}.dn1{color:var(--red)}
+.stk svg{width:120px;height:36px;display:block}
+.stk .row{grid-column:1/-1;justify-content:space-between;align-items:center}
+.stk .row span{color:var(--mute);font-size:14px}
+.stk .row button{background:var(--g);color:#f6efdc;font-weight:700;min-width:84px}
+.stk .row button.s{background:transparent;color:var(--ink);border:2px solid var(--line)}
+@media(max-width:420px){.stk{grid-template-columns:minmax(0,1fr) auto}.stk svg{grid-column:1/-1;width:100%}}
+.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px}
+.secs button{background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:start;padding:8px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.secs button.on{background:var(--g);color:#f6efdc;border-color:var(--g)}
+.secs button small{opacity:.85}
+.co{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.co b{font-size:18px}
+.co .row button{flex:1}
+.lux{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center}
+.lux.have{border-color:var(--gold)}
+.lux .ico{width:64px;height:64px}
+.lux .ico svg{width:50px;height:50px}
+.lux small{display:block;color:var(--mute)}
+.lux button{grid-column:1/-1;background:var(--g);color:#f6efdc;font-weight:700}
+.lux.have button{background:transparent;color:var(--ink);border:2px solid var(--line)}
+#nw{font-weight:700;color:var(--mute)}
+#luxB,#repBonus{unicode-bidi:plaintext}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -141,6 +178,7 @@ section{padding-block:16px 40px}
       <div class="ps" data-k="wealth"></div>
       <div class="big" id="cash"></div>
       <div class="ps" id="rate"></div>
+      <div id="nw"></div>
       <button id="coin"></button>
       <div class="ps" id="clickv"></div>
     </div>
@@ -148,6 +186,9 @@ section{padding-block:16px 40px}
 </header>
 <nav><div class="wrap" role="tablist">
   <button role="tab" data-t="biz" aria-selected="true" data-k="tBiz"></button>
+  <button role="tab" data-t="mkt" aria-selected="false" data-e="tMkt"></button>
+  <button role="tab" data-t="co" aria-selected="false" data-e="tCo"></button>
+  <button role="tab" data-t="lux" aria-selected="false" data-e="tLux"></button>
   <button role="tab" data-t="ups" aria-selected="false" data-k="tUps"></button>
   <button role="tab" data-t="cards" aria-selected="false" data-k="tCards"></button>
   <button role="tab" data-t="pres" aria-selected="false" data-k="tPres"></button>
@@ -160,6 +201,31 @@ section{padding-block:16px 40px}
     <div class="bar"><span data-k="buyLbl"></span><div class="seg row" id="qty"><button data-q="1" class="on">×1</button><button data-q="10">×10</button><button data-q="100">×100</button><button data-q="max" data-k="max"></button></div></div>
     <div class="grid" id="bizList"></div>
     <p class="note" data-k="msNote"></p>
+  </section>
+  <section id="t-mkt" hidden>
+    <div class="subt" id="mktTabs"><button data-m="local" class="on"></button><button data-m="world"></button></div>
+    <div class="sum"><div><span data-e="pv"></span><b id="pv">0</b></div><div><span data-e="pl"></span><b id="pl">0</b></div></div>
+    <div class="bar"><span data-k="buyLbl"></span><div class="seg row" id="sq"><button data-q="1" class="on">×1</button><button data-q="10">×10</button><button data-q="100">×100</button><button data-q="max" data-k="max"></button></div></div>
+    <div class="grid" id="stkList"></div>
+    <p class="note" data-e="fee"></p>
+  </section>
+  <section id="t-co" hidden>
+    <div class="panel">
+      <h2 data-e="coH"></h2>
+      <label for="coName" data-e="coName"></label>
+      <input id="coName" maxlength="28">
+      <b data-e="sector"></b>
+      <div class="secs" id="secs"></div>
+      <button class="pri" id="found"></button>
+    </div>
+    <h2 style="margin:20px 0 10px;font-size:28px;color:var(--g2)" data-e="myCos"></h2>
+    <div class="grid" id="coList"></div>
+  </section>
+  <section id="t-lux" hidden>
+    <div class="sum"><div><span data-e="luxH"></span><b id="luxN">0</b></div><div><span data-e="luxB"></span><b id="luxB">+0%</b></div></div>
+    <div class="subt" id="luxTabs"></div>
+    <div class="grid" id="luxList"></div>
+    <p class="note" data-e="luxNote"></p>
   </section>
   <section id="t-ups" hidden><div class="grid" id="upList"></div></section>
   <section id="t-cards" hidden><div class="cards" id="cardList"></div></section>
@@ -296,7 +362,7 @@ let OWNER=false,ADMIN_KEY='',adminOn=false,speed=1;
 const keyNow=()=>OWNER&&adminOn?KEY+'-admin':KEY;
 const isFree=()=>adminOn&&!!S.free;
 const pay=c=>isFree()?0:c;
-const fresh=()=>({cash:0,total:0,life:0,own:SLOT.map(()=>0),ups:[],rep:0,clicks:0,name:'',t:Date.now(),best:0,cur:'',lang:''});
+const fresh=()=>({stocks:{},cos:[],lux:[],cash:0,total:0,life:0,own:SLOT.map(()=>0),ups:[],rep:0,clicks:0,name:'',t:Date.now(),best:0,cur:'',lang:''});
 let S=fresh(),firstRun=true;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){S=Object.assign(fresh(),s);firstRun=false;if(!S.cur)S.cur='egp';if(!S.lang)S.lang='ar'}}catch(e){}
 while(S.own.length<SLOT.length)S.own.push(0);
@@ -321,18 +387,18 @@ function money(x,cur){
 
 let qty=1;
 const has=i=>S.ups.includes(i);
-const allMult=()=>UPS.reduce((m,u,i)=>u[1]=='all'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02);
+const allMult=()=>UPS.reduce((m,u,i)=>u[1]=='all'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02)*(1+luxBonus()/100);
 const MS=[25,50,100,200,300,400];
 const msCount=o=>MS.filter(m=>o>=m).length;
 const bizRate=i=>SLOT[i][1]*S.own[i]*2**msCount(S.own[i])*allMult();
-const rate=()=>SLOT.reduce((s,b,i)=>s+bizRate(i),0);
+const rate=()=>SLOT.reduce((s,b,i)=>s+bizRate(i),0)+coRate();
 const clickVal=()=>{let v=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02);if(has(5))v+=rate()*.05;return v};
 const cost=(i,n)=>{const r=1.15;return SLOT[i][0]*r**S.own[i]*(r**n-1)/(r-1)};
 const maxN=i=>Math.max(0,Math.floor(Math.log(S.cash*.15/(SLOT[i][0]*1.15**S.own[i])+1)/Math.log(1.15)));
 const nFor=i=>qty=='max'?Math.max(1,maxN(i)):qty;
 const tierOf=w=>{let t=0;TIERS.forEach((x,i)=>{if(w>=x[0])t=i});return t};
 const repFor=life=>Math.floor(Math.sqrt(life/1e10));
-function earn(x){S.cash+=x;S.total+=x;S.life+=x;if(S.cash>S.best)S.best=S.cash}
+function earn(x){S.cash+=x;S.total+=x;S.life+=x;const w=netWorth();if(w>S.best)S.best=w}
 
 function icon(i){
   const c=COL[i];
@@ -390,7 +456,7 @@ function renderBiz(){
     <div><b id="bt${i}"></b><small id="br${i}"></small></div>
     <div class="own" id="bo${i}">0</div>
     <div class="prog"><div id="bp${i}"></div></div>
-    <button class="buy" id="bb${i}" data-i="${i}"><span id="bn${i}"></span><em id="bc${i}"></em></button>
+    <div class="acts"><button class="buy" id="bb${i}" data-i="${i}"><span id="bn${i}"></span><em id="bc${i}"></em></button><button class="sellb" id="bs${i}" data-sell="${i}"></button></div>
   </div>`).join('');
 }
 function renderUps(){
@@ -415,6 +481,7 @@ function applyLang(){
   renderUps();lastTier=-1;drawCity();readChallenge();update();
   if(typeof OWNER!='undefined'&&OWNER)adminText();
   if(typeof bText=='function'){try{bText();renderLb()}catch(e){}}
+  try{ecoLang()}catch(e){}
 }
 
 let lastTier=-1;
@@ -437,7 +504,7 @@ function update(){
     $('#br'+i).textContent=o?money(bizRate(i))+L().perSec:fill(L().each,{x:money(b[1]*allMult())});
     const next=MS.find(m=>o<m)||MS.at(-1),prev=[0,...MS].filter(m=>m<=o).at(-1);
     $('#bp'+i).style.width=(o>=MS.at(-1)?100:(o-prev)/(next-prev)*100)+'%';
-    $('#bn'+i).textContent=L().buy+n;
+    $('#bn'+i).textContent=L().buy+n;const sb=$('#bs'+i);sb.hidden=!o;sb.textContent=E[S.lang].sellBiz;
     $('#bc'+i).textContent=money(c);
     const btn=$('#bb'+i);btn.disabled=locked||S.cash<pay(c);if(isFree())$('#bc'+i).textContent='0';btn.classList.toggle('ok',!btn.disabled);
   });
@@ -446,6 +513,7 @@ function update(){
   const gain=Math.max(0,repFor(S.life)-S.rep);
   $('#repGain').textContent=gain;$('#repBonus').textContent='+'+(S.rep*2)+'%';
   $('#prestige').disabled=gain<1;
+  try{$('#nw').textContent=E[S.lang].nw+money(netWorth())}catch(e){}
   shareText();
 }
 
@@ -495,6 +563,10 @@ $('#coin').addEventListener('click',e=>{
   document.body.appendChild(p);setTimeout(()=>p.remove(),900);update();
 });
 $('#bizList').addEventListener('click',e=>{
+  const sb=e.target.closest('[data-sell]');
+  if(sb){const i=+sb.dataset.sell,o=S.own[i];if(!o)return;const n=Math.min(qty=='max'?o:qty,o),r=1.15;
+    const v=.5*SLOT[i][0]*r**(o-n)*(r**n-1)/(r-1);S.own[i]-=n;S.cash+=v;
+    toast(fill(E[S.lang].bizSold,{q:n,n:bizName(i),v:money(v)}));drawCity();update();save();return}
   const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,n=nFor(i),c=cost(i,n);
   if(S.cash<pay(c))return;S.cash-=pay(c);const before=msCount(S.own[i]);S.own[i]+=n;
   if(msCount(S.own[i])>before)toast(bizName(i)+L().doubled);
@@ -550,6 +622,173 @@ document.addEventListener('visibilitychange',()=>{
   else{if(hidAt){const g=rate()*Math.min((Date.now()-hidAt)/1000,8*3600);if(g>0)earn(g);hidAt=0}last=performance.now();update()}
 });
 addEventListener('pagehide',save);
+
+/* ================= economy: stock market, own companies, luxury ================= */
+const E={
+ ar:{tMkt:'البورصة',tCo:'شركتي',tLux:'المتجر',local:'السوق المحلي: ',world:'السوق العالمي',pv:'قيمة محفظتك',pl:'الربح / الخسارة',
+  fee:'عمولة 0.5% على كل شراء وبيع. الأسعار تتحرك كل ثانية، وهي نفسها عند كل اللاعبين في نفس اللحظة. الشركات خيالية.',
+  own:'تملك {q} سهم · {v}',none:'لا تملك أسهماً',ch:'آخر ساعة',buyS:'شراء',sellS:'بيع',bought:'اشتريت {q} سهم في {n}',sold:'بعت {q} سهم في {n} بـ {v}',
+  coH:'افتح شركتك من الصفر',coName:'اسم الشركة',coPh:'مثلاً: مجموعة النجوم',sector:'اختر المجال',found:'افتح الشركة بـ {c}',pick:'اختر مجالاً أولاً',coMax:'وصلت للحد الأقصى: 5 شركات',
+  myCos:'شركاتك',noCos:'لم تفتح أي شركة بعد. اختر مجالاً بالأعلى وابدأ.',lvl:'المستوى {l} · {s}',inc:'الدخل: {x} / ثانية',val:'قيمة البيع: {v}',expand:'توسعة بـ {c}',sellCo:'بيع الشركة',sure:'متأكد؟ انقر مرة أخرى',
+  founded:'مبروك! افتتحت {n}',soldCo:'بعت {n} بـ {v}',expanded:'{n} وصلت للمستوى {l}',
+  luxH:'عدد مقتنياتك',luxB:'زيادة الدخل من المقتنيات',luxNote:'كل قطعة تملكها تزيد كل دخلك للأبد، ويمكنك بيعها بـ 70% من سعرها.',bonus:'يزيد كل الدخل {b}%',sellL:'بيع بـ {v}',luxBought:'مبروك! اشتريت {n}',luxSold:'بعت {n} بـ {v}',
+  nw:'صافي الثروة: ',sellBiz:'بيع',bizSold:'بعت {q} من {n} بـ {v}',coDefault:'شركتي',cats:['ساعات','سيارات','يخوت','طائرات','عقارات']},
+ en:{tMkt:'Stocks',tCo:'My company',tLux:'Shop',local:'Local market: ',world:'Global market',pv:'Portfolio value',pl:'Profit / loss',
+  fee:'0.5% fee on every buy and sell. Prices move every second and are the same for every player at the same moment. Companies are fictional.',
+  own:'You own {q} · {v}',none:'No shares yet',ch:'last hour',buyS:'Buy',sellS:'Sell',bought:'Bought {q} shares of {n}',sold:'Sold {q} shares of {n} for {v}',
+  coH:'Start your own company',coName:'Company name',coPh:'e.g. Star Group',sector:'Choose a sector',found:'Open the company for {c}',pick:'Choose a sector first',coMax:'Limit reached: 5 companies',
+  myCos:'Your companies',noCos:'No companies yet. Pick a sector above and start.',lvl:'Level {l} · {s}',inc:'Income: {x} / sec',val:'Sale value: {v}',expand:'Expand for {c}',sellCo:'Sell company',sure:'Sure? Tap again',
+  founded:'Congratulations! You opened {n}',soldCo:'Sold {n} for {v}',expanded:'{n} reached level {l}',
+  luxH:'Items owned',luxB:'Income bonus from items',luxNote:'Every item you own adds to all your income forever. You can sell it back for 70% of its price.',bonus:'+{b}% to all income',sellL:'Sell for {v}',luxBought:'Congratulations! You bought {n}',luxSold:'Sold {n} for {v}',
+  nw:'Net worth: ',sellBiz:'Sell',bizSold:'Sold {q} {n} for {v}',coDefault:'My company',cats:['Watches','Cars','Yachts','Planes','Property']}
+};
+const EL=()=>E[S.lang];
+
+/* ---- stocks: fictional companies, deterministic prices shared by everyone ---- */
+const MKT={
+ gulf:{ar:'سوق الخليج',en:'Gulf Exchange',list:[['SHRA','صحراء للطاقة','Sahra Energy',85,1],['LULU','لؤلؤة للعقارات','Lulua Properties',42,1.2],['SAQR','صقر للطيران','Saqr Airways',120,1.1],['WAHA','واحة للأغذية','Waha Foods',18,.8],['MRJN','مرجان للاتصالات','Marjan Telecom',64,.9],['GGLD','ذهب الخليج للتعدين','Gulf Gold Mining',230,1.4]]},
+ egypt:{ar:'سوق النيل',en:'Nile Exchange',list:[['NCMT','النيل للأسمنت','Nile Cement',22,1],['PHTR','فرعون للسياحة','Pharaoh Tours',15,1.3],['DLTA','دلتا للزراعة','Delta Agri',9,.9],['CTEC','القاهرة للتقنية','Cairo Tech',48,1.5],['BAHR','بحر للشحن','Bahr Shipping',31,1.1],['HRMB','بنك الهرم','Haram Bank',75,.8]]},
+ west:{ar:'سوق الأطلسي',en:'Atlantic Exchange',list:[['NOVA','نوفا للبرمجيات','Nova Software',310,1.4],['ALPM','ألباين للسيارات','Alpine Motors',140,1.1],['BOEN','المحيط الأزرق للطاقة','Blue Ocean Energy',72,1],['STBR','ستونبريدج بنك','Stonebridge Bank',95,.8],['FMRT','فريش مارت','FreshMart',54,.7],['ORBT','أوربت للفضاء','Orbit Aerospace',420,1.6]]},
+ world:{ar:'السوق العالمي',en:'Global market',list:[['GLNK','جلوبلينك للشحن','Globelink Logistics',66,.9],['QNAI','كوانتم للذكاء الاصطناعي','Quantum AI',780,1.8],['AQWA','أكوا للمياه','Aqua Water',38,.6],['MTLC','ميتال كور للحديد','MetalCore Steel',112,1.1],['STPH','ستار فارما للأدوية','Star Pharma',205,1],['CVLT','كريبتو فولت','CryptoVault',1500,2.4]]}
+};
+const STK={};Object.values(MKT).forEach(m=>m.list.forEach((x,i)=>{STK[x[0]]={id:x[0],ar:x[1],en:x[2],base:x[3],vol:x[4],seed:[...x[0]].reduce((a,c)=>a*31+c.charCodeAt(0),7)%100000}}));
+function hsh(n){n|=0;n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);n^=n>>>16;return (n>>>0)/4294967296}
+function vnoise(seed,k,x){const i=Math.floor(x),f=x-i,a=hsh(seed*1009+k*7919+i),b=hsh(seed*1009+k*7919+i+1),t=f*f*(3-2*f);return (a+(b-a)*t)*2-1}
+const OCT=[[3,.02],[15,.05],[60,.1],[300,.18],[1500,.3]];
+const tickNow=()=>Date.now()/20000;
+function priceAt(id,t){const s=STK[id];let l=0;OCT.forEach(([len,amp],k)=>{l+=amp*s.vol*vnoise(s.seed,k,t/len)});return Math.max(.01,s.base*Math.exp(l))}
+const price=id=>priceAt(id,tickNow());
+const stName=id=>S.lang=='ar'?STK[id].ar:STK[id].en;
+function stocksValue(){let v=0;for(const id in S.stocks)if(STK[id])v+=S.stocks[id].q*price(id);return v}
+function stocksCost(){let v=0;for(const id in S.stocks)v+=S.stocks[id].c;return v}
+let mkt='local',sq=1;
+const localKey=()=>C().r;
+function renderMkt(){
+  const m=mkt=='local'?MKT[localKey()]:MKT.world;
+  $('#mktTabs [data-m=local]').textContent=EL().local+(S.lang=='ar'?MKT[localKey()].ar:MKT[localKey()].en);
+  $('#mktTabs [data-m=world]').textContent=EL().world;
+  $('#stkList').innerHTML=m.list.map(x=>`<div class="stk"><div><b>${S.lang=='ar'?x[1]:x[2]}</b><span class="tk">${x[0]}</span></div><svg id="sp-${x[0]}" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"></svg><div class="pr"><b id="pp-${x[0]}"></b><small id="pc-${x[0]}"></small></div><div class="row"><span id="po-${x[0]}"></span><div class="row"><button class="s" data-ss="${x[0]}">${EL().sellS}</button><button data-sb="${x[0]}">${EL().buyS}</button></div></div></div>`).join('');
+  updMkt();
+}
+function sqN(id,sell){const p=price(id);if(sell){const h=S.stocks[id]?.q||0;return sq=='max'?h:Math.min(sq,h)}return sq=='max'?Math.max(1,Math.floor(S.cash/(p*1.005))):sq}
+function updMkt(){
+  const t=tickNow(),m=mkt=='local'?MKT[localKey()]:MKT.world;
+  m.list.forEach(x=>{const id=x[0],p=priceAt(id,t),p0=priceAt(id,t-180),ch=(p/p0-1)*100;
+    const pp=$('#pp-'+id);if(!pp)return;pp.textContent=money(p);
+    const pc=$('#pc-'+id);pc.textContent=(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'% · '+EL().ch;pc.className=ch>=0?'up1':'dn1';
+    const pts=[];let lo=1e99,hi=0;for(let j=0;j<=40;j++){const v=priceAt(id,t-360+j*9);pts.push(v);lo=Math.min(lo,v);hi=Math.max(hi,v)}
+    const sp=$('#sp-'+id);sp.innerHTML=`<polyline fill="none" stroke="${ch>=0?'#1b8a5a':'#e63946'}" stroke-width="2" points="${pts.map((v,j)=>(j*3)+','+(34-(v-lo)/(hi-lo||1)*32)).join(' ')}"/>`;
+    const h=S.stocks[id];$('#po-'+id).textContent=h&&h.q?fill(EL().own,{q:fmt(h.q),v:money(h.q*p)}):EL().none;
+    const b=document.querySelector(`[data-sb="${id}"]`),sb=document.querySelector(`[data-ss="${id}"]`);
+    b.disabled=S.cash<pay(p*1.005*sqN(id));sb.disabled=!(h&&h.q);
+  });
+  const v=stocksValue(),c=stocksCost(),pl=v-c;
+  $('#pv').textContent=money(v);$('#pl').textContent=(pl>=0?'+':'-')+money(Math.abs(pl));$('#pl').className=pl>=0?'up1':'dn1';
+}
+$('#mktTabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mkt=b.dataset.m;document.querySelectorAll('#mktTabs button').forEach(x=>x.classList.toggle('on',x==b));renderMkt()});
+$('#sq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;sq=b.dataset.q=='max'?'max':+b.dataset.q;document.querySelectorAll('#sq button').forEach(x=>x.classList.toggle('on',x==b));updMkt()});
+$('#stkList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-sb],[data-ss]');if(!b)return;
+  if(b.dataset.sb){const id=b.dataset.sb,p=price(id),q=sqN(id),c=pay(p*q*1.005);if(q<1||S.cash<c)return;
+    S.cash-=c;const h=S.stocks[id]||{q:0,c:0};h.q+=q;h.c+=p*q*1.005;S.stocks[id]=h;toast(fill(EL().bought,{q:fmt(q),n:stName(id)}))}
+  else{const id=b.dataset.ss,h=S.stocks[id];if(!h||!h.q)return;const q=sqN(id,true),p=price(id),v=p*q*.995;
+    h.c*=(h.q-q)/h.q;h.q-=q;if(!h.q)delete S.stocks[id];S.cash+=v;toast(fill(EL().sold,{q:fmt(q),n:stName(id),v:money(v)}))}
+  updMkt();update();save();
+});
+
+/* ---- own companies ---- */
+const SEC=[['مطعم','Restaurant',5e3],['متجر إلكتروني','Online store',8e4],['شركة برمجيات','Software company',1.5e6],['مصنع أغذية','Food factory',3e7],['شركة عقارات','Real estate company',6e8],['شركة شحن','Shipping company',1.2e10],['بنك','Bank',2.5e11],['شركة طاقة','Energy company',5e12],['شركة اتصالات','Telecom company',1e14],['شركة فضاء','Space company',2e15]];
+const secRev=i=>{const c=SEC[i][2];return c*.04*c**-.27};
+const coInc=co=>secRev(co.s)*co.L*1.08**(co.L-1);
+function coRate(){if(!S.cos||!S.cos.length)return 0;return S.cos.reduce((a,co)=>a+coInc(co),0)*allMult()}
+const coCost=co=>SEC[co.s][2]*1.35**co.L;
+const coVal=co=>co.inv*.7;
+const secName=i=>SEC[i][S.lang=='ar'?0:1];
+let pickSec=-1;
+function renderCo(){
+  $('#coName').placeholder=EL().coPh;
+  $('#secs').innerHTML=SEC.map((x,i)=>`<button data-sec="${i}" class="${i==pickSec?'on':''}"><b>${secName(i)}</b><small>${money(x[2])}</small><small>${fill(EL().inc,{x:money(secRev(i)*allMult())})}</small></button>`).join('');
+  const L2=$('#coList');
+  if(!S.cos.length){L2.innerHTML=`<p class="note">${EL().noCos}</p>`;}
+  else L2.innerHTML=S.cos.map((co,i)=>`<div class="co"><b id="cn${i}"></b><span id="cl${i}"></span><span id="ci${i}"></span><span class="ps" id="cv${i}"></span><div class="row"><button class="sec" data-ex="${i}" id="cx${i}"></button><button class="sellb" data-cs="${i}">${EL().sellCo}</button></div></div>`).join('');
+  S.cos.forEach((co,i)=>{$('#cn'+i).textContent=co.n});
+  updCo();
+}
+function updCo(){
+  const f=$('#found');
+  if(S.cos.length>=5){f.textContent=EL().coMax;f.disabled=true}
+  else if(pickSec<0){f.textContent=EL().pick;f.disabled=true}
+  else{const c=SEC[pickSec][2];f.textContent=fill(EL().found,{c:money(c)});f.disabled=S.cash<pay(c)}
+  S.cos.forEach((co,i)=>{const cl=$('#cl'+i);if(!cl)return;
+    cl.textContent=fill(EL().lvl,{l:co.L,s:secName(co.s)});
+    $('#ci'+i).textContent=fill(EL().inc,{x:money(coInc(co)*allMult())});
+    $('#cv'+i).textContent=fill(EL().val,{v:money(coVal(co))});
+    const x=$('#cx'+i),c=coCost(co);x.textContent=fill(EL().expand,{c:money(c)});x.disabled=S.cash<pay(c)});
+}
+$('#secs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;pickSec=+b.dataset.sec;document.querySelectorAll('#secs button').forEach(x=>x.classList.toggle('on',x==b));updCo()});
+$('#found').addEventListener('click',()=>{
+  if(pickSec<0||S.cos.length>=5)return;const c=pay(SEC[pickSec][2]);if(S.cash<c)return;
+  const n=($('#coName').value||'').replace(/\s+/g,' ').trim().slice(0,28)||EL().coDefault+' '+(S.cos.length+1);
+  S.cash-=c;S.cos.push({n,s:pickSec,L:1,inv:SEC[pickSec][2],t:Date.now()});$('#coName').value='';
+  toast(fill(EL().founded,{n}));renderCo();update();save();
+});
+let coSure=-1,coSureT;
+$('#coList').addEventListener('click',e=>{
+  const x=e.target.closest('[data-ex]');
+  if(x){const co=S.cos[+x.dataset.ex],c=coCost(co);if(S.cash<pay(c))return;S.cash-=pay(c);co.inv+=c;co.L++;toast(fill(EL().expanded,{n:co.n,l:co.L}));updCo();update();save();return}
+  const s2=e.target.closest('[data-cs]');if(!s2)return;const i=+s2.dataset.cs;
+  if(coSure!=i){coSure=i;s2.textContent=EL().sure;clearTimeout(coSureT);coSureT=setTimeout(()=>{coSure=-1;s2.textContent=EL().sellCo},4000);return}
+  coSure=-1;const co=S.cos[i],v=coVal(co);S.cash+=v;S.cos.splice(i,1);toast(fill(EL().soldCo,{n:co.n,v:money(v)}));renderCo();update();save();
+});
+
+/* ---- luxury shop ---- */
+const LUX=[
+ [0,'ساعة كلاسيكية','Classic watch',2e3],[0,'ساعة سويسرية ذهبية','Gold Swiss watch',5e4],[0,'ساعة مرصّعة بالألماس','Diamond watch',2e6],[0,'ساعة نادرة من مزاد','Rare auction watch',5e7],
+ [1,'سيارة عائلية','Family car',3e4],[1,'سيارة رياضية','Sports car',3e5],[1,'سيارة فاخرة بسائق','Luxury car with driver',2e6],[1,'سيارة سباق خارقة','Hypercar',3e7],[1,'سيارة كلاسيكية نادرة','Rare classic car',4e8],
+ [2,'قارب سريع','Speedboat',5e5],[2,'يخت فاخر','Luxury yacht',5e8],[2,'يخت عملاق','Superyacht',2e10],[2,'يخت بغوّاصة','Yacht with a submarine',8e11],
+ [3,'طائرة مروحية','Helicopter',2e8],[3,'طائرة خاصة صغيرة','Light private jet',1e9],[3,'طائرة رجال أعمال','Business jet',8e9],[3,'طائرة ركاب خاصة','Private airliner',6e10],[3,'مكوك فضاء خاص','Private space shuttle',5e14],
+ [4,'شقة على البحر','Seaside apartment',5e5],[4,'فيلا بمسبح','Villa with a pool',5e6],[4,'قصر','Palace',2e8],[4,'جزيرة خاصة','Private island',5e11],[4,'قصر على القمر','Palace on the Moon',1e17]
+];
+const luxB=i=>Math.round(Math.log10(LUX[i][3]))*.5;
+function luxBonus(){return (S.lux||[]).reduce((a,i)=>a+(LUX[i]?luxB(i):0),0)}
+function luxValue(){return (S.lux||[]).reduce((a,i)=>a+(LUX[i]?LUX[i][3]*.7:0),0)}
+function luxIcon(c){const p=[
+ '<circle cx="20" cy="20" r="11" fill="#f2b632"/><circle cx="20" cy="20" r="8" fill="#fff8e7"/><path d="M20 20 V14 M20 20 L24 22" stroke="#10231c" stroke-width="2"/><rect x="16" y="3" width="8" height="6" rx="2" fill="#9aa5a0"/><rect x="16" y="31" width="8" height="6" rx="2" fill="#9aa5a0"/>',
+ '<path d="M4 26 L8 17 Q10 13 15 13 H26 Q30 13 33 17 L37 21 V27 H4Z" fill="#e63946"/><rect x="12" y="15" width="16" height="6" rx="2" fill="#bde0fe"/><circle cx="11" cy="28" r="4" fill="#222"/><circle cx="30" cy="28" r="4" fill="#222"/>',
+ '<path d="M3 24 H37 L32 32 H8Z" fill="#fff"/><path d="M9 24 V16 H27 L31 24Z" fill="#cfd8dc"/><rect x="12" y="18" width="12" height="3" fill="#3a86ff"/><path d="M2 34 Q10 31 20 34 T38 34" stroke="#3a86ff" stroke-width="2" fill="none"/>',
+ '<path d="M3 21 L35 17 Q39 17 37 21 L5 25Z" fill="#fff"/><path d="M17 20 L26 7 H30 L25 19Z" fill="#cfd8dc"/><path d="M17 22 L24 31 H28 L24 21Z" fill="#cfd8dc"/><path d="M6 21 L3 13 H7 L11 20Z" fill="#f2b632"/>',
+ '<rect x="6" y="16" width="28" height="18" fill="#fff8e7"/><path d="M3 17 L20 5 L37 17Z" fill="#f2b632"/><rect x="17" y="24" width="7" height="10" fill="#c98a3d"/><rect x="9" y="20" width="5" height="5" fill="#8ecae6"/><rect x="27" y="20" width="5" height="5" fill="#8ecae6"/>'];
+ return `<svg viewBox="0 0 40 40" aria-hidden="true">${p[c]}</svg>`}
+let luxCat=0;
+function renderLux(){
+  $('#luxTabs').innerHTML=EL().cats.map((c,i)=>`<button data-lc="${i}" class="${i==luxCat?'on':''}">${c}</button>`).join('');
+  $('#luxList').innerHTML=LUX.map((x,i)=>[x,i]).filter(([x])=>x[0]==luxCat).map(([x,i])=>`<div class="lux" id="lx${i}"><div class="ico">${luxIcon(x[0])}</div><div><b>${S.lang=='ar'?x[1]:x[2]}</b><small>${money(x[3])}</small><small>${fill(EL().bonus,{b:luxB(i)})}</small></div><button data-lx="${i}" id="lb${i}"></button></div>`).join('');
+  updLux();
+}
+function updLux(){
+  $('#luxN').textContent=(S.lux||[]).length;$('#luxB').textContent='+'+luxBonus()+'%';
+  LUX.forEach((x,i)=>{const b=$('#lb'+i);if(!b)return;const have=S.lux.includes(i);$('#lx'+i).classList.toggle('have',have);
+    if(have){b.textContent=fill(EL().sellL,{v:money(x[3]*.7)});b.disabled=false}
+    else{b.textContent=L().buyFor+money(x[3]);b.disabled=S.cash<pay(x[3])}});
+}
+$('#luxTabs').addEventListener('click',e=>{const b=e.target.closest('[data-lc]');if(!b)return;luxCat=+b.dataset.lc;renderLux()});
+$('#luxList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-lx]');if(!b)return;const i=+b.dataset.lx,x=LUX[i],nm=S.lang=='ar'?x[1]:x[2];
+  if(S.lux.includes(i)){S.lux=S.lux.filter(j=>j!=i);S.cash+=x[3]*.7;toast(fill(EL().luxSold,{n:nm,v:money(x[3]*.7)}))}
+  else{if(S.cash<pay(x[3]))return;S.cash-=pay(x[3]);S.lux.push(i);toast(fill(EL().luxBought,{n:nm}))}
+  updLux();update();save();
+});
+
+function netWorth(){return S.cash+stocksValue()+(S.cos||[]).reduce((a,co)=>a+coVal(co),0)+luxValue()}
+const vis=id=>!$('#t-'+id).hidden;
+function ecoLang(){
+  document.querySelectorAll('[data-e]').forEach(el=>el.textContent=EL()[el.dataset.e]);
+  if(!S.stocks)S.stocks={};if(!S.cos)S.cos=[];if(!S.lux)S.lux=[];
+  renderMkt();renderCo();renderLux();
+}
+document.querySelectorAll('nav [data-t]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.t;if(t=='mkt')renderMkt();if(t=='co')renderCo();if(t=='lux')renderLux()}));
+ecoLang();
+setInterval(()=>{if(document.hidden)return;if(vis('mkt'))updMkt();if(vis('co'))updCo();if(vis('lux'))updLux()},1000);
 
 renderBiz();applyLang();
 /* offline earnings, up to 8 hours */
