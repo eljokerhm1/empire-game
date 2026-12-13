@@ -43,7 +43,10 @@ function same(a, b) {
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-const isAdmin = (env, key) => !!env.ADMIN_KEY && env.ADMIN_KEY.length >= 12 && same(key, env.ADMIN_KEY);
+const adminKey = env => (typeof env.ADMIN_KEY === 'string' ? env.ADMIN_KEY.trim() : '');
+const isAdmin = (env, key) => adminKey(env).length >= 12 && same(typeof key === 'string' ? key.trim() : '', adminKey(env));
+// Why the admin login failed, without revealing anything about the key itself.
+const adminProblem = env => !adminKey(env) ? 'no_key' : adminKey(env).length < 12 ? 'key_too_short' : 'wrong_key';
 
 function cleanName(raw) {
   if (typeof raw !== 'string') return '';
@@ -126,7 +129,7 @@ export async function handleApi(request, env, path) {
     if (!body || typeof body !== 'object') return json({ error: 'bad_json' }, 400);
 
     if (path === 'score') return await score(db, body);
-    if (path === 'admin/check') return json({ ok: isAdmin(env, body.key) }, isAdmin(env, body.key) ? 200 : 403);
+    if (path === 'admin/check') return isAdmin(env, body.key) ? json({ ok: true }) : json({ ok: false, error: adminProblem(env) }, 403);
     if (path === 'admin/ban') {
       if (!isAdmin(env, body.key)) return json({ error: 'forbidden' }, 403);
       if (typeof body.id !== 'string') return json({ error: 'bad_id' }, 400);

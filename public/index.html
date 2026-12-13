@@ -557,8 +557,8 @@ renderBiz();applyLang();
 if(firstRun)openSetup();
 
 /* admin: only the artifact's owner sees it; it plays on a separate test save */
-const A={ar:{login:'دخول',bad:'المفتاح غير صحيح',out:'خروج من الأدمن',title:'لوحة الأدمن',intro:'تظهر لك وحدك بعد إدخال مفتاح الأدمن. وضع الأدمن يلعب على حفظ تجريبي منفصل، فتقدّمك الحقيقي لا يتأثر.',on:'تشغيل وضع الأدمن (حفظ تجريبي منفصل)',free:'كل شيء مجاني (شراء بلا حدود)',money:'أضف فلوس',speed:'سرعة اللعب',skip:'قدّم الوقت',h1:'+ ساعة',d1:'+ يوم',w1:'+ أسبوع',unlock:'افتح كل شيء',biz10:'+10 من كل مشروع',biz100:'+100 من كل مشروع',ups:'كل الترقيات',cards:'كل البطاقات',rep:'+100 نفوذ',resetH:'إعادة',reset:'امسح الحفظ التجريبي',note:'إطفاء وضع الأدمن يرجّعك لحفظك العادي كما تركته.',onT:'وضع الأدمن شغّال',offT:'رجعت لحفظك العادي'},
- en:{login:'Log in',bad:'Wrong key',out:'Log out of admin',title:'Admin panel',intro:'Only you see this, after entering the admin key. Admin mode plays on a separate test save, so your real progress is untouched.',on:'Admin mode (separate test save)',free:'Everything free (unlimited buying)',money:'Add money',speed:'Game speed',skip:'Skip time',h1:'+1 hour',d1:'+1 day',w1:'+1 week',unlock:'Unlock everything',biz10:'+10 of each business',biz100:'+100 of each business',ups:'All upgrades',cards:'All cards',rep:'+100 influence',resetH:'Reset',reset:'Erase test save',note:'Turning admin mode off returns you to your normal save exactly as you left it.',onT:'Admin mode on',offT:'Back to your normal save'}};
+const A={ar:{login:'دخول',bad:'المفتاح غير صحيح',wrong_key:'المفتاح غير صحيح',no_key:'السيرفر لا يجد ADMIN_KEY. تأكد من إضافته في Cloudflare ثم انتظر دقيقة.',key_too_short:'ADMIN_KEY في Cloudflare أقصر من 12 حرفاً. غيّره لمفتاح أطول.',out:'خروج من الأدمن',title:'لوحة الأدمن',intro:'تظهر لك وحدك بعد إدخال مفتاح الأدمن. وضع الأدمن يلعب على حفظ تجريبي منفصل، فتقدّمك الحقيقي لا يتأثر.',on:'تشغيل وضع الأدمن (حفظ تجريبي منفصل)',free:'كل شيء مجاني (شراء بلا حدود)',money:'أضف فلوس',speed:'سرعة اللعب',skip:'قدّم الوقت',h1:'+ ساعة',d1:'+ يوم',w1:'+ أسبوع',unlock:'افتح كل شيء',biz10:'+10 من كل مشروع',biz100:'+100 من كل مشروع',ups:'كل الترقيات',cards:'كل البطاقات',rep:'+100 نفوذ',resetH:'إعادة',reset:'امسح الحفظ التجريبي',note:'إطفاء وضع الأدمن يرجّعك لحفظك العادي كما تركته.',onT:'وضع الأدمن شغّال',offT:'رجعت لحفظك العادي'},
+ en:{login:'Log in',bad:'Wrong key',wrong_key:'Wrong key',no_key:'The server has no ADMIN_KEY. Add it in Cloudflare, then wait a minute.',key_too_short:'ADMIN_KEY in Cloudflare is shorter than 12 characters. Change it to a longer one.',out:'Log out of admin',title:'Admin panel',intro:'Only you see this, after entering the admin key. Admin mode plays on a separate test save, so your real progress is untouched.',on:'Admin mode (separate test save)',free:'Everything free (unlimited buying)',money:'Add money',speed:'Game speed',skip:'Skip time',h1:'+1 hour',d1:'+1 day',w1:'+1 week',unlock:'Unlock everything',biz10:'+10 of each business',biz100:'+100 of each business',ups:'All upgrades',cards:'All cards',rep:'+100 influence',resetH:'Reset',reset:'Erase test save',note:'Turning admin mode off returns you to your normal save exactly as you left it.',onT:'Admin mode on',offT:'Back to your normal save'}};
 const AL=()=>A[S.lang];
 function adminText(){document.querySelectorAll('[data-a]').forEach(el=>el.textContent=AL()[el.dataset.a])}
 function adminUI(){
@@ -576,8 +576,9 @@ function swapSave(on){
 }
 function refresh(){renderUps();drawCity();lastTier=-1;update();save()}
 /* admin login: the key is checked by the server (ADMIN_KEY secret) */
+let adminErr='';
 async function adminCheck(key){
-  try{const r=await fetch('/api/admin/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key})});return r.ok}catch(e){return false}
+  try{const r=await fetch('/api/admin/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key})});if(r.ok)return true;const d=await r.json().catch(()=>({}));adminErr=d.error||'';return false}catch(e){adminErr='';return false}
 }
 function becomeAdmin(key){
   OWNER=true;ADMIN_KEY=key;$('#admTab').hidden=false;$('#aLogin').hidden=true;
@@ -594,7 +595,7 @@ function showLogin(){
 $('#aLogin').addEventListener('submit',async e=>{
   e.preventDefault();const key=$('#aKey').value.trim();
   if(await adminCheck(key)){try{localStorage.setItem(KEY+'-akey',key)}catch(err){}$('#aKey').value='';becomeAdmin(key);history.replaceState(null,'',location.pathname)}
-  else toast(AL().bad);
+  else toast(AL()[adminErr]||AL().bad);
 });
 (async()=>{
   let key=null;try{key=localStorage.getItem(KEY+'-akey')}catch(e){}
