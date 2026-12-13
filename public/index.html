@@ -589,7 +589,20 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .chform{display:flex;gap:8px}.chform input{flex:1;min-width:0}.chform button{min-width:90px}
 #intro{position:fixed;inset:0;z-index:300;background:#03060c}#intro iframe{border:0;width:100%;height:100%;display:block}
 #introSkip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));right:18px;z-index:2;background:#000a;color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:0 22px;min-height:44px;font-weight:700;backdrop-filter:blur(6px)}
-.astats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}.astats>div{background:rgba(255,255,255,.05);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px}.astats b{font-size:1.15em}.astats span{opacity:.7;font-size:.85em}.astats .note{grid-column:1/-1}
+.dhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dhd h2{margin:0;flex:1}.dhd small{color:var(--mute)}
+.dkpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}@media(max-width:560px){.dkpi{grid-template-columns:repeat(2,1fr)}}.dsvg{direction:ltr}
+.dk{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.dk .dl{color:var(--mute);font-size:13px;font-weight:600}.dk b{font-size:20px;font-variant-numeric:tabular-nums}.dkpi.hero .dk b{font-size:28px;color:var(--gold2)}
+.dk small{color:var(--mute);font-size:12px}.dk.up small{color:#4ade80}.dk.down small{color:#f87171}.dk.warn{border-color:#f59e0b88}.dk.warn b{color:#fbbf24}
+.dk.live .dl::first-letter{animation:dpulse 1.6s infinite}@keyframes dpulse{50%{opacity:.35}}
+.dcharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:10px 0}
+.dcard{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}.dcard h3{margin:0 0 8px;font-size:14px;color:var(--ink)}
+.dsvg{width:100%;height:auto;display:block;overflow:visible}.dsvg .dbar path{fill:var(--gold);opacity:.75;transition:opacity .15s}.dsvg .dbar.now path{opacity:1}.dsvg .dbar.on path{opacity:1;fill:var(--gold2)}
+.dsvg .dhit{fill:transparent}.dsvg .dax{fill:var(--mute);font-size:9px}.dsvg .dgrid{stroke:var(--line);stroke-dasharray:3 3}.dsvg .dbase{stroke:var(--line2)}
+.dtip{position:absolute;transform:translate(-50%,-100%);background:#111827;border:1px solid var(--line2);color:var(--ink);padding:5px 9px;border-radius:8px;font-size:12px;pointer-events:none;z-index:9999;white-space:nowrap;box-shadow:0 6px 20px #0008}
+.drg{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:8px;margin:7px 0;font-size:13px}.drg b{font-variant-numeric:tabular-nums;font-size:12px;color:var(--mute)}
+.dtr{height:10px;background:rgba(255,255,255,.06);border-radius:5px;overflow:hidden}.dtr>div{height:100%;background:var(--gold);border-radius:5px}
+.dlist{margin:0 0 10px;padding:0 18px;font-size:13px}.dlist li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}.dlist li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlist small{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -872,14 +885,15 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
       </div>
       <p class="note" data-a="note"></p>
     </div>
+    <div class="panel apanel" id="aDash" hidden style="margin-top:16px">
+      <div class="dhd"><h2 data-ac="stH"></h2><small id="aStAt"></small><button class="sec" id="aStGo" data-ac="stRef"></button></div>
+      <div id="aStats"></div>
+    </div>
     <div class="panel apanel" id="aShop" hidden style="margin-top:16px">
       <h2 data-v="aPayH"></h2>
       <div id="aPays"></div>
       <h2 data-ac="gid"></h2>
       <div class="row"><input id="gid" placeholder="xxxx.apps.googleusercontent.com" style="flex:1 1 240px"><button class="sec" id="gidGo" data-ac="gSave"></button></div>
-      <h2 data-ac="stH"></h2>
-      <div id="aStats" class="astats"></div>
-      <div class="row"><button class="sec" id="aStGo" data-ac="stRef"></button></div>
       <h2 data-ac="cfb"></h2>
       <p class="note" data-ac="cfbNote"></p>
       <div class="row"><input id="cfbIn" placeholder="token" dir="ltr" style="flex:1 1 240px"><button class="sec" id="cfbGo" data-ac="gSave"></button></div>
@@ -1277,7 +1291,6 @@ function renderBiz(){
     <div class="own" id="bo${i}">0</div>
     <div class="prog"><div id="bp${i}"></div></div>
     <div class="acts"><button class="buy" id="bb${i}" data-i="${i}"><span id="bn${i}"></span><em id="bc${i}"></em></button><button class="sellb" id="bs${i}" data-sell="${i}"></button></div>
-    <div class="qk"><button data-bf="${i}" data-f=".25">25%</button><button data-bf="${i}" data-f=".5">50%</button><button data-bf="${i}" data-f="1">${qkL()[0]}</button><button class="qs" data-bsa="${i}">${qkL()[1]}</button></div>
   </div>`).join('');
 }
 function renderUps(){
@@ -1904,7 +1917,7 @@ async function adminCheck(key){
   try{const r=await fetch('/api/admin/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key})});if(r.ok)return true;const d=await r.json().catch(()=>({}));adminErr=d.error||'';return false}catch(e){adminErr='';return false}
 }
 function becomeAdmin(key){
-  setTimeout(()=>{try{$('#aShop').hidden=false;aShopLoad()}catch(e){}},0);
+  setTimeout(()=>{try{$('#aShop').hidden=false;$('#aDash').hidden=false;aShopLoad()}catch(e){}},0);
   OWNER=true;ADMIN_KEY=key;$('#admTab').hidden=false;$('#aLogin').hidden=true;
   document.querySelectorAll('#t-admin .sw,#t-admin #aTools').forEach(el=>el.style.display='');
   adminText();renderLb();
@@ -2332,7 +2345,7 @@ const AC_={ar:{
   wheelH:'عجلة الحظ',spinFree:'لف مجاناً 🎡',spinPaid:'لفة كمان بـ {g} 💎',spinning:'بتلف…',nextFree:'اللفة المجانية الجاية بعد {t}',
   misH:'مهام النهارده',bonus:'خلّص الـ 3 مهام وخد {g} جوهرة زيادة',take:'استلم',done:'تم ✓',resetIn:'المهام بتتجدد بعد {t}',
   m:{taps:'دوس على العملة {n} مرة',biz:'اشتري {n} مشروع',ups:'اشتري ترقية',stock:'اشتري أسهم {n} مرات',lux:'اشتري حاجة من المتجر',earn:'اكسب دخل {n} دقيقة',play:'العب {n} دقايق',spin:'لف عجلة الحظ',chest:'افتح خزنة'},
-  won:'كسبت {r}!',ready:'🎁 مكافأتك اليومية جاهزة!',needAcct:'اعمل حساب الأول علشان المكافآت اليومية',gid:'Google Client ID (لتسجيل Gmail)',gSave:'احفظ',cfb:'📈 Cloudflare Web Analytics',cfbNote:'الصق الـ token من Cloudflare ← Web Analytics ← Add a site ← كود JS (قيمة "token"). سيبه فاضي واحفظ علشان تقفله.',stH:'📊 إحصائيات اللعبة',stRef:'تحديث',stL:{players:'اللاعبين',new1:'جداد النهارده',new7:'جداد 7 أيام',act1:'نشطين 24 ساعة',act7:'نشطين 7 أيام',ret:'رجعوا تاني يوم',accounts:'الحسابات',chat1:'رسائل الشات 24 ساعة',refs:'الدعوات',paid:'الإيرادات',pend:'مدفوعات مستنية'}},
+  won:'كسبت {r}!',ready:'🎁 مكافأتك اليومية جاهزة!',needAcct:'اعمل حساب الأول علشان المكافآت اليومية',gid:'Google Client ID (لتسجيل Gmail)',gSave:'احفظ',cfb:'📈 Cloudflare Web Analytics',cfbNote:'الصق الـ token من Cloudflare ← Web Analytics ← Add a site ← كود JS (قيمة "token"). سيبه فاضي واحفظ علشان تقفله.',stH:'📊 إحصائيات اللعبة',stRef:'تحديث',stL:{online:'أونلاين دلوقتي',players:'كل اللاعبين',new1:'جداد النهارده',act1:'نشطين 24 ساعة',ret:'رجعوا تاني يوم',paid:'إجمالي الإيرادات',new7:'جداد · 7 أيام',act7:'نشطين · 7 أيام',accounts:'الحسابات',chat1:'رسائل الشات · 24 ساعة',refs:'الدعوات',pend:'مدفوعات محتاجة مراجعة',vsY:'امبارح {n}',p1:'النهارده {v}',ofP:'{p}% من اللاعبين',cNew:'لاعبين جداد كل يوم',cRev:'الإيرادات كل يوم ($)',reg:'اللاعبين حسب المنطقة',top:'أغنى اللاعبين',rec:'آخر اللاعبين',at:'آخر تحديث {t}',none:'لسه مفيش بيانات',rg:{gulf:'الخليج',egypt:'مصر',west:'الغرب'}}},
  en:{
   authT:'Welcome to the Empire 👑',authS:'Create an account so your progress is saved and you can play on any device.',signup:'New account',login:'Log in',
   user:'Username',userPh:'3–20 letters or numbers',pass:'Password',passPh:'At least 8 characters',go1:'Create account',go2:'Log in',or:'or',
@@ -2346,7 +2359,7 @@ const AC_={ar:{
   wheelH:'Lucky wheel',spinFree:'Free spin 🎡',spinPaid:'Another spin for {g} 💎',spinning:'Spinning…',nextFree:'Next free spin in {t}',
   misH:'Today\'s missions',bonus:'Finish all 3 for {g} extra gems',take:'Claim',done:'Done ✓',resetIn:'New missions in {t}',
   m:{taps:'Tap the coin {n} times',biz:'Buy {n} businesses',ups:'Buy an upgrade',stock:'Buy shares {n} times',lux:'Buy something in the shop',earn:'Earn {n} minutes of income',play:'Play for {n} minutes',spin:'Spin the lucky wheel',chest:'Open a chest'},
-  won:'You won {r}!',ready:'🎁 Your daily reward is ready!',needAcct:'Create an account first to get daily rewards',gid:'Google Client ID (for Gmail sign-in)',gSave:'Save',cfb:'📈 Cloudflare Web Analytics',cfbNote:'Paste the token from Cloudflare → Web Analytics → Add a site → JS snippet (the value of "token"). Leave empty and save to turn it off.',stH:'📊 Game stats',stRef:'Refresh',stL:{players:'Players',new1:'New today',new7:'New 7 days',act1:'Active 24h',act7:'Active 7 days',ret:'Came back next day',accounts:'Accounts',chat1:'Chat msgs 24h',refs:'Referrals',paid:'Revenue',pend:'Pending payments'}}};
+  won:'You won {r}!',ready:'🎁 Your daily reward is ready!',needAcct:'Create an account first to get daily rewards',gid:'Google Client ID (for Gmail sign-in)',gSave:'Save',cfb:'📈 Cloudflare Web Analytics',cfbNote:'Paste the token from Cloudflare → Web Analytics → Add a site → JS snippet (the value of "token"). Leave empty and save to turn it off.',stH:'📊 Game stats',stRef:'Refresh',stL:{online:'Online now',players:'Total players',new1:'New today',act1:'Active 24h',ret:'Came back next day',paid:'Total revenue',new7:'New · 7 days',act7:'Active · 7 days',accounts:'Accounts',chat1:'Chat msgs · 24h',refs:'Referrals',pend:'Payments to review',vsY:'yesterday {n}',p1:'today {v}',ofP:'{p}% of players',cNew:'New players per day',cRev:'Revenue per day ($)',reg:'Players by region',top:'Richest players',rec:'Latest players',at:'Updated {t}',none:'No data yet',rg:{gulf:'Gulf',egypt:'Egypt',west:'West'}}}};
 const AL_=()=>AC_[S.lang];
 let ACCT=null,DS=null,authMode='signup',GCID='',gLoaded=false,lastPush='',wheelRot=0,spinBusy=false,readyShown=false;
 const isAdminDevice=()=>{try{return location.hash=='#admin'||!!localStorage.getItem(KEY+'-akey')}catch(e){return false}};
@@ -3899,12 +3912,53 @@ function introShow(){const ar=(S.lang||((navigator.language||'').toLowerCase().s
 function cfbLoad(t){if(!t||!/^[\w-]{16,64}$/.test(t)||document.getElementById('cfbS'))return;
   const e=document.createElement('script');e.id='cfbS';e.defer=true;e.src='https://static.cloudflareinsights.com/beacon.min.js';e.setAttribute('data-cf-beacon',JSON.stringify({token:t}));document.head.appendChild(e)}
 $('#cfbGo').addEventListener('click',async()=>{try{const d=await adminPost('cfb/set',{token:$('#cfbIn').value.trim()});$('#cfbIn').value=d.cfb;cfbLoad(d.cfb);toast(VL().saved)}catch(e){toast(VL().e.bad_input)}});
-async function aStats(){if(!OWNER)return;fetch('/api/auth/config',{cache:'no-store'}).then(r=>r.json()).then(c=>{$('#cfbIn').value=c.cfb||''}).catch(()=>{});let d;try{d=await adminPost('stats',{})}catch(e){return}
-  const L=AL_().stL,t=d.st,box=$('#aStats');box.textContent='';
-  const ret=t.retB?Math.round(t.retK/t.retB*100)+'% ('+t.retK+'/'+t.retB+')':'—';
-  [['players',t.players],['new1',t.new1],['new7',t.new7],['act1',t.act1],['act7',t.act7],['ret',ret],['accounts',t.accounts],['chat1',t.chat1],['refs',t.refs],['paid','$'+t.paid+' ('+t.paidN+')'],['pend',t.pend]]
-    .forEach(([k,v])=>{const c=document.createElement('div');const b=document.createElement('b');b.textContent=String(v);const s=document.createElement('span');s.textContent=L[k];c.append(b,s);box.appendChild(c)});
-  if(d.regions&&d.regions.length){const c=document.createElement('p');c.className='note';c.textContent=d.regions.map(r=>r.region+': '+r.n).join(' · ');box.appendChild(c)}}
+const SVGN='http://www.w3.org/2000/svg';
+function svgE(t,a){const e=document.createElementNS(SVGN,t);for(const k in a)e.setAttribute(k,a[k]);return e}
+function dTip(){let t=$('#dTip');if(!t){t=H('div','dtip');t.id='dTip';t.hidden=true;document.body.appendChild(t)}return t}
+/* one-series bar chart: 14 days, rounded data-ends on the baseline, hover tooltip */
+function dBars(title,rows,today,fmt){const L=AL_().stL,box=H('div','dcard');box.appendChild(H('h3','',title));
+  const vals=[];for(let k=13;k>=0;k--){const d=today-k,r=rows.find(x=>x.d==d);vals.push({d,v:r?+r.n:0})}
+  const max=Math.max(...vals.map(x=>x.v));if(!max){box.appendChild(H('p','note',L.none));return box}
+  const W=320,Ht=120,pb=18,pt=12,bw=W/14,sv=svgE('svg',{viewBox:`0 0 ${W} ${Ht}`,class:'dsvg',role:'img','aria-label':title});
+  sv.appendChild(svgE('line',{x1:0,x2:W,y1:pt,y2:pt,class:'dgrid'}));const mx=svgE('text',{x:W-2,y:pt-3,class:'dax','text-anchor':'end'});mx.textContent=fmt(max);sv.appendChild(mx);
+  const tip=dTip();
+  vals.forEach((x,k)=>{const h=(Ht-pb-pt)*x.v/max,X=k*bw+3,w=bw-6,y=Ht-pb-h,r=Math.min(4,h,w/2);
+    const g=svgE('g',{class:'dbar'+(k==13?' now':'')});
+    if(h>0)g.appendChild(svgE('path',{d:`M${X},${Ht-pb}V${y+r}Q${X},${y} ${X+r},${y}H${X+w-r}Q${X+w},${y} ${X+w},${y+r}V${Ht-pb}Z`}));
+    const hit=svgE('rect',{x:k*bw,y:0,width:bw,height:Ht,class:'dhit'});g.appendChild(hit);
+    const lab=dateStr((x.d+.5)*86400000-new Date().getTimezoneOffset()*-60000);
+    g.addEventListener('pointerenter',e=>{tip.textContent=lab+' · '+fmt(x.v);tip.hidden=false;const b=hit.getBoundingClientRect();tip.style.left=(b.left+b.width/2)+'px';tip.style.top=(b.top+window.scrollY+(Ht-pb-h)/Ht*b.height-8)+'px';g.classList.add('on')});
+    g.addEventListener('pointerleave',()=>{tip.hidden=true;g.classList.remove('on')});sv.appendChild(g);
+    if(k==0||k==7||k==13){const t=svgE('text',{x:k*bw+bw/2,y:Ht-4,class:'dax','text-anchor':'middle'});t.textContent=lab;sv.appendChild(t)}});
+  sv.appendChild(svgE('line',{x1:0,x2:W,y1:Ht-pb,y2:Ht-pb,class:'dbase'}));box.appendChild(sv);return box}
+let aStT=0;
+async function aStats(){if(!OWNER)return;fetch('/api/auth/config',{cache:'no-store'}).then(r=>r.json()).then(c=>{$('#cfbIn').value=c.cfb||''}).catch(()=>{});
+  let d;try{d=await adminPost('stats',{tz:-new Date().getTimezoneOffset()/60})}catch(e){return}
+  const L=AL_().stL,t=d.st,box=$('#aStats');box.textContent='';const nf=n=>Number(n).toLocaleString(S.lang=='ar'?'ar-EG':'en-US');
+  $('#aStAt').textContent=xf(L.at,{t:timeStr(Date.now())});
+  const tile=(ic,k,v,sub,cls)=>{const c=H('div','dk'+(cls?' '+cls:''));c.appendChild(H('span','dl',ic+' '+L[k]));c.appendChild(H('b','',String(v)));if(sub)c.appendChild(H('small','',sub));return c};
+  const ret=t.retB?Math.round(t.retK/t.retB*100)+'%':'—';
+  const hero=H('div','dkpi hero');
+  hero.append(tile('🟢','online',nf(t.online),'','live'),tile('👥','players',nf(t.players)),
+    tile('✨','new1',nf(t.new1),(t.new1>=t.newY?'▲ ':'▼ ')+xf(L.vsY,{n:nf(t.newY)}),t.new1>=t.newY?'up':'down'),
+    tile('🔥','act1',nf(t.act1)),tile('🔁','ret',ret,t.retB?nf(t.retK)+' / '+nf(t.retB):''),
+    tile('💰','paid','$'+nf(t.paid),xf(L.p1,{v:'$'+nf(t.paid1)})));
+  const sec=H('div','dkpi');
+  sec.append(tile('📅','new7',nf(t.new7)),tile('📈','act7',nf(t.act7)),tile('🔐','accounts',nf(t.accounts),t.players?xf(L.ofP,{p:Math.round(t.accounts/t.players*100)}):''),
+    tile('💬','chat1',nf(t.chat1)),tile('🤝','refs',nf(t.refs)),tile(t.pend?'⚠️':'✅','pend',nf(t.pend),'',t.pend?'warn':''));
+  box.append(hero,sec);
+  const ch=H('div','dcharts');ch.append(dBars(L.cNew,d.days||[],d.today,nf),dBars(L.cRev,d.rev||[],d.today,v=>'$'+nf(v)));box.appendChild(ch);
+  const low=H('div','dcharts');
+  const rg=H('div','dcard');rg.appendChild(H('h3','',L.reg));const tot=(d.regions||[]).reduce((a,r)=>a+r.n,0);
+  if(!tot)rg.appendChild(H('p','note',L.none));
+  (d.regions||[]).forEach(r=>{const row=H('div','drg');const pc=Math.round(r.n/tot*100);row.appendChild(H('span','',(L.rg[r.region]||r.region)));
+    const tr=H('div','dtr');const f=H('div','');f.style.width=Math.max(2,pc)+'%';tr.appendChild(f);row.appendChild(tr);row.appendChild(H('b','',nf(r.n)+' · '+pc+'%'));rg.appendChild(row)});
+  const lists=H('div','dcard');lists.appendChild(H('h3','',L.top));const ol=H('ol','dlist');
+  (d.top||[]).forEach(p=>{const li=H('li','');li.appendChild(H('span','',String(p.name)));li.appendChild(H('b','',money(p.wealth,p.cur)));ol.appendChild(li)});lists.appendChild(ol);
+  lists.appendChild(H('h3','',L.rec));const ul=H('ul','dlist');
+  (d.recent||[]).forEach(p=>{const li=H('li','');li.appendChild(H('span','',String(p.name)));li.appendChild(H('small','',String(p.cur).toUpperCase()+' · '+dateStr(p.created)+' '+timeStr(p.created)));ul.appendChild(li)});lists.appendChild(ul);
+  low.append(rg,lists);box.appendChild(low);
+  clearTimeout(aStT);aStT=setTimeout(()=>{if(!$('#aDash').hidden&&document.visibilityState=='visible'&&$('#aDash').offsetParent)aStats()},60000)}
 $('#aStGo').addEventListener('click',aStats);
 }
 </script>

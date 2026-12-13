@@ -225,10 +225,19 @@ export async function handleApi(request, env, path) {
         paid: await one("SELECT ROUND(COALESCE(SUM(usd), 0), 2) AS n FROM payments WHERE status IN ('approved', 'paid')"),
         paidN: await one("SELECT COUNT(*) AS n FROM payments WHERE status IN ('approved', 'paid')"),
         pend: await one("SELECT COUNT(*) AS n FROM payments WHERE status = 'pending'"),
+        online: await one('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', now - 5 * 60000),
+        newY: await one('SELECT COUNT(*) AS n FROM players WHERE created BETWEEN ?1 AND ?2', now - 2 * D, now - D),
+        paid1: await one("SELECT ROUND(COALESCE(SUM(usd), 0), 2) AS n FROM payments WHERE status IN ('approved', 'paid') AND created > ?1", now - D),
       };
-      let regions = [];
-      try { regions = (await db.prepare('SELECT region, COUNT(*) AS n FROM players GROUP BY region ORDER BY n DESC').all()).results; } catch { }
-      return json({ ok: true, st, regions });
+      const all = async (sql, ...a) => { try { return (await db.prepare(sql).bind(...a).all()).results || []; } catch { return []; } };
+      // per calendar day in the owner's time zone, last 14 days
+      const tz = Math.max(-14, Math.min(14, Number(body.tz) || 0)) * 3600000, from = now - 14 * D;
+      const days = await all('SELECT CAST((created + ?1) / 86400000 AS INTEGER) AS d, COUNT(*) AS n FROM players WHERE created > ?2 GROUP BY d', tz, from);
+      const rev = await all("SELECT CAST((created + ?1) / 86400000 AS INTEGER) AS d, ROUND(SUM(usd), 2) AS n FROM payments WHERE status IN ('approved', 'paid') AND created > ?2 GROUP BY d", tz, from);
+      const regions = await all('SELECT region, COUNT(*) AS n FROM players GROUP BY region ORDER BY n DESC');
+      const top = await all('SELECT name, wealth, cur FROM players WHERE banned = 0 ORDER BY wealth DESC LIMIT 5');
+      const recent = await all('SELECT name, cur, created FROM players ORDER BY created DESC LIMIT 6');
+      return json({ ok: true, st, regions, days, rev, top, recent, today: Math.floor((now + tz) / D) });
     }
     if (path === 'admin/ban') {
       if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
