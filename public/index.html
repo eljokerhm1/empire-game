@@ -659,14 +659,14 @@ const bizRate=i=>SLOT[i][1]*S.own[i]*2**msCount(S.own[i])*allMult();
 const POL={bal:{tap:1,inc:1,tax:1},agg:{tap:1.15,inc:1.12,tax:1.32},hedge:{tap:.85,inc:.98,tax:.8}};
 const pol=()=>POL[S.pol]||POL.bal;
 // tax brackets by net worth: [from, tax %]; operating costs are half the bracket rate, as a share of income
-const BRK=[[0,0],[1e6,4],[1e7,7],[1e8,13],[1e9,17],[1e10,21],[1e11,25],[1e12,29],[1e13,33],[1e14,37]];
+const BRK=[[0,0],[1e9,3],[1e10,5],[1e11,8],[1e12,11],[1e13,14],[1e14,17],[1e15,20],[1e16,23],[1e17,25]];
 function brOf(){let w=S.cash;try{w=netWorth()}catch(e){}let k=0;BRK.forEach((b,i)=>{if(w>=b[0])k=i});return k}
-const opPct=()=>adminOn?0:BRK[brOf()][1]*.5*pol().tax;
+const opPct=()=>adminOn?0:BRK[brOf()][1]*.3*pol().tax;
 const rawRate=()=>SLOT.reduce((s,b,i)=>s+bizRate(i),0)+coRate();
 const rate=()=>rawRate()*pol().inc*(1-opPct()/100);
-const exemptCash=()=>{let l=0;try{l=luxValue()}catch(e){}return Math.max(5e5,rawRate()*7200)+l*.5};
+const exemptCash=()=>{let l=0;try{l=luxValue()}catch(e){}return Math.max(5e5,rawRate()*14400)+l*.5};
 // cash above the tax-free amount is taxed at the bracket rate every 10 minutes, never more than 30% of income
-function idleTax(){if(adminOn)return 0;const p=BRK[brOf()][1];if(!p)return 0;const ex=S.cash-exemptCash();if(ex<=0)return 0;return Math.min(ex*p*pol().tax/100/600,.3*rate())}
+function idleTax(){if(adminOn)return 0;const p=BRK[brOf()][1];if(!p)return 0;const ex=S.cash-exemptCash();if(ex<=0)return 0;return Math.min(ex*p*pol().tax/100/600,.2*rate())}
 const clickVal=()=>{let v=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02);if(has(5))v+=rate()*.05;return v*pol().tap};
 const cost=(i,n)=>{const r=1.15;return SLOT[i][0]*r**S.own[i]*(r**n-1)/(r-1)};
 const maxN=i=>Math.max(0,Math.floor(Math.log(S.cash*.15/(SLOT[i][0]*1.15**S.own[i])+1)/Math.log(1.15)));
@@ -1766,8 +1766,8 @@ acText();authInit();
 
 /* ---------- taxes & policy UI, offline earnings, stages, market news ---------- */
 const TX={ar:{tab:'الضرائب والاستراتيجية',now:'وضعك الضريبي الحالي',exempt:'حد الكاش المعفى',idle:'ضريبة الكاش الراكد',op:'مصاريف التشغيل',net:'صافي دخلك',perMin:' / دقيقة',
-  exNote:'ساعتين من دخلك + نص قيمة ممتلكاتك الفاخرة',idleNote:'فائض خاضع: {x} · بحد أقصى 30% من دخلك',opNote:'{p}% من الدخل',none:'لا يوجد',
-  capNote:'سقف الحماية مفعّل: ضريبة الكاش الراكد عمرها ما تزيد عن 30% من دخلك، فصافي دخلك دايماً موجب. استثمر الفائض في البورصة أو الشركات أو الممتلكات علشان تقلّلها.',invest:'استثمر الفائض في البورصة',
+  exNote:'دخل 4 ساعات + نص قيمة ممتلكاتك الفاخرة',idleNote:'فائض خاضع: {x} · بحد أقصى 20% من دخلك',opNote:'{p}% من الدخل',none:'لا يوجد',
+  capNote:'سقف الحماية مفعّل: ضريبة الكاش الراكد عمرها ما تزيد عن 20% من دخلك، فصافي دخلك دايماً موجب. استثمر الفائض في البورصة أو الشركات أو الممتلكات علشان تقلّلها.',invest:'استثمر الفائض في البورصة',
   polH:'السياسة المالية لحسابك',on:'مفعّلة الآن',act:'فعّل',wait:'تقدر تغيّر السياسة بعد {t}',brH:'جدول الشرائح الضريبية',yours:'شريحتك',from:'من {w}',tax:'ضريبة {p}%',opc:'تشغيل {p}%',
   pol:{bal:['⚖️ توازن ذكي','نمو ثابت بدون مخاطر',['✓ دخل طبيعي 100%','✓ ضرايب ومصاريف عادية'],['• بدون مكافأة توسع أو خصم']],
        agg:['🚀 توسع هجومي','نمو أسرع مع مصاريف وضرايب أتقل',['✓ +15% قوة الضغطة','✓ +12% دخل المشاريع والشركات'],['• +32% على الضرايب والمصاريف']],
@@ -1782,8 +1782,8 @@ const TX={ar:{tab:'الضرائب والاستراتيجية',now:'وضعك ال
   dn:['ضغوط بيع مرتقبة على {n} (خطر هبوط) 📉','تقارير عن مشاكل في أرباح {n} ⚠️','كبار المستثمرين بيخففوا مراكزهم في {n} 🔻'],
   tips:['💡 الكاش الراكد عليه ضريبة، استثمر الفائض','🎁 متنساش مكافأتك اليومية وعجلة الحظ','👑 VIP بيزوّد دخلك لحد +100%','🏆 كل مرحلة جديدة ليها جواهر']},
  en:{tab:'Taxes & strategy',now:'Your tax position',exempt:'Tax-free cash',idle:'Idle cash tax',op:'Operating costs',net:'Your net income',perMin:' / min',
-  exNote:'2 hours of income + half your luxury items\' value',idleNote:'Taxed excess: {x} · at most 30% of income',opNote:'{p}% of income',none:'None',
-  capNote:'Safety cap on: the idle cash tax never takes more than 30% of your income, so your net income stays positive. Invest the excess in stocks, companies or luxury items to lower it.',invest:'Invest the excess in stocks',
+  exNote:'4 hours of income + half your luxury items\' value',idleNote:'Taxed excess: {x} · at most 20% of income',opNote:'{p}% of income',none:'None',
+  capNote:'Safety cap on: the idle cash tax never takes more than 20% of your income, so your net income stays positive. Invest the excess in stocks, companies or luxury items to lower it.',invest:'Invest the excess in stocks',
   polH:'Your financial policy',on:'Active',act:'Activate',wait:'You can change policy in {t}',brH:'Tax brackets',yours:'Yours',from:'From {w}',tax:'Tax {p}%',opc:'Ops {p}%',
   pol:{bal:['⚖️ Smart balance','Steady growth, no extra risk',['✓ 100% normal income','✓ Normal taxes and costs'],['• No expansion bonus or discount']],
        agg:['🚀 Aggressive expansion','Faster growth, heavier costs and taxes',['✓ +15% tap power','✓ +12% business and company income'],['• +32% taxes and costs']],
@@ -1823,7 +1823,7 @@ function txRender(){
     const btn=c.querySelector('button');btn.textContent=on?A.on:left>0?fill(A.wait,{t:dur(left/1000)}):A.act;btn.disabled=on||left>0;
     btn.addEventListener('click',()=>{S.pol=k;S.polT=Date.now();save();update();txRender();sfx('level')});$('#txPol').appendChild(c)});
   BRK.forEach(([w,p],i)=>{const li=document.createElement('div');li.className='brow'+(i==b?' me':'');li.innerHTML='<b></b><span></span>';
-    li.querySelector('b').textContent=A.br[i]+(i==b?' · '+A.yours:'');li.querySelector('span').textContent=fill(A.from,{w:money(w)})+' · '+fill(A.tax,{p:(p*pol().tax).toFixed(0)})+' · '+fill(A.opc,{p:(p*.5*pol().tax).toFixed(1)});$('#txBr').appendChild(li)});
+    li.querySelector('b').textContent=A.br[i]+(i==b?' · '+A.yours:'');li.querySelector('span').textContent=fill(A.from,{w:money(w)})+' · '+fill(A.tax,{p:(p*pol().tax).toFixed(0)})+' · '+fill(A.opc,{p:(p*.3*pol().tax).toFixed(1)});$('#txBr').appendChild(li)});
 }
 document.querySelector('nav [data-t="tax"]').addEventListener('click',txRender);
 setInterval(()=>{if(!document.hidden&&!$('#t-tax').hidden)txRender()},3000);
