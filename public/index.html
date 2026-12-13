@@ -315,6 +315,95 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
 .brow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
 .brow span{color:var(--mute);font-size:13px}.brow.me{border-color:var(--gold);background:#f5c45112}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* bank card */
+.bank{background:radial-gradient(120% 90% at 0% 0%,#2a2210ee,transparent 60%),linear-gradient(135deg,#1a2338f2,#0c1322f2 60%,#151022f2);border-color:#f5c45155;box-shadow:0 30px 60px -30px #000,0 0 0 1px #f5c45122 inset}
+.bkTop,.bkFoot{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chip{width:42px;height:32px;flex:none;filter:drop-shadow(0 2px 6px #0008)}
+.bkNo{font:600 13px ui-monospace,Menlo,monospace;letter-spacing:.06em;white-space:nowrap;color:#d9dfeb;opacity:.85}
+.bkVip{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:#ffffff12;color:var(--mute);letter-spacing:.05em}
+.bkVip.silver{background:linear-gradient(135deg,#e5e7eb,#9ca3af);color:#111}.bkVip.gold{background:var(--gg);color:#2a1a00}.bkVip.royal{background:linear-gradient(135deg,#a78bfa,#f472b6);color:#fff}
+.bkFoot{font-size:12px;color:var(--mute);border-top:1px dashed #ffffff1a;padding-top:8px;margin-top:4px}
+.bkFoot #bkName{font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bkBack{color:var(--g2);font-weight:700;white-space:nowrap}
+/* combo meter */
+#combo{width:100%;max-width:300px;display:flex;align-items:center;gap:8px}
+.cbar{flex:1;height:9px;border-radius:9px;background:#0b111d;border:1px solid var(--line2);overflow:hidden}
+#cbFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#fbbf24,#f97316,#ef4444);border-radius:9px;transition:width .12s}
+#cbTxt{font:800 14px var(--disp);color:var(--gold2);min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+#combo.fz #cbFill{background:linear-gradient(90deg,#f43f5e,#a855f7,#f43f5e);background-size:200% 100%;animation:fzm .6s linear infinite}
+#combo.fz #cbTxt{color:#fb7185;text-shadow:0 0 12px #f43f5e}
+#combo.cd #cbFill{background:#475569}
+@keyframes fzm{to{background-position:200% 0}}
+#coin.fz{box-shadow:0 0 0 6px #f43f5e55,0 0 50px #f43f5e99}
+/* flash market event */
+#flash{cursor:pointer;border-bottom:1px solid var(--line)}
+#flash.crash{background:linear-gradient(90deg,#3b0a12,#1a0b10)}#flash.rally{background:linear-gradient(90deg,#063a2a,#0b1a14)}
+.flw{display:flex;align-items:center;gap:12px;padding-block:9px}
+.flI{font-size:22px;animation:pulse 1.2s ease-in-out infinite}
+.flM{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.flM b{font-size:14px}.flM span{font-size:12px;color:#cfd5e2}
+#flash.crash .flM b,#flash.crash .flC{color:#fb7185}#flash.rally .flM b,#flash.rally .flC{color:var(--g2)}
+#flash.crash .prog div{background:linear-gradient(90deg,#fb7185,#e11d48)}#flash.rally .prog div{background:linear-gradient(90deg,#6ee7b7,#10b981)}
+.flC{font:700 18px var(--disp);font-variant-numeric:tabular-nums}
+/* 1v1 race */
+#race{background:#0d1424;border-bottom:1px solid var(--line)}
+.rcw{display:flex;align-items:center;gap:12px;padding-block:8px}
+.rcr{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+.rcr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rcHimB{background:linear-gradient(90deg,#fb7185,#e11d48)}
+.rcvs{font:800 14px var(--disp);color:var(--gold2)}
+#race .sec.x{width:36px;min-height:36px}
+/* luxury prices and perks */
+.lux small.lxp{color:var(--ink);font-weight:700}
+.lxu{color:var(--g2);font-size:12px}.lxd{color:#fb7185;font-size:12px}
+.cheap{font-style:normal;font-size:11px;font-weight:800;background:var(--g2);color:#04221a;border-radius:99px;padding:1px 7px;margin-inline-start:6px}
+.lux small.lxk{color:var(--gold2)}
+.perks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.perks span{background:var(--glass);border:1px solid var(--line2);border-radius:99px;padding:6px 12px;font-size:13px}
+.perks b{color:var(--gold2)}
+/* social feed */
+#feed{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.fd{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;background:#0b111d;border:1px solid var(--line2);border-radius:14px;padding:10px 12px}
+.fd .fi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#ffffff0d}
+.fd.gift .fi{background:#10b98122}.fd.steal_ok .fi{background:#e11d4822}.fd.steal_fail .fi{background:#f5c45122}
+.fd p{margin:0;font-size:14px}.fd small{color:var(--mute);font-size:12px}
+.fd button{min-height:36px;padding:0 12px;font-size:13px}
+.lb li.clk{cursor:pointer}.lb li.clk:hover{border-color:var(--line2)}
+/* profile */
+.pfbox{max-width:520px;gap:12px}
+.pfhd{display:flex;gap:14px;align-items:center}.pfhd>div{flex:1;min-width:0;text-align:start}:root[dir=rtl] .pfhd h2{text-align:right}.pfhd h2{font-size:22px;overflow-wrap:anywhere}
+.pfav{width:76px;height:76px;flex:none;border-radius:50%;background:var(--gg);display:grid;place-items:center;overflow:hidden;position:relative;border:3px solid #f5c451;box-shadow:0 0 30px -6px #f5c451aa}
+.pfav img{width:100%;height:100%;object-fit:cover;grid-area:1/1}.pfav img:not([src]){display:none}
+.pfav span{grid-area:1/1;font:800 30px var(--disp);color:#2a1a00}
+.pfav.mine{cursor:pointer}.pfav.mine::after{content:"📷";position:absolute;bottom:2px;inset-inline-end:2px;font-size:14px;background:#000a;border-radius:50%;padding:3px}
+.pfnw{text-align:center;background:linear-gradient(180deg,#2a2210,#0b111d);border:1px solid #f5c45155;border-radius:14px;padding:12px}
+.pfnw span{display:block;color:var(--mute);font-size:13px}.pfnw b{font:800 clamp(24px,6vw,32px) var(--disp);color:var(--gold2)}
+.pfst{margin:0}.pfst div{padding:10px 12px}.pfst b{font-size:17px}
+.pfgal{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pfgal div{width:58px;height:58px;border-radius:12px;background:#0b111d;border:1px solid var(--line2);display:grid;place-items:center}
+.pfgal svg{width:40px;height:40px}
+.pfact{gap:8px}.pfact button{flex:1}
+button.red{background:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;font-weight:700}
+.giftbox{display:flex;flex-direction:column;gap:8px;background:#0b111d;border:1px solid var(--line2);border-radius:14px;padding:12px}
+.gq,.gmsg{display:flex;flex-wrap:wrap;gap:6px}.gq button,.gmsg button{flex:1;min-height:38px;background:var(--glass);color:var(--ink);border:1px solid var(--line2);font-size:13px}
+.gmsg button.on{border-color:#f5c451aa;background:#f5c4511a;color:var(--gold2)}
+#wcCan{width:100%;max-width:340px;height:auto;display:block;margin:12px auto;border-radius:18px;box-shadow:0 20px 50px -20px #000}
+/* mobile bottom bar */
+#bbar{display:none}
+#bbar button.dot{position:relative}#bbar button.dot::after{content:"";position:absolute;top:6px;inset-inline-end:22%;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--bg)}
+@media(max-width:760px){
+ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+ #bbar{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;inset:auto 0 0 0;z-index:25;background:#070b14f2;backdrop-filter:blur(14px);border-top:1px solid var(--line2);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ #bbar button{background:transparent;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;padding:4px 0;font-size:10.5px;font-weight:600;border:0}
+ #bbar button svg{width:22px;height:22px}
+ #bbar button.on{color:var(--gold2)}#bbar button.on svg{filter:drop-shadow(0 0 6px #f5c451)}
+ #bbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .shell>nav{display:none}
+ .shell>nav.sheet{display:block;position:fixed;inset:auto 0 calc(66px + env(safe-area-inset-bottom)) 0;top:auto;z-index:24;margin:0;border:1px solid var(--line2);border-radius:20px 20px 0 0;background:#0d1424f7;padding:12px;box-shadow:0 -20px 50px #000a;max-height:62vh;overflow:auto}
+ .shell>nav.sheet .navin{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible;padding:0}
+ .shell>nav.sheet button{flex-direction:column;gap:2px;font-size:11.5px;white-space:normal;text-align:center;min-height:58px;padding:6px 4px;line-height:1.25;justify-content:center;background:var(--glass)}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -378,6 +467,7 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
   <div class="wrap hero">
     <svg id="city" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax meet" role="img"></svg>
     <div class="bank">
+      <div class="bkTop"><svg class="chip" viewBox="0 0 40 30" aria-hidden="true"><rect x="1" y="1" width="38" height="28" rx="6" fill="#e9c46a" stroke="#a5822b"/><path d="M1 10h12M1 20h12M27 10h12M27 20h12M13 1v28M27 1v28M13 15h14" stroke="#a5822b" stroke-width="1.4" fill="none"/></svg><span class="bkNo" id="bkNo" dir="ltr"></span><span class="bkVip" id="bkVip"></span></div>
       <div class="ps" data-k="wealth"></div>
       <div class="big" id="cash"></div>
       <div class="ps" id="rate"></div>
@@ -385,10 +475,14 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
       <div class="stp"><span id="stName"></span><div class="prog"><div id="stBar"></div></div></div>
       <button id="coin"></button>
       <div class="ps" id="clickv"></div>
+      <div id="combo"><div class="cbar"><i id="cbFill"></i></div><span id="cbTxt" dir="ltr"></span></div>
+      <div class="bkFoot"><span id="bkName" dir="auto"></span><span id="bkBack"></span></div>
     </div>
   </div>
 </header>
 <div id="news" role="marquee"><div class="wrap nwr"><b id="newsLbl"></b><div class="nwin"><div id="newsTrack"></div></div></div></div>
+<div id="flash" hidden role="status"><div class="wrap flw"><span class="flI" id="flI"></span><div class="flM"><b id="flT"></b><span id="flD"></span><div class="prog"><div id="flBar"></div></div></div><b class="flC" id="flC" dir="ltr"></b></div></div>
+<div id="race" hidden><div class="wrap rcw"><div class="rcr"><span id="rcMe"></span><div class="prog"><div id="rcMeB"></div></div></div><b class="rcvs">VS</b><div class="rcr"><span id="rcHim" dir="auto"></span><div class="prog"><div id="rcHimB"></div></div></div><button class="sec x" id="rcX" aria-label="Close">✕</button></div></div>
 <div id="ann" hidden><div class="wrap"><span class="who" id="annWho" dir="auto"></span><span class="txt" id="annTxt" dir="auto"></span></div></div>
 <div class="wrap shell">
 <nav><div class="navin" role="tablist">
@@ -404,6 +498,7 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
   <button role="tab" data-t="cards" aria-selected="false"><i class="ti"></i><span data-k="tCards"></span></button>
   <button role="tab" data-t="pres" aria-selected="false"><i class="ti"></i><span data-k="tPres"></span></button>
   <button role="tab" data-t="lb" aria-selected="false"><i class="ti"></i><span data-b="tab"></span></button>
+  <button role="tab" data-t="soc" aria-selected="false"><i class="ti"></i><span data-so="tab"></span></button>
   <button role="tab" data-t="share" aria-selected="false"><i class="ti"></i><span data-k="tShare"></span></button>
   <button role="tab" data-t="admin" aria-selected="false" class="adm" id="admTab" hidden><i class="ti"></i><span>Admin</span></button>
 </div></nav>
@@ -434,6 +529,7 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
   </section>
   <section id="t-lux" hidden>
     <div class="sum"><div><span data-e="luxH"></span><b id="luxN">0</b></div><div><span data-e="luxB"></span><b id="luxB">+0%</b></div></div>
+    <div class="perks" id="luxPerk"></div>
     <div class="subt" id="luxTabs"></div>
     <div class="grid" id="luxList"></div>
     <p class="note" data-e="luxNote"></p>
@@ -482,6 +578,20 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
       <textarea id="shareTxt" rows="6" readonly></textarea>
       <button class="pri" id="copy" data-k="copy"></button>
       <p class="note" data-k="shareNote"></p>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2 data-so="cardH"></h2>
+      <p class="note" data-so="cardTxt"></p>
+      <canvas id="wcCan" width="1080" height="1350"></canvas>
+      <div class="row"><button class="pri" id="wcShare" data-so="cardShare"></button><button class="sec" id="wcDl" data-so="cardDl"></button></div>
+    </div>
+  </section>
+  <section id="t-soc" hidden>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between"><h2 data-so="feedH"></h2><button class="sec" id="myProf" data-so="myProf"></button></div>
+      <p class="note" data-so="feedTxt"></p>
+      <div class="sum"><div><span data-so="defL"></span><b id="soDef">0%</b></div><div><span data-so="taxL"></span><b id="soTax">0%</b></div></div>
+      <div id="feed"></div>
     </div>
   </section>
   <section id="t-lb" hidden>
@@ -551,6 +661,24 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
     <div class="row"><button class="pri" id="sdOk"></button><button class="sec" id="sdNo"></button></div>
   </div>
 </div>
+<div id="prof" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
+  <div class="sbox pfbox">
+    <div class="pfhd"><label class="pfav" id="pfAv"><img id="pfImg" alt=""><span id="pfIni"></span><input type="file" accept="image/*" id="pfFile" hidden></label>
+      <div><h2 id="pfName" dir="auto"></h2><p class="ps" id="pfTier"></p><p class="note" id="pfRank"></p></div><button class="sec x" id="pfClose" aria-label="Close">✕</button></div>
+    <div class="pfnw"><span data-so="nw"></span><b id="pfW"></b></div>
+    <div class="sum pfst"><div><span data-so="belong"></span><b id="pfLux"></b></div><div><span data-so="defL"></span><b id="pfDef"></b></div><div><span data-so="gifts"></span><b id="pfG"></b></div><div><span data-so="stole"></span><b id="pfS"></b></div></div>
+    <div><h3 data-so="gallery"></h3><div class="pfgal" id="pfGal"></div></div>
+    <div class="row pfact" id="pfAct"><button class="pri" id="pfGift" data-so="gift"></button><button class="red" id="pfSteal" data-so="steal"></button></div>
+    <div class="giftbox" id="giftBox" hidden>
+      <label for="gAmt" data-so="gAmt"></label><input id="gAmt" inputmode="numeric">
+      <div class="gq" id="gQuick"><button data-gp=".01">1%</button><button data-gp=".03">3%</button><button data-gp=".05">5%</button><button data-gp=".1">10%</button></div>
+      <div class="gmsg" id="gMsg"></div>
+      <button class="pri" id="gSend" data-so="gSend"></button>
+    </div>
+    <p class="note" id="pfNote"></p>
+  </div>
+</div>
+<div id="bbar" role="toolbar"><button data-bb="biz"><i class="ti"></i><span data-k="tBiz"></span></button><button data-bb="mkt"><i class="ti"></i><span data-e="tMkt"></span></button><button data-bb="lux"><i class="ti"></i><span data-e="tLux"></span></button><button data-bb="soc"><i class="ti"></i><span data-so="tab"></span></button><button data-bb="lb"><i class="ti"></i><span data-b="tab"></span></button><button data-bb="more"><i class="ti"></i><span data-so="more"></span></button></div>
 <div class="toast" id="toast"></div>
 <script>
 {
@@ -652,7 +780,7 @@ const vipOn=()=>{const v=S.vipc||{};return v.vip&&(v.vip=='royal'||v.until>Date.
 const vipBonus=()=>VIPB[vipOn()]||0;
 const boostX=()=>{const v=S.vipc||{};return v.bu>Date.now()?(v.bx||1):1};
 const offH=()=>['gold','royal'].includes(vipOn())?24:8;
-const allMult=()=>UPS.reduce((m,u,i)=>u[1]=='all'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02)*(1+luxBonus()/100)*(1+vipBonus()/100)*boostX();
+const allMult=()=>UPS.reduce((m,u,i)=>u[1]=='all'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02)*(1+luxBonus()/100)*(1+vipBonus()/100)*boostX()*(1+luxPerk().inc);
 const MS=[25,50,100,200,300,400];
 const msCount=o=>MS.filter(m=>o>=m).length;
 const bizRate=i=>SLOT[i][1]*S.own[i]*2**msCount(S.own[i])*allMult();
@@ -661,13 +789,13 @@ const pol=()=>POL[S.pol]||POL.bal;
 // tax brackets by net worth: [from, tax %]; operating costs are half the bracket rate, as a share of income
 const BRK=[[0,0],[1e9,3],[1e10,5],[1e11,8],[1e12,11],[1e13,14],[1e14,17],[1e15,20],[1e16,23],[1e17,25]];
 function brOf(){let w=S.cash;try{w=netWorth()}catch(e){}let k=0;BRK.forEach((b,i)=>{if(w>=b[0])k=i});return k}
-const opPct=()=>adminOn?0:BRK[brOf()][1]*.3*pol().tax;
+const opPct=()=>adminOn?0:BRK[brOf()][1]*.3*pol().tax*(1-luxPerk().tax);
 const rawRate=()=>SLOT.reduce((s,b,i)=>s+bizRate(i),0)+coRate();
 const rate=()=>rawRate()*pol().inc*(1-opPct()/100);
 const exemptCash=()=>{let l=0;try{l=luxValue()}catch(e){}return Math.max(5e5,rawRate()*14400)+l*.5};
 // cash above the tax-free amount is taxed at the bracket rate every 10 minutes, never more than 30% of income
-function idleTax(){if(adminOn)return 0;const p=BRK[brOf()][1];if(!p)return 0;const ex=S.cash-exemptCash();if(ex<=0)return 0;return Math.min(ex*p*pol().tax/100/600,.2*rate())}
-const clickVal=()=>{let v=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02);if(has(5))v+=rate()*.05;return v*pol().tap};
+function idleTax(){if(adminOn)return 0;const p=BRK[brOf()][1];if(!p)return 0;const ex=S.cash-exemptCash();if(ex<=0)return 0;return Math.min(ex*p*pol().tax*(1-luxPerk().tax)/100/600,.2*rate())}
+const clickVal=()=>{let v=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02);if(has(5))v+=rate()*.05;return v*pol().tap*(1+luxPerk().tap)};
 const cost=(i,n)=>{const r=1.15;return SLOT[i][0]*r**S.own[i]*(r**n-1)/(r-1)};
 const maxN=i=>Math.max(0,Math.floor(Math.log(S.cash*.15/(SLOT[i][0]*1.15**S.own[i])+1)/Math.log(1.15)));
 const nFor=i=>qty=='max'?Math.max(1,maxN(i)):qty;
@@ -914,7 +1042,7 @@ let rival=null;
 function readChallenge(){
   const m=/^#ch-([0-9a-f]+)-([0-9a-z]+)(?:-([a-z]{3}))?$/.exec(location.hash);if(!m){$('#chal').hidden=true;return}
   const nm=fromHex(m[1]).slice(0,24),w=parseInt(m[2],36),cur=CUR[m[3]]?m[3]:'egp';if(!nm||!isFinite(w))return;
-  rival={w,cur};
+  rival={w,cur,n:nm};
   $('#chalTxt').textContent=fill(L().chal,{n:nm,w:money(w,cur),t:TN[S.lang][tierOf(w)]});
   $('#chal').hidden=false;
 }
@@ -938,7 +1066,7 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#setup').hidden&&!firstRu
 
 /* events */
 $('#coin').addEventListener('click',e=>{
-  const v=clickVal();earn(v);S.clicks++;sfx('tap');dq('taps');burst(e.clientX||innerWidth/2,e.clientY||innerHeight/2);
+  const v=clickVal()*comboHit();earn(v);S.clicks++;sfx('tap');dq('taps');burst(e.clientX||innerWidth/2,e.clientY||innerHeight/2);
   const p=document.createElement('div');p.className='pop';p.textContent='+'+fmt(v);
   p.style.left=(e.clientX||innerWidth/2)-20+'px';p.style.top=(e.clientY||innerHeight/2)-20+'px';
   document.body.appendChild(p);setTimeout(()=>p.remove(),900);update();
@@ -986,7 +1114,7 @@ $('#wipe').addEventListener('click',()=>{
 $('#nm').value=S.name||'';
 $('#nm').addEventListener('input',e=>{S.name=e.target.value;shareText();save()});
 $('#copy').addEventListener('click',()=>{shareText();copyText($('#shareTxt').value,$('#shareTxt'),L().copied)});
-$('#chalGo').addEventListener('click',()=>{$('#chal').hidden=true;if(rival)toast(L().go+money(rival.w,rival.cur))});
+$('#chalGo').addEventListener('click',()=>{$('#chal').hidden=true;if(rival){toast(L().go+money(rival.w,rival.cur));try{raceStart()}catch(e){}}});
 addEventListener('hashchange',readChallenge);
 
 /* loop */
@@ -1012,7 +1140,7 @@ const E={
   coH:'افتح شركتك من الصفر',coName:'اسم الشركة',coPh:'مثلاً: مجموعة النجوم',sector:'اختر المجال',found:'افتح الشركة بـ {c}',pick:'اختر مجالاً أولاً',coMax:'وصلت للحد الأقصى: 5 شركات',
   myCos:'شركاتك',noCos:'لم تفتح أي شركة بعد. اختر مجالاً بالأعلى وابدأ.',lvl:'المستوى {l} · {s}',inc:'الدخل: {x} / ثانية',val:'قيمة البيع: {v}',expand:'توسعة بـ {c}',sellCo:'بيع الشركة',sure:'متأكد؟ انقر مرة أخرى',
   founded:'مبروك! افتتحت {n}',soldCo:'بعت {n} بـ {v}',expanded:'{n} وصلت للمستوى {l}',
-  luxH:'عدد مقتنياتك',luxB:'زيادة الدخل من المقتنيات',luxNote:'كل قطعة تملكها تزيد كل دخلك للأبد، ويمكنك بيعها بـ 70% من سعرها.',bonus:'يزيد كل الدخل {b}%',sellL:'بيع بـ {v}',luxBought:'مبروك! اشتريت {n}',luxSold:'بعت {n} بـ {v}',
+  luxH:'عدد مقتنياتك',luxB:'زيادة الدخل من المقتنيات',luxNote:'أسعار المقتنيات تتحرك كل دقيقة: اشترِ وهي رخيصة وبِع وهي غالية (البيع بـ 95% من السعر الحالي). كل فئة لها ميزة خاصة فوق زيادة الدخل.',bonus:'يزيد كل الدخل {b}%',sellL:'بيع بـ {v}',luxBought:'مبروك! اشتريت {n}',luxSold:'بعت {n} بـ {v}',
   nw:'صافي الثروة: ',sellBiz:'بيع',tPm:'سوق اللاعبين',listIt:'اعرض في سوق اللاعبين',bizSold:'بعت {q} من {n} بـ {v}',pmIntro:'اشترِ شركات ومقتنيات من لاعبين آخرين، أو اعرض ما تملكه بالسعر الذي تختاره. عندما يشتري أحد ما عرضته تصلك الفلوس حتى لو لم تكن تلعب.',pmAll:'الكل',pmCo:'شركات',pmLux:'مقتنيات',pmMine:'معروضاتي',pmNote:'البائع يحصل على 95% من السعر (عمولة السوق 5%). ما لا يُباع خلال 7 أيام يرجع لصاحبه. حد أقصى 10 معروضات لكل لاعب.',coDefault:'شركتي',cats:['ساعات','سيارات','يخوت','طائرات','عقارات']},
  en:{tMkt:'Stocks',tCo:'My company',tLux:'Shop',local:'Local market: ',world:'Global market',pv:'Portfolio value',pl:'Profit / loss',
   fee:'0.5% fee on every buy and sell. Prices move every second and are the same for every player at the same moment. Companies are fictional.',
@@ -1020,7 +1148,7 @@ const E={
   coH:'Start your own company',coName:'Company name',coPh:'e.g. Star Group',sector:'Choose a sector',found:'Open the company for {c}',pick:'Choose a sector first',coMax:'Limit reached: 5 companies',
   myCos:'Your companies',noCos:'No companies yet. Pick a sector above and start.',lvl:'Level {l} · {s}',inc:'Income: {x} / sec',val:'Sale value: {v}',expand:'Expand for {c}',sellCo:'Sell company',sure:'Sure? Tap again',
   founded:'Congratulations! You opened {n}',soldCo:'Sold {n} for {v}',expanded:'{n} reached level {l}',
-  luxH:'Items owned',luxB:'Income bonus from items',luxNote:'Every item you own adds to all your income forever. You can sell it back for 70% of its price.',bonus:'+{b}% to all income',sellL:'Sell for {v}',luxBought:'Congratulations! You bought {n}',luxSold:'Sold {n} for {v}',
+  luxH:'Items owned',luxB:'Income bonus from items',luxNote:'Item prices move every minute: buy cheap, sell high (you sell at 95% of the current price). Each category also gives its own perk on top of the income bonus.',bonus:'+{b}% to all income',sellL:'Sell for {v}',luxBought:'Congratulations! You bought {n}',luxSold:'Sold {n} for {v}',
   nw:'Net worth: ',sellBiz:'Sell',tPm:'Player market',listIt:'List on player market',bizSold:'Sold {q} {n} for {v}',pmIntro:'Buy companies and items from other players, or list what you own at the price you choose. When someone buys your listing, the money reaches you even if you are not playing.',pmAll:'All',pmCo:'Companies',pmLux:'Items',pmMine:'My listings',pmNote:'The seller gets 95% of the price (5% market fee). Anything unsold after 7 days returns to its owner. Up to 10 listings per player.',coDefault:'My company',cats:['Watches','Cars','Yachts','Planes','Property']}
 };
 const EL=()=>E[S.lang];
@@ -1032,12 +1160,12 @@ const MKT={
  west:{ar:'سوق الأطلسي',en:'Atlantic Exchange',list:[['NOVA','نوفا للبرمجيات','Nova Software',310,1.4],['ALPM','ألباين للسيارات','Alpine Motors',140,1.1],['BOEN','المحيط الأزرق للطاقة','Blue Ocean Energy',72,1],['STBR','ستونبريدج بنك','Stonebridge Bank',95,.8],['FMRT','فريش مارت','FreshMart',54,.7],['ORBT','أوربت للفضاء','Orbit Aerospace',420,1.6]]},
  world:{ar:'السوق العالمي',en:'Global market',list:[['GLNK','جلوبلينك للشحن','Globelink Logistics',66,.9],['QNAI','كوانتم للذكاء الاصطناعي','Quantum AI',780,1.8],['AQWA','أكوا للمياه','Aqua Water',38,.6],['MTLC','ميتال كور للحديد','MetalCore Steel',112,1.1],['STPH','ستار فارما للأدوية','Star Pharma',205,1],['CVLT','كريبتو فولت','CryptoVault',1500,2.4]]}
 };
-const STK={};Object.values(MKT).forEach(m=>m.list.forEach((x,i)=>{STK[x[0]]={id:x[0],ar:x[1],en:x[2],base:x[3],vol:x[4],seed:[...x[0]].reduce((a,c)=>a*31+c.charCodeAt(0),7)%100000}}));
+const STK={};Object.entries(MKT).forEach(([mk,m])=>m.list.forEach((x,i)=>{STK[x[0]]={id:x[0],mk,ar:x[1],en:x[2],base:x[3],vol:x[4],seed:[...x[0]].reduce((a,c)=>a*31+c.charCodeAt(0),7)%100000}}));
 function hsh(n){n|=0;n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);n^=n>>>16;return (n>>>0)/4294967296}
 function vnoise(seed,k,x){const i=Math.floor(x),f=x-i,a=hsh(seed*1009+k*7919+i),b=hsh(seed*1009+k*7919+i+1),t=f*f*(3-2*f);return (a+(b-a)*t)*2-1}
 const OCT=[[3,.02],[15,.05],[60,.1],[300,.18],[1500,.3]];
 const tickNow=()=>Date.now()/20000;
-function priceAt(id,t){const s=STK[id];let l=0;OCT.forEach(([len,amp],k)=>{l+=amp*s.vol*vnoise(s.seed,k,t/len)});return Math.max(.01,s.base*Math.exp(l))}
+function priceAt(id,t){const s=STK[id];let l=0;OCT.forEach(([len,amp],k)=>{l+=amp*s.vol*vnoise(s.seed,k,t/len)});return Math.max(.01,s.base*Math.exp(l)*flashF(s.mk,t))}
 const price=id=>priceAt(id,tickNow());
 const stName=id=>S.lang=='ar'?STK[id].ar:STK[id].en;
 function stocksValue(){let v=0;for(const id in S.stocks)if(STK[id])v+=S.stocks[id].q*price(id);return v}
@@ -1131,8 +1259,49 @@ const LUX=[
  [4,'شقة على البحر','Seaside apartment',5e5],[4,'فيلا بمسبح','Villa with a pool',5e6],[4,'قصر','Palace',2e8],[4,'جزيرة خاصة','Private island',5e11],[4,'قصر على القمر','Palace on the Moon',1e17]
 ];
 const luxB=i=>Math.round(Math.log10(LUX[i][3]))*.5;
+const LUX_SELL=.95;
+const SO={ar:{tab:'التفاعلات',more:'المزيد',cheap:'لقطة!',profit:'ربح ',
+  perkTap:'+{v}% على كل نقرة',perkDef:'حماية من السرقة {v}%',perkInc:'+{v}% دخل إضافي',perkTax:'خصم ضرائب {v}%',perkEst:'حماية {a}% وخصم ضرائب {b}%',
+  pTap:'⌚ النقرة',pDef:'🛡️ الحماية',pInc:'🛥️ دخل إضافي',pTax:'✈️ خصم الضرائب',
+  crash:'انهيار مفاجئ في {m}!',rally:'صعود جنوني في {m}!',crashD:'الأسعار نازلة لحد {p}% — فرصة شراء قبل ما ترجع',rallyD:'الأسعار طالعة لحد {p}% — وقت البيع بأعلى سعر',flashGo:'⚡ حدث في السوق الآن!',
+  frenzy:'🔥 جنون النقر! كل نقرة ×5 لمدة 8 ثوانٍ',
+  feedH:'التفاعلات',feedTxt:'هنا تشوف مين دعمك ومين حاول يسرقك. افتح بروفايل أي لاعب من الترتيب علشان تدعمه أو تسرقه. السيارات والعقارات بتحميك من السرقة.',myProf:'بروفايلي',
+  defL:'حمايتك من السرقة',taxL:'خصم الضرائب',empty:'لسه مفيش تفاعلات. اللعب مع الناس من صفحة الترتيب!',loading:'جارِ التحميل…',off:'الخدمة غير متاحة الآن.',needAcct:'سجّل حساب علشان تشوف التفاعلات.',
+  fGift:'{n} دعمك بـ {v}',fOk:'{n} سرق منك {v}',fFail:'{n} حاول يسرقك واتمسك! دفعلك غرامة {v}',thank:'رد الجميل',revenge:'انتقم',view:'شوف بروفايله',
+  ago:{m:'من {n} د',h:'من {n} س',d:'من {n} يوم',now:'الآن'},
+  nw:'صافي الثروة',belong:'قيمة المقتنيات',gifts:'مرات الدعم',stole:'سرقات ناجحة',gallery:'المقتنيات',noLux:'لا يملك مقتنيات بعد',
+  rank:'المركز #{r} عالمياً',gift:'🎁 ادعمه',steal:'🦹 اسرقه',chance:'فرصة نجاح السرقة {c}% · لو اتمسكت تدفع غرامة 3% من ثروتك',mine:'دوس على الصورة علشان تغيرها.',
+  gAmt:'المبلغ (لحد 10% من ثروتك)',gSend:'ابعت الدعم',gOk:'وصل دعمك لـ {n}: {v}',stOk:'🦹 نجحت! سرقت {v} من {n}',stFail:'🚓 اتمسكت! دفعت غرامة {v}',
+  gotGift:'🎁 {n} دعمك بـ {v}',gotRob:'🦹 {n} سرق منك {v}!',gotFine:'🚓 {n} حاول يسرقك واتمسك — خدت غرامة {v}',
+  avOk:'تم تحديث صورتك',noCash:'مش معاك كاش كفاية',
+  msgs:['🎁 هدية من القلب','💪 كمّل يا بطل','🤝 إحنا فريق واحد','🚀 للقمة سوا','🙏 شكراً على دعمك','👑 تستاهل أكتر'],
+  e:{too_much:'أقصى مبلغ تقدر تبعته {m}',gift_limit:'وصلت للحد: 5 مرات دعم في اليوم',no_account:'لازم تعمل حساب الأول علشان تسرق',too_poor:'اللاعب ده ثروته أقل من مليون، مفيش حاجة تتسرق',
+   cooldown:'استنى {w} دقيقة قبل محاولة سرقة جديدة',same_target:'حاولت تسرق اللاعب ده النهارده خلاص',target_guarded:'اللاعب ده عليه حراسة مشددة النهارده',not_found:'اللاعب مش موجود',bad_input:'بيانات غير صحيحة',not_yours:'سجّل دخول تاني',banned:'حسابك موقوف'},
+  cardH:'بطاقة الثروة',cardTxt:'صورة جاهزة بثروتك وترتيبك — ابعتها لصحابك وتحداهم.',cardShare:'شارك البطاقة',cardDl:'حمّل الصورة',cardT:'بطاقة الثروة',cardInc:'الدخل في الثانية',cardItems:'المقتنيات',cardStage:'المرحلة',cardRank:'الترتيب',cardCta:'تقدر تعدّيني؟ العب هنا:',
+  race:'أنت',beat:'🏆 عدّيت {n}! كسبت التحدي',back:'كاش باك {v}%',classic:'CLASSIC'},
+ en:{tab:'Social',more:'More',cheap:'Bargain!',profit:'profit ',
+  perkTap:'+{v}% per tap',perkDef:'{v}% theft protection',perkInc:'+{v}% extra income',perkTax:'{v}% tax cut',perkEst:'{a}% protection, {b}% tax cut',
+  pTap:'⌚ Taps',pDef:'🛡️ Protection',pInc:'🛥️ Extra income',pTax:'✈️ Tax cut',
+  crash:'Flash crash on {m}!',rally:'Wild rally on {m}!',crashD:'Prices down up to {p}% — buy before they bounce back',rallyD:'Prices up to {p}% — time to sell high',flashGo:'⚡ Market event now!',
+  frenzy:'🔥 Tap frenzy! Every tap ×5 for 8 seconds',
+  feedH:'Social',feedTxt:'See who supported you and who tried to rob you. Open any player from the leaderboard to support or rob them. Cars and real estate protect you from theft.',myProf:'My profile',
+  defL:'Theft protection',taxL:'Tax cut',empty:'Nothing here yet. Meet players on the leaderboard!',loading:'Loading…',off:'Not available right now.',needAcct:'Create an account to see this.',
+  fGift:'{n} supported you with {v}',fOk:'{n} robbed you of {v}',fFail:'{n} tried to rob you and got caught! You got a {v} fine',thank:'Return the favor',revenge:'Take revenge',view:'View profile',
+  ago:{m:'{n}m ago',h:'{n}h ago',d:'{n}d ago',now:'now'},
+  nw:'Net worth',belong:'Belongings value',gifts:'Times supported',stole:'Successful thefts',gallery:'Belongings',noLux:'No items yet',
+  rank:'Rank #{r} worldwide',gift:'🎁 Support',steal:'🦹 Rob',chance:'Theft success chance {c}% · if caught you pay a 3% fine',mine:'Tap the photo to change it.',
+  gAmt:'Amount (up to 10% of your wealth)',gSend:'Send support',gOk:'Your support reached {n}: {v}',stOk:'🦹 Success! You stole {v} from {n}',stFail:'🚓 Caught! You paid a {v} fine',
+  gotGift:'🎁 {n} supported you with {v}',gotRob:'🦹 {n} robbed you of {v}!',gotFine:'🚓 {n} tried to rob you and got caught — you got a {v} fine',
+  avOk:'Photo updated',noCash:'Not enough cash',
+  msgs:['🎁 A gift from the heart','💪 Keep going, champ','🤝 We are one team','🚀 To the top together','🙏 Thanks for your support','👑 You deserve more'],
+  e:{too_much:'The most you can send is {m}',gift_limit:'Limit reached: 5 supports a day',no_account:'Create an account first to rob players',too_poor:'This player has under a million, nothing to steal',
+   cooldown:'Wait {w} min before another theft',same_target:'You already tried this player today',target_guarded:'This player is under heavy guard today',not_found:'Player not found',bad_input:'Invalid input',not_yours:'Please sign in again',banned:'Your account is suspended'},
+  cardH:'Wealth card',cardTxt:'A ready image with your wealth and rank — send it to friends and challenge them.',cardShare:'Share card',cardDl:'Download image',cardT:'WEALTH CARD',cardInc:'Income per second',cardItems:'Items',cardStage:'Stage',cardRank:'Rank',cardCta:'Can you beat me? Play here:',
+  race:'You',beat:'🏆 You passed {n}! Challenge won',back:'Cashback {v}%',classic:'CLASSIC'}};
+function SL(){return SO[S.lang]||SO.ar}
+
 function luxBonus(){return (S.lux||[]).reduce((a,i)=>a+(LUX[i]?luxB(i):0),0)}
-function luxValue(){return (S.lux||[]).reduce((a,i)=>a+(LUX[i]?LUX[i][3]*.7:0),0)}
+function luxValue(){return (S.lux||[]).reduce((a,i)=>a+(LUX[i]?luxPrice(i)*LUX_SELL:0),0)}
 function luxIcon(c){const p=[
  '<circle cx="20" cy="20" r="11" fill="#f2b632"/><circle cx="20" cy="20" r="8" fill="#fff8e7"/><path d="M20 20 V14 M20 20 L24 22" stroke="#10231c" stroke-width="2"/><rect x="16" y="3" width="8" height="6" rx="2" fill="#9aa5a0"/><rect x="16" y="31" width="8" height="6" rx="2" fill="#9aa5a0"/>',
  '<path d="M4 26 L8 17 Q10 13 15 13 H26 Q30 13 33 17 L37 21 V27 H4Z" fill="#e63946"/><rect x="12" y="15" width="16" height="6" rx="2" fill="#bde0fe"/><circle cx="11" cy="28" r="4" fill="#222"/><circle cx="30" cy="28" r="4" fill="#222"/>',
@@ -1143,21 +1312,23 @@ function luxIcon(c){const p=[
 let luxCat=0;
 function renderLux(){
   $('#luxTabs').innerHTML=EL().cats.map((c,i)=>`<button data-lc="${i}" class="${i==luxCat?'on':''}">${c}</button>`).join('');
-  $('#luxList').innerHTML=LUX.map((x,i)=>[x,i]).filter(([x])=>x[0]==luxCat).map(([x,i])=>`<div class="lux" id="lx${i}"><div class="ico">${luxIcon(x[0])}</div><div><b>${S.lang=='ar'?x[1]:x[2]}</b><small>${money(x[3])}</small><small>${fill(EL().bonus,{b:luxB(i)})}</small></div><button data-lx="${i}" id="lb${i}"></button><button class="sellb" data-llx="${i}" id="ll${i}" hidden>${EL().listIt}</button></div>`).join('');
+  $('#luxList').innerHTML=LUX.map((x,i)=>[x,i]).filter(([x])=>x[0]==luxCat).map(([x,i])=>`<div class="lux" id="lx${i}"><div class="ico">${luxIcon(x[0])}</div><div><b>${S.lang=='ar'?x[1]:x[2]}</b><small class="lxp" id="lp${i}"></small><small>${fill(EL().bonus,{b:luxB(i)})}</small><small class="lxk">${perkTxt(i)}</small></div><button data-lx="${i}" id="lb${i}"></button><button class="sellb" data-llx="${i}" id="ll${i}" hidden>${EL().listIt}</button></div>`).join('');
   updLux();
 }
 function updLux(){
-  $('#luxN').textContent=(S.lux||[]).length;$('#luxB').textContent='+'+luxBonus()+'%';
+  $('#luxN').textContent=(S.lux||[]).length;$('#luxB').textContent='+'+luxBonus()+'%';luxPerkBox();
   LUX.forEach((x,i)=>{const b=$('#lb'+i);if(!b)return;const have=S.lux.includes(i);$('#lx'+i).classList.toggle('have',have);
     const ll=$('#ll'+i);if(ll)ll.hidden=!have;
-    if(have){b.textContent=fill(EL().sellL,{v:money(x[3]*.7)});b.disabled=false}
-    else{b.textContent=L().buyFor+money(x[3]);b.disabled=S.cash<pay(x[3])}});
+    const lp=luxPrice(i),pe=$('#lp'+i);if(pe){const d=lp/x[3]-1;pe.innerHTML='';pe.append(money(lp)+' ');const sp=document.createElement('span');sp.className=d<0?'lxd':'lxu';sp.textContent=(d<0?'▼ ':'▲ ')+Math.abs(d*100).toFixed(1)+'%';pe.append(sp);if(d<-.12&&!have){const c=document.createElement('em');c.className='cheap';c.textContent=SL().cheap;pe.append(c)}}
+    if(have){b.textContent=fill(EL().sellL,{v:money(lp*LUX_SELL)});b.disabled=false}
+    else{b.textContent=L().buyFor+money(lp);b.disabled=S.cash<pay(lp)}});
 }
 $('#luxTabs').addEventListener('click',e=>{const b=e.target.closest('[data-lc]');if(!b)return;luxCat=+b.dataset.lc;renderLux()});
 $('#luxList').addEventListener('click',e=>{
   const b=e.target.closest('[data-lx]');if(!b)return;const i=+b.dataset.lx,x=LUX[i],nm=S.lang=='ar'?x[1]:x[2];
-  if(S.lux.includes(i)){S.lux=S.lux.filter(j=>j!=i);S.cash+=x[3]*.7;toast(fill(EL().luxSold,{n:nm,v:money(x[3]*.7)}))}
-  else{if(S.cash<pay(x[3]))return;S.cash-=pay(x[3]);S.lux.push(i);toast(fill(EL().luxBought,{n:nm}))}
+  const lp=luxPrice(i);if(!S.luxc)S.luxc={};
+  if(S.lux.includes(i)){S.lux=S.lux.filter(j=>j!=i);const v=lp*LUX_SELL;S.cash+=v;const c0=S.luxc[i]||x[3];delete S.luxc[i];toast(fill(EL().luxSold,{n:nm,v:money(v)})+(v>c0?' · '+SL().profit+money(v-c0):''))}
+  else{if(S.cash<pay(lp))return;S.cash-=pay(lp);S.lux.push(i);S.luxc[i]=lp;toast(fill(EL().luxBought,{n:nm}))}socSync(true);
   updLux();update();save();
 });
 
@@ -1267,7 +1438,7 @@ async function submit(force){
   if(!force&&sig==lastSent)return;
   sending=true;
   try{const r=await fetch('/api/score',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,name:lbName(),wealth:w,cur:S.cur})});
-    if(r.ok)lastSent=sig;else if(r.status==429)setTimeout(()=>submit(true),11000)}catch(e){}
+    if(r.ok){lastSent=sig;socSync()}else if(r.status==429)setTimeout(()=>submit(true),11000)}catch(e){}
   sending=false;
 }
 async function loadLb(){
@@ -1291,7 +1462,7 @@ function renderLb(){
     const sm=document.createElement('small');sm.textContent=(p.id==me.id?BL().you+' · ':'')+TN[S.lang][tierOf(+p.wealth)];nm.appendChild(sm);
     const w=document.createElement('span');w.className='w';w.textContent=money(+p.wealth,CUR[p.cur]?p.cur:'usd');
     if(OWNER){const b=document.createElement('button');b.className='ban';b.textContent=BL().hide;b.addEventListener('click',()=>ban(p.id));w.appendChild(b)}
-    li.append(rk,nm,w);ol.appendChild(li);
+    li.append(rk,nm,w);li.dataset.pid=p.id;li.tabIndex=0;li.classList.add('clk');ol.appendChild(li);
   });
 }
 async function ban(id){
@@ -1419,6 +1590,7 @@ async function inbox(){
   if(adminOn||inboxBusy)return;inboxBusy=true;
   try{const d=await api('market/inbox',{});
     for(const it of d.items||[]){
+      if(socInbox(it))continue;
       if(it.kind=='cash'){S.cash+=+it.amount||0;earn(0);toast(fill(PL().sold,{b:String(it.buyer||''),n:itemName(it.what,it.item||{}),v:money(+it.amount||0)}))}
       else{giveItem(it.kind,it.item||{});toast(fill(PL().back,{n:itemName(it.kind,it.item||{})}))}
     }
@@ -1882,8 +2054,202 @@ function newsDraw(force){const win=Math.floor(tickNow()/15);if(!force&&win==news
   tr.style.animationDuration=Math.max(30,items.join('').length*.32)+'s';$('#newsLbl').textContent=TL().newsH;$('#newsLbl').title=TL().rumor}
 $('#news').addEventListener('click',()=>document.querySelector('nav [data-t="mkt"]').click());
 setInterval(()=>{if(!document.hidden)newsDraw()},5000);
-function txText(){try{document.querySelectorAll('[data-tx]').forEach(el=>el.textContent=TL()[el.dataset.tx]);newsDraw(true);stUpdate();if(!$('#t-tax').hidden)txRender()}catch(e){}}
+function txText(){try{soText()}catch(e){}try{document.querySelectorAll('[data-tx]').forEach(el=>el.textContent=TL()[el.dataset.tx]);newsDraw(true);stUpdate();if(!$('#t-tax').hidden)txRender()}catch(e){}}
 txText();
+/* ---------- social, combo, flash events, luxury perks, wealth card, race, bank card, bottom bar ---------- */
+
+/* flash market events: about half of all 20-minute windows hold a 3-minute crash or rally on one market */
+function flashAt(t){const W=60,w=Math.floor(t/W);if(hsh(w*7+3)>=.6)return null;
+  const start=w*W+5+Math.floor(hsh(w*11+1)*40),len=9;if(t<start||t>=start+len)return null;
+  return {mk:['gulf','egypt','west','world'][Math.floor(hsh(w*13+2)*4)],dir:hsh(w*17+5)<.5?-1:1,mag:.15+hsh(w*19+7)*.2,start,len,p:(t-start)/len}}
+function flashF(mk,t){const e=flashAt(t);if(!e||e.mk!=mk)return 1;const p=e.p,x=p<.25?p/.25:p<.7?1:(1-p)/.3,sh=x*x*(3-2*x);return Math.exp(e.dir*e.mag*sh)}
+let flashSeen=-1;
+function flashDraw(){const e=flashAt(tickNow()),b=$('#flash');
+  if(!e||![localKey(),'world'].includes(e.mk)){b.hidden=true;return}
+  const A=SL(),m=S.lang=='ar'?MKT[e.mk].ar:MKT[e.mk].en,pc=Math.round((1-Math.exp(-e.mag))*100*(e.dir<0?1:1)),pu=Math.round((Math.exp(e.mag)-1)*100);
+  b.hidden=false;b.className=e.dir<0?'crash':'rally';$('#flI').textContent=e.dir<0?'📉':'🚀';
+  $('#flT').textContent=fill(e.dir<0?A.crash:A.rally,{m});$('#flD').textContent=fill(e.dir<0?A.crashD:A.rallyD,{p:e.dir<0?pc:pu});
+  const left=Math.max(0,(e.start+e.len)*20000-Date.now()),s=Math.ceil(left/1000);$('#flC').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  $('#flBar').style.width=(100-e.p*100)+'%';
+  if(flashSeen!=e.start){if(flashSeen>=0){toast(A.flashGo+' '+$('#flT').textContent);sfx('level')}flashSeen=e.start}}
+$('#flash').addEventListener('click',()=>{const e=flashAt(tickNow());if(e)mkt=e.mk=='world'?'world':'local';document.querySelector('nav [data-t="mkt"]').click()});
+
+/* combo meter: fast taps raise a multiplier up to x3; a full bar starts an 8-second x5 frenzy */
+let cb=0,cbLast=0,fzUntil=0,cdUntil=0;
+function comboHit(){const n=Date.now();if(n<fzUntil)return 5;if(n<cdUntil)return 1;
+  const x=1+cb/50;cb=Math.min(100,cb+5);cbLast=n;
+  if(cb>=100){fzUntil=n+8000;cdUntil=fzUntil+15000;cb=0;sfx('level');toast(SL().frenzy);try{celebrate()}catch(e){}}
+  comboDraw();return x}
+function comboDraw(){const n=Date.now(),c=$('#combo'),f=$('#cbFill'),t=$('#cbTxt'),fz=n<fzUntil,cd=!fz&&n<cdUntil;
+  c.classList.toggle('fz',fz);c.classList.toggle('cd',cd);$('#coin').classList.toggle('fz',fz);
+  if(fz){f.style.width=(fzUntil-n)/80+'%';t.textContent='🔥×5'}
+  else if(cd){f.style.width=(1-(cdUntil-n)/15000)*100+'%';t.textContent='⏳'}
+  else{f.style.width=cb+'%';t.textContent='×'+(1+cb/50).toFixed(1)}}
+setInterval(()=>{if(Date.now()-cbLast>700&&cb>0)cb=Math.max(0,cb-2.5);comboDraw()},100);
+
+/* luxury: moving prices and category perks */
+function luxPrice(i){const x=LUX[i];if(!x)return 0;const t=tickNow(),sd=i*977+31,l=.17*vnoise(sd,0,t/45)+.07*vnoise(sd,1,t/6);return x[3]*Math.exp(Math.max(-.3,Math.min(.3,l)))}
+function luxRank(i){return LUX.slice(0,i+1).filter(y=>y[0]==LUX[i][0]).length}
+function luxPerkOf(i){const r=luxRank(i);return [{tap:.2*r},{def:.03*r},{inc:.03*r},{tax:.04*r},{def:.02*r,tax:.02*r}][LUX[i][0]]}
+function luxPerk(){const z={tap:0,def:0,inc:0,tax:0};let k;try{k=(S.lux||[]).join()+'|'+LUX.length}catch(e){return z}
+  if(luxPerk.k===k)return luxPerk.v;
+  for(const i of S.lux){if(!LUX[i])continue;const p=luxPerkOf(i);for(const q in p)z[q]+=p[q]}
+  z.def=Math.min(.75,z.def);z.tax=Math.min(.6,z.tax);luxPerk.k=k;luxPerk.v=z;return z}
+function pct(v){return Math.round(v*100)}
+function perkTxt(i){const A=SL(),p=luxPerkOf(i);
+  return p.tap?fill(A.perkTap,{v:pct(p.tap)}):p.inc?fill(A.perkInc,{v:pct(p.inc)}):p.tax&&p.def?fill(A.perkEst,{a:pct(p.def),b:pct(p.tax)}):p.def?fill(A.perkDef,{v:pct(p.def)}):fill(A.perkTax,{v:pct(p.tax)})}
+function luxPerkBox(){const A=SL(),z=luxPerk(),box=$('#luxPerk');if(!box)return;
+  box.innerHTML=[[A.pTap,'+'+pct(z.tap)+'%'],[A.pDef,pct(z.def)+'%'],[A.pInc,'+'+pct(z.inc)+'%'],[A.pTax,pct(z.tax)+'%']].map(([a,b])=>`<span>${a} <b>${b}</b></span>`).join('')}
+
+/* sync protection and items to the server, for profiles and theft odds */
+let socT=0;
+async function socSync(force){if(adminOn||!me)return;const n=Date.now();if(!force&&n-socT<60000)return;socT=n;
+  try{await api('social/sync',{def:luxPerk().def,lux:S.lux||[]})}catch(e){}}
+async function socApi(path,body){let r,d={};try{r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,...body}),cache:'no-store'});d=await r.json()}catch(e){return {ok:false,d:{error:'off'}}}
+  return {ok:r.ok,d}}
+const soErr=d=>fill(SL().e[d.error]||SL().off,{m:money(+d.max||0),w:d.wait||''});
+
+/* money moved by other players arrives through the inbox */
+function socInbox(it){const A=SL(),a=+it.amount||0,n=String(it.from||'');
+  if(it.kind=='gift'){S.cash+=a;earn(0);toast(fill(A.gotGift,{n,v:money(a)}));sfx('cash');socDot(true);return true}
+  if(it.kind=='robbed'){const v=Math.min(S.cash,a);S.cash-=v;toast(fill(A.gotRob,{n,v:money(v)}));sfx('err');socDot(true);return true}
+  if(it.kind=='fine'){S.cash+=a;earn(0);toast(fill(A.gotFine,{n,v:money(a)}));sfx('cash');socDot(true);return true}
+  return false}
+function socDot(on){const b=document.querySelector('nav [data-t="soc"]');if(b)b.classList.toggle('dot',on);const bb=document.querySelector('#bbar [data-bb="soc"]');if(bb)bb.classList.toggle('dot',on)}
+setInterval(()=>{if(!document.hidden)inbox()},60000);
+
+/* feed */
+function ago(t){const A=SL().ago,m=Math.floor((Date.now()-t)/60000);return m<1?A.now:m<60?fill(A.m,{n:m}):m<1440?fill(A.h,{n:Math.floor(m/60)}):fill(A.d,{n:Math.floor(m/1440)})}
+async function feedLoad(){const A=SL(),box=$('#feed'),z=luxPerk();$('#soDef').textContent=pct(z.def)+'%';$('#soTax').textContent=pct(z.tax)+'%';
+  if(adminOn){box.textContent='';return}
+  if(!box.children.length)box.textContent=A.loading;
+  const {ok,d}=await socApi('social/feed',{});if(!ok){box.textContent=A.off;return}
+  box.textContent='';if(!d.list.length){const p=document.createElement('p');p.className='note';p.textContent=A.empty;box.appendChild(p);return}
+  d.list.forEach(x=>{const r=document.createElement('div');r.className='fd '+x.kind;
+    const ic=document.createElement('div');ic.className='fi';ic.textContent=x.kind=='gift'?'🎁':x.kind=='steal_ok'?'🦹':'🚓';
+    const tx=document.createElement('div'),p=document.createElement('p'),sm=document.createElement('small'),n=String(x.actor_name||'?'),v=money(+x.amount||0);
+    p.textContent=fill(x.kind=='gift'?A.fGift:x.kind=='steal_ok'?A.fOk:A.fFail,{n,v});
+    sm.textContent=(x.kind=='gift'?(A.msgs[x.msg]||'')+' · ':'')+ago(x.created);tx.append(p,sm);
+    const b=document.createElement('button');b.className=x.kind=='steal_ok'?'red':'sec';b.textContent=x.kind=='gift'?A.thank:x.kind=='steal_ok'?A.revenge:A.view;
+    b.addEventListener('click',()=>openProf(x.actor));r.append(ic,tx,b);box.appendChild(r)})}
+document.querySelector('nav [data-t="soc"]').addEventListener('click',()=>{socDot(false);inbox();feedLoad()});
+$('#myProf').addEventListener('click',()=>openProf(me.id));
+
+/* profiles */
+let pfId='',pfData=null,gMsg=0;
+async function openProf(id){if(!/^[0-9a-f-]{36}$/.test(id||''))return;const A=SL();pfId=id;pfData=null;
+  $('#prof').hidden=false;$('#giftBox').hidden=true;$('#pfName').textContent=A.loading;['pfTier','pfRank','pfW','pfLux','pfDef','pfG','pfS','pfNote'].forEach(k=>$('#'+k).textContent='');
+  $('#pfGal').textContent='';$('#pfImg').removeAttribute('src');$('#pfIni').textContent='';$('#pfAct').hidden=true;
+  try{const r=await fetch('/api/profile?id='+id,{cache:'no-store'});const d=await r.json();if(!r.ok)throw d.error||'off';if(pfId!=id)return;pfData=d;profDraw()}
+  catch(e){$('#pfName').textContent=SL().e[e]||A.off}}
+function profDraw(){const A=SL(),d=pfData;if(!d)return;const mine=d.id==me.id,cur=CUR[d.cur]?d.cur:'usd';
+  const w=mine?netWorth():+d.wealth,lux=mine?(S.lux||[]):(d.lux||[]),def=mine?luxPerk().def:+d.def||0,c=mine?S.cur:cur;
+  $('#pfName').textContent=mine?lbName():String(d.name);$('#pfTier').textContent=TN[S.lang][tierOf(w)];$('#pfRank').textContent=fill(A.rank,{r:(+d.rank).toLocaleString('en')});
+  $('#pfW').textContent=money(w,c);$('#pfLux').textContent=money(lux.reduce((a,i)=>a+(LUX[i]?LUX[i][3]:0),0),c);$('#pfDef').textContent=pct(def)+'%';
+  $('#pfG').textContent=(d.stats?.gifts||0).toLocaleString('en');$('#pfS').textContent=(d.stats?.stolen||0).toLocaleString('en');
+  $('#pfIni').textContent=([...String(mine?lbName():d.name).trim()][0]||'?').toUpperCase();
+  if(d.pic)$('#pfImg').src='/api/avatar?id='+d.id+'&v='+(mine?Date.now():Math.floor(Date.now()/300000));
+  $('#pfAv').classList.toggle('mine',mine);
+  const g=$('#pfGal');g.textContent='';if(!lux.length){const p=document.createElement('p');p.className='note';p.textContent=A.noLux;g.appendChild(p)}
+  lux.filter(i=>LUX[i]).forEach(i=>{const x=document.createElement('div');x.innerHTML=luxIcon(LUX[i][0]);x.title=S.lang=='ar'?LUX[i][1]:LUX[i][2];g.appendChild(x)});
+  $('#pfAct').hidden=mine||adminOn;$('#pfNote').textContent=mine?A.mine:fill(A.chance,{c:Math.round(45*(1-Math.min(.75,def)))})}
+$('#pfClose').addEventListener('click',()=>{$('#prof').hidden=true});
+$('#prof').addEventListener('click',e=>{if(e.target.id=='prof')$('#prof').hidden=true});
+addEventListener('keydown',e=>{if(e.key=='Escape')$('#prof').hidden=true});
+$('#lbList').addEventListener('click',e=>{if(e.target.closest('button'))return;const li=e.target.closest('li[data-pid]');if(li)openProf(li.dataset.pid)});
+$('#lbList').addEventListener('keydown',e=>{if(e.key!='Enter')return;const li=e.target.closest('li[data-pid]');if(li)openProf(li.dataset.pid)});
+$('#pfAv').addEventListener('click',e=>{if(!pfData||pfData.id!=me.id||adminOn)e.preventDefault()});
+$('#pfFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const img=await createImageBitmap(f),cv=document.createElement('canvas');cv.width=cv.height=128;const s=Math.min(img.width,img.height),x=cv.getContext('2d');
+    x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);let q=.85,data=cv.toDataURL('image/jpeg',q);while(data.length>80000&&q>.3){q-=.15;data=cv.toDataURL('image/jpeg',q)}
+    const {ok,d}=await socApi('social/avatar',{data});if(!ok){toast(soErr(d));return}pfData.pic=true;profDraw();toast(SL().avOk)}catch(err){toast(SL().off)}});
+const gMax=()=>Math.floor(Math.min(S.cash,Math.max(S.best,S.cash)*.1));
+$('#pfGift').addEventListener('click',()=>{const A=SL(),b=$('#giftBox');b.hidden=!b.hidden;if(b.hidden)return;
+  $('#gAmt').value=Math.floor(gMax()*.1)||'';$('#gMsg').innerHTML=A.msgs.map((m,i)=>`<button data-gm="${i}" class="${i==gMsg?'on':''}">${m}</button>`).join('')});
+$('#gQuick').addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(b)$('#gAmt').value=Math.floor(Math.min(S.cash,Math.max(S.best,S.cash)*+b.dataset.gp))});
+$('#gMsg').addEventListener('click',e=>{const b=e.target.closest('[data-gm]');if(!b)return;gMsg=+b.dataset.gm;document.querySelectorAll('#gMsg button').forEach(x=>x.classList.toggle('on',x==b))});
+let socBusy=false;
+$('#gSend').addEventListener('click',async()=>{const A=SL(),amount=Math.floor(+String($('#gAmt').value).replace(/[^\d.]/g,''));if(!(amount>=1)||socBusy||!pfData)return;
+  if(amount>S.cash){toast(A.noCash);sfx('err');return}
+  socBusy=true;const {ok,d}=await socApi('social/gift',{to:pfData.id,amount,msg:gMsg});socBusy=false;
+  if(!ok){toast(soErr(d));sfx('err');return}
+  S.cash-=amount;update();save();$('#giftBox').hidden=true;sfx('buy');toast(fill(A.gOk,{n:String(pfData.name),v:money(amount)}));
+  pfData.stats=pfData.stats||{};burst(innerWidth/2,innerHeight/2)});
+$('#pfSteal').addEventListener('click',async()=>{const A=SL();if(socBusy||!pfData)return;if(!ACCT){toast(A.e.no_account);sfx('err');return}
+  socBusy=true;const {ok,d}=await socApi('social/steal',{to:pfData.id});socBusy=false;
+  if(!ok){toast(soErr(d));sfx('err');return}
+  if(d.success){S.cash+=d.amount;earn(0);toast(fill(A.stOk,{v:money(d.amount),n:String(pfData.name)}));try{celebrate()}catch(e){}}
+  else{S.cash=Math.max(0,S.cash-d.fine);toast(fill(A.stFail,{v:money(d.fine)}));sfx('err')}
+  update();save()});
+
+/* wealth card */
+async function wcDraw(){const cv=$('#wcCan'),x=cv.getContext('2d'),A=SL(),ar=S.lang=='ar',W=1080,H=1350;
+  try{await document.fonts.ready}catch(e){}
+  const F=(w,s)=>`${w} ${s}px "Readex Pro", Cairo, system-ui, sans-serif`;
+  let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#141d31');g.addColorStop(.6,'#0a0f1c');g.addColorStop(1,'#1a1226');x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(W*.2,H*.1,10,W*.2,H*.1,700);g.addColorStop(0,'#f5c45144');g.addColorStop(1,'#f5c45100');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='#f5c45188';x.lineWidth=4;x.beginPath();x.roundRect(30,30,W-60,H-60,48);x.stroke();
+  x.direction=ar?'rtl':'ltr';x.textAlign='center';x.textBaseline='middle';
+  const gold=x.createLinearGradient(0,0,W,0);gold.addColorStop(0,'#fde68a');gold.addColorStop(.5,'#f5c451');gold.addColorStop(1,'#d4a017');
+  x.fillStyle='#94a3b8';x.font=F(600,34);x.fillText(gameName(),W/2,110);
+  x.fillStyle=gold;x.font=F(800,40);x.fillText(A.cardT,W/2,170);
+  const w=netWorth(),nm=lbName();
+  x.fillStyle=gold;x.beginPath();x.arc(W/2,330,110,0,7);x.fill();x.fillStyle='#2a1a00';x.font=F(800,110);x.fillText(([...nm.trim()][0]||'?').toUpperCase(),W/2,338);
+  x.fillStyle='#f1f5f9';x.font=F(800,64);x.fillText(nm.slice(0,24),W/2,520);
+  x.fillStyle='#cbd5e1';x.font=F(600,38);x.fillText(TN[S.lang][tierOf(w)],W/2,590);
+  x.fillStyle=gold;x.font=F(800,w>=1e15?86:104);x.fillText(money(w),W/2,720);
+  let st='';try{st=STN[S.lang][stageOf(S.best)]}catch(e){}
+  const rk=lbData&&lbData.me?'#'+lbData.me.rank.toLocaleString('en'):'—';
+  const rows=[[A.cardInc,money(rate())],[A.cardItems,String((S.lux||[]).length)],[A.cardStage,st||'—'],[A.cardRank,rk]];
+  rows.forEach(([a,b],i)=>{const cx=i%2?W*.73:W*.27,cy=860+Math.floor(i/2)*150;x.fillStyle='#ffffff0d';x.beginPath();x.roundRect(cx-230,cy-60,460,124,28);x.fill();
+    x.fillStyle='#94a3b8';x.font=F(500,30);x.fillText(a,cx,cy-22);x.fillStyle='#f8fafc';x.font=F(700,40);x.fillText(b.slice(0,22),cx,cy+26)});
+  x.fillStyle='#e2e8f0';x.font=F(700,38);x.fillText(A.cardCta,W/2,1190);
+  x.fillStyle=gold;x.font=F(700,34);x.direction='ltr';x.fillText(LINK.replace(/^https?:\/\//,'').replace(/\/$/,''),W/2,1250)}
+const wcBlob=()=>new Promise(r=>$('#wcCan').toBlob(r,'image/png'));
+$('#wcDl').addEventListener('click',async()=>{await wcDraw();const a=document.createElement('a');a.href=$('#wcCan').toDataURL('image/png');a.download='wealth-card.png';document.body.appendChild(a);a.click();a.remove()});
+$('#wcShare').addEventListener('click',async()=>{await wcDraw();shareText();const txt=$('#shareTxt').value;
+  try{const f=new File([await wcBlob()],'wealth-card.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name=='AbortError')return}
+  $('#wcDl').click();copyText(txt,$('#shareTxt'),L().copied)});
+document.querySelector('nav [data-t="share"]').addEventListener('click',()=>wcDraw());
+
+/* 1v1 race after accepting a challenge link */
+function raceStart(){if(!rival)return;S.rival={n:String(rival.n||'').slice(0,24),w:rival.w,cur:rival.cur,won:0};save();raceDraw()}
+function raceDraw(){const r=S.rival,b=$('#race');if(!r){b.hidden=true;return}b.hidden=false;const A=SL(),mw=netWorth(),top=Math.max(mw,r.w,1);
+  $('#rcMe').textContent=A.race+': '+money(mw);$('#rcHim').textContent=r.n+': '+money(r.w,r.cur);
+  $('#rcMeB').style.width=Math.max(2,mw/top*100)+'%';$('#rcHimB').style.width=Math.max(2,r.w/top*100)+'%';
+  if(!r.won&&mw>=r.w){r.won=1;save();toast(fill(A.beat,{n:r.n}));try{celebrate()}catch(e){}}
+  if(r.won)$('#rcMe').textContent='🏆 '+$('#rcMe').textContent}
+$('#rcX').addEventListener('click',()=>{S.rival=null;save();raceDraw()});
+$('#race').addEventListener('click',e=>{if(e.target.closest('#rcX'))return;document.querySelector('nav [data-t="share"]').click()});
+
+/* bank card */
+function bankDraw(){const A=SL(),dg=[...(me?me.id:'0').replace(/-/g,'')].map(c=>parseInt(c,16)%10).join('');
+  $('#bkNo').textContent=dg.slice(0,4)+' •••• •••• '+dg.slice(-4);
+  const v=vipOn(),b=$('#bkVip');b.className='bkVip '+v;b.textContent=v?'VIP '+v.toUpperCase():A.classic;
+  $('#bkName').textContent=lbName();$('#bkBack').textContent=fill(A.back,{v:Math.round(luxBonus()+vipBonus())})}
+$('#bkName').addEventListener('click',()=>{if(me)openProf(me.id)});
+
+/* mobile bottom bar */
+const SVG=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const SOC_ICO='<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/>';
+const MORE_ICO='<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>';
+{const t=document.querySelector('nav [data-t="soc"] .ti');if(t)t.innerHTML=SVG(SOC_ICO)}
+document.querySelectorAll('#bbar [data-bb]').forEach(b=>{const k=b.dataset.bb;b.querySelector('.ti').innerHTML=SVG(k=='soc'?SOC_ICO:k=='more'?MORE_ICO:(TICO[k]||''))});
+const navEl=document.querySelector('.shell>nav');
+function bbSync(){const cur=document.querySelector('nav [data-t][aria-selected=true]')?.dataset.t,main=['biz','mkt','lux','soc','lb'];
+  document.querySelectorAll('#bbar [data-bb]').forEach(b=>b.classList.toggle('on',b.dataset.bb=='more'?navEl.classList.contains('sheet')||!main.includes(cur):b.dataset.bb==cur))}
+$('#bbar').addEventListener('click',e=>{const b=e.target.closest('[data-bb]');if(!b)return;const k=b.dataset.bb;
+  if(k=='more'){navEl.classList.toggle('sheet');bbSync();return}
+  navEl.classList.remove('sheet');document.querySelector('nav [data-t="'+k+'"]').click();document.querySelector('main').scrollIntoView({block:'start',behavior:'smooth'})});
+document.querySelectorAll('nav [data-t]').forEach(b=>b.addEventListener('click',()=>{if(navEl.classList.contains('sheet')){navEl.classList.remove('sheet');document.querySelector('main').scrollIntoView({block:'start',behavior:'smooth'})}bbSync()}));
+document.addEventListener('click',e=>{if(navEl.classList.contains('sheet')&&!e.target.closest('.shell>nav')&&!e.target.closest('#bbar')){navEl.classList.remove('sheet');bbSync()}});
+
+function soText(){document.querySelectorAll('[data-so]').forEach(el=>el.textContent=SL()[el.dataset.so]);
+  try{luxPerkBox();bankDraw();raceDraw();flashDraw();comboDraw();bbSync();if(!$('#prof').hidden)profDraw();if(!$('#t-share').hidden)wcDraw();if(!$('#t-soc').hidden)feedLoad()}catch(e){}}
+soText();
+setInterval(()=>{if(document.hidden)return;flashDraw();raceDraw();bankDraw()},1000);
+setTimeout(()=>socSync(true),8000);
 }
 </script>
 </body>

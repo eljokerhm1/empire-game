@@ -1,5 +1,6 @@
 import { shopSetup, shopRoute } from './shop.js';
 import { accountSetup, accountRoute, tokOk } from './account.js';
+import { socialSetup, socialRoute } from './social.js';
 
 // Leaderboard API for the game (called from src/worker.js for /api/* requests).
 // Needs a D1 database bound as DB, and an ADMIN_KEY secret for the admin panel.
@@ -153,12 +154,15 @@ export async function handleApi(request, env, path) {
   await setup(db);
   await shopSetup(db);
   await accountSetup(db);
+  await socialSetup(db);
   const url = new URL(request.url);
 
   try {
     if (request.method === 'GET') {
       const a = await accountRoute({ db, env, path, method: 'GET', json });
       if (a) return a;
+      const so = await socialRoute({ db, path, method: 'GET', url, json });
+      if (so) return so;
       const r = await shopRoute({ db, env, path, method: 'GET', url, json });
       if (r) return r;
     }
@@ -167,7 +171,7 @@ export async function handleApi(request, env, path) {
     if (request.method !== 'POST') return json({ error: 'not_found' }, 404);
 
     const len = Number(request.headers.get('content-length') || 0);
-    if (len > (path === 'save/put' ? 220_000 : 4096)) return json({ error: 'too_big' }, 413);
+    if (len > (path === 'save/put' ? 220_000 : path === 'social/avatar' ? 90_000 : 4096)) return json({ error: 'too_big' }, 413);
     let body;
     try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
     if (!body || typeof body !== 'object') return json({ error: 'bad_json' }, 400);
@@ -175,6 +179,8 @@ export async function handleApi(request, env, path) {
     {
       const a = await accountRoute({ db, env, path, method: 'POST', body, json, isAdmin: key => isAdmin(env, key) });
       if (a) return a;
+      const so = await socialRoute({ db, path, method: 'POST', url, body, json, player: b => player(db, b) });
+      if (so) return so;
       const r = await shopRoute({ db, env, path, method: 'POST', url, body, json,
         player: b => player(db, b), isAdmin: key => isAdmin(env, key) });
       if (r) return r;
