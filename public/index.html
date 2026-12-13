@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إمبراطورية الجنيه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4ead2,#0a1f18);--ink:light-dark(#10231c,#f1e9d6);--g:#0b3d2e;--g2:light-dark(#145a43,#1b6b50);--gold:#f2b632;--red:#e63946;--card:light-dark(#fffaf0,#11291f);--line:light-dark(#e2d3ae,#23443a);--mute:light-dark(#5b6b63,#a9b8ae)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,Tahoma,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea{font:16px Cairo,sans-serif;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);width:100%}
+h1,h2,.big{font-family:Lalezar,Cairo,sans-serif;font-weight:400;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:auto;padding:0 16px}
+header{background:var(--g);color:#f6efdc}
+.top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding-block:12px}
+.top .row{align-items:center}
+h1{font-size:clamp(28px,6vw,42px);color:var(--gold)}
+.tier{display:inline-flex;align-items:center;gap:8px;background:#ffffff14;border:1px solid #ffffff30;border-radius:999px;padding:4px 14px;font-weight:600;min-height:44px}
+.tier i{width:22px;height:14px;border-radius:3px;display:inline-block}
+.hbtn{background:#ffffff14;border:1px solid #ffffff30;color:#f6efdc;font-weight:700;border-radius:999px}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;padding-block:16px;align-items:stretch}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+#city{width:100%;height:100%;min-height:220px;display:block;border-radius:18px;background:#0b3d2e}
+.bank{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;justify-content:center}
+.big{font-size:clamp(34px,7vw,52px);color:var(--g2)}
+:root[data-theme=dark] .big{color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:var(--gold)}}
+.ps{color:var(--mute);font-weight:600}
+#coin{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,#f2b632 45%,#b47a10);color:#4a3000;font:40px Lalezar,sans-serif;box-shadow:0 8px 0 #8a5c08,0 12px 24px #0004;transition:transform .06s;user-select:none;-webkit-tap-highlight-color:transparent}
+#coin:active{transform:translateY(5px);box-shadow:0 3px 0 #8a5c08}
+.pop{position:fixed;pointer-events:none;font:700 20px Cairo;color:var(--g2);animation:up .9s ease-out forwards;z-index:9}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav button{background:transparent;color:var(--ink);font-weight:700;flex:none}
+nav button[aria-selected=true]{background:var(--g);color:var(--gold)}
+section{padding-block:16px 40px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar span{color:var(--mute)}
+.seg button{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.seg button.on{background:var(--g);color:var(--gold);border-color:var(--g)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.biz{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center}
+.biz.lock{opacity:.5}
+.ico{width:52px;height:52px;border-radius:12px;background:var(--g);display:grid;place-items:center}
+.ico svg{width:40px;height:40px}
+.biz b{display:block;font-size:17px}
+.biz small{color:var(--mute);display:block}
+.own{font:26px Lalezar;color:var(--g2);text-align:center}
+.prog{grid-column:1/-1;height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.prog div{height:100%;background:var(--gold)}
+.buy{grid-column:1/-1;background:var(--g);color:#f6efdc;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.buy.ok{background:var(--g2)}
+.buy em{font-style:normal;color:var(--gold)}
+.up{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.up.done{border-color:var(--g2);opacity:.7}
+.up button{background:var(--g);color:#f6efdc;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.cc{aspect-ratio:1.6;border-radius:16px;padding:14px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 6px 18px #0003}
+.cc.no{filter:grayscale(1) brightness(.6)}
+.cc b{font:22px Lalezar}
+.cc small{opacity:.85}
+.cc .chip{width:34px;height:24px;border-radius:5px;background:linear-gradient(135deg,#f7dd8c,#b88a1e)}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;max-width:720px}
+.panel h2{font-size:28px;color:var(--g2)}
+.pri{background:var(--red);color:#fff;font-weight:800}
+.sec{background:var(--g);color:#f6efdc;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.banner{background:var(--red);color:#fff}
+.banner .wrap{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-block:10px;font-weight:700}
+.banner button{background:#fff;color:var(--red);font-weight:800}
+.toast{position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:520px;background:var(--g);color:#f6efdc;border:2px solid var(--gold);border-radius:14px;padding:12px 16px;font-weight:700;z-index:20;text-align:center;transition:opacity .3s;opacity:0;pointer-events:none}
+.toast.on{opacity:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stats div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px}
+.stats b{display:block;font:24px Lalezar;color:var(--g2)}
+.note{color:var(--mute);font-size:14px}
+#setup{position:fixed;inset:0;z-index:30;background:#0b3d2eee;display:grid;place-items:center;padding:16px;overflow:auto}
+#setup[hidden]{display:none}
+.sbox{background:var(--card);border-radius:20px;padding:20px;max-width:640px;width:100%;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px #0006}
+.sbox h2{font-size:32px;color:var(--g2)}
+.curs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px}
+.curs button,.langs button{background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:start;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.curs button.on,.langs button.on{border-color:var(--g2);background:var(--g);color:#f6efdc}
+.curs b{font:22px Lalezar;color:var(--gold);min-width:44px;text-align:center}
+.curs small{display:block;opacity:.8;font-size:13px}
+.adm{background:var(--gold);color:#3a2600;font-weight:800;border-radius:999px}
+.badge{background:var(--gold);color:#3a2600;font-weight:800;border-radius:999px;padding:4px 12px}
+.apanel{border-color:var(--gold)}
+.apanel h3{margin:6px 0 0;font-size:17px}
+.sw{display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px;cursor:pointer}
+.sw input{width:24px;height:24px;accent-color:var(--g2)}
+.abtn button{background:var(--g);color:#f6efdc;font-weight:700}
+.abtn button.on{background:var(--gold);color:#3a2600}
+.lbf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.lbf button{background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:700}
+.lbf button.on{background:var(--g);color:var(--gold);border-color:var(--g)}
+.lb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:820px}
+.lb li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px}
+.lb li.me{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.lb .rk{font:24px Lalezar;color:var(--g2);text-align:center}
+.lb li:nth-child(1) .rk{color:#d4a72c}.lb li:nth-child(2) .rk{color:#8d99a6}.lb li:nth-child(3) .rk{color:#b87333}
+.lb .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .nm small{display:block;font-weight:600;color:var(--mute)}
+.lb .w{font-weight:800;color:var(--g2);text-align:end}
+.lb .ban{background:var(--red);color:#fff;min-height:32px;padding:0 10px;font-size:13px;margin-inline-start:8px}
+.mine{max-width:820px;display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.mine>div{flex:1 1 220px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="sbox">
+    <h2 id="sTitle" data-k="setupTitle"></h2>
+    <div><b data-k="langLbl"></b><div class="row langs" id="langs" style="margin-top:6px"><button data-l="ar">العربية</button><button data-l="en">English</button></div></div>
+    <div><b data-k="curLbl"></b><div class="curs" id="curs" style="margin-top:6px"></div></div>
+    <p class="note" data-k="setupNote"></p>
+    <button class="pri" id="sGo" data-k="start"></button>
+  </div>
+</div>
+<div id="chal" class="banner" hidden><div class="wrap"><span id="chalTxt"></span><button id="chalGo" data-k="accept"></button></div></div>
+<header>
+  <div class="wrap top">
+    <h1 id="title"></h1>
+    <div class="row">
+      <span class="tier" id="tier"><i></i><span></span></span>
+      <span class="badge" id="admBadge" hidden>ADMIN</span>
+      <button class="hbtn" id="openSetup"></button>
+    </div>
+  </div>
+  <div class="wrap hero">
+    <svg id="city" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax meet" role="img"></svg>
+    <div class="bank">
+      <div class="ps" data-k="wealth"></div>
+      <div class="big" id="cash"></div>
+      <div class="ps" id="rate"></div>
+      <button id="coin"></button>
+      <div class="ps" id="clickv"></div>
+    </div>
+  </div>
+</header>
+<nav><div class="wrap" role="tablist">
+  <button role="tab" data-t="biz" aria-selected="true" data-k="tBiz"></button>
+  <button role="tab" data-t="ups" aria-selected="false" data-k="tUps"></button>
+  <button role="tab" data-t="cards" aria-selected="false" data-k="tCards"></button>
+  <button role="tab" data-t="pres" aria-selected="false" data-k="tPres"></button>
+  <button role="tab" data-t="lb" aria-selected="false" data-b="tab"></button>
+  <button role="tab" data-t="share" aria-selected="false" data-k="tShare"></button>
+  <button role="tab" data-t="admin" aria-selected="false" class="adm" id="admTab" hidden>Admin</button>
+</div></nav>
+<main class="wrap">
+  <section id="t-biz">
+    <div class="bar"><span data-k="buyLbl"></span><div class="seg row" id="qty"><button data-q="1" class="on">×1</button><button data-q="10">×10</button><button data-q="100">×100</button><button data-q="max" data-k="max"></button></div></div>
+    <div class="grid" id="bizList"></div>
+    <p class="note" data-k="msNote"></p>
+  </section>
+  <section id="t-ups" hidden><div class="grid" id="upList"></div></section>
+  <section id="t-cards" hidden><div class="cards" id="cardList"></div></section>
+  <section id="t-pres" hidden>
+    <div class="panel">
+      <h2 data-k="tPres"></h2>
+      <p data-k="presTxt"></p>
+      <div class="stats">
+        <div><span data-k="repNow"></span><b id="repNow">0</b></div>
+        <div><span data-k="repGain"></span><b id="repGain">0</b></div>
+        <div><span data-k="repBonus"></span><b id="repBonus">+0%</b></div>
+      </div>
+      <button class="pri" id="prestige" data-k="presBtn"></button>
+      <p class="note" id="presNote"></p>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2 data-k="saveH"></h2>
+      <p data-k="saveTxt"></p>
+      <div class="row"><button class="sec" id="exp" data-k="exp"></button><button class="sec" id="imp" data-k="imp"></button><button class="sec" id="wipe" data-k="wipe"></button></div>
+      <textarea id="saveBox" rows="3"></textarea>
+    </div>
+  </section>
+  <section id="t-share" hidden>
+    <div class="panel">
+      <h2 data-k="tShare"></h2>
+      <label for="nm" data-k="nameLbl"></label>
+      <input id="nm" maxlength="24">
+      <textarea id="shareTxt" rows="6" readonly></textarea>
+      <button class="pri" id="copy" data-k="copy"></button>
+      <p class="note" data-k="shareNote"></p>
+    </div>
+  </section>
+  <section id="t-lb" hidden>
+    <div class="mine">
+      <div><label for="lbName" data-b="nameLbl"></label><input id="lbName" maxlength="24"></div>
+      <div class="ps" id="lbMe"></div>
+    </div>
+    <div class="lbf" id="lbf"><button data-r="all" class="on" data-b="all"></button><button data-r="gulf" data-b="gulf"></button><button data-r="egypt" data-b="egypt"></button><button data-r="west" data-b="west"></button></div>
+    <p class="ps" id="lbState"></p>
+    <ol class="lb" id="lbList"></ol>
+    <p class="note" data-b="note"></p>
+  </section>
+  <section id="t-admin" hidden>
+    <div class="panel apanel">
+      <h2 data-a="title"></h2>
+      <p data-a="intro"></p>
+      <form id="aLogin" class="row" hidden><input id="aKey" type="password" autocomplete="current-password" style="flex:1 1 220px"><button class="sec" data-a="login"></button></form>
+      <label class="sw"><input type="checkbox" id="aOn"><span data-a="on"></span></label>
+      <div id="aTools">
+        <label class="sw"><input type="checkbox" id="aFree"><span data-a="free"></span></label>
+        <h3 data-a="money"></h3>
+        <div class="row abtn"><button data-add="1e6">+1M</button><button data-add="1e9">+1B</button><button data-add="1e12">+1T</button><button data-add="1e15">+1Qa</button><button data-mul="1000">×1000</button></div>
+        <h3 data-a="speed"></h3>
+        <div class="row abtn" id="aSpeed"><button data-s="1">×1</button><button data-s="10">×10</button><button data-s="100">×100</button><button data-s="1000">×1000</button></div>
+        <h3 data-a="skip"></h3>
+        <div class="row abtn"><button data-skip="3600" data-a="h1"></button><button data-skip="86400" data-a="d1"></button><button data-skip="604800" data-a="w1"></button></div>
+        <h3 data-a="unlock"></h3>
+        <div class="row abtn"><button id="aBiz10" data-a="biz10"></button><button id="aBiz100" data-a="biz100"></button><button id="aUps" data-a="ups"></button><button id="aCards" data-a="cards"></button><button id="aRep" data-a="rep"></button></div>
+        <h3 data-a="resetH"></h3>
+        <div class="row abtn"><button id="aReset" data-a="reset"></button></div>
+      </div>
+      <p class="note" data-a="note"></p>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+{
+const LINK=/^https?:/.test(location.origin)?location.origin+'/':'https://example.com/';
+const KEY='egp-empire-v1';
+const $=s=>document.querySelector(s);
+
+/* currencies: region decides the businesses and the city */
+const CUR={
+ aed:{r:'gulf',ar:'درهم',arT:'الدرهم',arC:'الإمارات',en:'Dirham',enC:'UAE',sym:'AED',coinAr:'د.إ',coinEn:'AED'},
+ sar:{r:'gulf',ar:'ريال',arT:'الريال',arC:'السعودية',en:'Riyal',enC:'Saudi Arabia',sym:'SAR',coinAr:'ر.س',coinEn:'SAR'},
+ kwd:{r:'gulf',ar:'دينار',arT:'الدينار',arC:'الكويت',en:'Dinar',enC:'Kuwait',sym:'KWD',coinAr:'د.ك',coinEn:'KWD'},
+ qar:{r:'gulf',ar:'ريال',arT:'الريال',arC:'قطر',en:'Riyal',enC:'Qatar',sym:'QAR',coinAr:'ر.ق',coinEn:'QAR'},
+ bhd:{r:'gulf',ar:'دينار',arT:'الدينار',arC:'البحرين',en:'Dinar',enC:'Bahrain',sym:'BHD',coinAr:'د.ب',coinEn:'BHD'},
+ omr:{r:'gulf',ar:'ريال',arT:'الريال',arC:'عُمان',en:'Rial',enC:'Oman',sym:'OMR',coinAr:'ر.ع',coinEn:'OMR'},
+ usd:{r:'west',ar:'دولار',arT:'الدولار',arC:'أمريكا',en:'Dollar',enC:'USA',sym:'$',pre:1,coinAr:'$',coinEn:'$'},
+ eur:{r:'west',ar:'يورو',arT:'اليورو',arC:'الاتحاد الأوروبي',en:'Euro',enC:'European Union',sym:'€',pre:1,coinAr:'€',coinEn:'€'},
+ egp:{r:'egypt',ar:'ج.م',arT:'الجنيه',arC:'مصر',en:'Pound',enC:'Egypt',sym:'EGP',coinAr:'ج.م',coinEn:'E£'}
+};
+/* 13 slots: cost and income are the same everywhere, only names change */
+const SLOT=[[15,.2],[110,1.2],[1200,9],[13e3,50],[14e4,270],[15e5,1450],[2e7,8e3],[33e7,46e3],[5e9,26e4],[75e9,16e5],[1e12,1e7],[14e12,65e6],[2e14,45e7]];
+const COL=['#c98a3d','#e2574c','#e63946','#f1f1f1','#f2b632','#3a86ff','#9aa5a0','#ffb703','#cdb4db','#8ecae6','#ffffff','#d4a373','#e76f51'];
+const NAMES={
+ egypt:{ar:['عربية فول','كشك','توك توك','ميكروباص','محل كشري','سوبر ماركت','مصنع ملابس','شركة مقاولات','مول تجاري','برج على النيل','شركة طيران','مدينة جديدة','محطة على المريخ'],
+        en:['Fava bean cart','Kiosk','Tuk-tuk','Microbus','Koshary shop','Supermarket','Clothing factory','Construction company','Shopping mall','Nile tower','Airline','New city','Mars station']},
+ gulf:{ar:['كشك كرك','مطعم شاورما','دراجة توصيل','شركة ليموزين','مطعم مندي','سوبر ماركت','مصنع تمور','شركة مقاولات','مول تجاري','برج في وسط المدينة','شركة طيران','جزيرة صناعية','محطة على المريخ'],
+       en:['Karak tea stand','Shawarma shop','Delivery bike','Limousine company','Mandi restaurant','Supermarket','Date factory','Construction company','Shopping mall','Downtown tower','Airline','Artificial island','Mars station']},
+ west:{ar:['كشك ليموناضة','عربة هوت دوغ','شاحنة طعام','شركة توصيل','مطعم بيتزا','سوبر ماركت','مصنع','شركة مقاولات','مول تجاري','ناطحة سحاب','شركة طيران','مدينة ذكية','قاعدة على المريخ'],
+       en:['Lemonade stand','Hot dog cart','Food truck','Delivery company','Pizza place','Supermarket','Factory','Construction company','Shopping mall','Skyscraper','Airline','Smart city','Mars base']}
+};
+const UPS=[[500,'click',2],[1e4,'all',2],[5e4,'click',3],[1e6,'all',2],[5e7,'all',2],[2e8,'smart',.05],[5e9,'all',3],[2e11,'all',2],[1e12,'click',10],[5e13,'all',3],[3e15,'all',5],[1e17,'all',10]];
+const UPN={ar:['حساب على السوشيال ميديا','لافتة نيون','موظف ماهر','خدمة توصيل','محاسب قانوني','نقرة ذكية','إعلان تلفزيوني','فروع حول العالم','تطبيق جوال','البورصة العالمية','ذكاء اصطناعي','بنك خاص'],
+ en:['Social media page','Neon sign','Skilled worker','Home delivery','Accountant','Smart tap','TV commercial','Branches worldwide','Mobile app','Global stock market','Artificial intelligence','Private bank']};
+const TIERS=[[0,'#5b6b63','#2f3a35'],[1e4,'#b87333','#6b3f17'],[1e6,'#b8c0c8','#5e6870'],[1e8,'#d4a72c','#7a5a08'],[1e9,'#1b6b50','#0b3d2e'],[1e11,'#3a6ea5','#132f4c'],[1e12,'#9d4edd','#3c096c'],[1e14,'#e63946','#6a040f'],[1e16,'#3b3b3b','#050505'],[1e19,'#ff9f1c','#1d1d6b']];
+const TN={ar:['على قد الحال','تاجر شاطر','مليونير','رجل أعمال','ملياردير','حوت السوق','تريليونير','إمبراطور','أسطورة الكوكب','سيد المجرّة'],
+ en:['Just getting by','Sharp trader','Millionaire','Tycoon','Billionaire','Market whale','Trillionaire','Emperor','Planet legend','Lord of the galaxy']};
+const UNITS={ar:[[1e21,'سكستليون'],[1e18,'كوينتليون'],[1e15,'كوادريليون'],[1e12,'تريليون'],[1e9,'مليار'],[1e6,'مليون'],[1e3,'ألف']],
+ en:[[1e21,'Sx'],[1e18,'Qi'],[1e15,'Qa'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']]};
+const T={
+ ar:{setupTitle:'اختر عملتك ولغتك',langLbl:'اللغة',curLbl:'العملة',setupNote:'المشاريع وشكل المدينة تتغيّر حسب منطقتك. يمكنك تغيير اختيارك لاحقاً.',start:'ابدأ اللعب',accept:'اقبل التحدّي',
+  wealth:'ثروتك',perSec:' / ثانية',perTap:'كل نقرة: ',tBiz:'المشاريع',tUps:'الترقيات',tCards:'البطاقات',tPres:'النفوذ',tShare:'تحدَّ أصدقاءك',buyLbl:'شراء:',max:'الأقصى',
+  msNote:'دخل كل مشروع يتضاعف عند امتلاك 25 و50 و100 و200 و300 و400 منه.',presTxt:'ابدأ من جديد واحصل على نقاط نفوذ حسب كل ما كسبته. كل نقطة تزيد دخلك 2% للأبد.',
+  repNow:'نفوذك الحالي',repGain:'ستحصل عليه الآن',repBonus:'زيادة الدخل',presBtn:'ابدأ من جديد بالنفوذ',presSure:'متأكد؟ انقر مرة أخرى',presNote:'أول نقطة نفوذ عندما يصل مجموع أرباحك إلى ',
+  saveH:'الحفظ',saveTxt:'اللعبة تُحفظ تلقائياً على هذا الجهاز. لنقلها إلى جهاز آخر انسخ كود الحفظ والصقه هناك.',exp:'انسخ كود الحفظ',imp:'حمّل من كود',wipe:'امسح كل شيء',wipeSure:'انقر مرة أخرى للتأكيد',savePh:'الصق كود الحفظ هنا ثم انقر حمّل من كود',
+  nameLbl:'اسمك في التحدّي',namePh:'مثلاً: خالد',copy:'انسخ رسالة التحدّي',shareNote:'أرسل الرسالة عبر واتساب أو أي تطبيق. من يفتح الرابط يرى ثروتك ويحاول التفوّق عليك.',
+  each:'يربح {x} / ثانية للواحد',buy:'شراء ×',bought:'تم الشراء',buyFor:'شراء بـ ',
+  upD:{click:'النقرة ×{m}',all:'كل الدخل ×{m}',smart:'النقرة تجلب 5% من دخل الثانية'},
+  from:'من ',locked:'مقفلة: ',empty:'انقر على العملة واشترِ أول مشروع',city:'مدينتك: كل مشروع تشتريه يظهر فيها',coin:'اعمل واكسب',
+  away:'أثناء غيابك ربحت مشاريعك ',newTier:'بطاقة جديدة: ',doubled:': تضاعف الدخل!',boughtT:'اشتريت: ',reborn:'بدأت من جديد ومعك {n} نفوذ',copied:'تم النسخ!',copyBox:'انسخ النص من المربع',
+  loaded:'تم تحميل اللعبة',badCode:'هذا الكود غير صالح',wiped:'تم مسح اللعبة',friend:'صديقك',
+  share:'🏆 بنيت إمبراطوريتي في {g}!\n• ثروتي: {w}\n• بطاقتي: {t}\nافتح الرابط وأرني إن كنت تستطيع التفوّق عليّ 👇\n{l}',
+  chal:'{n} يتحدّاك! ثروته {w} وبطاقته {t}. هل تتفوّق عليه؟',go:'هيا! عليك الوصول إلى ',game:'إمبراطورية {c}',settings:'العملة / اللغة'},
+ en:{setupTitle:'Choose your currency and language',langLbl:'Language',curLbl:'Currency',setupNote:'Businesses and your city change to match your region. You can change this later.',start:'Start playing',accept:'Accept challenge',
+  wealth:'Your wealth',perSec:' / sec',perTap:'Per tap: ',tBiz:'Businesses',tUps:'Upgrades',tCards:'Cards',tPres:'Influence',tShare:'Challenge friends',buyLbl:'Buy:',max:'Max',
+  msNote:'Each business doubles its income when you own 25, 50, 100, 200, 300 and 400 of it.',presTxt:'Start over and earn influence points based on everything you have earned. Each point adds 2% to all income, forever.',
+  repNow:'Current influence',repGain:'Gain if you restart now',repBonus:'Income bonus',presBtn:'Start over with influence',presSure:'Sure? Tap again',presNote:'Your first influence point comes when lifetime earnings reach ',
+  saveH:'Saving',saveTxt:'The game saves automatically on this device. To move it to another device, copy your save code and paste it there.',exp:'Copy save code',imp:'Load from code',wipe:'Erase everything',wipeSure:'Tap again to confirm',savePh:'Paste a save code here, then tap Load from code',
+  nameLbl:'Your name in the challenge',namePh:'e.g. Alex',copy:'Copy challenge message',shareNote:'Send it on WhatsApp or any app. Whoever opens the link sees your wealth and tries to beat it.',
+  each:'Earns {x} / sec each',buy:'Buy ×',bought:'Owned',buyFor:'Buy for ',
+  upD:{click:'Tap ×{m}',all:'All income ×{m}',smart:'Taps also earn 5% of income per second'},
+  from:'From ',locked:'Locked: ',empty:'Tap the coin and buy your first business',city:'Your city: every business you buy appears here',coin:'Work and earn',
+  away:'While you were away your businesses earned ',newTier:'New card: ',doubled:': income doubled!',boughtT:'Bought: ',reborn:'Fresh start with {n} influence',copied:'Copied!',copyBox:'Copy the text from the box',
+  loaded:'Game loaded',badCode:'That code does not work',wiped:'Game erased',friend:'A friend',
+  share:'🏆 I built my empire in {g}!\n• My wealth: {w}\n• My card: {t}\nOpen the link and show me you can beat me 👇\n{l}',
+  chal:'{n} challenges you! Wealth {w}, card: {t}. Can you beat it?',go:'Go! You need to reach ',game:'{c} Empire',settings:'Currency / Language'}
+};
+
+let OWNER=false,ADMIN_KEY='',adminOn=false,speed=1;
+const keyNow=()=>OWNER&&adminOn?KEY+'-admin':KEY;
+const isFree=()=>adminOn&&!!S.free;
+const pay=c=>isFree()?0:c;
+const fresh=()=>({cash:0,total:0,life:0,own:SLOT.map(()=>0),ups:[],rep:0,clicks:0,name:'',t:Date.now(),best:0,cur:'',lang:''});
+let S=fresh(),firstRun=true;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){S=Object.assign(fresh(),s);firstRun=false;if(!S.cur)S.cur='egp';if(!S.lang)S.lang='ar'}}catch(e){}
+while(S.own.length<SLOT.length)S.own.push(0);
+if(!S.lang)S.lang=/^ar/i.test(navigator.language||'')?'ar':'en';
+if(!S.cur)S.cur=S.lang=='en'?'usd':'aed';
+
+const L=()=>T[S.lang];
+const C=()=>CUR[S.cur];
+const fill=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]);
+const bizName=i=>NAMES[C().r][S.lang][i];
+const gameName=()=>S.lang=='ar'?fill(L().game,{c:C().arT}):fill(L().game,{c:C().en});
+function fmt(x){
+  if(!isFinite(x))return '∞';
+  if(x<1000)return (x<10?Math.floor(x*10)/10:Math.floor(x)).toLocaleString('en');
+  for(const [v,u] of UNITS[S.lang])if(x>=v)return (x/v).toLocaleString('en',{maximumFractionDigits:2})+(S.lang=='en'?'':' ')+u;
+}
+function money(x,cur){
+  const c=CUR[cur||S.cur],n=fmt(x);
+  if(S.lang=='ar')return n+' '+c.ar;
+  return c.pre?c.sym+n:n+' '+c.sym;
+}
+
+let qty=1;
+const has=i=>S.ups.includes(i);
+const allMult=()=>UPS.reduce((m,u,i)=>u[1]=='all'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02);
+const MS=[25,50,100,200,300,400];
+const msCount=o=>MS.filter(m=>o>=m).length;
+const bizRate=i=>SLOT[i][1]*S.own[i]*2**msCount(S.own[i])*allMult();
+const rate=()=>SLOT.reduce((s,b,i)=>s+bizRate(i),0);
+const clickVal=()=>{let v=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02);if(has(5))v+=rate()*.05;return v};
+const cost=(i,n)=>{const r=1.15;return SLOT[i][0]*r**S.own[i]*(r**n-1)/(r-1)};
+const maxN=i=>Math.max(0,Math.floor(Math.log(S.cash*.15/(SLOT[i][0]*1.15**S.own[i])+1)/Math.log(1.15)));
+const nFor=i=>qty=='max'?Math.max(1,maxN(i)):qty;
+const tierOf=w=>{let t=0;TIERS.forEach((x,i)=>{if(w>=x[0])t=i});return t};
+const repFor=life=>Math.floor(Math.sqrt(life/1e10));
+function earn(x){S.cash+=x;S.total+=x;S.life+=x;if(S.cash>S.best)S.best=S.cash}
+
+function icon(i){
+  const c=COL[i];
+  const p=[
+   `<rect x="6" y="18" width="28" height="12" rx="2" fill="${c}"/><circle cx="12" cy="32" r="4" fill="#222"/><circle cx="28" cy="32" r="4" fill="#222"/><rect x="18" y="8" width="8" height="10" rx="4" fill="#ddd"/>`,
+   `<rect x="8" y="12" width="24" height="22" fill="${c}"/><rect x="6" y="8" width="28" height="6" fill="#fff"/><rect x="12" y="18" width="16" height="8" fill="#ffe8a3"/>`,
+   `<path d="M8 28 L10 12 H30 L33 28Z" fill="${c}"/><rect x="12" y="14" width="16" height="8" fill="#bde0fe"/><circle cx="12" cy="31" r="4" fill="#222"/><circle cx="30" cy="31" r="4" fill="#222"/>`,
+   `<rect x="4" y="12" width="32" height="18" rx="4" fill="${c}"/><rect x="7" y="15" width="7" height="6" fill="#8ecae6"/><rect x="16" y="15" width="7" height="6" fill="#8ecae6"/><rect x="25" y="15" width="8" height="6" fill="#8ecae6"/><circle cx="11" cy="31" r="4" fill="#222"/><circle cx="29" cy="31" r="4" fill="#222"/>`,
+   `<rect x="6" y="14" width="28" height="22" fill="#fff8e7"/><path d="M4 14 L8 6 H32 L36 14Z" fill="${c}"/><ellipse cx="20" cy="26" rx="8" ry="4" fill="#c98a3d"/>`,
+   `<rect x="4" y="10" width="32" height="26" fill="${c}"/><rect x="4" y="10" width="32" height="6" fill="#fff"/><rect x="8" y="20" width="10" height="16" fill="#bde0fe"/><rect x="22" y="20" width="10" height="8" fill="#bde0fe"/>`,
+   `<rect x="4" y="18" width="32" height="18" fill="${c}"/><path d="M4 18 L12 12 V18 L20 12 V18 L28 12 V18" fill="${c}"/><rect x="28" y="4" width="5" height="14" fill="#666"/>`,
+   `<rect x="8" y="22" width="20" height="14" fill="#9aa5a0"/><rect x="30" y="4" width="3" height="32" fill="${c}"/><rect x="10" y="4" width="26" height="3" fill="${c}"/><line x1="14" y1="7" x2="14" y2="16" stroke="#fff"/>`,
+   `<rect x="4" y="14" width="32" height="22" fill="${c}"/><path d="M4 14 Q20 2 36 14" fill="#fff"/><rect x="14" y="24" width="12" height="12" fill="#5e548e"/>`,
+   `<rect x="13" y="4" width="14" height="32" fill="${c}"/><rect x="18" y="0" width="4" height="6" fill="#fff"/><g fill="#fff8">${[8,13,18,23,28].map(y=>`<rect x="15" y="${y}" width="10" height="2"/>`).join('')}</g>`,
+   `<path d="M4 22 L34 18 Q38 18 36 22 L6 26Z" fill="${c}"/><path d="M16 21 L24 8 H28 L24 20Z" fill="#cfd8dc"/><path d="M8 22 L6 14 H9 L13 21Z" fill="#e63946"/>`,
+   `<rect x="2" y="20" width="10" height="16" fill="${c}"/><rect x="14" y="10" width="10" height="26" fill="${c}"/><rect x="26" y="16" width="11" height="20" fill="${c}"/><circle cx="31" cy="8" r="3" fill="#f2b632"/>`,
+   `<circle cx="20" cy="20" r="14" fill="${c}"/><circle cx="14" cy="15" r="3" fill="#0002"/><circle cx="25" cy="25" r="4" fill="#0002"/><path d="M28 6 L34 2 L32 10Z" fill="#fff"/>`
+  ];
+  return `<svg viewBox="0 0 40 40" aria-hidden="true">${p[i]}</svg>`;
+}
+
+/* the city grows with what you own; the backdrop follows the region */
+const SX=[40,90,150,220,300,380,460,540,600,680,600,720,700];
+function drawCity(){
+  const own=S.own,r=C().r;let g='';
+  g+=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3d2e"/><stop offset="1" stop-color="#2a7a5c"/></linearGradient></defs><rect width="800" height="300" fill="url(#sky)"/><circle cx="120" cy="70" r="34" fill="#f2b632" opacity=".9"/>`;
+  if(r=='egypt')g+=`<path d="M210 230 L290 150 L370 230Z" fill="#d4a373" opacity=".55"/><path d="M330 230 L390 172 L450 230Z" fill="#c08a52" opacity=".5"/>`;
+  else if(r=='gulf')g+=`<path d="M0 240 Q120 200 240 236 T480 232 T800 236 V262 H0Z" fill="#d9b779" opacity=".55"/><path d="M262 238 L270 120 L274 60 L278 120 L286 238Z" fill="#cfe3ea" opacity=".45"/>`;
+  else g+=`<path d="M0 244 Q160 196 320 240 T640 228 T800 236 V262 H0Z" fill="#4f8f6a" opacity=".6"/><path d="M250 240 h14 v-70 l-7 -16 l-7 16Z" fill="#cfd8dc" opacity=".4"/>`;
+  g+=`<rect y="262" width="800" height="38" fill="#e9d7a6"/><rect y="272" width="800" height="14" fill="#3a86ff" opacity=".75"/>`;
+  const bld=(x,h,w,c)=>{let s=`<rect x="${x}" y="${262-h}" width="${w}" height="${h}" fill="${c}" rx="2"/>`;for(let y=262-h+8;y<254;y+=12)for(let xx=x+5;xx<x+w-6;xx+=10)s+=`<rect x="${xx}" y="${y}" width="5" height="6" fill="#ffe8a3" opacity=".8"/>`;return s};
+  const lv=o=>Math.min(1,Math.log10(o+1)/2.6);
+  own.forEach((o,i)=>{
+    if(!o)return;const x=SX[i],L=lv(o),c=COL[i];let s='';
+    if(i<4)s=`<g transform="translate(${x-20} 226)">${icon(i).replace(/<\/?svg[^>]*>/g,'')}</g>`;
+    else if(i==4)s=`<rect x="${x}" y="${222-30*L}" width="46" height="${40+30*L}" fill="#fff8e7"/><rect x="${x-3}" y="${222-30*L}" width="52" height="10" fill="${c}"/>`;
+    else if(i==5)s=bld(x,50+40*L,64,c);
+    else if(i==6)s=bld(x,50+30*L,70,c)+`<rect x="${x+52}" y="${170-30*L}" width="8" height="45" fill="#666"/>`;
+    else if(i==7)s=bld(x,40+40*L,40,'#9aa5a0')+`<rect x="${x+44}" y="${120-30*L}" width="4" height="${142+30*L}" fill="${c}"/><rect x="${x}" y="${120-30*L}" width="70" height="4" fill="${c}"/>`;
+    else if(i==8)s=bld(x,60+30*L,70,c)+`<path d="M${x} ${202-30*L} Q${x+35} ${180-30*L} ${x+70} ${202-30*L}" fill="#fff"/>`;
+    else if(i==9)s=bld(x+10,110+80*L,34,c)+`<rect x="${x+24}" y="${140-80*L}" width="6" height="14" fill="#fff"/>`;
+    else if(i==10)s=`<g transform="translate(${x} 70)"><path d="M0 16 L70 8 Q80 8 76 16 L6 22Z" fill="#fff"/><path d="M30 14 L46 -8 H52 L44 12Z" fill="#cfd8dc"/><path d="M8 16 L4 2 H9 L16 15Z" fill="#e63946"/></g>`;
+    else if(i==11)s=bld(x,70+60*L,22,c)+bld(x+26,100+70*L,22,c)+bld(x+52,60+50*L,20,c);
+    else s=`<circle cx="${x+40}" cy="50" r="${20+10*L}" fill="${c}"/><circle cx="${x+32}" cy="44" r="4" fill="#0002"/><path d="M${x-30} 120 l10 -30 l10 30z" fill="#fff"/><path d="M${x-26} 120 l2 14 l2 -14z" fill="#f2b632"/>`;
+    const t=document.createElement('title');t.textContent=bizName(i)+': '+o;
+    g+=`<g><title>${t.innerHTML}</title>${s}</g>`;
+  });
+  if(!own.some(o=>o))g+=`<text x="400" y="150" text-anchor="middle" fill="#f6efdc" font-family="Cairo" font-size="22" font-weight="700">${L().empty}</text>`;
+  $('#city').innerHTML=g;
+}
+
+function renderBiz(){
+  $('#bizList').innerHTML=SLOT.map((b,i)=>`<div class="biz" id="b${i}">
+    <div class="ico">${icon(i)}</div>
+    <div><b id="bt${i}"></b><small id="br${i}"></small></div>
+    <div class="own" id="bo${i}">0</div>
+    <div class="prog"><div id="bp${i}"></div></div>
+    <button class="buy" id="bb${i}" data-i="${i}"><span id="bn${i}"></span><em id="bc${i}"></em></button>
+  </div>`).join('');
+}
+function renderUps(){
+  $('#upList').innerHTML=UPS.map((u,i)=>`<div class="up ${has(i)?'done':''}"><b>${UPN[S.lang][i]}</b><span>${fill(L().upD[u[1]],{m:u[2]})}</span><button data-u="${i}" ${has(i)?'disabled':''}>${has(i)?L().bought:L().buyFor+money(u[0])}</button></div>`).join('');
+}
+function renderCards(){
+  const best=Math.max(S.best,S.cash);
+  $('#cardList').innerHTML=TIERS.map((t,i)=>`<div class="cc ${best>=t[0]?'':'no'}" style="background:linear-gradient(135deg,${t[1]},${t[2]})"><div class="chip"></div><b>${TN[S.lang][i]}</b><small>${(best>=t[0]?L().from:L().locked)+money(t[0])}</small></div>`).join('');
+}
+/* everything that depends on language or currency */
+function applyLang(){
+  const ar=S.lang=='ar';
+  document.documentElement.lang=S.lang;document.documentElement.dir=ar?'rtl':'ltr';
+  document.querySelectorAll('[data-k]').forEach(el=>el.textContent=L()[el.dataset.k]);
+  const gn=gameName();document.title=gn;$('#title').textContent=gn;
+  $('#coin').textContent=ar?C().coinAr:C().coinEn;$('#coin').setAttribute('aria-label',L().coin);
+  $('#city').setAttribute('aria-label',L().city);
+  $('#openSetup').textContent=(ar?C().arC:C().enC)+' · '+(ar?'ع':'EN');
+  $('#saveBox').placeholder=L().savePh;$('#nm').placeholder=L().namePh;
+  $('#presNote').textContent=L().presNote+money(1e10);
+  SLOT.forEach((b,i)=>$('#bt'+i).textContent=bizName(i));
+  renderUps();lastTier=-1;drawCity();readChallenge();update();
+  if(typeof OWNER!='undefined'&&OWNER)adminText();
+  if(typeof bText=='function'){try{bText();renderLb()}catch(e){}}
+}
+
+let lastTier=-1;
+function update(){
+  const r=rate();
+  $('#cash').textContent=money(S.cash);
+  $('#rate').textContent=money(r)+L().perSec;
+  $('#clickv').textContent=L().perTap+money(clickVal());
+  const ti=tierOf(Math.max(S.best,S.cash));
+  if(ti!=lastTier){
+    const t=TIERS[ti];$('#tier i').style.background=`linear-gradient(135deg,${t[1]},${t[2]})`;$('#tier span').textContent=TN[S.lang][ti];
+    if(lastTier>=0&&ti>lastTier)toast(L().newTier+TN[S.lang][ti]);
+    lastTier=ti;renderCards();
+  }
+  SLOT.forEach((b,i)=>{
+    const n=nFor(i),c=cost(i,n),o=S.own[i];
+    const locked=i>0&&S.own[i-1]==0&&o==0;
+    $('#b'+i).classList.toggle('lock',locked);
+    $('#bo'+i).textContent=o;
+    $('#br'+i).textContent=o?money(bizRate(i))+L().perSec:fill(L().each,{x:money(b[1]*allMult())});
+    const next=MS.find(m=>o<m)||MS.at(-1),prev=[0,...MS].filter(m=>m<=o).at(-1);
+    $('#bp'+i).style.width=(o>=MS.at(-1)?100:(o-prev)/(next-prev)*100)+'%';
+    $('#bn'+i).textContent=L().buy+n;
+    $('#bc'+i).textContent=money(c);
+    const btn=$('#bb'+i);btn.disabled=locked||S.cash<pay(c);if(isFree())$('#bc'+i).textContent='0';btn.classList.toggle('ok',!btn.disabled);
+  });
+  UPS.forEach((u,i)=>{const b=document.querySelector(`[data-u="${i}"]`);if(b&&!has(i))b.disabled=S.cash<pay(u[0])});
+  $('#repNow').textContent=S.rep;
+  const gain=Math.max(0,repFor(S.life)-S.rep);
+  $('#repGain').textContent=gain;$('#repBonus').textContent='+'+(S.rep*2)+'%';
+  $('#prestige').disabled=gain<1;
+  shareText();
+}
+
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function save(){S.t=Date.now();try{localStorage.setItem(keyNow(),JSON.stringify(S))}catch(e){}}
+
+/* challenge links: #ch-<name as hex>-<wealth base36>-<currency> */
+const toHex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const fromHex=h=>{try{return new TextDecoder().decode(new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))))}catch(e){return ''}};
+function shareText(){
+  const w=Math.max(S.best,S.cash),nm=(S.name||'').trim()||L().friend;
+  const link=LINK+'#ch-'+toHex(nm.slice(0,24))+'-'+Math.floor(w).toString(36)+'-'+S.cur;
+  const txt=fill(L().share,{g:gameName(),w:money(w),t:TN[S.lang][tierOf(w)],l:link});
+  const box=$('#shareTxt');if(box.value!==txt)box.value=txt;
+}
+let rival=null;
+function readChallenge(){
+  const m=/^#ch-([0-9a-f]+)-([0-9a-z]+)(?:-([a-z]{3}))?$/.exec(location.hash);if(!m){$('#chal').hidden=true;return}
+  const nm=fromHex(m[1]).slice(0,24),w=parseInt(m[2],36),cur=CUR[m[3]]?m[3]:'egp';if(!nm||!isFinite(w))return;
+  rival={w,cur};
+  $('#chalTxt').textContent=fill(L().chal,{n:nm,w:money(w,cur),t:TN[S.lang][tierOf(w)]});
+  $('#chal').hidden=false;
+}
+
+/* setup dialog */
+let pick={cur:S.cur,lang:S.lang};
+function renderSetup(){
+  const ar=pick.lang=='ar',t=T[pick.lang];
+  $('#sTitle').textContent=t.setupTitle;
+  document.querySelectorAll('#setup [data-k]').forEach(el=>el.textContent=t[el.dataset.k]);
+  $('#setup .sbox').dir=ar?'rtl':'ltr';
+  $('#curs').innerHTML=Object.entries(CUR).map(([k,c])=>`<button data-c="${k}" class="${k==pick.cur?'on':''}"><b>${ar?c.coinAr:c.coinEn}</b><span>${ar?c.arT.replace(/^ال/,''):c.en}<small>${ar?c.arC:c.enC}</small></span></button>`).join('');
+  document.querySelectorAll('#langs button').forEach(b=>b.classList.toggle('on',b.dataset.l==pick.lang));
+}
+function openSetup(){pick={cur:S.cur,lang:S.lang};renderSetup();$('#setup').hidden=false;$('#sGo').focus()}
+$('#curs').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;pick.cur=b.dataset.c;renderSetup()});
+$('#langs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;pick.lang=b.dataset.l;renderSetup()});
+$('#sGo').addEventListener('click',()=>{S.cur=pick.cur;S.lang=pick.lang;$('#setup').hidden=true;applyLang();save()});
+$('#openSetup').addEventListener('click',openSetup);
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#setup').hidden&&!firstRun)$('#setup').hidden=true});
+
+/* events */
+$('#coin').addEventListener('click',e=>{
+  const v=clickVal();earn(v);S.clicks++;
+  const p=document.createElement('div');p.className='pop';p.textContent='+'+fmt(v);
+  p.style.left=(e.clientX||innerWidth/2)-20+'px';p.style.top=(e.clientY||innerHeight/2)-20+'px';
+  document.body.appendChild(p);setTimeout(()=>p.remove(),900);update();
+});
+$('#bizList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,n=nFor(i),c=cost(i,n);
+  if(S.cash<pay(c))return;S.cash-=pay(c);const before=msCount(S.own[i]);S.own[i]+=n;
+  if(msCount(S.own[i])>before)toast(bizName(i)+L().doubled);
+  drawCity();update();save();
+});
+$('#upList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-u]');if(!b)return;const i=+b.dataset.u;
+  if(has(i)||S.cash<pay(UPS[i][0]))return;S.cash-=pay(UPS[i][0]);S.ups.push(i);renderUps();update();save();toast(L().boughtT+UPN[S.lang][i]);
+});
+$('#qty').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;qty=b.dataset.q=='max'?'max':+b.dataset.q;document.querySelectorAll('#qty button').forEach(x=>x.classList.toggle('on',x==b));update()});
+document.querySelectorAll('nav [data-t]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('nav [data-t]').forEach(x=>x.setAttribute('aria-selected',x==b));
+  document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!='t-'+b.dataset.t);
+}));
+let sure=0;
+$('#prestige').addEventListener('click',()=>{
+  const gain=repFor(S.life)-S.rep;if(gain<1)return;const btn=$('#prestige');
+  if(!sure){sure=1;btn.textContent=L().presSure;setTimeout(()=>{sure=0;btn.textContent=L().presBtn},4000);return}
+  sure=0;btn.textContent=L().presBtn;
+  S=Object.assign(fresh(),{rep:S.rep+gain,life:S.life,best:S.best,name:S.name,cur:S.cur,lang:S.lang});
+  renderUps();drawCity();update();save();toast(fill(L().reborn,{n:S.rep}));
+});
+async function copyText(txt,box,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(e){box.select();toast(L().copyBox)}}
+$('#exp').addEventListener('click',()=>{save();const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#saveBox').value=code;copyText(code,$('#saveBox'),L().copied)});
+$('#imp').addEventListener('click',()=>{
+  try{const s=JSON.parse(decodeURIComponent(escape(atob($('#saveBox').value.trim()))));if(!Array.isArray(s.own))throw 0;
+    S=Object.assign(fresh(),s);if(!CUR[S.cur])S.cur='egp';if(!T[S.lang])S.lang='ar';while(S.own.length<SLOT.length)S.own.push(0);$('#nm').value=S.name||'';applyLang();save();toast(L().loaded)}
+  catch(e){toast(L().badCode)}
+});
+let wsure=0;
+$('#wipe').addEventListener('click',()=>{
+  const btn=$('#wipe');
+  if(!wsure){wsure=1;btn.textContent=L().wipeSure;setTimeout(()=>{wsure=0;btn.textContent=L().wipe},4000);return}
+  wsure=0;S=Object.assign(fresh(),{cur:S.cur,lang:S.lang});btn.textContent=L().wipe;renderUps();drawCity();lastTier=-1;update();save();toast(L().wiped);
+});
+$('#nm').value=S.name||'';
+$('#nm').addEventListener('input',e=>{S.name=e.target.value;shareText();save()});
+$('#copy').addEventListener('click',()=>{shareText();copyText($('#shareTxt').value,$('#shareTxt'),L().copied)});
+$('#chalGo').addEventListener('click',()=>{$('#chal').hidden=true;if(rival)toast(L().go+money(rival.w,rival.cur))});
+addEventListener('hashchange',readChallenge);
+
+/* loop */
+let last=performance.now(),acc=0,sv=0,hidAt=0;
+function tick(now){
+  const dt=Math.min((now-last)/1000,1);last=now;earn(rate()*dt*speed);
+  acc+=dt;sv+=dt;
+  if(acc>.2){acc=0;update()}
+  if(sv>5){sv=0;save()}
+  requestAnimationFrame(tick);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hidAt=Date.now();save()}
+  else{if(hidAt){const g=rate()*Math.min((Date.now()-hidAt)/1000,8*3600);if(g>0)earn(g);hidAt=0}last=performance.now();update()}
+});
+addEventListener('pagehide',save);
+
+renderBiz();applyLang();
+/* offline earnings, up to 8 hours */
+{const gone=Math.min((Date.now()-S.t)/1000,8*3600),g=rate()*gone;if(!firstRun&&g>1&&gone>30){earn(g);setTimeout(()=>toast(L().away+money(g)),600)}}
+if(firstRun)openSetup();
+
+/* admin: only the artifact's owner sees it; it plays on a separate test save */
+const A={ar:{login:'دخول',bad:'المفتاح غير صحيح',out:'خروج من الأدمن',title:'لوحة الأدمن',intro:'تظهر لك وحدك بعد إدخال مفتاح الأدمن. وضع الأدمن يلعب على حفظ تجريبي منفصل، فتقدّمك الحقيقي لا يتأثر.',on:'تشغيل وضع الأدمن (حفظ تجريبي منفصل)',free:'كل شيء مجاني (شراء بلا حدود)',money:'أضف فلوس',speed:'سرعة اللعب',skip:'قدّم الوقت',h1:'+ ساعة',d1:'+ يوم',w1:'+ أسبوع',unlock:'افتح كل شيء',biz10:'+10 من كل مشروع',biz100:'+100 من كل مشروع',ups:'كل الترقيات',cards:'كل البطاقات',rep:'+100 نفوذ',resetH:'إعادة',reset:'امسح الحفظ التجريبي',note:'إطفاء وضع الأدمن يرجّعك لحفظك العادي كما تركته.',onT:'وضع الأدمن شغّال',offT:'رجعت لحفظك العادي'},
+ en:{login:'Log in',bad:'Wrong key',out:'Log out of admin',title:'Admin panel',intro:'Only you see this, after entering the admin key. Admin mode plays on a separate test save, so your real progress is untouched.',on:'Admin mode (separate test save)',free:'Everything free (unlimited buying)',money:'Add money',speed:'Game speed',skip:'Skip time',h1:'+1 hour',d1:'+1 day',w1:'+1 week',unlock:'Unlock everything',biz10:'+10 of each business',biz100:'+100 of each business',ups:'All upgrades',cards:'All cards',rep:'+100 influence',resetH:'Reset',reset:'Erase test save',note:'Turning admin mode off returns you to your normal save exactly as you left it.',onT:'Admin mode on',offT:'Back to your normal save'}};
+const AL=()=>A[S.lang];
+function adminText(){document.querySelectorAll('[data-a]').forEach(el=>el.textContent=AL()[el.dataset.a])}
+function adminUI(){
+  $('#aOn').checked=adminOn;$('#aFree').checked=!!S.free;$('#aTools').hidden=!adminOn;
+  $('#admBadge').hidden=!adminOn;
+  document.querySelectorAll('#aSpeed button').forEach(b=>b.classList.toggle('on',+b.dataset.s==speed));
+}
+function swapSave(on){
+  save();adminOn=on;speed=1;
+  try{localStorage.setItem(KEY+'-mode',on?'1':'0')}catch(e){}
+  const keep={cur:S.cur,lang:S.lang,name:S.name};let n=null;
+  try{n=JSON.parse(localStorage.getItem(keyNow()))}catch(e){}
+  S=Object.assign(fresh(),keep,n||{});while(S.own.length<SLOT.length)S.own.push(0);
+  applyLang();adminText();adminUI();save();toast(on?AL().onT:AL().offT);if(typeof renderLb=='function')renderLb();
+}
+function refresh(){renderUps();drawCity();lastTier=-1;update();save()}
+/* admin login: the key is checked by the server (ADMIN_KEY secret) */
+async function adminCheck(key){
+  try{const r=await fetch('/api/admin/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key})});return r.ok}catch(e){return false}
+}
+function becomeAdmin(key){
+  OWNER=true;ADMIN_KEY=key;$('#admTab').hidden=false;$('#aLogin').hidden=true;
+  document.querySelectorAll('#t-admin .sw,#t-admin #aTools').forEach(el=>el.style.display='');
+  adminText();renderLb();
+  let m=false;try{m=localStorage.getItem(KEY+'-mode')=='1'}catch(e){}
+  if(m)swapSave(true);else adminUI();
+}
+function showLogin(){
+  $('#admTab').hidden=false;$('#aLogin').hidden=false;adminText();
+  document.querySelectorAll('#t-admin .sw,#t-admin #aTools').forEach(el=>el.style.display='none');
+  $('#admTab').click();$('#aKey').focus();
+}
+$('#aLogin').addEventListener('submit',async e=>{
+  e.preventDefault();const key=$('#aKey').value.trim();
+  if(await adminCheck(key)){try{localStorage.setItem(KEY+'-akey',key)}catch(err){}$('#aKey').value='';becomeAdmin(key);history.replaceState(null,'',location.pathname)}
+  else toast(AL().bad);
+});
+(async()=>{
+  let key=null;try{key=localStorage.getItem(KEY+'-akey')}catch(e){}
+  if(key&&await adminCheck(key))return becomeAdmin(key);
+  if(key)try{localStorage.removeItem(KEY+'-akey')}catch(e){}
+  if(location.hash=='#admin')showLogin();
+})();
+addEventListener('hashchange',()=>{if(location.hash=='#admin'&&!OWNER)showLogin()});
+$('#aOn').addEventListener('change',e=>{if(OWNER)swapSave(e.target.checked)});
+$('#aFree').addEventListener('change',e=>{if(!adminOn)return;S.free=e.target.checked;update();save()});
+$('#aTools').addEventListener('click',e=>{
+  if(!adminOn)return;const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.add)earn(+b.dataset.add);
+  else if(b.dataset.mul)earn(S.cash*(+b.dataset.mul-1));
+  else if(b.dataset.s){speed=+b.dataset.s;adminUI();return}
+  else if(b.dataset.skip)earn(rate()*+b.dataset.skip);
+  else if(b.id=='aBiz10'||b.id=='aBiz100'){const k=b.id=='aBiz10'?10:100;S.own=S.own.map(o=>o+k)}
+  else if(b.id=='aUps')S.ups=UPS.map((u,i)=>i);
+  else if(b.id=='aCards')S.best=Math.max(S.best,TIERS.at(-1)[0]);
+  else if(b.id=='aRep')S.rep+=100;
+  else if(b.id=='aReset'){S=Object.assign(fresh(),{cur:S.cur,lang:S.lang,name:S.name,free:S.free})}
+  refresh();adminUI();
+});
+requestAnimationFrame(tick);
+
+/* ---------- global leaderboard ---------- */
+const B={ar:{tab:'الترتيب العام',nameLbl:'اسمك في الترتيب',all:'العالم',gulf:'الخليج',egypt:'مصر',west:'أمريكا وأوروبا',loading:'جارِ التحميل…',off:'الترتيب غير متاح الآن. سنحاول مرة أخرى بعد قليل.',empty:'لا يوجد لاعبون هنا بعد. كن الأول!',players:'{n} لاعب',you:'أنت',rank:'ترتيبك: #{r} من {n}',unranked:'ستظهر في الترتيب بعد دقيقة من اللعب.',adminNo:'وضع الأدمن لا يدخل الترتيب.',hide:'إخفاء',hidden:'تم إخفاء اللاعب',
+ note:'الترتيب حسب أعلى ثروة وصلت لها، ويتحدّث كل دقيقة. كل لاعب تظهر ثروته بعملته.',auto:'لاعب'},
+ en:{tab:'Leaderboard',nameLbl:'Your name on the leaderboard',all:'World',gulf:'Gulf',egypt:'Egypt',west:'USA & Europe',loading:'Loading…',off:'The leaderboard is unavailable right now. Trying again shortly.',empty:'No players here yet. Be the first!',players:'{n} players',you:'You',rank:'Your rank: #{r} of {n}',unranked:'You will appear after a minute of play.',adminNo:'Admin mode does not count on the leaderboard.',hide:'Hide',hidden:'Player hidden',
+ note:'Ranked by the highest wealth each player has reached, updated every minute. Each player shows in their own currency.',auto:'Player'}};
+const BL=()=>B[S.lang];
+const PKEY='empire-player';
+let me=null;
+try{me=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
+if(!me||!/^[0-9a-f-]{36}$/.test(me.id||'')){
+  const hex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  me={id:crypto.randomUUID?crypto.randomUUID():hex(4)+'-'+hex(2)+'-'+hex(2)+'-'+hex(2)+'-'+hex(6),token:hex(24),tag:String(1000+Math.floor(Math.random()*9000))};
+  try{localStorage.setItem(PKEY,JSON.stringify(me))}catch(e){}
+}
+const lbName=()=>(S.name||'').trim()||BL().auto+' '+me.tag;
+let region='all',lbData=null,lastSent='',sending=false;
+function bText(){document.querySelectorAll('[data-b]').forEach(el=>el.textContent=BL()[el.dataset.b]);$('#lbName').placeholder=lbName()}
+async function submit(force){
+  if(adminOn||sending)return;
+  let real=S;
+  const w=Math.floor(Math.max(real.best,real.cash)),sig=w+'|'+lbName()+'|'+S.cur;
+  if(!force&&sig==lastSent)return;
+  sending=true;
+  try{const r=await fetch('/api/score',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,name:lbName(),wealth:w,cur:S.cur})});
+    if(r.ok)lastSent=sig;else if(r.status==429)setTimeout(()=>submit(true),11000)}catch(e){}
+  sending=false;
+}
+async function loadLb(){
+  const st=$('#lbState');if(!lbData)st.textContent=BL().loading;
+  try{const r=await fetch('/api/top?region='+region+'&me='+me.id,{cache:'no-store'});if(!r.ok)throw 0;lbData=await r.json();renderLb()}
+  catch(e){st.textContent=BL().off}
+}
+function renderLb(){
+  bText();
+  if(adminOn)$('#lbMe').textContent=BL().adminNo;
+  if(!lbData)return;const d=lbData;
+  $('#lbState').textContent=d.players.length?fill(BL().players,{n:d.total.toLocaleString('en')}):BL().empty;
+  if(!adminOn)$('#lbMe').textContent=d.me?fill(BL().rank,{r:d.me.rank.toLocaleString('en'),n:d.total.toLocaleString('en')}):BL().unranked;
+  const ol=$('#lbList');ol.textContent='';
+  d.players.forEach((p,i)=>{
+    const li=document.createElement('li');if(p.id==me.id)li.className='me';
+    const rk=document.createElement('span');rk.className='rk';rk.textContent=i+1;
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=String(p.name);
+    const sm=document.createElement('small');sm.textContent=(p.id==me.id?BL().you+' · ':'')+TN[S.lang][tierOf(+p.wealth)];nm.appendChild(sm);
+    const w=document.createElement('span');w.className='w';w.textContent=money(+p.wealth,CUR[p.cur]?p.cur:'usd');
+    if(OWNER){const b=document.createElement('button');b.className='ban';b.textContent=BL().hide;b.addEventListener('click',()=>ban(p.id));w.appendChild(b)}
+    li.append(rk,nm,w);ol.appendChild(li);
+  });
+}
+async function ban(id){
+  try{const r=await fetch('/api/admin/ban',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:ADMIN_KEY,id})});if(r.ok){toast(BL().hidden);loadLb()}}catch(e){}
+}
+$('#lbf').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;region=b.dataset.r;lbData=null;document.querySelectorAll('#lbf button').forEach(x=>x.classList.toggle('on',x==b));$('#lbList').textContent='';loadLb()});
+$('#lbName').value=S.name||'';
+$('#lbName').addEventListener('input',e=>{S.name=e.target.value.slice(0,24);$('#nm').value=S.name;shareText();save()});
+$('#lbName').addEventListener('change',()=>submit(true).then(loadLb));
+$('#nm').addEventListener('input',e=>{$('#lbName').value=e.target.value});
+document.querySelector('nav [data-t="lb"]').addEventListener('click',()=>{loadLb()});
+const lbOpen=()=>!$('#t-lb').hidden;
+bText();
+setTimeout(()=>submit(true),3000);
+setInterval(()=>{if(!document.hidden){submit();if(lbOpen())loadLb()}},60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)submit()});
+}
+</script>
+</body>
+</html>
