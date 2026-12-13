@@ -1,4 +1,4 @@
-// Leaderboard API for the game, running as a Cloudflare Pages Function.
+// Leaderboard API for the game (called from src/worker.js for /api/* requests).
 // Needs a D1 database bound as DB, and an ADMIN_KEY secret for the admin panel.
 //
 //   GET  /api/top?region=all|gulf|egypt|west&me=<id>   top 100 + your rank
@@ -109,12 +109,11 @@ async function score(db, body) {
   return json({ ok: true });
 }
 
-export async function onRequest({ request, env, params }) {
+export async function handleApi(request, env, path) {
   if (!env.DB) return json({ error: 'no_database' }, 503);
   const db = env.DB;
   await setup(db);
   const url = new URL(request.url);
-  const path = (params.path || []).join('/');
 
   try {
     if (request.method === 'GET' && path === 'top') return await top(db, url);

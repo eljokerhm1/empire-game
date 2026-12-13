@@ -1,26 +1,26 @@
 # Empire game
 
 An idle tycoon game (Arabic / English, nine currencies) with a global leaderboard.
-It runs on Cloudflare Pages; the leaderboard is a Pages Function backed by a D1 database.
+It runs as a Cloudflare Worker: `src/worker.js` serves the game from `public/` and sends `/api/*`
+to the leaderboard API, which keeps scores in a D1 database.
 
 ```
-public/index.html            the whole game
-functions/api/[[path]].js    leaderboard + admin API
+public/index.html     the whole game
+src/worker.js         entry point
+src/api.js            leaderboard + admin API
+wrangler.jsonc        Worker name, D1 database id
 ```
 
 ## Deploy on Cloudflare (one time)
 
-1. **Create the database.** Cloudflare dashboard → Storage & Databases → D1 → Create → name it `empire`.
-   The table is created automatically on the first request; no SQL to run.
-2. **Create the site.** Workers & Pages → Create → Pages → Connect to Git → choose this repository.
-   - Framework preset: None
-   - Build command: *(leave empty)*
-   - Build output directory: `public`
-3. **Bind the database.** In the new project: Settings → Bindings → Add → D1 database.
-   Variable name `DB`, database `empire`.
-4. **Set the admin key.** Settings → Variables and Secrets → Add → type *Secret*,
+1. **Create the database:** Storage & Databases → D1 → Create → name `empire`. Copy its **Database ID**
+   into `wrangler.jsonc`. The table is created on the first request; no SQL to run.
+2. **Create the Worker from Git:** Workers & Pages → Create → Import a repository → this repository.
+   The Worker's name must equal `"name"` in `wrangler.jsonc`. Leave the build settings at their defaults
+   (deploy command `npx wrangler deploy`).
+3. **Admin key:** in the Worker, Settings → Variables and Secrets → Add → type *Secret*,
    name `ADMIN_KEY`, value: a long password only you know (at least 12 characters).
-5. **Redeploy** once (Deployments → latest → Retry deployment) so the binding and secret apply.
+   Secrets survive deploys; bindings come from `wrangler.jsonc`.
 
 After that, every push to `main` goes live by itself.
 
@@ -43,6 +43,6 @@ progress slowly; hide such entries from the admin view.
 ## Run locally
 
 ```
-npx wrangler pages dev public --d1 DB=empire
+npx wrangler dev
 ```
 Put `ADMIN_KEY=...` in a `.dev.vars` file (not committed) to test the admin login.
