@@ -426,6 +426,17 @@ button.red{background:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;font-we
 @keyframes tu{0%{color:#34d399;text-shadow:0 0 12px #34d399}100%{color:inherit}}@keyframes td{0%{color:#fb7185;text-shadow:0 0 12px #fb7185}100%{color:inherit}}
 .stk.lv{cursor:pointer}.stk.pk{border-color:#f5c451aa;box-shadow:0 0 0 1px #f5c45155 inset}
 #mktTabs .lvtab{border-color:#f5c45166}
+
+.idxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px;margin-bottom:12px;max-width:860px}
+.ix{display:grid;grid-template-columns:1fr auto;gap:2px 6px;align-items:center;text-align:start;background:#0b111d;border:1px solid var(--line2);border-radius:14px;padding:9px 11px;color:var(--ink);min-height:0}
+.ix span{grid-column:1/-1;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ix b{font:700 15px var(--disp);font-variant-numeric:tabular-nums}.ix i{font-style:normal;font-size:11.5px;font-weight:700}
+.ix svg{grid-column:1/-1;width:100%;height:26px}
+.ix.on{border-color:#f5c451aa;box-shadow:0 0 0 1px #f5c45155 inset}
+.ix b.tu{animation:tu .8s}.ix b.td{animation:td .8s}
+#clickv.cu{animation:tu .7s}#clickv.cd{animation:td .7s}
+#mktTabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#mktTabs::-webkit-scrollbar{display:none}#mktTabs button{flex:none;white-space:nowrap}
+@media(max-width:760px){.idxs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:150px;overflow-x:auto;scrollbar-width:none}.idxs::-webkit-scrollbar{display:none}}
 </style>
 </head>
 <body>
@@ -534,6 +545,7 @@ button.red{background:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;font-we
   <section id="t-mkt" hidden>
     <div class="subt" id="mktTabs"><button data-m="local" class="on"></button><button data-m="world"></button><button data-m="live" class="lvtab"></button></div>
     <div id="tape"><div id="tapeT"></div></div>
+    <div class="idxs" id="idxs"></div>
     <div class="mix" id="mIdx"><div class="mixh"><div class="mixn"><span class="lvd" id="ixL"></span><b id="ixN"></b><small id="ixS"></small></div><div class="ixv"><b id="ixV" dir="ltr"></b><span id="ixC" dir="ltr"></span></div></div><svg id="ixG" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"></svg><div class="ixf"><span id="ixHi"></span><span id="ixLo"></span><span id="ixT"></span></div></div>
     <div class="sum"><div><span data-e="pv"></span><b id="pv">0</b></div><div><span data-e="pl"></span><b id="pl">0</b></div></div>
     <div class="bar"><span data-k="buyLbl"></span><div class="seg row" id="sq"></div></div>
@@ -824,7 +836,7 @@ const rate=()=>rawRate()*pol().inc*(1-opPct()/100);
 const exemptCash=()=>{let l=0;try{l=luxValue()}catch(e){}return Math.max(5e5,rawRate()*14400)+l*.5};
 // cash above the tax-free amount is taxed at the bracket rate every 10 minutes, never more than 30% of income
 function idleTax(){if(adminOn)return 0;const p=BRK[brOf()][1];if(!p)return 0;const ex=S.cash-exemptCash();if(ex<=0)return 0;return Math.min(ex*p*pol().tax*(1-luxPerk().tax)/100/600,.2*rate())}
-const clickVal=()=>{let v=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02);if(has(5))v+=rate()*.05;return v*pol().tap*(1+luxPerk().tap)};
+const clickVal=()=>{let v=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02);if(has(5))v+=rate()*.05;return v*pol().tap*(1+luxPerk().tap)*incF(777)*mood()};
 // project prices float with the market, every second
 function bizF(i,t){if(t==null)t=Date.now()/20000;const sd=i*7919+13;return Math.exp(.1*vnoise(sd,0,t/40)+.03*vnoise(sd,1,t/2)+.007*vnoise(sd,2,t/.1))}
 const cost=(i,n)=>{const r=1.15;return SLOT[i][0]*bizF(i)*r**S.own[i]*(r**n-1)/(r-1)};
@@ -930,7 +942,7 @@ function update(){
   {const e=$('#rate'),v=Math.max(0,r-idleTax()),t=pmoney(v)+L().perSec;if(e.textContent!=t){const up=v>=(+e.dataset.p||v);e.textContent=t;if(e.dataset.p){e.classList.remove('ru','rd');void e.offsetWidth;e.classList.add(up?'ru':'rd')}e.dataset.p=v}
    const md=(mood()-1)*100,mh=(mood()/mood(Date.now()/20000-180)-1)*100;let ml=['',''];try{ml=[SL().moodL,SL().moodH]}catch(e){}
    $('#mood').innerHTML=`${ml[0]} <b dir="ltr" class="${md>=0?'up1':'dn1'}">${md>=0?'+':''}${md.toFixed(2)}%</b> · ${ml[1]} <b dir="ltr" class="${mh>=0?'up1':'dn1'}">${mh>=0?'▲':'▼'}${Math.abs(mh).toFixed(2)}%</b>`}
-  $('#clickv').textContent=L().perTap+money(clickVal());
+  {const e=$('#clickv'),cv=clickVal(),t=L().perTap+pmoney(cv);if(e.textContent!=t){const up=cv>=(+e.dataset.p||cv);e.textContent=t;if(e.dataset.p){e.classList.remove('cu','cd');void e.offsetWidth;e.classList.add(up?'cu':'cd')}e.dataset.p=cv}}
   const ti=tierOf(Math.max(S.best,S.cash));
   if(ti!=lastTier){
     const t=TIERS[ti];$('#tier i').style.background=`linear-gradient(135deg,${t[1]},${t[2]})`;$('#tier span').textContent=TN[S.lang][ti];
@@ -1189,16 +1201,17 @@ const EL=()=>E[S.lang];
 
 /* ---- stocks: fictional companies, deterministic prices shared by everyone ---- */
 const MKT={
- gulf:{ar:'سوق الخليج',en:'Gulf Exchange',list:[['SHRA','صحراء للطاقة','Sahra Energy',85,1],['LULU','لؤلؤة للعقارات','Lulua Properties',42,1.2],['SAQR','صقر للطيران','Saqr Airways',120,1.1],['WAHA','واحة للأغذية','Waha Foods',18,.8],['MRJN','مرجان للاتصالات','Marjan Telecom',64,.9],['GGLD','ذهب الخليج للتعدين','Gulf Gold Mining',230,1.4]]},
- egypt:{ar:'سوق النيل',en:'Nile Exchange',list:[['NCMT','النيل للأسمنت','Nile Cement',22,1],['PHTR','فرعون للسياحة','Pharaoh Tours',15,1.3],['DLTA','دلتا للزراعة','Delta Agri',9,.9],['CTEC','القاهرة للتقنية','Cairo Tech',48,1.5],['BAHR','بحر للشحن','Bahr Shipping',31,1.1],['HRMB','بنك الهرم','Haram Bank',75,.8]]},
- west:{ar:'سوق الأطلسي',en:'Atlantic Exchange',list:[['NOVA','نوفا للبرمجيات','Nova Software',310,1.4],['ALPM','ألباين للسيارات','Alpine Motors',140,1.1],['BOEN','المحيط الأزرق للطاقة','Blue Ocean Energy',72,1],['STBR','ستونبريدج بنك','Stonebridge Bank',95,.8],['FMRT','فريش مارت','FreshMart',54,.7],['ORBT','أوربت للفضاء','Orbit Aerospace',420,1.6]]},
- world:{ar:'السوق العالمي',en:'Global market',list:[['GLNK','جلوبلينك للشحن','Globelink Logistics',66,.9],['QNAI','كوانتم للذكاء الاصطناعي','Quantum AI',780,1.8],['AQWA','أكوا للمياه','Aqua Water',38,.6],['MTLC','ميتال كور للحديد','MetalCore Steel',112,1.1],['STPH','ستار فارما للأدوية','Star Pharma',205,1],['CVLT','كريبتو فولت','CryptoVault',1500,2.4]]},
- live:{ar:'الذهب والنفط والكريبتو',en:'Gold, oil & crypto',list:[['XAU','الذهب','Gold',4000,.5],['XAG','الفضة','Silver',50,.8],['BRENT','نفط برنت','Brent crude',65,.9],['WTI','النفط الأمريكي','WTI crude',62,.9],['BTC','بيتكوين','Bitcoin',100000,1],['ETH','إيثريوم','Ethereum',3500,1.1],['BNB','بي إن بي','BNB',900,1],['SOL','سولانا','Solana',180,1.25],['XRP','ريبل','XRP',2.3,1.25],['DOGE','دوج كوين','Dogecoin',.2,1.4]]}
+ gulf:{ar:'سوق الخليج',en:'Gulf Exchange',list:[['SHRA','صحراء للطاقة','Sahra Energy',85,1],['LULU','لؤلؤة للعقارات','Lulua Properties',42,1.2],['SAQR','صقر للطيران','Saqr Airways',120,1.1],['WAHA','واحة للأغذية','Waha Foods',18,.8],['MRJN','مرجان للاتصالات','Marjan Telecom',64,.9],['GGLD','ذهب الخليج للتعدين','Gulf Gold Mining',230,1.4],['DANA','دانة للبتروكيماويات','Dana Petrochem',150,1],['NAKH','نخلة للتجزئة','Nakhla Retail',27,.8],['BURJ','برج للإنشاءات','Burj Construction',58,1.2],['SAFN','سفينة للموانئ','Safina Ports',96,.9]]},
+ egypt:{ar:'سوق النيل',en:'Nile Exchange',list:[['NCMT','النيل للأسمنت','Nile Cement',22,1],['PHTR','فرعون للسياحة','Pharaoh Tours',15,1.3],['DLTA','دلتا للزراعة','Delta Agri',9,.9],['CTEC','القاهرة للتقنية','Cairo Tech',48,1.5],['BAHR','بحر للشحن','Bahr Shipping',31,1.1],['HRMB','بنك الهرم','Haram Bank',75,.8],['SINA','سيناء للتعدين','Sinai Mining',36,1.3],['NFRT','نفرتيتي للأزياء','Nefertiti Fashion',12,1.1],['ASWN','أسوان للطاقة الشمسية','Aswan Solar',27,1.4],['ISKN','إسكندرية للأغذية','Alex Foods',19,.8]]},
+ west:{ar:'سوق الأطلسي',en:'Atlantic Exchange',list:[['NOVA','نوفا للبرمجيات','Nova Software',310,1.4],['ALPM','ألباين للسيارات','Alpine Motors',140,1.1],['BOEN','المحيط الأزرق للطاقة','Blue Ocean Energy',72,1],['STBR','ستونبريدج بنك','Stonebridge Bank',95,.8],['FMRT','فريش مارت','FreshMart',54,.7],['ORBT','أوربت للفضاء','Orbit Aerospace',420,1.6],['MPLE','ميبل للأدوية','Maple Pharma',188,1],['HDSN','هدسون للإعلام','Hudson Media',47,1.2],['RDGE','ريدج للتعدين','Ridge Mining',83,1.3],['PIXL','بيكسل للألعاب','Pixel Games',129,1.6]]},
+ world:{ar:'السوق العالمي',en:'Global market',list:[['GLNK','جلوبلينك للشحن','Globelink Logistics',66,.9],['QNAI','كوانتم للذكاء الاصطناعي','Quantum AI',780,1.8],['AQWA','أكوا للمياه','Aqua Water',38,.6],['MTLC','ميتال كور للحديد','MetalCore Steel',112,1.1],['STPH','ستار فارما للأدوية','Star Pharma',205,1],['CVLT','كريبتو فولت','CryptoVault',1500,2.4],['SKYW','سكاي واي للطيران','Skyway Airlines',74,1.1],['GRNE','جرين إرث للطاقة','GreenEarth Power',56,1.2],['ROBX','روبوتكس للصناعات','Robotix Industries',340,1.5],['OCNF','أوشن فودز','Ocean Foods',29,.7]]},
+ live:{ar:'الذهب والنفط والكريبتو',en:'Gold, oil & crypto',list:[['XAU','الذهب','Gold',4000,.5],['XAG','الفضة','Silver',50,.8],['BRENT','نفط برنت','Brent crude',65,.9],['WTI','النفط الأمريكي','WTI crude',62,.9],['BTC','بيتكوين','Bitcoin',100000,1],['ETH','إيثريوم','Ethereum',3500,1.1],['BNB','بي إن بي','BNB',900,1],['SOL','سولانا','Solana',180,1.25],['XRP','ريبل','XRP',2.3,1.25],['DOGE','دوج كوين','Dogecoin',.2,1.4]]},
+ fant:{ar:'الأصول الخيالية',en:'Fantasy assets',list:[['MOON','كريستال القمر','Moon Crystal',2500,1.6],['MARS','ذهب المريخ','Mars Gold',8800,1.3],['STAR','غبار النجوم','Stardust',45,2],['DRGN','حراشف التنين','Dragon Scales',1200,1.8],['EMP','عملة الإمبراطورية','Empire Coin',12,2.2],['PHNX','ريشة العنقاء','Phoenix Feather',640,1.7],['ATLS','لؤلؤ أطلانتس','Atlantis Pearl',3200,1.2],['VOID','طاقة الفراغ','Void Energy',150,2.4],['UNIC','قرن اليونيكورن','Unicorn Horn',5400,1.5],['TIME','رمل الزمن','Sands of Time',77,1.9]]}
 };
 const LUNIT={XAU:'oz',XAG:'oz',BRENT:'bbl',WTI:'bbl'};
-const LVS={ar:{idx:'مؤشر {m}',day:'اليوم',hi:'أعلى: {v}',lo:'أقل: {v}',live:'مباشر',unit:{oz:'للأونصة',bbl:'للبرميل',coin:'للعملة'},pick:'دوس على أي أصل تشوف الرسم بتاعه',sub:'أسعار اللعبة · بتتحرك كل ثانية',
+const LVS={ar:{idx:'مؤشر {m}',day:'اليوم',hi:'أعلى: {v}',lo:'أقل: {v}',live:'مباشر',unit:{oz:'للأونصة',bbl:'للبرميل',coin:'للعملة',unit:'للوحدة'},fantNote:'أصول من خيال اللعبة: حركتها عنيفة وممكن تضاعف فلوسك أو تخسرها بسرعة. تقدر تشتري جزء من الوحدة.',idxH:'مؤشرات البورصة',pick:'دوس على أي أصل تشوف الرسم بتاعه',sub:'أسعار اللعبة · بتتحرك كل ثانية',
   fx:'الأسعار هنا خيالية خاصة باللعبة ومالهاش علاقة بالأسعار الحقيقية. العملات الرقمية أسرع حركة وأكثر مخاطرة. تقدر تشتري جزء من الوحدة.'},
- en:{idx:'{m} index',day:'today',hi:'High: {v}',lo:'Low: {v}',live:'LIVE',unit:{oz:'per ounce',bbl:'per barrel',coin:'per coin'},pick:'Tap any asset to see its chart',sub:'In-game prices · moving every second',
+ en:{idx:'{m} index',day:'today',hi:'High: {v}',lo:'Low: {v}',live:'LIVE',unit:{oz:'per ounce',bbl:'per barrel',coin:'per coin',unit:'per unit'},fantNote:'Assets from the game\'s imagination: wild swings that can multiply or wipe out your money fast. You can buy part of a unit.',idxH:'Market indices',pick:'Tap any asset to see its chart',sub:'In-game prices · moving every second',
   fx:'Prices here are fictional and only exist in the game. Crypto moves faster and is riskier. You can buy part of a unit.'}};
 const LV_=()=>LVS[S.lang]||LVS.ar;
 const STK={};Object.entries(MKT).forEach(([mk,m])=>m.list.forEach((x,i)=>{STK[x[0]]={id:x[0],mk,ar:x[1],en:x[2],base:x[3],vol:x[4],seed:[...x[0]].reduce((a,c)=>a*31+c.charCodeAt(0),7)%100000}}));
@@ -1208,9 +1221,9 @@ const OCT=[[.05,.004],[.25,.006],[3,.015],[15,.035],[60,.06],[300,.09],[1500,.15
 const tickNow=()=>Date.now()/20000;
 function priceAt(id,t){const s=STK[id];let l=0;OCT.forEach(([len,amp],k)=>{l+=amp*s.vol*vnoise(s.seed,k,t/len)});return Math.max(.01,s.base*Math.exp(l)*flashF(s.mk,t))}
 const price=id=>priceAt(id,tickNow());
-const isLive=id=>STK[id]&&STK[id].mk=='live';
+const PICKM=['live','fant'];const isLive=id=>STK[id]&&PICKM.includes(STK[id].mk);
 function uw(t,id){return isLive(id)?t.replace(/أسهماً/g,'أي وحدة').replace(/سهم في/g,'وحدة من').replace(/سهم/g,'وحدة').replace(/\bshares\b/g,'units').replace(/\bshare\b/g,'unit'):t}
-function pmoney(x,cur){if(x>=1e6||!isFinite(x))return money(x,cur);const c=CUR[cur||S.cur],n=x.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:x<1?4:2});return S.lang=='ar'?n+' '+c.ar:c.pre?c.sym+n:n+' '+c.sym}
+function pmoney(x,cur){if(x>=1e6||!isFinite(x))return money(x,cur);const c=CUR[cur||S.cur],n=x.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:x<.1?4:2});return S.lang=='ar'?n+' '+c.ar:c.pre?c.sym+n:n+' '+c.sym}
 function qfmt(x){return x>=1000?fmt(x):(+x.toFixed(x<1?6:x<10?4:2)).toLocaleString('en',{maximumFractionDigits:6})}
 const stName=id=>S.lang=='ar'?STK[id].ar:STK[id].en;
 function stocksValue(){let v=0;for(const id in S.stocks)if(STK[id])v+=S.stocks[id].q*price(id);return v}
@@ -1219,18 +1232,20 @@ let mkt='local',sq=1;
 const localKey=()=>C().r;
 function renderMkt(){
   const m=mktM();
-  $('#mktTabs [data-m=local]').textContent=EL().local+(S.lang=='ar'?MKT[localKey()].ar:MKT[localKey()].en);
-  $('#mktTabs [data-m=world]').textContent=EL().world;$('#mktTabs [data-m=live]').textContent='🥇 '+(S.lang=='ar'?MKT.live.ar:MKT.live.en);
-  document.querySelectorAll('#mktTabs button').forEach(x=>x.classList.toggle('on',x.dataset.m==mkt));sqBar();$('#lvNote').hidden=mkt!='live';$('#lvNote').textContent=LV_().fx;
-  $('#stkList').innerHTML=m.list.map(x=>`<div class="stk${mkt=='live'?' lv':''}" data-pick="${x[0]}"><div><b>${S.lang=='ar'?x[1]:x[2]}</b><span class="tk">${x[0]}${mkt=='live'?' · '+LV_().unit[LUNIT[x[0]]||'coin']:''}</span></div><svg id="sp-${x[0]}" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"></svg><div class="pr"><b id="pp-${x[0]}"></b><small id="pc-${x[0]}"></small></div><div class="row"><span id="po-${x[0]}"></span><div class="row"><button class="s" data-ss="${x[0]}">${EL().sellS}</button><button data-sb="${x[0]}">${EL().buyS}</button></div></div></div>`).join('');
+  if(mkt==localKey())mkt='local';const mn=k=>S.lang=='ar'?MKT[k].ar:MKT[k].en;
+  const tabs=[['local','📍 '+EL().local+mn(localKey())],...['gulf','egypt','west'].filter(k=>k!=localKey()).map(k=>[k,mn(k)]),['world','🌍 '+EL().world],['live','🥇 '+mn('live')],['fant','🔮 '+mn('fant')]];
+  $('#mktTabs').innerHTML=tabs.map(([k,n])=>`<button data-m="${k}" class="${k==mkt?'on':''}${k=='live'||k=='fant'?' lvtab':''}">${n}</button>`).join('');
+  sqBar();$('#lvNote').hidden=!PICKM.includes(mkt);$('#lvNote').textContent=mkt=='fant'?LV_().fantNote:LV_().fx;
+  try{idxBuild()}catch(e){}
+  $('#stkList').innerHTML=m.list.map(x=>`<div class="stk${PICKM.includes(mkt)?' lv':''}" data-pick="${x[0]}"><div><b>${S.lang=='ar'?x[1]:x[2]}</b><span class="tk">${x[0]}${PICKM.includes(mkt)?' · '+LV_().unit[LUNIT[x[0]]||(mkt=='fant'?'unit':'coin')]:''}</span></div><svg id="sp-${x[0]}" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"></svg><div class="pr"><b id="pp-${x[0]}"></b><small id="pc-${x[0]}"></small></div><div class="row"><span id="po-${x[0]}"></span><div class="row"><button class="s" data-ss="${x[0]}">${EL().sellS}</button><button data-sb="${x[0]}">${EL().buyS}</button></div></div></div>`).join('');
   updMkt();
 }
 function sqN(id,sell){const p=price(id);if(sell){const h=S.stocks[id]?.q||0;return sq=='max'?h:Math.min(sq,h)}if(isLive(id))return sq=='max'?Math.floor(S.cash/(p*1.005)*1e6)/1e6:sq;return sq=='max'?Math.max(1,Math.floor(S.cash/(p*1.005))):sq}
-const mktM=()=>mkt=='live'?MKT.live:mkt=='world'?MKT.world:MKT[localKey()];
-function sqBar(){const opts=mkt=='live'?[.01,.1,1,'max']:[1,10,100,'max'];if(!opts.includes(sq))sq=opts[0];
+const mktM=()=>mkt=='local'?MKT[localKey()]:MKT[mkt]||MKT.world;
+function sqBar(){const opts=PICKM.includes(mkt)?[.01,.1,1,'max']:[1,10,100,'max'];if(!opts.includes(sq))sq=opts[0];
   $('#sq').innerHTML=opts.map(q=>`<button data-q="${q}" class="${q==sq?'on':''}">${q=='max'?L().max:'×'+q}</button>`).join('')}
 function updMkt(){
-  const t=tickNow(),m=mktM(),lv=mkt=='live';
+  const t=tickNow(),m=mktM(),lv=PICKM.includes(mkt);
   m.list.forEach(x=>{const id=x[0],p=priceAt(id,t),p0=priceAt(id,t-180),ch=(p/p0-1)*100;
     const pp=$('#pp-'+id);if(!pp)return;const pt=pmoney(p);if(pp.textContent!=pt){const up=p>=(+pp.dataset.p||p);pp.textContent=pt;if(pp.dataset.p){pp.classList.remove('tu','td');void pp.offsetWidth;pp.classList.add(up?'tu':'td')}pp.dataset.p=p}
     const pc=$('#pc-'+id);pc.textContent=(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'% · '+EL().ch;pc.className=ch>=0?'up1':'dn1';
@@ -1247,7 +1262,7 @@ function updMkt(){
 $('#mktTabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mkt=b.dataset.m;renderMkt()});
 $('#sq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;sq=b.dataset.q=="max"?"max":+b.dataset.q;document.querySelectorAll('#sq button').forEach(x=>x.classList.toggle('on',x==b));updMkt()});
 $('#stkList').addEventListener('click',e=>{
-  const b=e.target.closest('[data-sb],[data-ss]');if(!b){const k=e.target.closest('[data-pick]');if(k&&mkt=='live'){livePick=k.dataset.pick;mixDraw()}return}
+  const b=e.target.closest('[data-sb],[data-ss]');if(!b){const k=e.target.closest('[data-pick]');if(k&&PICKM.includes(mkt)){livePick=k.dataset.pick;mixDraw()}return}
   if(b.dataset.sb){const id=b.dataset.sb,p=price(id),q=sqN(id),c=pay(p*q*1.005);if(!(q>0)||S.cash<c)return;
     S.cash-=c;const h=S.stocks[id]||{q:0,c:0};h.q+=q;h.c+=p*q*1.005;S.stocks[id]=h;toast(uw(fill(EL().bought,{q:qfmt(q),n:stName(id)}),id))}
   else{const id=b.dataset.ss,h=S.stocks[id];if(!h||!h.q)return;const q=sqN(id,true),p=price(id),v=p*q*.995;
@@ -2111,18 +2126,18 @@ txText();
 /* flash market events: about half of all 20-minute windows hold a 3-minute crash or rally on one market */
 function flashAt(t){const W=60,w=Math.floor(t/W);if(hsh(w*7+3)>=.6)return null;
   const start=w*W+5+Math.floor(hsh(w*11+1)*40),len=9;if(t<start||t>=start+len)return null;
-  return {mk:['gulf','egypt','west','world'][Math.floor(hsh(w*13+2)*4)],dir:hsh(w*17+5)<.5?-1:1,mag:.15+hsh(w*19+7)*.2,start,len,p:(t-start)/len}}
+  return {mk:['gulf','egypt','west','world','live','fant'][Math.floor(hsh(w*13+2)*6)],dir:hsh(w*17+5)<.5?-1:1,mag:.15+hsh(w*19+7)*.2,start,len,p:(t-start)/len}}
 function flashF(mk,t){const e=flashAt(t);if(!e||e.mk!=mk)return 1;const p=e.p,x=p<.25?p/.25:p<.7?1:(1-p)/.3,sh=x*x*(3-2*x);return Math.exp(e.dir*e.mag*sh)}
 let flashSeen=-1;
 function flashDraw(){const e=flashAt(tickNow()),b=$('#flash');
-  if(!e||![localKey(),'world'].includes(e.mk)){b.hidden=true;return}
+  if(!e){b.hidden=true;return}
   const A=SL(),m=S.lang=='ar'?MKT[e.mk].ar:MKT[e.mk].en,pc=Math.round((1-Math.exp(-e.mag))*100*(e.dir<0?1:1)),pu=Math.round((Math.exp(e.mag)-1)*100);
   b.hidden=false;b.className=e.dir<0?'crash':'rally';$('#flI').textContent=e.dir<0?'📉':'🚀';
   $('#flT').textContent=fill(e.dir<0?A.crash:A.rally,{m});$('#flD').textContent=fill(e.dir<0?A.crashD:A.rallyD,{p:e.dir<0?pc:pu});
   const left=Math.max(0,(e.start+e.len)*20000-Date.now()),s=Math.ceil(left/1000);$('#flC').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   $('#flBar').style.width=(100-e.p*100)+'%';
   if(flashSeen!=e.start){if(flashSeen>=0){toast(A.flashGo+' '+$('#flT').textContent);sfx('level')}flashSeen=e.start}}
-$('#flash').addEventListener('click',()=>{const e=flashAt(tickNow());if(e)mkt=e.mk=='world'?'world':'local';document.querySelector('nav [data-t="mkt"]').click()});
+$('#flash').addEventListener('click',()=>{const e=flashAt(tickNow());if(e)mkt=e.mk==localKey()?'local':e.mk;document.querySelector('nav [data-t="mkt"]').click()});
 
 /* combo meter: fast taps raise a multiplier up to x3; a full bar starts an 8-second x5 frenzy */
 let cb=0,cbLast=0,fzUntil=0,cdUntil=0;
@@ -2303,13 +2318,13 @@ setTimeout(()=>socSync(true),8000);
 /* live market: real prices, market index chart, price tape */
 let livePick='BTC';
 function liveChips(){const t=tickNow();return [['XAU','🥇'],['BRENT','🛢️'],['BTC','₿'],['XAG','🥈'],['ETH','💎']].map(([id,e])=>{const ch=(price(id)/priceAt(id,t-180)-1)*100;return `${e} ${stName(id)}: ${money(price(id))} ${ch>=0?'▲':'▼'}${Math.abs(ch).toFixed(2)}%`})}
-function mixDraw(){const A=LV_(),lv=mkt=='live',m=mktM(),t=tickNow();let pts=[],v,ch,hi=-1e99,lo=1e99,fmtV;
-  if(lv&&!STK[livePick])livePick='BTC';
+function mixDraw(){const A=LV_(),lv=PICKM.includes(mkt),m=mktM(),t=tickNow();let pts=[],v,ch,hi=-1e99,lo=1e99,fmtV;
+  if(lv&&!m.list.some(x=>x[0]==livePick))livePick=m.list[0][0];
   const f=lv?tt=>priceAt(livePick,tt):tt=>m.list.reduce((a,x)=>a+priceAt(x[0],tt)/x[3],0)/m.list.length*1000;
   v=f(t);ch=(v/f(t-4320)-1)*100;for(let j=0;j<=90;j++)pts.push(f(t-540+j*6));pts.push(v);
   for(let j=0;j<=48;j++){const x=f(t-4320+j*90);hi=Math.max(hi,x);lo=Math.min(lo,x)}pts.forEach(x=>{hi=Math.max(hi,x);lo=Math.min(lo,x)});
   fmtV=lv?pmoney:x=>x.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
-  $('#ixN').textContent=lv?stName(livePick)+' · '+A.unit[LUNIT[livePick]||'coin']:fill(A.idx,{m:S.lang=='ar'?m.ar:m.en});
+  $('#ixN').textContent=lv?stName(livePick)+' · '+A.unit[LUNIT[livePick]||(mkt=='fant'?'unit':'coin')]:fill(A.idx,{m:S.lang=='ar'?m.ar:m.en});
   $('#ixS').textContent=lv?A.sub+' · '+A.pick:A.sub;$('#ixL').textContent=A.live;
   $('#ixT').textContent=new Date().toLocaleTimeString(S.lang=='ar'?'ar-EG':'en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   $('#ixV').textContent=fmtV(v);const up=ch>=0;
@@ -2322,7 +2337,18 @@ function mixDraw(){const A=LV_(),lv=mkt=='live',m=mktM(),t=tickNow();let pts=[],
     `<circle cx="${xy[n][0]}" cy="${xy[n][1]}" r="3.5" fill="${col}"><animate attributeName="r" values="3;6;3" dur="1.4s" repeatCount="indefinite"/></circle>`;
   $('#mIdx').classList.toggle('dn',!up);
   document.querySelectorAll('#stkList [data-pick]').forEach(c=>c.classList.toggle('pk',lv&&c.dataset.pick==livePick))}
-function tapeDraw(){const t=tickNow(),ids=[...MKT.live.list,...MKT[localKey()].list,...MKT.world.list].map(x=>x[0]);
+const IDXK=()=>['local',...['gulf','egypt','west'].filter(k=>k!=localKey()),'world','live','fant'];
+function idxVal(k,t){const m=k=='local'?MKT[localKey()]:MKT[k];return m.list.reduce((a,x)=>a+priceAt(x[0],t)/x[3],0)/m.list.length*1000}
+function idxBuild(){const box=$('#idxs');if(!box)return;box.innerHTML=IDXK().map(k=>{const m=k=='local'?MKT[localKey()]:MKT[k];
+  return `<button class="ix${k==mkt?' on':''}" data-ix="${k}"><span>${S.lang=='ar'?m.ar:m.en}</span><b id="ixv-${k}" dir="ltr"></b><i id="ixc-${k}" dir="ltr"></i><svg id="ixs-${k}" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"></svg></button>`}).join('');idxDraw()}
+function idxDraw(){const t=tickNow();IDXK().forEach(k=>{const e=$('#ixv-'+k);if(!e)return;const v=idxVal(k,t),c=(v/idxVal(k,t-4320)-1)*100,pts=[];
+  for(let j=0;j<=30;j++)pts.push(idxVal(k,t-180+j*6));const a=Math.min(...pts),b=Math.max(...pts),r=b-a||1;
+  const tx=v.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});if(e.textContent!=tx){const up=v>=(+e.dataset.p||v);e.textContent=tx;if(e.dataset.p){e.classList.remove('tu','td');void e.offsetWidth;e.classList.add(up?'tu':'td')}e.dataset.p=v}
+  const ce=$('#ixc-'+k);ce.textContent=(c>=0?'▲ ':'▼ ')+Math.abs(c).toFixed(2)+'%';ce.className=c>=0?'up1':'dn1';
+  $('#ixs-'+k).innerHTML=`<polyline fill="none" stroke="${c>=0?'#34d399':'#fb7185'}" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${pts.map((x,j)=>(j*100/30).toFixed(1)+','+(24-(x-a)/r*22).toFixed(1)).join(' ')}"/>`})}
+$('#idxs').addEventListener('click',e=>{const b=e.target.closest('[data-ix]');if(!b)return;mkt=b.dataset.ix;renderMkt()});
+setInterval(()=>{if(!document.hidden&&vis('mkt'))idxDraw()},1000);
+function tapeDraw(){const t=tickNow(),ids=Object.keys(STK);
   const h=ids.map(id=>{const p=price(id),ch=(p/priceAt(id,t-180)-1)*100;
     return `<span><b>${stName(id)}</b> ${pmoney(p)} <i class="${ch>=0?'up1':'dn1'}">${ch>=0?'▲':'▼'}${Math.abs(ch).toFixed(2)}%</i></span>`}).join('');
   $('#tapeT').innerHTML=h+h}
