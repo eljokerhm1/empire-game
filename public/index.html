@@ -609,6 +609,16 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .appbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:16px;border:1px solid #eeaa1255;background:linear-gradient(135deg,#eeaa1222,#0c1220 70%);position:relative;padding-inline-end:34px}
 .appbar .abi{font-size:30px}.appbar .abt{flex:1 1 200px;display:flex;flex-direction:column;gap:2px;min-width:0}.appbar .abt b{color:var(--gold2)}.appbar .abt small{color:var(--mute);font-size:13px}
 .appbar .abb{display:flex;gap:8px;flex-wrap:wrap}.appbar .abb button{padding:9px 14px}.appbar .abx{position:absolute;top:6px;inset-inline-end:8px;background:none;border:0;color:var(--mute);font-size:14px;cursor:pointer;padding:4px}
+.fin{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:2px 10px;width:100%;max-width:300px;margin:6px 0 2px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:#0b111d;cursor:pointer;font:inherit;color:inherit}
+.fin .fiIn{color:#34d399;font-weight:700;font-size:14px}.fin .fiOut{color:#f87171;font-weight:700;font-size:14px}
+.fin .fiBar{grid-column:1/-1;display:flex;gap:3px;height:6px;margin-top:4px}.fin .fiBar i{display:block;height:100%;border-radius:3px;min-width:3px}.fin #fiBi{background:#10b981}.fin #fiBo{background:#ef4444}
+.tapx{width:100%;max-width:300px;display:flex;flex-direction:column;gap:4px;margin-top:8px}.tapx .txr{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}.tapx .txr b{color:var(--ink);font-variant-numeric:tabular-nums}
+.tapx .prog{height:7px}.tapx .en div{background:linear-gradient(90deg,#22d3ee,#10b981)}.tapx .tv div{background:linear-gradient(90deg,#a78bfa,#f5c451)}.tapx small{color:var(--mute);font-size:12px;margin-bottom:4px}
+.tapx.empty .en div{background:#ef4444}
+.hmis{margin:0 0 14px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card)}.hmis .hmh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.hmis .hmh b{font-size:16px}.hmis .hmh small{color:var(--mute)}
+.hmis .hmr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.hmis .hmr span{font-size:13px}.hmis .hmr small{color:var(--mute);font-size:12px}.hmis .hmr .prog{grid-column:1/-1;height:5px}
+.hmis .hmr.ok span{color:#34d399}.hmis .hmr.got{opacity:.55}.hmis .hmr button{padding:6px 12px;font-size:13px}
+.tvbox{text-align:center}.tvbox .tvi{font-size:64px;animation:tvpop .6s ease}.tvbox b{display:block;font-size:22px;color:var(--gold2);margin:8px 0}@keyframes tvpop{0%{transform:scale(.3) rotate(-20deg)}70%{transform:scale(1.15)}100%{transform:none}}
 </style>
 </head>
 <body>
@@ -678,12 +688,17 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
       <div class="ps" data-k="wealth"></div>
       <div class="big" id="cash"></div>
       <div class="ps" id="rate"></div>
+      <button class="fin" id="fin" type="button"><span class="fiIn" id="fiIn"></span><span class="fiOut" id="fiOut"></span><span class="fiBar"><i id="fiBi"></i><i id="fiBo"></i></span></button>
       <div class="mood" id="mood"></div>
       <div id="nw"></div>
       <div class="stp"><span id="stName"></span><div class="prog"><div id="stBar"></div></div></div>
       <button id="coin"></button>
       <div class="ps" id="clickv"></div>
       <div id="combo"><div class="cbar"><i id="cbFill"></i></div><span id="cbTxt" dir="ltr"></span></div>
+      <div class="tapx">
+        <div class="txr"><span id="enL"></span><b id="enT" dir="ltr"></b></div><div class="prog en"><div id="enB"></div></div><small id="enN"></small>
+        <div class="txr"><span id="tvL"></span><b id="tvT"></b></div><div class="prog tv"><div id="tvB"></div></div>
+      </div>
       <div class="bkFoot"><span id="bkName" dir="auto"></span><span id="bkBack"></span></div>
     </div>
   </div>
@@ -719,6 +734,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 <main>
   <div class="subt gbar" id="gbar" hidden></div>
   <section id="t-biz">
+    <div id="hmis" class="hmis" hidden></div>
     <div id="appBar" class="appbar" hidden><div class="abi">📲</div><div class="abt"><b id="abT"></b><small id="abS"></small></div><div class="abb"><button class="pri" id="abInst"></button><button class="sec" id="abNot"></button></div><button class="abx" id="abX" aria-label="Close">✕</button></div>
     <div class="bar"><span data-k="buyLbl"></span><div class="seg row" id="qty"><button data-q="1" class="on">×1</button><button data-q="10">×10</button><button data-q="100">×100</button><button data-q="max" data-k="max"></button></div></div>
     <div class="grid" id="bizList"></div>
@@ -1585,7 +1601,8 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#setup').hidden&&!firstRu
 
 /* events */
 $('#coin').addEventListener('click',e=>{
-  const v=clickVal()*comboHit();earn(v);S.clicks++;sfx('tap');dq('taps');burst(e.clientX||innerWidth/2,e.clientY||innerHeight/2);
+  if(!adminOn){if(enNow()<1){enEmpty();return}S.en-=1}
+  const v=clickVal()*comboHit();earn(v);S.clicks++;tvHit();sfx('tap');dq('taps');burst(e.clientX||innerWidth/2,e.clientY||innerHeight/2);
   const p=document.createElement('div');p.className='pop';p.textContent='+'+fmt(v);
   p.style.left=(e.clientX||innerWidth/2)-20+'px';p.style.top=(e.clientY||innerHeight/2)-20+'px';
   document.body.appendChild(p);setTimeout(()=>p.remove(),900);update();
@@ -4076,6 +4093,45 @@ $('#abX').addEventListener('click',()=>{try{localStorage.setItem('empire-abx',St
 addEventListener('appinstalled',()=>setTimeout(appBarSync,300));
 setTimeout(()=>{appBarSync();pushSub()},2500);
 setInterval(appBarSync,30000);
+/* ================= tap energy, tap vault, financial summary, missions on the front page ================= */
+const EN_MAX=2000,EN_REG=1000,TV_N=1000;
+const TPL={ar:{enL:'⚡ طاقة الضغط',enN:'شحن تلقائي +{n}/ساعة',enFull:'ممتلئة',enIn:'تتملى خلال {t}',enOut:'⚡ طاقة الضغط خلصت! بتتشحن لوحدها +{n} كل ساعة',
+  tvL:'🧰 خزنة الضغطات',tvLeft:'فاضل {n} ضغطة',tvH:'🧰 الخزنة اتفتحت!',tvCash:'كاش {v}',tvInc:'دخلك ×2 لمدة 10 دقايق',tvTap:'ضغطتك ×3 لمدة 5 دقايق',tvOk:'استلم',
+  fiIn:'+\u200e{v} / ث',fiOut:'-\u200e{v} / ث',misH:'📋 المهام اليومية',misN:'{a}/{b} مكتملة',misGo:'افتح',misTake:'استلم'},
+ en:{enL:'⚡ Tap energy',enN:'Auto recharge +{n}/hour',enFull:'Full',enIn:'Full in {t}',enOut:'⚡ Out of tap energy! It recharges by itself, +{n} every hour',
+  tvL:'🧰 Tap vault',tvLeft:'{n} taps to go',tvH:'🧰 The vault opened!',tvCash:'{v} cash',tvInc:'Income ×2 for 10 minutes',tvTap:'Taps ×3 for 5 minutes',tvOk:'Collect',
+  fiIn:'+{v} /s',fiOut:'-{v} /s',misH:'📋 Daily missions',misN:'{a}/{b} done',misGo:'Open',misTake:'Collect'}};
+const TP=()=>TPL[S.lang=='en'?'en':'ar'];
+function enNow(){const n=Date.now();if(S.en==null||!(S.enT>0)){S.en=EN_MAX;S.enT=n}S.en=Math.min(EN_MAX,S.en+Math.max(0,n-S.enT)/36e5*EN_REG);S.enT=n;return S.en}
+let enWarn=0;
+function enEmpty(){if(Date.now()-enWarn>4000){enWarn=Date.now();toast(fill(TP().enOut,{n:EN_REG.toLocaleString('en')}));try{sfx('click')}catch(e){}}const t=document.querySelector('.tapx');if(t){t.classList.add('empty');setTimeout(()=>t.classList.remove('empty'),600)}}
+function tvHit(){if(adminOn)return;S.tv=(S.tv||0)+1;if(S.tv>=TV_N){S.tv=0;tvOpen()}}
+function tvOpen(){const A=TP(),r=Math.random();let txt;
+  if(r<.6){const v=Math.max(rate(),.5)*60*(15+Math.floor(Math.random()*31));earn(v);txt=fill(A.tvCash,{v:money(v)})}
+  else if(r<.85){addMod('inc',2,10);txt=A.tvInc}else{addMod('tap',3,5);txt=A.tvTap}
+  save();try{celebrate()}catch(e){}try{sfx('level')}catch(e){}
+  const d=H('div','modal');d.style.zIndex='10040';const bx=H('div','sbox tvbox');bx.appendChild(H('div','tvi','🧰'));bx.appendChild(H('h2','',A.tvH));bx.appendChild(H('b','',txt));
+  const ok=H('button','pri',A.tvOk);ok.style.width='100%';ok.addEventListener('click',()=>{d.remove();update()});bx.appendChild(ok);d.appendChild(bx);document.body.appendChild(d)}
+function tapxDraw(){const A=TP(),e=enNow();
+  $('#enL').textContent=A.enL;$('#enT').textContent=Math.floor(e).toLocaleString('en')+' / '+EN_MAX.toLocaleString('en');$('#enB').style.width=e/EN_MAX*100+'%';
+  $('#enN').textContent=fill(A.enN,{n:EN_REG.toLocaleString('en')})+' · '+(e>=EN_MAX?A.enFull:fill(A.enIn,{t:dur((EN_MAX-e)/EN_REG*3600)}));
+  const t=S.tv||0;$('#tvL').textContent=A.tvL;$('#tvT').textContent=fill(A.tvLeft,{n:(TV_N-t).toLocaleString(S.lang=='ar'?'ar-EG':'en')});$('#tvB').style.width=t/TV_N*100+'%'}
+function finDraw(){const A=TP();let out=0,gross=0;
+  try{const biz=rawRate()*pol().inc*xMod('inc')*wSpread();out=biz*opPct()/100+idleTax();gross=rate()+out}catch(e){return}
+  $('#fiIn').textContent=fill(A.fiIn,{v:pmoney(gross)});$('#fiOut').textContent=fill(A.fiOut,{v:pmoney(out)});
+  const tot=gross+out||1;$('#fiBi').style.flex=String(gross/tot);$('#fiBo').style.flex=String(Math.max(out/tot,.02))}
+$('#fin').addEventListener('click',()=>{const b=document.querySelector('nav [data-t="tax"]');if(b&&!b.hidden)b.click()});
+function hmisDraw(){const box=$('#hmis');if(!box)return;if(!ACCT||!DS||!DS.missions||adminOn){box.hidden=true;return}
+  const A=TP(),L=AL_(),ms=DS.missions,done=ms.filter(m=>m.claimed).length;box.hidden=false;box.textContent='';
+  const hd=H('div','hmh');hd.appendChild(H('b','',A.misH));hd.appendChild(H('small','',fill(A.misN,{a:done,b:ms.length})));const go=H('button','sec',A.misGo);go.addEventListener('click',()=>document.querySelector('nav [data-t="daily"]').click());hd.appendChild(go);box.appendChild(hd);
+  ms.forEach(m=>{const p=Math.min(mProg(m),m.n),ok=p>=m.n,r=H('div','hmr'+(m.claimed?' got':ok?' ok':''));
+    r.appendChild(H('span','',fill(L.m[m.kind],{n:m.n})));
+    if(ok&&!m.claimed){const b=H('button','pri',A.misTake);b.addEventListener('click',()=>document.querySelector('nav [data-t="daily"]').click());r.appendChild(b)}
+    else r.appendChild(H('small','',(m.claimed?'✓ ':'')+p+'/'+m.n+' · 💎 '+m.gems));
+    const pg=H('div','prog');const f=H('div','');f.style.width=p/m.n*100+'%';pg.appendChild(f);r.appendChild(pg);box.appendChild(r)})}
+setInterval(()=>{if(document.hidden)return;try{tapxDraw()}catch(e){}try{finDraw()}catch(e){}},500);
+setInterval(()=>{if(!document.hidden)try{hmisDraw()}catch(e){}},3000);
+setTimeout(()=>{try{tapxDraw();finDraw();hmisDraw()}catch(e){}},800);
 }
 </script>
 </body>
