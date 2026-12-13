@@ -595,7 +595,8 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     <h2 id="sTitle" data-k="setupTitle"></h2>
     <div><b data-k="langLbl"></b><div class="row langs" id="langs" style="margin-top:6px"><button data-l="ar">العربية</button><button data-l="en">English</button></div></div>
     <div><b data-k="curLbl"></b><div class="curs" id="curs" style="margin-top:6px"></div></div>
-    <div><b data-au="snd"></b><div class="aud" style="margin-top:6px"><button class="sec" id="auMus" data-au="music"></button><button class="sec" id="auSfx" data-au="sfx"></button><label class="aud" style="flex:1 1 200px"><span data-au="vol"></span><input type="range" id="auVol" min="0" max="100"></label></div></div>
+    <div><b data-au="snd"></b><div class="aud" style="margin-top:6px"><button class="sec" id="auMus" data-au="music"></button><button class="sec" id="auSfx" data-au="sfx"></button><label class="aud" style="flex:1 1 200px"><span data-au="vol"></span><input type="range" id="auVol" min="0" max="100"></label></div>
+      <div class="aud" id="auSty" style="margin-top:8px"><span data-au="sty" style="flex:1 1 100%;color:var(--mute);font-size:13px"></span><button class="sec" data-sty="calm" data-au="calm"></button><button class="sec" data-sty="arabic" data-au="arabic"></button><button class="sec" data-sty="up" data-au="up"></button></div></div>
     <div><b data-ac="acct"></b><div id="acBox" style="margin-top:6px"><div><b id="acName"></b> <span id="acG"></span></div><div class="row"><div id="gLink" hidden></div><button class="sec" id="acMake" data-ac="makeAcct" hidden></button><button class="sellb" id="acOut" data-ac="logout" hidden></button></div></div></div>
     <p class="note" data-k="setupNote"></p>
     <button class="pri" id="sGo" data-k="start"></button>
@@ -1339,12 +1340,12 @@ function update(){
 
 let tt;
 /* ---------- sound: generated live with Web Audio (no music files) ---------- */
-const AUD={ar:{music:'الموسيقى',sfx:'المؤثرات',vol:'مستوى الصوت',snd:'الصوت',mOn:'إيقاف الموسيقى',mOff:'تشغيل الموسيقى'},
-           en:{music:'Music',sfx:'Effects',vol:'Volume',snd:'Sound',mOn:'Mute music',mOff:'Play music'}};
+const AUD={ar:{sty:'نوع الموسيقى',calm:'🎵 هادية',arabic:'🪘 شرقي',up:'⚡ حماسية',music:'الموسيقى',sfx:'المؤثرات',vol:'مستوى الصوت',snd:'الصوت',mOn:'إيقاف الموسيقى',mOff:'تشغيل الموسيقى'},
+           en:{sty:'Music style',calm:'🎵 Calm',arabic:'🪘 Eastern',up:'⚡ Upbeat',music:'Music',sfx:'Effects',vol:'Volume',snd:'Sound',mOn:'Mute music',mOff:'Play music'}};
 const AUK='empire-audio';
-let AU={music:true,sfx:true,vol:.6};try{Object.assign(AU,JSON.parse(localStorage.getItem(AUK)||'{}'))}catch(e){}
+let AU={music:true,sfx:true,vol:.6,sty:'calm'};try{Object.assign(AU,JSON.parse(localStorage.getItem(AUK)||'{}'))}catch(e){}
 let ac=null,master,musBus,musIn,sfxBus,dly,schedT=null,nextT=0,step=0,bar=0,tapN=0,tapAt=0;
-const BPM=72,E8=60/BPM/2,mf=m=>440*2**((m-69)/12);
+let E8=60/72/2;const mf=m=>440*2**((m-69)/12);
 // Calm lounge loop: Dmaj7 · Bm7 · Gmaj7 · Asus, soft pad, round bass and a written melody (no drums, no random high notes).
 const PROG=[{b:38,p:[54,57,61,62]},{b:47,p:[54,57,59,62]},{b:43,p:[55,59,62,66]},{b:45,p:[57,62,64,66]}];
 const PENT=[74,76,78,81,83,86,88,90];
@@ -1386,14 +1387,60 @@ function keys(t,n,len,v=.045){const d=Math.min(3,len*E8+.9),f=ac.createBiquadFil
   const o=ac.createOscillator();o.type='sine';o.frequency.value=mf(n);o.connect(f);o.start(t);o.stop(t+d+.05);
   const o2=ac.createOscillator(),g2=ac.createGain();o2.type='sine';o2.frequency.value=mf(n)*2;g2.gain.setValueAtTime(.0001,t);g2.gain.linearRampToValueAtTime(v*.18,t+.015);g2.gain.exponentialRampToValueAtTime(.0001,t+.6);o2.connect(g2);g2.connect(f);o2.start(t);o2.stop(t+.7)}
 let musV=0;
-function beat(i,t){
+function beat(i,t){if(AU.sty=='arabic')return beatArabic(i,t);if(AU.sty=='up')return beatUp(i,t);return beatCalm(i,t)}
+function beatCalm(i,t){
   const ci=Math.floor(i/16)%4,c=PROG[ci],s=i%16,loop=Math.floor(i/64);bar=loop;
   if(s==0){pad(t,c.p,E8*16);bass(t,c.b,E8*8);if(ci==0)musV=loop%3==2?-1:Math.random()<.5?0:1}
   if(s==8)bass(t,c.b,E8*7);
   if(musV<0){if(s==4||s==12)keys(t,c.p[(s/4+ci)%4]+12,4,.022);return}   // every third loop: just a quiet arpeggio, room to breathe
   MOT[ci][musV].forEach(([st,n,len])=>{if(st==s)keys(t,n,len)});
 }
-function musicStart(){if(!auInit()||schedT)return;ac.resume();nextT=ac.currentTime+.15;
+let noiseBuf=null;const noise=()=>{if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return noiseBuf};
+/* ---- two more music styles: eastern (maqam Hijaz, maqsum rhythm) and upbeat ---- */
+const STY_BPM={calm:72,arabic:92,up:108};
+function styApply(){const b=STY_BPM[AU.sty]||72;E8=60/b/2;if(dly)dly.delayTime.setValueAtTime(E8*3,ac.currentTime)}
+function doum(t,v=.2){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(52,t+.2);env(g,t,.006,v,.3);o.connect(g);g.connect(musIn);o.start(t);o.stop(t+.4)}
+function tek(t,v=.05){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise();f.type='bandpass';f.frequency.value=2400;f.Q.value=1.2;env(g,t,.002,v,.06);s.connect(f);f.connect(g);g.connect(musIn);s.start(t);s.stop(t+.12)}
+// oud-like pluck: quick attack, slight pitch settle, warm decay
+function oud(t,n,v=.05,d=.9){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(700,t+d);
+  const g=ac.createGain();env(g,t,.004,v,d);f.connect(g);g.connect(musIn);
+  [['triangle',1,1],['sine',2,.3]].forEach(([ty,m,k])=>{const o=ac.createOscillator(),gg=ac.createGain();o.type=ty;o.frequency.setValueAtTime(mf(n)*m*1.008,t);o.frequency.exponentialRampToValueAtTime(mf(n)*m,t+.05);gg.gain.value=k;o.connect(gg);gg.connect(f);o.start(t);o.stop(t+d+.1)})}
+// nay-like flute: breathy soft attack and a vibrato that grows into the note
+function nay(t,n,len,v=.05){const d=len*E8,f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=2300;
+  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.09);g.gain.setValueAtTime(v,t+Math.max(.1,d-.08));g.gain.exponentialRampToValueAtTime(.0001,t+d+.35);
+  f.connect(g);g.connect(musIn);g.connect(dly);
+  const o=ac.createOscillator();o.type='sine';o.frequency.value=mf(n);const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(mf(n)*.006,t+Math.min(.5,d));lfo.connect(lg);lg.connect(o.frequency);
+  const o2=ac.createOscillator(),g2=ac.createGain();o2.type='triangle';o2.frequency.value=mf(n)*2;g2.gain.value=.08;o2.connect(g2);g2.connect(f);lg.connect(o2.frequency);
+  const s=ac.createBufferSource(),bf=ac.createBiquadFilter(),bg=ac.createGain();s.buffer=noise();bf.type='bandpass';bf.frequency.value=mf(n)*2;bf.Q.value=3;bg.gain.setValueAtTime(.0001,t);bg.gain.linearRampToValueAtTime(v*.25,t+.05);bg.gain.exponentialRampToValueAtTime(.0001,t+.3);s.connect(bf);bf.connect(bg);bg.connect(musIn);
+  o.connect(f);[o,o2,lfo].forEach(x=>{x.start(t);x.stop(t+d+.4)});s.start(t);s.stop(t+.35)}
+function drone(t,dur){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=500;const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.022,t+2);g.gain.setValueAtTime(.022,t+dur-.5);g.gain.linearRampToValueAtTime(.0001,t+dur+1.5);f.connect(g);g.connect(musIn);
+  [50,57].forEach(n=>[-4,4].forEach(dt=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=mf(n);o.detune.value=dt;o.connect(f);o.start(t);o.stop(t+dur+1.6)}))}
+// maqam Hijaz on D: D Eb F# G A Bb C D — four phrases of two bars each
+const HIJ=[[[0,69,2],[2,70,1],[3,69,1],[4,67,2],[6,66,2],[8,63,2],[10,62,6]],
+ [[0,62,1],[1,63,1],[2,66,2],[4,67,2],[6,69,4],[10,70,2],[12,69,4]],
+ [[0,74,3],[3,72,1],[4,70,2],[6,69,2],[8,67,1],[9,69,1],[10,67,2],[12,66,4]],
+ [[0,66,2],[2,67,1],[3,66,1],[4,63,2],[6,62,2],[8,62,8]]];
+function beatArabic(i,t){const s=i%16,ph=Math.floor(i/16)%4,loop=Math.floor(i/64),b=s%8;
+  if(s==0&&ph==0)drone(t,E8*64);
+  const calm=loop%4==3;
+  if(b==0||b==4)doum(t,calm?.1:.2);if(!calm&&(b==1||b==3||b==6))tek(t,b==1?.035:.05);if(!calm&&b==7&&Math.random()<.35)tek(t+E8/2,.025);
+  if(b==0)oud(t,ph==3&&s>=8?50:50+(ph%2?7:0),.04,1.1);
+  HIJ[ph].forEach(([st,n,len])=>{if(st!=s)return;if(loop%2==0)nay(t,n,len,calm?.03:.048);else{oud(t,n-12,.055,Math.min(1.4,len*E8+.4));if(len>=4)oud(t+E8*2,n-12,.03,.8)}})}
+// upbeat: A minor · F · C · G, light pulse, a catchy written hook and soft arpeggios
+const UPP=[{b:45,p:[57,60,64,69]},{b:41,p:[57,60,65,69]},{b:48,p:[55,60,64,67]},{b:43,p:[55,59,62,67]}];
+const HOOK=[[[0,76,2],[2,74,2],[4,72,2],[6,69,4],[12,72,2],[14,74,2]],[[0,72,4],[4,69,2],[6,72,2],[8,77,6]],
+ [[0,76,2],[2,74,2],[4,72,4],[8,67,4],[12,72,4]],[[0,74,4],[4,71,2],[6,74,2],[8,79,4],[12,76,4]]];
+function softKick(t,v){const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=180;o.frequency.setValueAtTime(100,t);o.frequency.exponentialRampToValueAtTime(45,t+.16);env(g,t,.005,v,.22);o.connect(f);f.connect(g);g.connect(musIn);o.start(t);o.stop(t+.3)}
+function clap(t,v){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise();f.type='bandpass';f.frequency.value=1400;f.Q.value=.8;env(g,t,.003,v,.12);s.connect(f);f.connect(g);g.connect(musIn);s.start(t);s.stop(t+.2)}
+function arp(t,n,v=.018){const g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=2200;env(g,t,.004,v,.3);const o=ac.createOscillator();o.type='triangle';o.frequency.value=mf(n);o.connect(f);f.connect(g);g.connect(musIn);g.connect(dly);o.start(t);o.stop(t+.4)}
+function beatUp(i,t){const ci=Math.floor(i/16)%4,c=UPP[ci],s=i%16,loop=Math.floor(i/64),intro=loop%4==0&&false,brk=loop%3==2;
+  if(s==0)pad(t,c.p,E8*16);
+  if(!brk&&s%2==0)softKick(t,s%4==0?.16:.09);
+  if(!brk&&(s==4||s==12))clap(t,.04);
+  if(s%2==1)bass(t,c.b+(s==7||s==15?12:0),E8*.9);
+  arp(t,c.p[[0,1,2,3,2,1,3,2][s%8]]+12,brk?.022:.016);
+  if(!brk)HOOK[ci].forEach(([st,n,len])=>{if(st==s)keys(t,n,len,.042)})}
+function musicStart(){if(!auInit()||schedT)return;ac.resume();styApply();step=0;nextT=ac.currentTime+.15;
   musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(.5,ac.currentTime+4);
   schedT=setInterval(()=>{while(nextT<ac.currentTime+.25){beat(step,nextT);nextT+=E8;step++}},60)}
 function musicStop(){if(!ac||!schedT)return;clearInterval(schedT);schedT=null;musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(0,ac.currentTime+.8)}
@@ -1411,9 +1458,9 @@ function auApply(){
   if(ac){master.gain.setTargetAtTime(AU.vol,ac.currentTime,.05);sfxBus.gain.value=AU.sfx?.9:0}
   if(AU.music&&ac)musicStart();else musicStop();
   const mb=$('#musBtn');if(mb){mb.classList.toggle('off',!AU.music);mb.setAttribute('aria-pressed',AU.music);mb.title=mb.ariaLabel=AUD[S.lang][AU.music?'mOn':'mOff']}
-  const a=$('#auMus'),b=$('#auSfx');if(a){a.classList.toggle('on',AU.music);b.classList.toggle('on',AU.sfx);$('#auVol').value=Math.round(AU.vol*100)}
+  document.querySelectorAll('[data-sty]').forEach(x=>x.classList.toggle('on',x.dataset.sty==(AU.sty||'calm')));const a=$('#auMus'),b=$('#auSfx');if(a){a.classList.toggle('on',AU.music);b.classList.toggle('on',AU.sfx);$('#auVol').value=Math.round(AU.vol*100)}
 }
-function audText(){const A=AUD[S.lang];document.querySelectorAll('[data-au]').forEach(el=>el.textContent=A[el.dataset.au]);auApply()}
+function audText(){let lg=S.lang;try{if(!$('#setup').hidden&&pick.lang)lg=pick.lang}catch(e){}const A=AUD[lg]||AUD.ar;document.querySelectorAll('[data-au]').forEach(el=>el.textContent=A[el.dataset.au]);auApply()}
 // browsers only allow sound after the first tap or key press
 const auFirst=()=>{removeEventListener('pointerdown',auFirst,true);removeEventListener('keydown',auFirst,true);if(auInit()){ac.resume();if(AU.music)musicStart()}};
 addEventListener('pointerdown',auFirst,true);addEventListener('keydown',auFirst,true);
@@ -1441,6 +1488,7 @@ document.querySelectorAll('nav [data-t]').forEach(b=>{const i=b.querySelector('.
 $('#musBtn').addEventListener('click',()=>{AU.music=!AU.music;auSave();if(AU.music)auInit();auApply()});
 $('#auMus').addEventListener('click',()=>{AU.music=!AU.music;auSave();if(AU.music)auInit();auApply()});
 $('#auSfx').addEventListener('click',()=>{AU.sfx=!AU.sfx;auSave();auApply();sfx('click')});
+$('#auSty').addEventListener('click',e=>{const x=e.target.closest('[data-sty]');if(!x)return;AU.sty=x.dataset.sty;AU.music=true;auSave();auInit();musicStop();setTimeout(()=>{musicStart();auApply()},350);auApply()});
 $('#auVol').addEventListener('input',e=>{AU.vol=e.target.value/100;auSave();auApply()});
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 function save(){S.t=Date.now();try{localStorage.setItem(keyNow(),JSON.stringify(S))}catch(e){}}
@@ -1475,7 +1523,7 @@ function renderSetup(){
 }
 function openSetup(){pick={cur:S.cur,lang:S.lang};renderSetup();$('#setup').hidden=false;$('#sGo').focus()}
 $('#curs').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;pick.cur=b.dataset.c;renderSetup()});
-$('#langs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;pick.lang=b.dataset.l;renderSetup()});
+$('#langs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;pick.lang=b.dataset.l;renderSetup();try{audText()}catch(x){}});
 $('#sGo').addEventListener('click',()=>{S.cur=pick.cur;S.lang=pick.lang;$('#setup').hidden=true;applyLang();save()});
 $('#openSetup').addEventListener('click',openSetup);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#setup').hidden&&!firstRun)$('#setup').hidden=true});
