@@ -510,6 +510,29 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .decq{font-size:18px;font-weight:600;line-height:1.7}.decb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.decb button{padding:14px;font-size:15px}
 .ipo .row button{flex:1;font-size:13px;padding:8px}
 
+
+#call{z-index:40}
+#call .callbox{width:min(400px,94vw);border-radius:28px;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 30%,#0b1120) 0%,#0b1120 46%);border:1px solid var(--line2);padding:26px 20px 20px;text-align:center}
+.callav{width:120px;height:120px;margin:0 auto;border-radius:50%;overflow:hidden;border:3px solid #ffffff30}
+#call.ringing .callav{animation:cwob 2.2s ease-in-out infinite}
+@keyframes cwob{0%,60%,100%{transform:none}8%,24%{transform:rotate(-6deg)}16%,32%{transform:rotate(6deg)}}
+#call h2{margin:14px 0 2px;font-size:1.35rem}
+#call #callT{margin:0;color:var(--mute);font-size:.88rem}
+.callst{margin:8px 0 0;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums}
+.callbt{display:flex;justify-content:space-around;margin:34px 0 8px}
+.callbt button{background:none;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;padding:0}
+.callbt button svg{width:68px;height:68px;padding:19px;box-sizing:border-box;border-radius:50%}
+.cans svg{background:#10b981}.cdec svg{background:#ef3340}
+#call.ringing .cans svg{animation:cwob 1.1s ease-in-out infinite}
+.callchat{margin-top:18px;max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:8px;text-align:start;padding:2px}
+.cmsg{align-self:flex-start;max-width:86%;background:#1a2335;border-radius:18px 18px 18px 6px;padding:10px 14px;line-height:1.55}
+[dir=rtl] .cmsg{border-radius:18px 18px 6px 18px}
+.cmsg.me{align-self:flex-end;background:color-mix(in srgb,var(--cc) 35%,#1a2335)}
+.cmsg.typing{color:var(--mute);letter-spacing:2px}
+.cres{align-self:center;margin-top:6px;font-weight:800;padding:8px 18px;border-radius:999px}
+.cres.up{background:#10b98122;color:#34d399}.cres.dn{background:#ef334022;color:#ff6b74}
+.callrep{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.callrep .cend{background:#ef3340;color:#fff;font-weight:800}
 </style>
 </head>
 <body>
@@ -2970,7 +2993,7 @@ async function toBuy(to,ci,btn){const A=XL();if(!ACCT){toast(A.e.no_account);ret
 
 /* ---- events: decisions & mystery investor ---- */
 let decCur=null;
-function evShow(kind){const A=XL(),m=$('#dec');if(!m||!m.hidden||!$('#offDlg').hidden||!$('#auth').hidden)return false;
+function evShow(kind){const A=XL(),m=$('#dec');if(!m||!m.hidden||callOpen()||!$('#offDlg').hidden||!$('#auth').hidden)return false;
   if(kind=='dec'){const i=Math.floor(Math.random()*DECE.length);decCur={kind,i};$('#decI').textContent='🧭';$('#decH').textContent=A.decH;$('#decS').textContent=A.decS;$('#decQ').textContent=A.DEC[i][0];$('#decA').textContent=A.DEC[i][1];$('#decB').textContent=A.DEC[i][2];$('#decB').hidden=false}
   else{const H2=[2,3,4,6][Math.floor(Math.random()*4)],p=[.15,.2,.25,.3][Math.floor(Math.random()*4)],h=[6,8,12][Math.floor(Math.random()*3)];if(H2<p*h*.9)return evShow(kind);
     decCur={kind,H:H2,p,h,end:Date.now()+90000};$('#decI').textContent='🕵️';$('#decH').textContent=A.invH;$('#decQ').textContent=xf(A.invTxt,{v:money(rMoney(H2)),p:Math.round(p*100),h});$('#decA').textContent=A.invYes;$('#decB').textContent=A.invNo}
@@ -3093,6 +3116,145 @@ document.querySelectorAll('.shell>nav [data-t]').forEach(b=>b.addEventListener('
 {const bs=bbSync;bbSync=function(){bs();const cur=document.querySelector('.shell>nav [data-t][aria-selected=true]')?.dataset.t,g=grpOf(cur||'biz'),main=['biz','mkt','lux','soc','lb'];
   document.querySelectorAll('#bbar [data-bb]').forEach(x=>{const k=x.dataset.bb;if(k=='more')x.classList.toggle('on',navEl.classList.contains('sheet')||!main.includes(g));else x.classList.toggle('on',k==g)})}}
 exText();gSync();setInterval(()=>{if(!document.hidden)gSync()},1500);
+
+/* ---- phone calls from (fictional) billionaires ---- */
+const CALLC=[
+ {id:'jasim',c:'#10b981',sk:'#c99a6e',hr:'ghutra',su:'#e9e4d8',w:{gift:4,support:3,advice:1,rival:1,taunt:0},
+  n:{ar:'الشيخ جاسم الريّان',en:'Sheikh Jasim Al-Rayyan'},t:{ar:'ملك النفط',en:'The oil king'},
+  hi:{ar:['السلام عليكم يا بطل!','هلا والله بالمليونير الصغير!'],en:['Peace be upon you, champ!','Hello there, young tycoon!']}},
+ {id:'mansour',c:'#eeaa12',sk:'#d9a77a',hr:'bald',gl:1,su:'#3b2f1a',w:{gift:1,support:3,advice:4,rival:0,taunt:0},
+  n:{ar:'الحاج منصور الدهبي',en:'Hajj Mansour El-Dahaby'},t:{ar:'تاجر الدهب',en:'The gold trader'},
+  hi:{ar:['ازيك يا ابني، عامل إيه؟','ألو… أيوه يا حبيبي، أنا منصور.'],en:['Hello son, how are you doing?','Hello… yes my dear, it\'s Mansour.']}},
+ {id:'tarek',c:'#ef3340',sk:'#d3a07c',hr:'short',hc:'#1b1b1b',su:'#1c2337',w:{gift:0,support:0,advice:1,rival:3,taunt:5},
+  n:{ar:'طارق بلحسن',en:'Tarek Belhassan'},t:{ar:'قطب الاتصالات',en:'The telecom mogul'},
+  hi:{ar:['أهلاً بالهاوي 😏','إيه يا نجم، لسه بتلعب بالفكة؟'],en:['Well hello, amateur 😏','Hey star, still playing with pocket change?']}},
+ {id:'nadine',c:'#a78bfa',sk:'#e7b892',hr:'long',hc:'#3a2516',su:'#2a1840',w:{gift:3,support:1,advice:1,rival:4,taunt:1},
+  n:{ar:'نادين السيوفي',en:'Nadine El-Seyoufy'},t:{ar:'ملكة الموضة',en:'The fashion queen'},
+  hi:{ar:['هاي يا ديير 💅','ألو؟ معاك نادين، فاضي دقيقة؟'],en:['Hi darling 💅','Hello? It\'s Nadine, got a minute?']}},
+ {id:'max',c:'#3b82f6',sk:'#f0c8a8',hr:'short',hc:'#8a6a3a',gl:1,su:'#111827',w:{gift:1,support:1,advice:3,rival:2,taunt:3},
+  n:{ar:'ماكس ستيرلنج',en:'Max Sterling'},t:{ar:'ملياردير التكنولوجيا',en:'Tech billionaire'},
+  hi:{ar:['هاي! ماكس هنا، من وادي السيليكون.','يو! إيه الأخبار يا مستثمر؟'],en:['Hey! Max here, from the Valley.','Yo! What\'s up, investor?']}},
+ {id:'kenji',c:'#f97316',sk:'#eac39b',hr:'short',hc:'#111',su:'#22262f',w:{gift:2,support:1,advice:4,rival:2,taunt:0},
+  n:{ar:'كينجي هاياشي',en:'Kenji Hayashi'},t:{ar:'إمبراطور الإلكترونيات',en:'The electronics emperor'},
+  hi:{ar:['كونيتشيوا يا صديقي.','مساء الخير، معاك كينجي من طوكيو.'],en:['Konnichiwa, my friend.','Good evening, Kenji calling from Tokyo.']}},
+ {id:'celine',c:'#14b8a6',sk:'#f3cfb3',hr:'bun',hc:'#c8a165',su:'#13343a',w:{gift:2,support:4,advice:3,rival:0,taunt:0},
+  n:{ar:'سيلين فوندير',en:'Céline Vondière'},t:{ar:'مستثمرة سويسرية',en:'Swiss investor'},
+  hi:{ar:['بونجور! سيلين من جنيف.','أهلاً، متابعاك من بعيد وعجبني شغلك.'],en:['Bonjour! Céline from Geneva.','Hello, I\'ve been watching your work from afar.']}},
+ {id:'rashed',c:'#dc2626',sk:'#b98560',hr:'ghutra',su:'#f4f1ea',w:{gift:1,support:0,advice:2,rival:4,taunt:4},
+  n:{ar:'راشد الفاخر',en:'Rashed Al-Fakher'},t:{ar:'ملك العقارات',en:'The real-estate king'},
+  hi:{ar:['اسمعني كويس يا صغير…','أنا راشد. أكيد سمعت عني.'],en:['Listen to me carefully, kid…','It\'s Rashed. You\'ve surely heard of me.']}}
+];
+const CALLT={
+ ar:{inc:'مكالمة واردة…',ans:'رد',dec:'رفض',end:'إنهاء المكالمة',missed:'📵 مكالمة فائتة من {n}',worth:'ثروته: {v}',
+  gift:[['أنا النهارده مبسوط ومزاجي عالي.','قررت أبعتلك هدية صغيرة: {v} 🎁'],['شفت إمبراطوريتك وعجبتني.','خد {v} هدية مني، وماتنسانيش لما تكبر 😄']],
+  giftR:['🙏 تسلم يا كبير','😎 هرجعهالك أضعاف'],giftE:['العفو، بالتوفيق!','ده الكلام. يلا شد حيلك.'],
+  sup:[['سمعت إنك محتاج دفعة عشان تكبر.','أنا هحولك {v} دعم. استثمرهم صح.'],['أنا بدأت زيك بالظبط.','عشان كده هبعتلك {v}… وابقى ساعد غيرك.']],
+  supR:['🤝 وعد مش هخذلك','💼 هحطهم في مشروع جديد'],supE:['وأنا واثق فيك.','ممتاز. ده تفكير مليونير.'],
+  tau:[['إيه الثروة الصغيرة دي؟ 😂','أنا بصرف كده على القهوة في الأسبوع!'],['شوفت ترتيبك… محزن بصراحة.','أنا اشتريت حصص في السوق اللي انت شغال فيه.']],
+  tauR:['💸 ادفع {v} وخلّص','🔥 اتحداه (50/50)'],
+  tauPay:'ههه، حلو. اعتبرها رسوم تعليم 😏',tauWin:'إيه ده؟! كسبتني… خد {v} وماتفرحش أوي 😤',tauLose:'قلتلك. السوق ليه أسياده 😂',
+  riv:[['أنا ملاحظ حاجة مش عاجباني…','ثروتك {y} وأنا {v}. انت قربت تتخطاني!'],['بقيت بتطلعلي في التقارير كل يوم.','الفرق بيني وبينك بقى صغير أوي. خلي بالك.']],
+  rivR:['😎 استعد يا كبير','🏁 السباق بدأ'],rivE:'هنشوف. ومن حماسك هتاخد دفعة دخل +25٪ لمدة 15 دقيقة.',
+  beat:['أنا مش مصدق… انت عديتني فعلاً!','عشان انا راجل محترم، دي {v} تهنئة. بس الجولة الجاية بتاعتي.'],beatR:['🏆 شكراً يا منافس'],beatE:'استمتع بيها… مؤقتاً 😏',
+  adv:'عندي نصيحة ليك ببلاش:',advR:['🧠 فهمت، شكراً','📝 هنفذ حالاً'],advE:'ودي هدية صغيرة كمان: دخلك +10٪ لمدة 10 دقايق.',
+  tips:{crash:'السوق واقع دلوقتي. اللي معاه كاش يشتري الأسهم وهي رخيصة — الأسعار بترجع.',soon:'في أزمة جاية قريب. خفف الأسهم وخلي معاك كاش تشتري بيه وقت الانهيار.',
+   loan:'رجّع القرض قبل ميعاده. تصنيفك الائتماني هيعلى وتاخد قروض أكبر بعدين.',stk:'فلوسك نايمة في الخزنة. جرب البورصة بـ25٪ بس من الكاش وشوف.',
+   re:'الأرض عمرها ما بتخسر. اشتري أرض وابني عليها — الإيجار بيدخل وانت نايم.',co:'المشاريع حلوة، بس الشركات هي اللي بتعمل الإمبراطوريات. أسس شركتك.',
+   mgr:'عيّن مدير مكتب، هيكسبلك وانت قافل اللعبة.',
+   gen:['اشتري وقت الخوف، وبيع وقت الفرحة.','ماتحطش كل فلوسك في سلة واحدة.','طوّر المشروع اللي بيكسب أكتر الأول.','الكاش اللي واقف بيخسر قيمته. شغّله.']},
+  res:{cash:'+{v}',loss:'−{v}',boost:'دخلك +{p}٪ لمدة {m} د'}},
+ en:{inc:'Incoming call…',ans:'Answer',dec:'Decline',end:'End call',missed:'📵 Missed call from {n}',worth:'Net worth: {v}',
+  gift:[['I\'m in a great mood today.','So I\'m sending you a little gift: {v} 🎁'],['I saw your empire and I like it.','Take {v} from me, and remember me when you\'re big 😄']],
+  giftR:['🙏 Thank you, boss','😎 I\'ll pay it back tenfold'],giftE:['You\'re welcome, good luck!','That\'s the spirit. Go get it.'],
+  sup:[['I heard you need a push to grow.','I\'m wiring you {v}. Invest it well.'],['I started exactly like you.','So here\'s {v}… and help someone else one day.']],
+  supR:['🤝 I won\'t let you down','💼 Into a new project it goes'],supE:['I believe in you.','Excellent. That\'s millionaire thinking.'],
+  tau:[['What\'s this tiny fortune? 😂','I spend that on coffee in a week!'],['I saw your rank… honestly sad.','I just bought into the market you work in.']],
+  tauR:['💸 Pay {v} and move on','🔥 Challenge him (50/50)'],
+  tauPay:'Ha, nice. Call it a tuition fee 😏',tauWin:'What?! You beat me… take {v} and don\'t get cocky 😤',tauLose:'Told you. The market has its masters 😂',
+  riv:[['I noticed something I don\'t like…','You\'re at {y} and I\'m at {v}. You\'re about to pass me!'],['You show up in my reports every day now.','The gap between us is tiny. Watch out.']],
+  rivR:['😎 Get ready, big guy','🏁 The race is on'],rivE:'We\'ll see. Your fire earns you +25% income for 15 minutes.',
+  beat:['I can\'t believe it… you actually passed me!','I\'m a gentleman, so here\'s {v} as congratulations. Next round is mine.'],beatR:['🏆 Thanks, rival'],beatE:'Enjoy it… for now 😏',
+  adv:'Here\'s some free advice:',advR:['🧠 Got it, thanks','📝 On it now'],advE:'And a small gift: +10% income for 10 minutes.',
+  tips:{crash:'The market is down right now. If you have cash, buy cheap stocks — prices come back.',soon:'A crash is coming soon. Lighten your stocks and keep cash to buy the dip.',
+   loan:'Repay your loan early. Your credit score rises and you get bigger loans later.',stk:'Your money is asleep in the safe. Try the market with just 25% of your cash.',
+   re:'Land never loses. Buy plots and build on them — rent comes in while you sleep.',co:'Projects are nice, but companies build empires. Found your own.',
+   mgr:'Hire an office manager; he earns for you while the game is closed.',
+   gen:['Buy when others fear, sell when they cheer.','Don\'t put all your money in one basket.','Upgrade your best-earning project first.','Idle cash loses value. Put it to work.']},
+  res:{cash:'+{v}',loss:'−{v}',boost:'Income +{p}% for {m} min'}}
+};
+function callL(){try{return CALLT[S.lang]||CALLT.ar}catch(e){return CALLT.ar}}
+function callNm(c){return c.n[S.lang]||c.n.ar}
+function callAv(c,sz){
+  const hair={ghutra:`<path d="M16 40 Q16 14 40 14 Q64 14 64 40 L70 74 L10 74Z" fill="#fff"/>`,
+    bald:`<path d="M24 30 Q22 22 28 20" stroke="#0002" stroke-width="2" fill="none"/>`,
+    short:`<path d="M21 34 Q20 14 40 14 Q60 14 59 34 Q52 22 40 23 Q28 22 21 34Z" fill="${c.hc||'#222'}"/>`,
+    long:`<path d="M19 40 Q16 12 40 12 Q64 12 61 40 L64 66 Q54 58 56 40 Q48 26 40 24 Q30 26 24 40 Q26 58 16 66Z" fill="${c.hc||'#222'}"/>`,
+    bun:`<circle cx="40" cy="12" r="8" fill="${c.hc}"/><path d="M21 36 Q20 16 40 16 Q60 16 59 36 Q50 24 40 25 Q30 24 21 36Z" fill="${c.hc}"/>`}[c.hr]||'';
+  const back=(c.hr=='long'||c.hr=='ghutra')?hair:'',front=c.hr=='long'?'':c.hr=='ghutra'?'<path d="M22 33 Q22 17 40 17 Q58 17 58 33 Q50 27 40 27 Q30 27 22 33Z" fill="#fff"/><path d="M21 25 Q40 13 59 25" stroke="#111" stroke-width="4.5" fill="none" stroke-linecap="round"/>':hair;
+  return `<svg viewBox="0 0 80 80" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="${c.c}"/>${back}<path d="M10 80 Q12 58 40 56 Q68 58 70 80Z" fill="${c.su}"/><path d="M34 56 L40 66 L46 56" fill="#fff"/><circle cx="40" cy="36" r="17" fill="${c.sk}"/>${front}<circle cx="34" cy="37" r="1.8" fill="#222"/><circle cx="46" cy="37" r="1.8" fill="#222"/><path d="M35 44 Q40 47 45 44" stroke="#5a3520" stroke-width="1.6" fill="none" stroke-linecap="round"/>${c.gl?'<g fill="none" stroke="#111" stroke-width="1.6"><circle cx="34" cy="37" r="4.5"/><circle cx="46" cy="37" r="4.5"/><path d="M38.5 37h3"/></g>':''}</svg>`}
+let callCur=null,callRingT=null,callClk=null;
+function callOpen(){return !!callCur}
+function callRing(){if(!AU.sfx||!auInit())return;if(ac.state!='running')ac.resume();const t=ac.currentTime+.02;
+  for(let i=0;i<2;i++){osc('sine',1046,t+i*.42,.32,sfxBus,.07);osc('sine',1318,t+i*.42+.02,.3,sfxBus,.05)}
+  try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+let callForce=null;
+function callPick(){const nw=netWorth(),n=Date.now();X0();const rv=S.callRv||{};
+  if(callForce){const f=callForce;callForce=null;const cs=CALLC.filter(x=>f=='beat'||x.w[f]),c=cs[Math.floor(Math.random()*cs.length)];if(f=='beat')S.callRv={[c.id]:nw*.5};return {c,k:f}}
+  const won=CALLC.find(c=>rv[c.id]&&nw>rv[c.id]);if(won)return {c:won,k:'beat'};
+  const c=CALLC[Math.floor(Math.random()*CALLC.length)];const ks=Object.keys(c.w);let tot=ks.reduce((a,k)=>a+c.w[k],0),r=Math.random()*tot,k=ks[0];
+  for(const x of ks){r-=c.w[x];if(r<=0){k=x;break}}
+  if(k=='taunt'&&S.cash<rMoney(.3))k='advice';
+  if(k=='rival'&&rv[c.id])k=c.w.taunt?'taunt':'advice';
+  return {c,k}}
+function callTip(){const T=callL().tips,n=Date.now(),w=crashWin(n),o=[];
+  if(n>=w.s&&n<w.e)return T.crash;if(w.s>n&&w.s-n<864e5&&stocksValue()>0)return T.soon;
+  if(S.loan)o.push(T.loan);if(stocksValue()<=0)o.push(T.stk);if(!(S.re||[]).length)o.push(T.re);if(!(S.cos||[]).length)o.push(T.co);if(!(S.mgr&&S.mgr.off))o.push(T.mgr);
+  const pool=o.length&&Math.random()<.75?o:T.gen;return pool[Math.floor(Math.random()*pool.length)]}
+function callBuild(){
+  if($('#call'))return;const d=document.createElement('div');d.id='call';d.className='modal';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  d.innerHTML=`<div class="callbox"><div class="callhd"><div class="callav" id="callAv"></div><h2 id="callN"></h2><p id="callT"></p><p class="callst" id="callS"></p></div>
+   <div id="callChat" class="callchat" hidden></div>
+   <div class="callbt" id="callRingB"><button class="cdec" id="callDec"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M3 15c5-4 13-4 18 0l-2 3-4-1v-3c-2-.6-4-.6-6 0v3l-4 1z" fill="#fff"/></svg><span></span></button><button class="cans" id="callAns"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M6 3l3 1 1 4-2 2c1 2.5 3.5 5 6 6l2-2 4 1 1 3-2 3C10 21 3 14 3 5z" fill="#fff"/></svg><span></span></button></div>
+   <div class="callrep" id="callRep" hidden></div></div>`;
+  document.body.appendChild(d);$('#callAns').onclick=callAnswer;$('#callDec').onclick=()=>callClose(true)}
+function callShow(){callBuild();const L=callL(),p=callPick(),c=p.c,nw=netWorth();
+  const worth=p.k=='rival'?nw*(1.04+Math.random()*.14):p.k=='beat'?(S.callRv[c.id]):Math.max(nw*(4+Math.random()*30),5e10*(1+Math.random()*4));
+  callCur={...p,worth,t0:0,step:0};const m=$('#call');m.style.setProperty('--cc',c.c);
+  $('#callAv').innerHTML=callAv(c,120);$('#callN').textContent=callNm(c);$('#callT').textContent=(c.t[S.lang]||c.t.ar)+' · '+xf(L.worth,{v:money(worth)});$('#callS').textContent=L.inc;
+  $('#callAns span').textContent=L.ans;$('#callDec span').textContent=L.dec;$('#callRingB').hidden=false;$('#callChat').hidden=true;$('#callChat').textContent='';$('#callRep').hidden=true;
+  m.classList.add('ringing');m.hidden=false;callRing();clearInterval(callRingT);let k=0;
+  callRingT=setInterval(()=>{k++;if(k>=12){callClose(true);return}callRing()},2200)}
+function callClose(missed){const m=$('#call');clearInterval(callRingT);clearInterval(callClk);if(m)m.hidden=true;
+  if(missed&&callCur&&callCur.t0==0)toast(xf(callL().missed,{n:callNm(callCur.c)}));callCur=null;X0();S.callAt=Date.now()+(8+Math.random()*7)*60000;save()}
+function callScr(){const ch=$('#callChat');ch.scrollTop=ch.scrollHeight}
+function callMsg(txt,me){const b=H('div','cmsg'+(me?' me':''),txt);$('#callChat').appendChild(b);callScr();return b}
+function callSay(lines,then){let i=0;const nx=()=>{if(!callCur)return;if(i>=lines.length){then&&then();return}
+  const ty=H('div','cmsg typing','• • •');$('#callChat').appendChild(ty);callScr();setTimeout(()=>{ty.remove();if(!callCur)return;callMsg(lines[i++]);setTimeout(nx,350)},650+Math.min(900,lines[i].length*12))};nx()}
+function callAnswer(){const L=callL(),cc=callCur;if(!cc)return;clearInterval(callRingT);cc.t0=Date.now();
+  $('#call').classList.remove('ringing');$('#callRingB').hidden=true;$('#callChat').hidden=false;
+  callClk=setInterval(()=>{const s=Math.floor((Date.now()-cc.t0)/1000);$('#callS').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500);$('#callS').textContent='00:00';
+  const c=cc.c,hi=(c.hi[S.lang]||c.hi.ar),R=a=>a[Math.floor(Math.random()*a.length)];let lines=[R(hi)],reps=[];X0();
+  if(cc.k=='gift'||cc.k=='support'){const v=rMoney(cc.k=='gift'?1+Math.random()*2:2+Math.random()*2.5);cc.v=v;lines=lines.concat(R(cc.k=='gift'?L.gift:L.sup).map(s=>xf(s,{v:money(v)})));
+    reps=(cc.k=='gift'?L.giftR:L.supR).map((r,j)=>[r,()=>{earn(v);S.st.callGot=(S.st.callGot||0)+v;callEnd((cc.k=='gift'?L.giftE:L.supE)[j],xf(L.res.cash,{v:money(v)}),1)}])}
+  else if(cc.k=='taunt'){const v=Math.min(S.cash,Math.max(S.cash*.03,rMoney(.4)));cc.v=v;lines=lines.concat(R(L.tau));
+    reps=[[xf(L.tauR[0],{v:money(v)}),()=>{S.cash=Math.max(0,S.cash-v);callEnd(xf(L.tauPay,{v:money(v)}),xf(L.res.loss,{v:money(v)}),-1)}],
+      [L.tauR[1],()=>{if(Math.random()<.5){const g=v*1.6;earn(g);callEnd(xf(L.tauWin,{v:money(g)}),xf(L.res.cash,{v:money(g)}),1)}else{const l=Math.min(S.cash,v*1.6);S.cash=Math.max(0,S.cash-l);callEnd(xf(L.tauLose,{v:money(l)}),xf(L.res.loss,{v:money(l)}),-1)}}]]}
+  else if(cc.k=='rival'){lines=lines.concat(R(L.riv).map(s=>xf(s,{v:money(cc.worth),y:money(netWorth())})));
+    reps=L.rivR.map(r=>[r,()=>{S.callRv={...(S.callRv||{}),[c.id]:cc.worth};addMod('inc',1.25,15);callEnd(L.rivE,xf(L.res.boost,{p:25,m:15}),1)}])}
+  else if(cc.k=='beat'){const v=rMoney(3+Math.random()*3);lines=lines.concat(L.beat.map(s=>xf(s,{v:money(v)})));
+    reps=[[L.beatR[0],()=>{earn(v);const r={...(S.callRv||{})};delete r[c.id];S.callRv=r;S.st.callBeat=(S.st.callBeat||0)+1;callEnd(L.beatE,xf(L.res.cash,{v:money(v)}),1,true)}]]}
+  else{lines=lines.concat([L.adv,callTip()]);reps=L.advR.map(r=>[r,()=>{addMod('inc',1.1,10);callEnd(L.advE,xf(L.res.boost,{p:10,m:10}),1)}])}
+  callSay(lines,()=>{const box=$('#callRep');box.textContent='';reps.forEach(([t,f],j)=>{const b=H('button',j?'sec':'pri',t);b.onclick=()=>{box.hidden=true;callMsg(t,true);f()};box.appendChild(b)});box.hidden=false})}
+function callEnd(txt,res,good,party){const cc=callCur;if(!cc)return;S.st.calls=(S.st.calls||0)+1;xp(25);update();save();
+  callSay([txt],()=>{const r=H('div','cres '+(good>0?'up':'dn'),res);$('#callChat').appendChild(r);callScr();if(good>0){sfx('cash');if(party)try{celebrate()}catch(e){}}else sfx('err');
+    const box=$('#callRep');box.textContent='';const b=H('button','cend',callL().end);b.onclick=()=>callClose(false);box.appendChild(b);box.hidden=false})}
+function callTick(){try{if(adminOn||!ACCT||document.hidden||callCur)return;X0();const n=Date.now();
+  if(!S.callAt){S.callAt=n+(2+Math.random()*2)*60000;return}
+  if(n<S.callAt||rate()<=0)return;
+  if([...document.querySelectorAll('.modal,#setup')].some(m=>!m.hidden)){S.callAt=n+60000;return}
+  callShow()}catch(e){}}
+setInterval(callTick,3000);
+window.__callTest=k=>{callForce=k||null;callShow()};
 }
 </script>
 </body>
