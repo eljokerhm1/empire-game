@@ -1076,7 +1076,7 @@ var TAP_K=.7;
 /* extra tuning for companies (local and abroad) on top of INC_K */
 var CO_K=.7;
 /* extra tuning for property rent on top of INC_K */
-var RE_K=.7;
+var RE_K=.5;
 /* tax on stock trading profit, taken when selling (losses pay nothing) */
 var CG_K=.3;
 /* extra tuning for the income bonus of luxury items */
@@ -3050,9 +3050,9 @@ function sBonus(){return (S.sitems||[]).reduce((a,k)=>a+(SIB[+k.slice(-1)]||0),0
 const siPrice=j=>Math.max(5e4,rate()*3600*SIH[j]);
 
 /* ---- loans ---- */
-const LOANS=[[12,.10],[24,.18],[48,.30]];
+const LOANS=[[12,.13],[24,.23],[48,.39]];
 const debt=()=>S.loan?S.loan.d:0;
-function loanLimit(){return Math.max(1e4,(netWorth()+debt())*.3*(1+.1*Math.min(10,Math.max(0,S.credit||0))))}
+function loanLimit(){return Math.max(1e4,(netWorth()+debt())*.2*(1+.1*Math.min(10,Math.max(0,S.credit||0))))}
 function loanCheck(){const l=S.loan;if(!l||adminOn)return;const left=l.due-Date.now(),A=XL();
   if(left<=0){seize();return}
   if(left<36e5&&!l.w1){l.w1=1;toast(xf(A.loanWarn,{t:dur(left/1000)}));sfx('err')}
