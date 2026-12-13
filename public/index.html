@@ -1066,6 +1066,8 @@ const boostX=()=>{const v=S.vipc||{};return v.bu>Date.now()?(v.bx||1):1};
 const offH=()=>(['gold','royal'].includes(vipOn())?24:8)+mgrOffH();
 /* global income tuning: 1 = original balance */
 var INC_K=.7;
+/* extra tuning for companies (local and abroad) on top of INC_K */
+var CO_K=.7;
 const allMult=()=>INC_K*UPS.reduce((m,u,i)=>u[1]=='all'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02)*(1+luxBonus()/100)*(1+vipBonus()/100)*boostX()*(1+luxPerk().inc);
 const MS=[25,50,100,200,300,400];
 const msCount=o=>MS.filter(m=>o>=m).length;
@@ -1259,7 +1261,7 @@ function wIncM(i){const e=wEv(i);return WM[i][7]*(e=='boom'?1.4:e=='crisis'?.7:1
 function wCostM(i){return WM[i][8]*(wEv(i)=='sale'?.7:1)*wFx(i)}
 function wLicCost(i){return WM[i][6]*(wEv(i)=='sale'?.7:1)}
 function wSpecM(i,s){return WM[i][10].includes(s)?1.5:1}
-function wCoInc(c){const i=wIdx(c.m);if(i<0)return 0;return secRev(c.s)*c.L*1.08**(c.L-1)*wSpecM(i,c.s)*wIncM(i)*wkSecM(c.s)*wFx(i)}
+function wCoInc(c){const i=wIdx(c.m);if(i<0)return 0;return secRev(c.s)*c.L*1.08**(c.L-1)*wSpecM(i,c.s)*wIncM(i)*wkSecM(c.s)*wFx(i)*CO_K}
 function wOpenCost(i,s){return SEC[s][2]*2*wCostM(i)}
 function wUpCost(c){return SEC[c.s][2]*1.35**c.L*wCostM(wIdx(c.m))}
 function wCoVal(c){const i=wIdx(c.m);return (c.inv||0)*.7*(i<0?1:wFx(i))}
@@ -1745,7 +1747,7 @@ const coTier=co=>{let k=0;CTIER.forEach((t,i)=>{if(coPow(co)>=t)k=i});return k};
 const coEmpMax=co=>25*((co.B||0)+1);
 const coHireCost=(co,n=1)=>SEC[co.s][2]*.3*1.08**(co.E||0)*(1.08**n-1)/.08;
 const coBrCost=co=>SEC[co.s][2]*8*2.5**(co.B||0);
-const coInc=co=>secRev(co.s)*co.L*1.08**(co.L-1)*(1+.04*(co.E||0))*(1+.4*(co.B||0))*(1+.25*coTier(co))*(co.ipo?.7:1);
+const coInc=co=>secRev(co.s)*co.L*1.08**(co.L-1)*(1+.04*(co.E||0))*(1+.4*(co.B||0))*(1+.25*coTier(co))*(co.ipo?.7:1)*CO_K;
 function coRate(){if(!S.cos||!S.cos.length)return 0;return S.cos.reduce((a,co)=>a+coInc(co)*incF(50+co.s)*wkSecM(co.s),0)*allMult()*mood()}
 const coCost=co=>SEC[co.s][2]*1.35**co.L;
 const coVal=co=>{const t=tickNow(),sd=[...String(co.n)].reduce((a,c)=>a*31+c.charCodeAt(0),co.s+7)%99991;return co.inv*.7*Math.exp(.12*vnoise(sd,0,t/40)+.03*vnoise(sd,1,t/2)+.006*vnoise(sd,2,t/.1))*crashF(t)*(co.ipo?.7:1)};
