@@ -604,6 +604,9 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .dtr{height:10px;background:rgba(255,255,255,.06);border-radius:5px;overflow:hidden}.dtr>div{height:100%;background:var(--gold);border-radius:5px}
 .dsrc{margin:10px 0}.dscroll{overflow-x:auto}.dsrc table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.dsrc th{color:var(--mute);font-weight:600;font-size:12px;text-align:start;padding:6px;border-bottom:1px solid var(--line2);white-space:nowrap}.dsrc td{padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}.dsrc td:first-child{min-width:130px}.dsrc .dtr{height:5px;margin-top:5px}.dlinks .row{margin:6px 0}
 .dlist{margin:0 0 10px;padding:0 18px;font-size:13px}.dlist li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}.dlist li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlist small{color:var(--mute)}
+.appbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:16px;border:1px solid #eeaa1255;background:linear-gradient(135deg,#eeaa1222,#0c1220 70%);position:relative;padding-inline-end:34px}
+.appbar .abi{font-size:30px}.appbar .abt{flex:1 1 200px;display:flex;flex-direction:column;gap:2px;min-width:0}.appbar .abt b{color:var(--gold2)}.appbar .abt small{color:var(--mute);font-size:13px}
+.appbar .abb{display:flex;gap:8px;flex-wrap:wrap}.appbar .abb button{padding:9px 14px}.appbar .abx{position:absolute;top:6px;inset-inline-end:8px;background:none;border:0;color:var(--mute);font-size:14px;cursor:pointer;padding:4px}
 </style>
 </head>
 <body>
@@ -714,6 +717,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 <main>
   <div class="subt gbar" id="gbar" hidden></div>
   <section id="t-biz">
+    <div id="appBar" class="appbar" hidden><div class="abi">📲</div><div class="abt"><b id="abT"></b><small id="abS"></small></div><div class="abb"><button class="pri" id="abInst"></button><button class="sec" id="abNot"></button></div><button class="abx" id="abX" aria-label="Close">✕</button></div>
     <div class="bar"><span data-k="buyLbl"></span><div class="seg row" id="qty"><button data-q="1" class="on">×1</button><button data-q="10">×10</button><button data-q="100">×100</button><button data-q="max" data-k="max"></button></div></div>
     <div class="grid" id="bizList"></div>
     <p class="note" data-k="msNote"></p>
@@ -4033,6 +4037,43 @@ function levShow(){if(!S.levCut||adminOn)return;const cut=S.levCut;delete S.levC
   const ok=H('button','pri',ar?'تمام':'OK');ok.style.width='100%';ok.addEventListener('click',()=>d.remove());bx.appendChild(ok);d.appendChild(bx);document.body.appendChild(d)}
 setTimeout(levShow,1200);
 $('#bcGo').addEventListener('click',async()=>{const text=$('#bcIn').value.trim();if(!text)return;try{await adminPost('announce/post',{text,minutes:+$('#bcMin').value||5});$('#bcIn').value='';toast(AL_().bcOk);loadAnn()}catch(e){toast(VL().e.bad_input)}});
+/* ================= front-page bar: install the app + turn on notifications ================= */
+const ABL={ar:{both:'ثبّت اللعبة وفعّل الإشعارات',inst:'ثبّت اللعبة على موبايلك',not:'فعّل الإشعارات',
+  sBoth:'افتحها زي أي تطبيق، وهنقولك أول ما خزنتك تتملى أو مكافأتك تجهز.',sInst:'افتحها زي أي تطبيق من الشاشة الرئيسية، من غير متصفح.',sNot:'هنقولك أول ما خزنتك تتملى أو مكافأتك اليومية تجهز.',
+  sIos:'على الآيفون: اضغط زر المشاركة ⬆️ في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية». الإشعارات بتشتغل بعد التثبيت.',sOther:'من قايمة المتصفح اختار «تثبيت التطبيق» أو «إضافة للشاشة الرئيسية».',
+  bInst:'📲 ثبّت',bNot:'🔔 فعّل الإشعارات',notOk:'🔔 الإشعارات اشتغلت!',notNo:'الإشعارات مقفولة من إعدادات المتصفح'},
+ en:{both:'Install the game and turn on notifications',inst:'Install the game on your phone',not:'Turn on notifications',
+  sBoth:'Open it like any app, and we will tell you when your vault is full or your reward is ready.',sInst:'Open it like any app from your home screen, without the browser.',sNot:'We will tell you when your vault is full or your daily reward is ready.',
+  sIos:'On iPhone: tap Share ⬆️ in Safari, then «Add to Home Screen». Notifications work after installing.',sOther:'From the browser menu choose «Install app» or «Add to Home screen».',
+  bInst:'📲 Install',bNot:'🔔 Turn on notifications',notOk:'🔔 Notifications are on!',notNo:'Notifications are blocked in your browser settings'}};
+const abL=()=>ABL[S.lang=='en'?'en':'ar'];
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
+const isIos=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+const pushable=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let abHelp='';
+function appBarSync(){const bar=$('#appBar');if(!bar)return;const A=abL();
+  let hid=0;try{hid=+localStorage.getItem('empire-abx')||0}catch(e){}
+  const needInst=!isStandalone(),needNot=pushable()&&Notification.permission=='default';
+  if(adminOn||OWNER||(!needInst&&!needNot)||Date.now()-hid<24*36e5){bar.hidden=true;return}
+  bar.hidden=false;$('#abT').textContent=needInst&&needNot?A.both:needInst?A.inst:A.not;
+  $('#abS').textContent=abHelp||(needInst&&needNot?A.sBoth:needInst?A.sInst:A.sNot);
+  $('#abInst').hidden=!needInst;$('#abInst').textContent=A.bInst;$('#abNot').hidden=!needNot;$('#abNot').textContent=A.bNot}
+function b64key(k){const p='='.repeat((4-k.length%4)%4),b=atob((k+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function pushSub(){if(!pushable()||Notification.permission!='granted')return false;
+  try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(!sub){const {key}=await (await fetch('/api/push/key',{cache:'no-store'})).json();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64key(key)})}
+    await fetch('/api/push/sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,sub:sub.toJSON(),lang:S.lang=='en'?'en':'ar'})});return true}catch(e){return false}}
+$('#abInst').addEventListener('click',async()=>{const A=abL();
+  if(instEv){instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;try{instSync()}catch(e){}abHelp=''}
+  else abHelp=isIos()?A.sIos:A.sOther;appBarSync()});
+$('#abNot').addEventListener('click',async()=>{const A=abL();
+  if(isIos()&&!isStandalone()){abHelp=A.sIos;appBarSync();return}
+  let p='denied';try{p=await Notification.requestPermission()}catch(e){}
+  if(p=='granted'){toast(await pushSub()?A.notOk:A.notOk)}else toast(A.notNo);appBarSync()});
+$('#abX').addEventListener('click',()=>{try{localStorage.setItem('empire-abx',String(Date.now()))}catch(e){}appBarSync()});
+addEventListener('appinstalled',()=>setTimeout(appBarSync,300));
+setTimeout(()=>{appBarSync();pushSub()},2500);
+setInterval(appBarSync,30000);
 }
 </script>
 </body>

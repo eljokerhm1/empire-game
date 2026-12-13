@@ -9,5 +9,7 @@
   ],
   // Keep variables added in the dashboard (like ADMIN_KEY) when a new version deploys.
   "keep_vars": true,
+  // every minute: push notification reminders (src/push.js)
+  "triggers": { "crons": ["* * * * *"] },
   "observability": { "enabled": true }
 }

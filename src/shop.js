@@ -20,6 +20,7 @@
 //   POST /api/admin/announce/remove {id}
 //   POST /api/admin/autopay/set   {ziina, paypalId, paypalSecret, test}  '' keeps a key, '-' deletes it
 
+import { pushBroadcast } from './push.js';
 import { autoKeys, autoOn, saveAutoKeys, createCheckout, checkPaid, PayError } from './autopay.js';
 
 // Real-money packs (USD; shown converted for each currency).
@@ -203,6 +204,7 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
       const now = Date.now();
       await db.prepare("INSERT INTO announcements (id, player, name, frame, text, created, expires) VALUES (?1, 'admin', ?2, 'royal', ?3, ?4, ?5)")
         .bind(crypto.randomUUID(), String(body.name || '👑').slice(0, 24), text, now, now + minutes * 60000).run();
+      if (body.push !== false) await pushBroadcast(db, text);
       return json({ ok: true });
     }
     if (which === 'announce/remove') {

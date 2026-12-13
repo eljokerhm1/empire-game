@@ -2,6 +2,7 @@ import { shopSetup, shopRoute } from './shop.js';
 import { accountSetup, accountRoute, tokOk } from './account.js';
 import { socialSetup, socialRoute } from './social.js';
 import { extraSetup, extraRoute } from './extra.js';
+import { pushRoute } from './push.js';
 
 // Leaderboard API for the game (called from src/worker.js for /api/* requests).
 // Needs a D1 database bound as DB, and an ADMIN_KEY secret for the admin panel.
@@ -174,6 +175,8 @@ export async function handleApi(request, env, path) {
 
   try {
     if (request.method === 'GET') {
+      const pu = await pushRoute({ db, path, method: 'GET', url, json });
+      if (pu) return pu;
       const a = await accountRoute({ db, env, path, method: 'GET', json });
       if (a) return a;
       const so = await socialRoute({ db, path, method: 'GET', url, json });
@@ -194,6 +197,8 @@ export async function handleApi(request, env, path) {
     if (!body || typeof body !== 'object') return json({ error: 'bad_json' }, 400);
 
     {
+      const pu = await pushRoute({ db, path, method: 'POST', url, body, json });
+      if (pu) return pu;
       const a = await accountRoute({ db, env, path, method: 'POST', body, json, isAdmin: key => isAdmin(env, key) });
       if (a) return a;
       const so = await socialRoute({ db, path, method: 'POST', url, body, json, player: b => player(db, b) });

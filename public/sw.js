@@ -18,3 +18,23 @@ self.addEventListener('fetch', e => {
     return res;
   }).catch(async () => (await caches.match(req, { ignoreSearch: req.mode === 'navigate' })) || (req.mode === 'navigate' ? caches.match('/') : Response.error())));
 });
+
+// Push: the server sends an empty push; ask it what to show, then show it.
+self.addEventListener('push', e => e.waitUntil((async () => {
+  let m = { title: '👑', body: '', url: '/', tag: 'empire' };
+  try {
+    const sub = await self.registration.pushManager.getSubscription();
+    const r = await fetch('/api/push/msg?ep=' + encodeURIComponent(sub ? sub.endpoint : ''), { cache: 'no-store' });
+    m = Object.assign(m, await r.json());
+  } catch (err) { /* show the default */ }
+  await self.registration.showNotification(m.title, { body: m.body, icon: '/icon-192.png', badge: '/icon-192.png', tag: m.tag, data: { url: m.url || '/' }, dir: 'auto' });
+})()));
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil((async () => {
+    const all = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) if (new URL(c.url).origin === location.origin && 'focus' in c) return c.focus();
+    return clients.openWindow(url);
+  })());
+});
