@@ -37,7 +37,7 @@ const CHAT_GAP = 3000, CHAT_KEEP = 3 * DAY, CHAT_LEN = 200, CHAT_PAGE = 60;
 const refCode = id => id.replace(/-/g, '').slice(0, 8);
 const coPow = c => c.L + c.E / 4 + c.B * 4;
 
-const CLAN_MAX = 20, CLAN_PRIZE = 20;
+const CLAN_MAX = 20, CLAN_PRIZE = 20, KICK_BAN = 24 * 3600000;
 const LG_MAX = 4, LG_UP = 10;
 const AUCTION_MIN = 1e6, AUCTION_STEP = 1.1, AUCTION_ITEMS = 8;
 const TO_STEP = 15, TO_WIN = 60, TO_COST = 0.15, TO_GAP = 10 * 60000, TO_EXPIRE = 2 * DAY;
@@ -71,6 +71,7 @@ export async function extraSetup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS clan_members (player TEXT PRIMARY KEY, clan TEXT NOT NULL, joined INTEGER NOT NULL,
       given REAL NOT NULL DEFAULT 0, claimed_w INTEGER NOT NULL DEFAULT 0)`),
     db.prepare('CREATE INDEX IF NOT EXISTS clan_members_clan ON clan_members (clan)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS clan_kicks (clan TEXT NOT NULL, player TEXT NOT NULL, until INTEGER NOT NULL, PRIMARY KEY (clan, player))'),
     db.prepare(`CREATE TABLE IF NOT EXISTS auctions (week INTEGER PRIMARY KEY, item INTEGER NOT NULL, top REAL NOT NULL DEFAULT 0,
       top_player TEXT, top_name TEXT, bids INTEGER NOT NULL DEFAULT 0, settled INTEGER NOT NULL DEFAULT 0)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS takeovers (id TEXT PRIMARY KEY, attacker TEXT NOT NULL, attacker_name TEXT NOT NULL,
@@ -168,6 +169,14 @@ async function expireTakeovers(db) {
 
 /* ---------------- clans ---------------- */
 const clanScore = `SUM(CASE WHEN p.lg_w = ?1 THEN p.lg_s WHEN p.lg_pw = ?1 THEN p.lg_ps ELSE 0 END)`;
+// No links (with or without http) and the commonest insults masked; players can also hide anyone with 🔇.
+const BAD = /(?<![؀-ۿ])(كس ?[اأ]مك?|كسم|ابن ال?(كلب|متناكة|شرموطة|وسخة)|شرموط[ةه]?|متناك|منيوك|معرص|عرص|يلعن ?(دين|ابو)\S*)(?![؀-ۿ])|\b(fuck\w*|shit|bitch\w*|asshole|whore|cunt)\b/gi;
+function chatFilter(m) {
+  return m.replace(/\b(https?:\/\/|www\.)\S+/gi, '…')
+    .replace(/\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|net|org|io|me|co|app|xyz|ly|gg|tk|ru|info|biz|link|site|online|store|shop|eg|ae|sa)\b\S*/gi, '…')
+    .replace(/(t\.me|wa\.me|bit\.ly)\/?\S*/gi, '…')
+    .replace(BAD, w => '*'.repeat(Math.min(6, [...w].length)));
+}
 async function clanRanking(db, W, limit = 50) {
   const { results } = await db.prepare(`SELECT c.id, c.name, c.tag, c.emblem, c.bank, COUNT(m.player) AS members, SUM(p.wealth) AS power, ${clanScore} AS score
     FROM clans c JOIN clan_members m ON m.clan = c.id JOIN players p ON p.id = m.player AND p.banned = 0
@@ -247,7 +256,7 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     if (!room) return json({ error: want === 'clan' ? 'no_clan' : 'bad_input' }, 400);
     if (path === 'chat/send') {
       if (!info.acc) return json({ error: 'no_account' }, 403);
-      let msg = clean(String(body.msg || ''), CHAT_LEN).replace(/\b(https?:\/\/|www\.)\S+/gi, '…');
+      let msg = chatFilter(clean(String(body.msg || ''), CHAT_LEN));
       if (!msg.trim()) return json({ error: 'bad_input' }, 400);
       const last = await db.prepare('SELECT created, msg FROM chat WHERE player = ?1 ORDER BY created DESC LIMIT 1').bind(me.id).first();
       if (last && now - last.created < CHAT_GAP) return json({ error: 'slow' }, 429);
@@ -553,18 +562,25 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
   }
   if (path === 'clan/join') {
     if (mine) return json({ error: 'in_clan' }, 409);
+    if (!(await hasAccount(db, me.id))) return json({ error: 'no_account' }, 403);
     const c = await db.prepare('SELECT id FROM clans WHERE id = ?1').bind(String(body.clan || '')).first();
     if (!c) return json({ error: 'not_found' }, 404);
-    const n = await db.prepare('SELECT COUNT(*) AS n FROM clan_members WHERE clan = ?1').bind(c.id).first('n');
-    if (n >= CLAN_MAX) return json({ error: 'full' }, 409);
-    await db.prepare('INSERT OR IGNORE INTO clan_members (player, clan, joined, claimed_w) VALUES (?1, ?2, ?3, ?4)').bind(me.id, c.id, now, cw - 1).run();
+    // someone the leader removed can't walk straight back in
+    const kicked = await db.prepare('SELECT until FROM clan_kicks WHERE clan = ?1 AND player = ?2').bind(c.id, me.id).first('until');
+    if (kicked && kicked > now) return json({ error: 'kicked', h: Math.ceil((kicked - now) / 3600000) }, 403);
+    // the member count is checked in the same statement, so two players can't both take the last place
+    const r = await db.prepare(`INSERT OR IGNORE INTO clan_members (player, clan, joined, claimed_w)
+      SELECT ?1, ?2, ?3, ?4 WHERE (SELECT COUNT(*) FROM clan_members WHERE clan = ?2) < ?5`).bind(me.id, c.id, now, cw - 1, CLAN_MAX).run();
+    if (!r.meta.changes) return json({ error: 'full' }, 409);
     return json({ ok: true });
   }
   if (!mine) return json({ error: 'no_clan' }, 409);
   if (path === 'clan/leave') {
     await db.prepare('DELETE FROM clan_members WHERE player = ?1').bind(me.id).run();
     if (mine.owner === me.id) {
-      const next = await db.prepare('SELECT player FROM clan_members WHERE clan = ?1 ORDER BY joined LIMIT 1').bind(mine.clan).first('player');
+      // the longest-standing member with an account becomes leader
+      const next = await db.prepare(`SELECT m.player FROM clan_members m LEFT JOIN accounts a ON a.player = m.player
+        WHERE m.clan = ?1 ORDER BY (a.player IS NULL), m.joined LIMIT 1`).bind(mine.clan).first('player');
       if (next) await db.prepare('UPDATE clans SET owner = ?2 WHERE id = ?1').bind(mine.clan, next).run();
       else await db.prepare('DELETE FROM clans WHERE id = ?1').bind(mine.clan).run();
     }
@@ -588,7 +604,10 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     if (path === 'clan/give' && to === me.id) return json({ error: 'bad_input' }, 400);
     if (path === 'clan/kick') {
       if (to === me.id) return json({ error: 'bad_input' }, 400);
-      await db.prepare('DELETE FROM clan_members WHERE player = ?1').bind(to).run();
+      await db.batch([
+        db.prepare('DELETE FROM clan_members WHERE player = ?1').bind(to),
+        db.prepare('INSERT OR REPLACE INTO clan_kicks (clan, player, until) VALUES (?1, ?2, ?3)').bind(mine.clan, to, now + KICK_BAN),
+      ]);
       return json({ ok: true });
     }
     const amount = Math.floor(Number(body.amount));
