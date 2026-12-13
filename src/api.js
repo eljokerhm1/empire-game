@@ -155,7 +155,7 @@ export async function handleApi(request, env, path) {
 
   try {
     if (request.method === 'GET') {
-      const r = await shopRoute({ db, path, method: 'GET', url, json });
+      const r = await shopRoute({ db, env, path, method: 'GET', url, json });
       if (r) return r;
     }
     if (request.method === 'GET' && path === 'top') return await top(db, url);
@@ -169,7 +169,7 @@ export async function handleApi(request, env, path) {
     if (!body || typeof body !== 'object') return json({ error: 'bad_json' }, 400);
 
     {
-      const r = await shopRoute({ db, path, method: 'POST', url, body, json,
+      const r = await shopRoute({ db, env, path, method: 'POST', url, body, json,
         player: b => player(db, b), isAdmin: key => isAdmin(env, key) });
       if (r) return r;
     }

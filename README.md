@@ -53,3 +53,20 @@ progress slowly; hide such entries from the admin view.
 npx wrangler dev
 ```
 Put `ADMIN_KEY=...` in a `.dev.vars` file (not committed) to test the admin login.
+
+## Automatic payments (Ziina and PayPal)
+
+Players can buy gem packs by card. Ziina charges in AED, PayPal in USD. The gems arrive as soon as the payment provider confirms the payment.
+
+1. **Ziina:** open the Ziina app or business dashboard and create an API key.
+2. **PayPal:** go to developer.paypal.com → Apps & Credentials → create an app. Copy the **Client ID** and **Secret**; use the Live ones for real money.
+3. In the game, open `#admin` → Admin tab → **Automatic payments**. Paste the keys and tick **Test mode** while you try it out. Untick it when you go live.
+
+The keys are stored in the D1 `settings` table and are never sent to players. To use Cloudflare secrets instead, set any of these:
+
+- `ZIINA_KEY`
+- `PAYPAL_CLIENT_ID`
+- `PAYPAL_SECRET`
+- `PAY_TEST` (`1` turns on test mode)
+
+Secrets take priority over the keys saved in the admin panel. The flow is in `src/autopay.js`.

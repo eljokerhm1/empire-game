@@ -347,6 +347,13 @@ section{padding-block:16px 40px}
     <div class="panel apanel" id="aShop" hidden style="margin-top:16px">
       <h2 data-v="aPayH"></h2>
       <div id="aPays"></div>
+      <h2 data-v="aAutoH"></h2>
+      <p class="note" data-v="aAutoNote"></p>
+      <label><span data-v="aZiina"></span> · <b id="aZst"></b><input id="aZk" type="password" autocomplete="off"></label>
+      <label><span data-v="aPpId"></span> · <b id="aPst"></b><input id="aPi" type="password" autocomplete="off"></label>
+      <label><span data-v="aPpSec"></span><input id="aPs" type="password" autocomplete="off"></label>
+      <label style="display:flex;gap:8px;align-items:center"><input id="aTst" type="checkbox" style="width:auto"><span data-v="aTest"></span></label>
+      <button class="sec" id="aAutoGo" data-v="aAutoSave"></button>
       <h2 data-v="aMethH"></h2>
       <p class="note" data-v="aMethNote"></p>
       <div id="aMeths"></div>
@@ -1139,7 +1146,7 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   none:'لاعب عادي',until:'حتى {d}',forever:'للأبد',boost:' · مضاعف ×{x} حتى {t}',loading:'جارِ التحميل…',off:'المتجر غير متاح الآن. حاول بعد قليل.',
   approx:'السعر بعملتك تقريبي حسب سعر الصرف.',buyPack:'اشترِ',payH:'ادفع {p} لتحصل على {g} جوهرة',payPick:'اختر طريقة الدفع',payRef:'رقم العملية أو اسم المحوِّل',payRefPh:'مثلاً: رقم التحويل أو اسمك كما يظهر في التحويل',paySend:'أرسل الطلب',payBack:'رجوع',
   payDone:'تم إرسال طلبك. ستصلك الجواهر بعد مراجعة الدفع.',noMethods:'الدفع غير متاح حالياً. تواصل مع إدارة اللعبة.',copy:'نسخ',copied:'تم النسخ',
-  myReq:'طلباتك',st:{pending:'قيد المراجعة',approved:'تمت ✓',rejected:'مرفوض'},codeH:'لديك كود جواهر؟',codePh:'EMP-XXXX-XXXX',codeGo:'استخدم الكود',codeOk:'وصلتك {g} جوهرة!',
+  myReq:'طلباتك',st:{pending:'قيد المراجعة',approved:'تمت ✓',rejected:'مرفوض',open:'بانتظار الدفع',expired:'انتهت',failed:'لم يتم الدفع'},autoH:'ادفع بالكارت الآن والجواهر توصلك فوراً',payZiina:'ادفع بالكارت أو Apple Pay ({p})',payPaypal:'ادفع بـ PayPal أو الكارت ({p})',manualH:'أو حوّل يدوياً',going:'جارِ تحويلك لصفحة الدفع…',paidOk:'تم الدفع! وصلتك {g} جوهرة 💎',paidWait:'لم يتأكد الدفع بعد. لو دفعت، الجواهر هتوصلك خلال دقائق.',payCancel:'تم إلغاء الدفع.',testMode:'وضع تجربة: لن يتم سحب فلوس حقيقية.',codeH:'لديك كود جواهر؟',codePh:'EMP-XXXX-XXXX',codeGo:'استخدم الكود',codeOk:'وصلتك {g} جوهرة!',
   vipT:{silver:'VIP فضي',gold:'VIP ذهبي',royal:'VIP ملكي'},days:'{n} يوماً',perm:'دائم',vipB:{silver:['+25% على كل الدخل','شارة VIP في الترتيب'],gold:['+50% على كل الدخل','أرباح الغياب حتى 24 ساعة بدل 8','شارة VIP ذهبية'],royal:['+100% على كل الدخل للأبد','أرباح الغياب حتى 24 ساعة','شارة VIP ملكية']},
   getFor:'اشترك بـ {g} 💎',extend:'مدّد بـ {g} 💎',active:'مفعّل',vipOk:'مبروك! أنت الآن {t}',
   chestT:{bronze:'خزنة برونزية',silver:'خزنة فضية',gold:'خزنة ذهبية'},open:'افتح بـ {g} 💎',odds:'الاحتمالات:',
@@ -1147,14 +1154,14 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   won:{cash:'ربحت {v}!',boost:'ربحت مضاعف ×{x} لمدة {h} ساعة!',lux:'ربحت {n}!',gems:'ربحت {g} جوهرة!'},
   frameN:{fire:'إطار النار',neon:'إطار النيون',diamond:'إطار الألماس',royal:'الإطار الملكي'},frameNone:'بدون إطار',wear:'البس',wearing:'تلبسه الآن',buyF:'اشترِ بـ {g} 💎',frameNote:'الإطار يظهر على اسمك في الترتيب العام وفي الإعلانات.',
   annH:'إعلان يظهر لكل اللاعبين 24 ساعة',annPh:'اكتب رسالتك (120 حرفاً)',annGo:'انشر بـ {g} 💎',annOk:'تم نشر إعلانك!',annNow:'الإعلانات الحالية',annNone:'لا توجد إعلانات الآن.',
-  e:{no_gems:'جواهرك لا تكفي',not_yours:'حسابك لم يتسجّل بعد، العب دقيقة وجرّب',bad_code:'الكود غير صحيح أو انتهى',code_used:'استخدمت هذا الكود من قبل',have_better:'عندك VIP أعلى بالفعل',slow_down:'انتظر قليلاً قبل إعلان جديد',too_many:'عندك 5 طلبات قيد المراجعة',bad_input:'تأكد من البيانات',banned:'حسابك موقوف'},
+  e:{no_gems:'جواهرك لا تكفي',not_yours:'حسابك لم يتسجّل بعد، العب دقيقة وجرّب',bad_code:'الكود غير صحيح أو انتهى',code_used:'استخدمت هذا الكود من قبل',have_better:'عندك VIP أعلى بالفعل',slow_down:'انتظر قليلاً قبل إعلان جديد',too_many:'عندك 5 طلبات قيد المراجعة',bad_input:'تأكد من البيانات',banned:'حسابك موقوف',provider_error:'شركة الدفع رفضت الطلب، جرّب طريقة تانية',provider_down:'شركة الدفع لا ترد الآن، جرّب بعد قليل'},
   aPayH:'طلبات شحن الجواهر',aNoPay:'لا توجد طلبات.',approve:'موافقة',reject:'رفض',aMethH:'طرق الدفع',aMethNote:'تظهر للاعبين عند الشحن. اكتب الاسم (مثلاً: تحويل بنكي، Ziina، PayPal) والتفاصيل (رقم الحساب أو الرابط وأي تعليمات).',
-  mName:'اسم الطريقة',mDet:'التفاصيل والتعليمات',save:'احفظ طرق الدفع',saved:'تم الحفظ',aCodeH:'إنشاء أكواد جواهر',aCodeGems:'جواهر لكل كود',aCodeUses:'عدد مرات الاستخدام',aCodeCount:'عدد الأكواد',aCodeGo:'أنشئ الأكواد',remove:'حذف'},
+  mName:'اسم الطريقة',mDet:'التفاصيل والتعليمات',save:'احفظ طرق الدفع',saved:'تم الحفظ',aCodeH:'إنشاء أكواد جواهر',aCodeGems:'جواهر لكل كود',aCodeUses:'عدد مرات الاستخدام',aCodeCount:'عدد الأكواد',aCodeGo:'أنشئ الأكواد',remove:'حذف',aAutoH:'الدفع الأوتوماتيك (Ziina و PayPal)',aAutoNote:'المفاتيح بتتحفظ في قاعدة البيانات ومش بتظهر لأي لاعب. اترك الخانة فاضية لو مش عاوز تغيّرها، واكتب - لمسحها.',aZiina:'مفتاح Ziina API',aPpId:'PayPal Client ID',aPpSec:'PayPal Secret',aTest:'وضع التجربة (Sandbox / test) بدون فلوس حقيقية',aAutoSave:'احفظ المفاتيح',on:'شغّال ✓',offT:'مش متفعّل'},
  en:{tab:'VIP & Gems',bal:'Your gems',status:'Status',tGems:'Get gems',tVip:'VIP',tChest:'Chests',tFrame:'Frames',tAnn:'Announcement',
   none:'Regular player',until:'until {d}',forever:'forever',boost:' · ×{x} boost until {t}',loading:'Loading…',off:'The shop is unavailable right now. Try again shortly.',
   approx:'The price in your currency is approximate, based on exchange rates.',buyPack:'Buy',payH:'Pay {p} to get {g} gems',payPick:'Choose a payment method',payRef:'Transaction number or sender name',payRefPh:'e.g. the transfer reference or your name as it appears',paySend:'Send request',payBack:'Back',
   payDone:'Request sent. Your gems arrive once the payment is checked.',noMethods:'Payment is not available right now. Contact the game team.',copy:'Copy',copied:'Copied',
-  myReq:'Your requests',st:{pending:'Being checked',approved:'Done ✓',rejected:'Rejected'},codeH:'Have a gem code?',codePh:'EMP-XXXX-XXXX',codeGo:'Redeem',codeOk:'You received {g} gems!',
+  myReq:'Your requests',st:{pending:'Being checked',approved:'Done ✓',rejected:'Rejected',open:'Awaiting payment',expired:'Expired',failed:'Not paid'},autoH:'Pay by card now and get your gems instantly',payZiina:'Pay by card or Apple Pay ({p})',payPaypal:'Pay with PayPal or card ({p})',manualH:'Or transfer manually',going:'Taking you to the payment page…',paidOk:'Payment done! You received {g} gems 💎',paidWait:'Payment not confirmed yet. If you paid, your gems arrive within minutes.',payCancel:'Payment cancelled.',testMode:'Test mode: no real money is taken.',codeH:'Have a gem code?',codePh:'EMP-XXXX-XXXX',codeGo:'Redeem',codeOk:'You received {g} gems!',
   vipT:{silver:'Silver VIP',gold:'Gold VIP',royal:'Royal VIP'},days:'{n} days',perm:'Permanent',vipB:{silver:['+25% to all income','VIP badge on the leaderboard'],gold:['+50% to all income','Offline earnings up to 24 h instead of 8','Gold VIP badge'],royal:['+100% to all income, forever','Offline earnings up to 24 h','Royal VIP badge']},
   getFor:'Get it for {g} 💎',extend:'Extend for {g} 💎',active:'Active',vipOk:'Congratulations! You are now {t}',
   chestT:{bronze:'Bronze chest',silver:'Silver chest',gold:'Gold chest'},open:'Open for {g} 💎',odds:'Odds:',
@@ -1162,11 +1169,11 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   won:{cash:'You won {v}!',boost:'You won a ×{x} boost for {h} h!',lux:'You won {n}!',gems:'You won {g} gems!'},
   frameN:{fire:'Fire frame',neon:'Neon frame',diamond:'Diamond frame',royal:'Royal frame'},frameNone:'No frame',wear:'Wear',wearing:'Wearing',buyF:'Buy for {g} 💎',frameNote:'Your frame shows on your name on the leaderboard and in announcements.',
   annH:'An announcement every player sees for 24 hours',annPh:'Write your message (120 characters)',annGo:'Post for {g} 💎',annOk:'Your announcement is live!',annNow:'Current announcements',annNone:'No announcements right now.',
-  e:{no_gems:'Not enough gems',not_yours:'Your account is not registered yet, play a minute and try again',bad_code:'Code is wrong or used up',code_used:'You already used this code',have_better:'You already have a higher VIP',slow_down:'Wait a bit before another announcement',too_many:'You have 5 requests being checked',bad_input:'Check what you entered',banned:'Your account is suspended'},
+  e:{no_gems:'Not enough gems',not_yours:'Your account is not registered yet, play a minute and try again',bad_code:'Code is wrong or used up',code_used:'You already used this code',have_better:'You already have a higher VIP',slow_down:'Wait a bit before another announcement',too_many:'You have 5 requests being checked',bad_input:'Check what you entered',banned:'Your account is suspended',provider_error:'The payment company refused, try another method',provider_down:'The payment company is not answering, try again shortly'},
   aPayH:'Gem purchase requests',aNoPay:'No requests.',approve:'Approve',reject:'Reject',aMethH:'Payment methods',aMethNote:'Players see these when buying gems. Enter the name (e.g. Bank transfer, Ziina, PayPal) and the details (account number or link, plus any instructions).',
-  mName:'Method name',mDet:'Details and instructions',save:'Save payment methods',saved:'Saved',aCodeH:'Create gem codes',aCodeGems:'Gems per code',aCodeUses:'Uses per code',aCodeCount:'Number of codes',aCodeGo:'Create codes',remove:'Remove'}};
+  mName:'Method name',mDet:'Details and instructions',save:'Save payment methods',saved:'Saved',aCodeH:'Create gem codes',aCodeGems:'Gems per code',aCodeUses:'Uses per code',aCodeCount:'Number of codes',aCodeGo:'Create codes',remove:'Remove',aAutoH:'Automatic payments (Ziina & PayPal)',aAutoNote:'Keys are stored in the database and never shown to players. Leave a box empty to keep it, type - to delete it.',aZiina:'Ziina API key',aPpId:'PayPal Client ID',aPpSec:'PayPal Secret',aTest:'Test mode (sandbox) with no real money',aAutoSave:'Save keys',on:'On ✓',offT:'Not set up'}};
 const VL=()=>V[S.lang];
-const RATES={usd:[1,'$',1],eur:[.92,'€',1],aed:[3.67,'AED',0],sar:[3.75,'SAR',0],kwd:[.31,'KWD',0],qar:[3.64,'QAR',0],bhd:[.376,'BHD',0],omr:[.385,'OMR',0],egp:[50,'EGP',0]};
+const RATES={usd:[1,'$',1],eur:[.92,'€',1],aed:[3.6725,'AED',0],sar:[3.75,'SAR',0],kwd:[.31,'KWD',0],qar:[3.64,'QAR',0],bhd:[.376,'BHD',0],omr:[.385,'OMR',0],egp:[50,'EGP',0]};
 const RATES_AR={aed:'درهم',sar:'ريال',kwd:'دينار',qar:'ريال',bhd:'دينار',omr:'ريال',usd:'دولار',eur:'يورو',egp:'جنيه'};
 function realPrice(usd){const [r,sym,pre]=RATES[S.cur]||RATES.usd,v=usd*r,n=S.cur=='egp'?Math.round(v).toString():v.toFixed(2);
   if(S.lang=='ar')return n+' '+RATES_AR[S.cur];return pre?sym+n:n+' '+sym}
@@ -1194,11 +1201,17 @@ async function vRender(){
   st.textContent='';const g=SH.gems;
   if(vt=='gems'){
     if(payPack){const pk=cfg.packs.find(x=>x.id==payPack);
-      body.innerHTML=`<div class="panel"><h2></h2><b></b><div id="pmeth" class="subt"></div><div class="pbox" id="pdet"></div><button class="sec" id="pcopy"></button><label for="pref"></label><input id="pref" maxlength="120"><div class="row"><button class="pri" id="psend"></button><button class="sec" id="pback"></button></div></div>`;
-      body.querySelector('h2').textContent=fill(VL().payH,{p:realPrice(pk.usd),g:pk.gems});body.querySelector('b').textContent=VL().payPick;
+      const au=cfg.auto||{},anyAuto=au.ziina||au.paypal;
+      body.innerHTML=`<div class="panel"><h2></h2><div id="pauto"></div><b></b><div id="pmeth" class="subt"></div><div class="pbox" id="pdet"></div><button class="sec" id="pcopy"></button><label for="pref"></label><input id="pref" maxlength="120"><div class="row"><button class="pri" id="psend"></button><button class="sec" id="pback"></button></div></div>`;
+      body.querySelector('h2').textContent=fill(VL().payH,{p:realPrice(pk.usd),g:pk.gems});body.querySelector('b').textContent=anyAuto?VL().manualH:VL().payPick;
+      if(anyAuto){const box=$('#pauto'),h=document.createElement('p');h.textContent=VL().autoH+(cfg.test?' — '+VL().testMode:'');box.appendChild(h);
+        [['ziina',VL().payZiina,(pk.usd*3.6725).toFixed(2)+(S.lang=='ar'?' درهم':' AED')],['paypal',VL().payPaypal,S.lang=='ar'?pk.usd.toFixed(2)+' دولار':'$'+pk.usd.toFixed(2)]].forEach(([pv,lbl,pr])=>{if(!au[pv])return;
+          const b=document.createElement('button');b.className='pri';b.style.cssText='width:100%;margin-bottom:8px';b.textContent=fill(lbl,{p:pr});
+          b.addEventListener('click',async()=>{b.disabled=true;toast(VL().going);try{const d=await api('shop/checkout',{pack:pk.id,provider:pv});location.href=d.url}catch(e){toast(ve(e));b.disabled=false}});box.appendChild(b)})}
       const ms=cfg.methods||[];let pick=ms[0]?.name;
       const drawM=()=>{$('#pmeth').innerHTML='';ms.forEach(m=>{const b=document.createElement('button');b.textContent=m.name;b.className=m.name==pick?'on':'';b.addEventListener('click',()=>{pick=m.name;drawM()});$('#pmeth').appendChild(b)});
-        $('#pdet').textContent=ms.length?(ms.find(m=>m.name==pick)?.details||''):VL().noMethods};
+        $('#pdet').textContent=ms.length?(ms.find(m=>m.name==pick)?.details||''):VL().noMethods;
+        if(!ms.length&&anyAuto){body.querySelector('.panel>b').hidden=true;$('#pdet').hidden=true;$('#pref').hidden=true;body.querySelector('label[for=pref]')?.setAttribute('hidden','');$('#psend').hidden=true}};
       drawM();$('#pcopy').textContent=VL().copy;$('#pcopy').hidden=!ms.length;
       $('#pcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#pdet').textContent);toast(VL().copied)}catch(e){}});
       body.querySelector('label').textContent=VL().payRef;$('#pref').placeholder=VL().payRefPh;
@@ -1287,17 +1300,27 @@ async function aShopLoad(){
       [[true,VL().approve,'sec'],[false,VL().reject,'sellb']].forEach(([ok,lbl,cls])=>{const b=document.createElement('button');b.className=cls;b.textContent=lbl;
         b.addEventListener('click',async()=>{b.disabled=true;try{await adminPost('pay/decide',{id:r.id,ok})}catch(e){}aShopLoad()});row.appendChild(b)});c.appendChild(row)}
     box.appendChild(c)});
+  aAuto(d);
   const ms=$('#aMeths');ms.textContent='';const list=[...(d.methods||[])];while(list.length<4)list.push({name:'',details:''});
   list.forEach((m,i)=>{const c=document.createElement('div');c.className='areq';c.innerHTML=`<input class="amN" maxlength="40"><textarea class="amD" rows="3" maxlength="600"></textarea>`;
     c.querySelector('.amN').value=m.name;c.querySelector('.amN').placeholder=VL().mName;c.querySelector('.amD').value=m.details;c.querySelector('.amD').placeholder=VL().mDet;ms.appendChild(c)});
 }
+function aAuto(d){const a=d.auto||{};$('#aZst').textContent=a.ziina?VL().on:VL().offT;$('#aPst').textContent=a.paypal?VL().on:VL().offT;$('#aTst').checked=!!d.test}
+$('#aAutoGo').addEventListener('click',async()=>{try{const d=await adminPost('autopay/set',{ziina:$('#aZk').value,paypalId:$('#aPi').value,paypalSecret:$('#aPs').value,test:$('#aTst').checked});
+  ['#aZk','#aPi','#aPs'].forEach(x=>$(x).value='');aAuto(d);CFG=null;toast(VL().saved)}catch(e){toast(VL().off)}});
 $('#aMethSave').addEventListener('click',async()=>{const methods=[...document.querySelectorAll('#aMeths .areq')].map(c=>({name:c.querySelector('.amN').value.trim(),details:c.querySelector('.amD').value.trim()})).filter(m=>m.name);
   try{await adminPost('methods/set',{methods});CFG=null;toast(VL().saved)}catch(e){toast(VL().off)}});
 $('#acGo').addEventListener('click',async()=>{try{const d=await adminPost('codes/create',{gems:+$('#acG').value,uses:+$('#acU').value,count:+$('#acN').value});$('#acOut').value=d.codes.join('\n')}catch(e){toast(VL().e.bad_input)}});
 $('#vTabs').addEventListener('click',e=>{const b=e.target.closest('[data-vt]');if(!b)return;vt=b.dataset.vt;payPack=null;document.querySelectorAll('#vTabs button').forEach(x=>x.classList.toggle('on',x==b));vRender()});
 $('#gemChip').addEventListener('click',()=>document.querySelector('nav [data-t="vip"]').click());
-document.querySelector('nav [data-t="vip"]').addEventListener('click',()=>{shopMe().then(vRender);vRender()});
-vText();setTimeout(()=>{shopMe();loadAnn()},4000);
+document.querySelector('nav [data-t="vip"]').addEventListener('click',()=>{shopMe().then(vRender);vRender();if(SH&&(SH.payments||[]).some(r=>r.status=='open'))payConfirm(false)});
+vText();
+async function payConfirm(show){try{const d=await api('shop/confirm',{});setShop(d);if(d.added)toast(fill(VL().paidOk,{g:d.added}));else if(show)toast(VL().paidWait);return d.added}catch(e){}}
+{const q=new URLSearchParams(location.search);
+  if(q.has('paid')||q.has('paycancel')){const paid=q.has('paid');history.replaceState(null,'',location.pathname+location.hash);
+    setTimeout(async()=>{document.querySelector('nav [data-t="vip"]').click();if(!paid){toast(VL().payCancel);return}
+      if(!await payConfirm(false))setTimeout(()=>payConfirm(true),6000)},1500)}}
+setTimeout(()=>{shopMe();loadAnn()},4000);
 setInterval(()=>{if(!document.hidden){shopMe();loadAnn();if(OWNER&&!$('#t-admin').hidden)aShopLoad()}},60000);
 setInterval(()=>{if(!document.hidden){inbox();if(!$('#t-pm').hidden)pmLoad()}},60000);
 }

@@ -10,12 +10,17 @@
 //   POST /api/shop/chest     {id, token, kind}
 //   POST /api/shop/frame     {id, token, frame}    buy (first time) or wear a frame; '' takes it off
 //   POST /api/shop/announce  {id, token, text}
+//   POST /api/shop/checkout  {id, token, pack, provider}  Ziina / PayPal: returns {url} to send the player to
+//   POST /api/shop/confirm   {id, token}           check this player's open card payments and add the gems
 // Admin (key):
 //   POST /api/admin/pay/list      pending + recent requests
 //   POST /api/admin/pay/decide    {id, ok}
 //   POST /api/admin/methods/set   {methods: [{name, details}]}
 //   POST /api/admin/codes/create  {gems, uses, count}
 //   POST /api/admin/announce/remove {id}
+//   POST /api/admin/autopay/set   {ziina, paypalId, paypalSecret, test}  '' keeps a key, '-' deletes it
+
+import { autoKeys, autoOn, saveAutoKeys, createCheckout, checkPaid, PayError } from './autopay.js';
 
 // Real-money packs (USD; shown converted for each currency).
 export const PACKS = [
@@ -61,7 +66,21 @@ export async function shopSetup(db) {
       text TEXT NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL, removed INTEGER NOT NULL DEFAULT 0)`),
     db.prepare('CREATE TABLE IF NOT EXISTS gemlog (id TEXT PRIMARY KEY, player TEXT NOT NULL, delta INTEGER NOT NULL, reason TEXT NOT NULL, created INTEGER NOT NULL)'),
   ]);
+  for (const col of ["ext TEXT NOT NULL DEFAULT ''", "provider TEXT NOT NULL DEFAULT ''"]) {
+    try { await db.prepare('ALTER TABLE payments ADD COLUMN ' + col).run(); } catch { /* exists */ }
+  }
   ready = true;
+}
+
+// Mark an open card payment paid and add the gems, once.
+async function credit(db, pay) {
+  const r = await db.prepare("UPDATE payments SET status = 'approved', decided = ?2 WHERE id = ?1 AND status = 'open'").bind(pay.id, Date.now()).run();
+  if (!r.meta.changes) return 0;
+  await db.batch([
+    db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(pay.player, pay.gems),
+    log(db, pay.player, pay.gems, 'card payment ' + pay.id),
+  ]);
+  return pay.gems;
 }
 
 const uid = () => crypto.randomUUID();
@@ -111,9 +130,10 @@ function cleanText(raw, max) {
   return raw.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
-export async function shopRoute({ db, path, method, url, body, player, isAdmin, json }) {
+export async function shopRoute({ db, env = {}, path, method, url, body, player, isAdmin, json }) {
   if (method === 'GET' && path === 'shop/config') {
-    return json({ packs: PACKS, vip: VIP, chests: CHESTS, frames: FRAMES, announce: ANNOUNCE_GEMS, methods: await methods(db) });
+    const k = await autoKeys(env, db);
+    return json({ packs: PACKS, vip: VIP, chests: CHESTS, frames: FRAMES, announce: ANNOUNCE_GEMS, methods: await methods(db), auto: autoOn(k), test: k.test });
   }
   if (method === 'GET' && path === 'announcements') {
     const { results } = await db.prepare(`SELECT a.id, a.name, a.frame, a.text, a.created FROM announcements a
@@ -126,12 +146,13 @@ export async function shopRoute({ db, path, method, url, body, player, isAdmin, 
   /* ---------- admin ---------- */
   if (path.startsWith('admin/')) {
     const which = path.slice(6);
-    if (!['pay/list', 'pay/decide', 'methods/set', 'codes/create', 'announce/remove'].includes(which)) return null;
+    if (!['pay/list', 'pay/decide', 'methods/set', 'codes/create', 'announce/remove', 'autopay/set'].includes(which)) return null;
     if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
     if (which === 'pay/list') {
       const { results } = await db.prepare(`SELECT id, player, player_name, pack, gems, usd, cur, method, ref, status, created, decided FROM payments
         ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END, created DESC LIMIT 100`).all();
-      return json({ list: results, methods: await methods(db) });
+      const k = await autoKeys(env, db);
+      return json({ list: results, methods: await methods(db), auto: autoOn(k), test: k.test });
     }
     if (which === 'pay/decide') {
       const pay = await db.prepare("SELECT * FROM payments WHERE id = ?1 AND status = 'pending'").bind(String(body.id || '')).first();
@@ -159,6 +180,11 @@ export async function shopRoute({ db, path, method, url, body, player, isAdmin, 
       await db.batch(codes.map(c => db.prepare('INSERT INTO codes (code, gems, uses_left, created) VALUES (?1, ?2, ?3, ?4)').bind(c, gems, uses, now)));
       return json({ ok: true, codes });
     }
+    if (which === 'autopay/set') {
+      await saveAutoKeys(db, body);
+      const k = await autoKeys(env, db);
+      return json({ ok: true, auto: autoOn(k), test: k.test });
+    }
     if (which === 'announce/remove') {
       await db.prepare('UPDATE announcements SET removed = 1 WHERE id = ?1').bind(String(body.id || '')).run();
       return json({ ok: true });
@@ -183,6 +209,40 @@ export async function shopRoute({ db, path, method, url, body, player, isAdmin, 
     await db.prepare(`INSERT INTO payments (id, player, player_name, pack, gems, usd, cur, method, ref, status, created)
       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)`).bind(uid(), p.id, p.name, pack.id, pack.gems, pack.usd, cur, m.name, ref, Date.now()).run();
     return json({ ok: true, ...(await me(db, p)) });
+  }
+
+  if (what === 'checkout') {
+    const pack = PACKS.find(x => x.id === body.pack), provider = String(body.provider || '');
+    const k = await autoKeys(env, db);
+    if (!pack || !autoOn(k)[provider]) return json({ error: 'bad_input' }, 400);
+    const now = Date.now();
+    await db.prepare("UPDATE payments SET status = 'expired' WHERE player = ?1 AND status = 'open' AND created < ?2").bind(p.id, now - 2 * DAY).run();
+    const open = await db.prepare("SELECT COUNT(*) AS n FROM payments WHERE player = ?1 AND status = 'open'").bind(p.id).first('n');
+    if (open >= 5) return json({ error: 'too_many' }, 429);
+    const pay = { id: uid(), gems: pack.gems, usd: pack.usd };
+    const origin = new URL(url).origin;
+    const back = { ok: `${origin}/?paid=${pay.id}`, cancel: `${origin}/?paycancel=${pay.id}` };
+    let out;
+    try { out = await createCheckout(k, provider, pay, back); }
+    catch (e) { return json({ error: e instanceof PayError ? e.message : 'provider_error' }, 502); }
+    const label = provider === 'ziina' ? 'Ziina' : 'PayPal';
+    await db.prepare(`INSERT INTO payments (id, player, player_name, pack, gems, usd, cur, method, ref, status, created, ext, provider)
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'open', ?10, ?11, ?12)`)
+      .bind(pay.id, p.id, p.name, pack.id, pack.gems, pack.usd, provider === 'ziina' ? 'aed' : 'usd', label, out.ext, now, out.ext, provider).run();
+    return json({ ok: true, url: out.url });
+  }
+
+  if (what === 'confirm') {
+    const k = await autoKeys(env, db);
+    const { results } = await db.prepare(`SELECT id, player, gems, usd, ext, provider FROM payments
+      WHERE player = ?1 AND status = 'open' AND created > ?2 ORDER BY created DESC LIMIT 5`).bind(p.id, Date.now() - 2 * DAY).all();
+    let added = 0;
+    for (const pay of results) {
+      const st = await checkPaid(k, pay);
+      if (st === 'paid') added += await credit(db, pay);
+      else if (st === 'failed') await db.prepare("UPDATE payments SET status = 'failed', decided = ?2 WHERE id = ?1 AND status = 'open'").bind(pay.id, Date.now()).run();
+    }
+    return json({ ok: true, added, ...(await me(db, p)) });
   }
 
   if (what === 'redeem') {
