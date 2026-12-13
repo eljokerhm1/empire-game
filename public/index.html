@@ -420,6 +420,8 @@ button.red{background:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;font-we
 #ixG{width:100%;height:110px;display:block;margin-top:6px}
 .ixf{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
 .stk .pr b.tu,.buy em.tu,.lxp.tu{animation:tu .8s}.stk .pr b.td,.buy em.td,.lxp.td{animation:td .8s}
+.mood{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}.mood b{font-weight:700}
+#rate.ru{animation:ru .7s}#rate.rd{animation:rd .7s}@keyframes ru{0%{box-shadow:0 0 0 2px #34d399,0 0 18px #34d399}}@keyframes rd{0%{box-shadow:0 0 0 2px #fb7185,0 0 18px #fb7185;color:#fb7185}}
 .biz small.btr{font-size:11.5px;font-weight:600}
 @keyframes tu{0%{color:#34d399;text-shadow:0 0 12px #34d399}100%{color:inherit}}@keyframes td{0%{color:#fb7185;text-shadow:0 0 12px #fb7185}100%{color:inherit}}
 .stk.lv{cursor:pointer}.stk.pk{border-color:#f5c451aa;box-shadow:0 0 0 1px #f5c45155 inset}
@@ -491,6 +493,7 @@ button.red{background:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;font-we
       <div class="ps" data-k="wealth"></div>
       <div class="big" id="cash"></div>
       <div class="ps" id="rate"></div>
+      <div class="mood" id="mood"></div>
       <div id="nw"></div>
       <div class="stp"><span id="stName"></span><div class="prog"><div id="stBar"></div></div></div>
       <button id="coin"></button>
@@ -806,7 +809,10 @@ const offH=()=>['gold','royal'].includes(vipOn())?24:8;
 const allMult=()=>UPS.reduce((m,u,i)=>u[1]=='all'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02)*(1+luxBonus()/100)*(1+vipBonus()/100)*boostX()*(1+luxPerk().inc);
 const MS=[25,50,100,200,300,400];
 const msCount=o=>MS.filter(m=>o>=m).length;
-const bizRate=i=>SLOT[i][1]*S.own[i]*2**msCount(S.own[i])*allMult();
+// income floats with demand: one market-wide mood plus each project's own swings, every second
+function incF(k,t){if(t==null)t=Date.now()/20000;const sd=k*4999+77;return Math.exp(.06*vnoise(sd,0,t/30)+.025*vnoise(sd,1,t/1.5)+.01*vnoise(sd,2,t/.08))}
+const mood=t=>incF(999,t);
+const bizRate=i=>SLOT[i][1]*S.own[i]*2**msCount(S.own[i])*allMult()*incF(i)*mood();
 const POL={bal:{tap:1,inc:1,tax:1},agg:{tap:1.15,inc:1.12,tax:1.32},hedge:{tap:.85,inc:.98,tax:.8}};
 const pol=()=>POL[S.pol]||POL.bal;
 // tax brackets by net worth: [from, tax %]; operating costs are half the bracket rate, as a share of income
@@ -921,7 +927,9 @@ let lastTier=-1;
 function update(){
   const r=rate();
   $('#cash').textContent=money(S.cash);
-  $('#rate').textContent=money(Math.max(0,r-idleTax()))+L().perSec;
+  {const e=$('#rate'),v=Math.max(0,r-idleTax()),t=pmoney(v)+L().perSec;if(e.textContent!=t){const up=v>=(+e.dataset.p||v);e.textContent=t;if(e.dataset.p){e.classList.remove('ru','rd');void e.offsetWidth;e.classList.add(up?'ru':'rd')}e.dataset.p=v}
+   const md=(mood()-1)*100,mh=(mood()/mood(Date.now()/20000-180)-1)*100;let ml=['',''];try{ml=[SL().moodL,SL().moodH]}catch(e){}
+   $('#mood').innerHTML=`${ml[0]} <b dir="ltr" class="${md>=0?'up1':'dn1'}">${md>=0?'+':''}${md.toFixed(2)}%</b> · ${ml[1]} <b dir="ltr" class="${mh>=0?'up1':'dn1'}">${mh>=0?'▲':'▼'}${Math.abs(mh).toFixed(2)}%</b>`}
   $('#clickv').textContent=L().perTap+money(clickVal());
   const ti=tierOf(Math.max(S.best,S.cash));
   if(ti!=lastTier){
@@ -934,7 +942,7 @@ function update(){
     const locked=i>0&&S.own[i-1]==0&&o==0;
     $('#b'+i).classList.toggle('lock',locked);
     $('#bo'+i).textContent=o;
-    $('#br'+i).textContent=o?money(bizRate(i))+L().perSec:fill(L().each,{x:money(b[1]*allMult())});
+    $('#br'+i).textContent=o?pmoney(bizRate(i))+L().perSec:fill(L().each,{x:money(b[1]*allMult())});
     const next=MS.find(m=>o<m)||MS.at(-1),prev=[0,...MS].filter(m=>m<=o).at(-1);
     $('#bp'+i).style.width=(o>=MS.at(-1)?100:(o-prev)/(next-prev)*100)+'%';
     $('#bn'+i).textContent=L().buy+n;const sb=$('#bs'+i);sb.hidden=!o;sb.textContent=E[S.lang].sellBiz;
@@ -1251,7 +1259,7 @@ $('#stkList').addEventListener('click',e=>{
 const SEC=[['مطعم','Restaurant',5e3],['متجر إلكتروني','Online store',8e4],['شركة برمجيات','Software company',1.5e6],['مصنع أغذية','Food factory',3e7],['شركة عقارات','Real estate company',6e8],['شركة شحن','Shipping company',1.2e10],['بنك','Bank',2.5e11],['شركة طاقة','Energy company',5e12],['شركة اتصالات','Telecom company',1e14],['شركة فضاء','Space company',2e15]];
 const secRev=i=>{const c=SEC[i][2];return c*.04*c**-.27};
 const coInc=co=>secRev(co.s)*co.L*1.08**(co.L-1);
-function coRate(){if(!S.cos||!S.cos.length)return 0;return S.cos.reduce((a,co)=>a+coInc(co),0)*allMult()}
+function coRate(){if(!S.cos||!S.cos.length)return 0;return S.cos.reduce((a,co)=>a+coInc(co)*incF(50+co.s),0)*allMult()*mood()}
 const coCost=co=>SEC[co.s][2]*1.35**co.L;
 const coVal=co=>{const t=tickNow(),sd=[...String(co.n)].reduce((a,c)=>a*31+c.charCodeAt(0),co.s+7)%99991;return co.inv*.7*Math.exp(.12*vnoise(sd,0,t/40)+.03*vnoise(sd,1,t/2)+.006*vnoise(sd,2,t/.1))};
 const secName=i=>SEC[i][S.lang=='ar'?0:1];
@@ -1302,7 +1310,7 @@ const LUX=[
 ];
 const luxB=i=>Math.round(Math.log10(LUX[i][3]))*.5;
 const LUX_SELL=.95;
-const SO={ar:{bizTr:'خلال ساعة',tab:'التفاعلات',more:'المزيد',cheap:'لقطة!',profit:'ربح ',
+const SO={ar:{moodL:'📊 طلب السوق',moodH:'خلال ساعة',bizTr:'خلال ساعة',tab:'التفاعلات',more:'المزيد',cheap:'لقطة!',profit:'ربح ',
   perkTap:'+{v}% على كل نقرة',perkDef:'حماية من السرقة {v}%',perkInc:'+{v}% دخل إضافي',perkTax:'خصم ضرائب {v}%',perkEst:'حماية {a}% وخصم ضرائب {b}%',
   pTap:'⌚ النقرة',pDef:'🛡️ الحماية',pInc:'🛥️ دخل إضافي',pTax:'✈️ خصم الضرائب',
   crash:'انهيار مفاجئ في {m}!',rally:'صعود جنوني في {m}!',crashD:'الأسعار نازلة لحد {p}% — فرصة شراء قبل ما ترجع',rallyD:'الأسعار طالعة لحد {p}% — وقت البيع بأعلى سعر',flashGo:'⚡ حدث في السوق الآن!',
@@ -1321,7 +1329,7 @@ const SO={ar:{bizTr:'خلال ساعة',tab:'التفاعلات',more:'المز�
    cooldown:'استنى {w} دقيقة قبل محاولة سرقة جديدة',same_target:'حاولت تسرق اللاعب ده النهارده خلاص',target_guarded:'اللاعب ده عليه حراسة مشددة النهارده',not_found:'اللاعب مش موجود',bad_input:'بيانات غير صحيحة',not_yours:'سجّل دخول تاني',banned:'حسابك موقوف'},
   cardH:'بطاقة الثروة',cardTxt:'صورة جاهزة بثروتك وترتيبك — ابعتها لصحابك وتحداهم.',cardShare:'شارك البطاقة',cardDl:'حمّل الصورة',cardT:'بطاقة الثروة',cardInc:'الدخل في الثانية',cardItems:'المقتنيات',cardStage:'المرحلة',cardRank:'الترتيب',cardCta:'تقدر تعدّيني؟ العب هنا:',
   race:'أنت',beat:'🏆 عدّيت {n}! كسبت التحدي',back:'كاش باك {v}%',classic:'CLASSIC'},
- en:{bizTr:'last hour',tab:'Social',more:'More',cheap:'Bargain!',profit:'profit ',
+ en:{moodL:'📊 Market demand',moodH:'last hour',bizTr:'last hour',tab:'Social',more:'More',cheap:'Bargain!',profit:'profit ',
   perkTap:'+{v}% per tap',perkDef:'{v}% theft protection',perkInc:'+{v}% extra income',perkTax:'{v}% tax cut',perkEst:'{a}% protection, {b}% tax cut',
   pTap:'⌚ Taps',pDef:'🛡️ Protection',pInc:'🛥️ Extra income',pTax:'✈️ Tax cut',
   crash:'Flash crash on {m}!',rally:'Wild rally on {m}!',crashD:'Prices down up to {p}% — buy before they bounce back',rallyD:'Prices up to {p}% — time to sell high',flashGo:'⚡ Market event now!',
