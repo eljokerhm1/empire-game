@@ -201,6 +201,11 @@ export async function handleApi(request, env, path) {
       return await marketRemove(db, body);
     }
     if (path === 'admin/check') return (await isAdmin(env, body.key)) ? json({ ok: true }) : json({ ok: false, error: await adminProblem(env) }, 403);
+    if (path === 'admin/chat/del') {
+      if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
+      await db.prepare('DELETE FROM chat WHERE id = ?1').bind(Math.floor(Number(body.msg) || 0)).run();
+      return json({ ok: true });
+    }
     if (path === 'admin/ban') {
       if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
       if (typeof body.id !== 'string') return json({ error: 'bad_id' }, 400);

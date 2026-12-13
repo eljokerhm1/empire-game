@@ -577,6 +577,16 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 #tut.up .tutA{top:-8px;border-right:0;border-bottom:0}#tut.dn .tutA{bottom:-8px;border-left:0;border-top:0}#tut:not(.up):not(.dn) .tutA{display:none}
 .tutHi{position:relative;z-index:2;animation:tutP 1.3s ease-in-out infinite;border-radius:14px}
 @keyframes tutP{0%,100%{box-shadow:0 0 0 0 #f5c451cc}50%{box-shadow:0 0 0 8px #f5c45100}}
+.chatp{gap:10px}#chRooms{display:flex;flex-wrap:nowrap;gap:6px}#chRooms button{flex:1;white-space:nowrap;padding:0 8px}
+.chlist{height:min(58vh,520px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line2);border-radius:14px;background:#0a1220}
+.chm{max-width:85%;align-self:flex-start;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:6px 12px 8px}
+.chm.me{align-self:flex-end;background:#f7bd2b14;border-color:#f7bd2b55}
+.chh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px}.chh small{color:var(--mute)}
+.chn{background:none;border:0;padding:0;min-height:0;color:var(--gold2);font-weight:700;font-size:13px;cursor:pointer}
+.chtag{color:var(--violet);font-weight:600}.chtt{color:var(--mute);background:#ffffff0d;border-radius:99px;padding:0 6px}
+.chx{background:none;border:0;padding:0 2px;min-height:0;font-size:11px;opacity:.45;cursor:pointer}.chx:hover{opacity:1}
+.chb{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.6}
+.chform{display:flex;gap:8px}.chform input{flex:1;min-width:0}.chform button{min-width:90px}
 </style>
 </head>
 <body>
@@ -678,6 +688,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
   <button role="tab" data-t="pres" aria-selected="false"><i class="ti"></i><span data-k="tPres"></span></button>
   <button role="tab" data-t="lb" aria-selected="false"><i class="ti"></i><span data-b="tab"></span></button>
   <button role="tab" data-t="soc" aria-selected="false"><i class="ti"></i><span data-so="tab"></span></button>
+  <button role="tab" data-t="chat" aria-selected="false"><i class="ti"></i><span data-x="tChat"></span></button>
   <button role="tab" data-t="clan" aria-selected="false"><i class="ti"></i><span data-x="tClan"></span></button>
   <button role="tab" data-t="share" aria-selected="false"><i class="ti"></i><span data-k="tShare"></span></button>
   <button role="tab" data-t="admin" aria-selected="false" class="adm" id="admTab" hidden><i class="ti"></i><span>Admin</span></button>
@@ -808,6 +819,14 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
       <h2 data-x="accH"></h2>
       <div class="row"><a class="sec wabtn" href="/privacy.html" target="_blank" rel="noopener" data-x="privL"></a><a class="sec wabtn" href="/terms.html" target="_blank" rel="noopener" data-x="termsL"></a></div>
       <button class="sellb" id="delAcc" data-x="delBtn"></button>
+    </div>
+  </section>
+  <section id="t-chat" hidden>
+    <div class="panel chatp" style="max-width:none">
+      <div class="subt" id="chRooms"></div>
+      <div id="chList" class="chlist" aria-live="polite"></div>
+      <form id="chForm" class="chform"><input id="chIn" maxlength="200" autocomplete="off" dir="auto"><button class="pri" id="chGo"></button></form>
+      <div class="row" style="justify-content:space-between;gap:8px"><p class="note" id="chNote" style="margin:0;flex:1"></p><button class="sellb" id="chUnm" hidden></button></div>
     </div>
   </section>
   <section id="t-soc" hidden>
@@ -1191,7 +1210,7 @@ var WM=[
  ['de','🇩🇪','ألمانيا','Germany',190,39,2e10,1.0,1.3,.06,[7,3],8,-4]];
 var WHOMEPT={kwd:[228,61],qar:[231,65],bhd:[230,64],omr:[238,68]};
 /* the stage at which each menu tab opens (new players only) */
-var ULK={ups:1,evt:1,mkt:2,soc:2,share:2,cards:3,lux:3,co:5,pm:6,tax:7,bank:8,clan:9,pres:10,world:12};
+var ULK={chat:2,ups:1,evt:1,mkt:2,soc:2,share:2,cards:3,lux:3,co:5,pm:6,tax:7,bank:8,clan:9,pres:10,world:12};
 function wIdx(id){return WM.findIndex(m=>m[0]==id)}
 function wHome(){return {aed:'ae',sar:'sa',egp:'eg',usd:'us',eur:'de'}[S.cur]||''}
 function wFx(i,t){if(t==null)t=Date.now()/20000;const v=WM[i][9],sd=7000+i*37;return Math.exp(v*(.8*vnoise(sd,0,t/60)+.2*vnoise(sd,1,t/4)))}
@@ -1325,10 +1344,15 @@ const AUD={ar:{music:'الموسيقى',sfx:'المؤثرات',vol:'مستوى �
 const AUK='empire-audio';
 let AU={music:true,sfx:true,vol:.6};try{Object.assign(AU,JSON.parse(localStorage.getItem(AUK)||'{}'))}catch(e){}
 let ac=null,master,musBus,musIn,sfxBus,dly,schedT=null,nextT=0,step=0,bar=0,tapN=0,tapAt=0;
-const BPM=82,E8=60/BPM/2,mf=m=>440*2**((m-69)/12);
-// Dmaj9 · Bm9 · Gmaj9 · A6sus: calm, warm, loops every ~23 s with fresh melody each time
-const PROG=[{b:38,p:[57,62,66,69,73,76]},{b:47,p:[54,59,62,66,69,73]},{b:43,p:[55,59,62,66,69,74]},{b:45,p:[57,61,64,66,69,74]}];
+const BPM=72,E8=60/BPM/2,mf=m=>440*2**((m-69)/12);
+// Calm lounge loop: Dmaj7 · Bm7 · Gmaj7 · Asus, soft pad, round bass and a written melody (no drums, no random high notes).
+const PROG=[{b:38,p:[54,57,61,62]},{b:47,p:[54,57,59,62]},{b:43,p:[55,59,62,66]},{b:45,p:[57,62,64,66]}];
 const PENT=[74,76,78,81,83,86,88,90];
+// two short phrases per chord: [step, midi note, length in eighths]
+const MOT=[[[[0,73,4],[4,69,2],[6,71,2],[8,66,6]],[[2,69,2],[4,73,2],[6,74,4],[12,73,4]]],
+ [[[0,71,4],[4,69,2],[6,66,6],[12,69,4]],[[0,74,2],[2,73,2],[4,71,6],[12,66,4]]],
+ [[[0,71,6],[6,74,2],[8,73,8]],[[2,66,2],[4,67,2],[6,71,4],[10,69,6]]],
+ [[[0,69,4],[4,73,4],[8,76,4],[12,73,4]],[[0,73,2],[2,71,2],[4,69,8],[12,64,4]]]];
 function auSave(){try{localStorage.setItem(AUK,JSON.stringify(AU))}catch(e){}}
 function auInit(){
   if(ac)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
@@ -1336,11 +1360,11 @@ function auInit(){
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;master.connect(comp);comp.connect(ac.destination);
   musBus=ac.createGain();musBus.gain.value=0;musBus.connect(master);
   sfxBus=ac.createGain();sfxBus.gain.value=AU.sfx?.9:0;sfxBus.connect(master);
-  musIn=ac.createGain();musIn.connect(musBus);
+  musIn=ac.createGain();const mlp=ac.createBiquadFilter();mlp.type='lowpass';mlp.frequency.value=2600;mlp.Q.value=.3;musIn.connect(mlp);mlp.connect(musBus);
   const rev=ac.createConvolver(),len=ac.sampleRate*3,ir=ac.createBuffer(2,len,ac.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}
-  rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.45;musIn.connect(rev);rev.connect(rg);rg.connect(musBus);
-  dly=ac.createDelay(1.5);dly.delayTime.value=E8*3;const fb=ac.createGain();fb.gain.value=.33;const df=ac.createBiquadFilter();df.type='lowpass';df.frequency.value=2200;
+  rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.32;musIn.connect(rev);rev.connect(rg);rg.connect(musBus);
+  dly=ac.createDelay(1.5);dly.delayTime.value=E8*3;const fb=ac.createGain();fb.gain.value=.18;const df=ac.createBiquadFilter();df.type='lowpass';df.frequency.value=1600;
   dly.connect(df);df.connect(fb);fb.connect(dly);df.connect(musIn);
   document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?ac.suspend():ac.resume()});
   return true;
@@ -1348,30 +1372,29 @@ function auInit(){
 function env(g,t,a,peak,d,end=.0001){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(end,t+a+d)}
 function osc(type,f,t,dur,out,peak,a=.005,det=0){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;o.detune.value=det;env(g,t,a,peak,dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+a+dur+.05);return o}
 function pad(t,notes,dur){
-  const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(700,t);f.frequency.linearRampToValueAtTime(1300,t+dur*.5);f.frequency.linearRampToValueAtTime(700,t+dur);f.Q.value=.4;
-  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+1.6);g.gain.setValueAtTime(.05,t+dur-.4);g.gain.linearRampToValueAtTime(.0001,t+dur+1.8);
+  const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(550,t);f.frequency.linearRampToValueAtTime(950,t+dur*.5);f.frequency.linearRampToValueAtTime(550,t+dur);f.Q.value=.3;
+  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.032,t+2.2);g.gain.setValueAtTime(.032,t+dur-.6);g.gain.linearRampToValueAtTime(.0001,t+dur+2.4);
   f.connect(g);g.connect(musIn);
-  notes.forEach(n=>[-7,7].forEach(d=>{const o=ac.createOscillator();o.type='triangle';o.frequency.value=mf(n);o.detune.value=d;o.connect(f);o.start(t);o.stop(t+dur+2)}));
+  notes.forEach(n=>[-5,5].forEach(d=>{const o=ac.createOscillator();o.type=d<0?'sine':'triangle';o.frequency.value=mf(n);o.detune.value=d;o.connect(f);o.start(t);o.stop(t+dur+2.6)}));
 }
-function bass(t,n,dur){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=mf(n);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.04);g.gain.exponentialRampToValueAtTime(.09,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(musIn);o.start(t);o.stop(t+dur+.05)}
-function pluck(t,n,v=.06){const g=ac.createGain();env(g,t,.004,v,1.1);g.connect(musIn);g.connect(dly);
-  const o=ac.createOscillator();o.type='sine';o.frequency.value=mf(n);o.connect(g);o.start(t);o.stop(t+1.2);
-  const o2=ac.createOscillator(),g2=ac.createGain();o2.type='triangle';o2.frequency.value=mf(n)*2;env(g2,t,.002,v*.25,.25);o2.connect(g2);g2.connect(musIn);o2.start(t);o2.stop(t+.3)}
-let noiseBuf=null;const noise=()=>{if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return noiseBuf};
-function hat(t,v){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise();f.type='highpass';f.frequency.value=7500;env(g,t,.002,v,.05);s.connect(f);f.connect(g);g.connect(musBus);s.start(t);s.stop(t+.1)}
-function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+.22);env(g,t,.004,.32,.32);o.connect(g);g.connect(musBus);o.start(t);o.stop(t+.4)}
+function bass(t,n,dur){const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=320;o.type='sine';o.frequency.value=mf(n);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.13,t+.08);g.gain.exponentialRampToValueAtTime(.06,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(f);f.connect(g);g.connect(musIn);o.start(t);o.stop(t+dur+.05)}
+// soft electric-piano voice: gentle attack so nothing clicks or pierces
+function keys(t,n,len,v=.045){const d=Math.min(3,len*E8+.9),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;
+  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.025);g.gain.exponentialRampToValueAtTime(v*.35,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  f.connect(g);g.connect(musIn);g.connect(dly);
+  const o=ac.createOscillator();o.type='sine';o.frequency.value=mf(n);o.connect(f);o.start(t);o.stop(t+d+.05);
+  const o2=ac.createOscillator(),g2=ac.createGain();o2.type='sine';o2.frequency.value=mf(n)*2;g2.gain.setValueAtTime(.0001,t);g2.gain.linearRampToValueAtTime(v*.18,t+.015);g2.gain.exponentialRampToValueAtTime(.0001,t+.6);o2.connect(g2);g2.connect(f);o2.start(t);o2.stop(t+.7)}
+let musV=0;
 function beat(i,t){
-  const ci=Math.floor(i/16)%4,c=PROG[ci],s=i%16;bar=Math.floor(i/64);
-  if(s==0){pad(t,c.p,E8*16);bass(t,c.b,E8*7)}
-  if(s==8)bass(t,c.b+(Math.random()<.5?0:7),E8*6);
-  const drums=bar%4!=0;   // every 4th pass is a calm break with no drums
-  if(drums){if(s%8==0)kick(t);if(s%4==2)hat(t,.035);if(s%8==6&&Math.random()<.4)hat(t+E8/2,.02)}
-  // melody: chord tones on strong beats, pentatonic fills between
-  const strong=s%4==0,prob=strong?.7:.32;
-  if(Math.random()<prob){const pool=strong?c.p.slice(-3).map(n=>n+12):PENT;pluck(t+(Math.random()<.2?E8/2:0),pool[Math.floor(Math.random()*pool.length)],strong?.06:.04)}
+  const ci=Math.floor(i/16)%4,c=PROG[ci],s=i%16,loop=Math.floor(i/64);bar=loop;
+  if(s==0){pad(t,c.p,E8*16);bass(t,c.b,E8*8);if(ci==0)musV=loop%3==2?-1:Math.random()<.5?0:1}
+  if(s==8)bass(t,c.b,E8*7);
+  if(musV<0){if(s==4||s==12)keys(t,c.p[(s/4+ci)%4]+12,4,.022);return}   // every third loop: just a quiet arpeggio, room to breathe
+  MOT[ci][musV].forEach(([st,n,len])=>{if(st==s)keys(t,n,len)});
 }
 function musicStart(){if(!auInit()||schedT)return;ac.resume();nextT=ac.currentTime+.15;
-  musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(.6,ac.currentTime+3);
+  musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(.5,ac.currentTime+4);
   schedT=setInterval(()=>{while(nextT<ac.currentTime+.25){beat(step,nextT);nextT+=E8;step++}},60)}
 function musicStop(){if(!ac||!schedT)return;clearInterval(schedT);schedT=null;musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(0,ac.currentTime+.8)}
 function sfx(k){
@@ -1413,7 +1436,7 @@ function celebrate(){sfx('level');if(calm.matches)return;const f=document.create
     c.style.setProperty('--t',2+Math.random()*1.8+'s');c.style.setProperty('--x',(Math.random()*200-100)+'px');c.style.setProperty('--rz',Math.random()*900+'deg');c.style.animationDelay=Math.random()*.5+'s';
     document.body.appendChild(c);setTimeout(()=>c.remove(),4500)}}
 
-const TICO={"world":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18\"/>","biz": "<path d=\"M4 21V5l8-3v19M12 21h8V9l-8-3M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2\"/>", "vip": "<path d=\"M3 8l4 4 5-7 5 7 4-4-2 11H5z\"/>", "mkt": "<path d=\"M3 20h18M5 16l4-5 4 3 6-8\"/><path d=\"M15 6h4v4\"/>", "co": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18\"/>", "lux": "<path d=\"M6 8h12l-1 13H7z\"/><path d=\"M9 8V6a3 3 0 0 1 6 0v2\"/>", "pm": "<path d=\"M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7\"/>", "ups": "<path d=\"M12 3l7 7h-4v8H9v-8H5z\"/>", "cards": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M2 10h20M6 15h4\"/>", "pres": "<path d=\"M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.8 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z\"/>", "lb": "<path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4\"/>", "share": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"M8.6 13.5l6.8 4M15.4 6.5l-6.8 4\"/>", "admin": "<path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/>", "tax": "<path d=\"M4 21h16M6 18V9M10 18V9M14 18V9M18 18V9M3 7l9-4 9 4z\"/>", "daily": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"5\" rx=\"1\"/><path d=\"M5 13v8h14v-8M12 8v13M12 8C10 4 6 4 6 6.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z\"/>"};
+const TICO={"chat":"<path d=\"M4 5h16v11H9l-5 4z\"/><path d=\"M8 9h8M8 12h5\"/>","world":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18\"/>","biz": "<path d=\"M4 21V5l8-3v19M12 21h8V9l-8-3M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2\"/>", "vip": "<path d=\"M3 8l4 4 5-7 5 7 4-4-2 11H5z\"/>", "mkt": "<path d=\"M3 20h18M5 16l4-5 4 3 6-8\"/><path d=\"M15 6h4v4\"/>", "co": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18\"/>", "lux": "<path d=\"M6 8h12l-1 13H7z\"/><path d=\"M9 8V6a3 3 0 0 1 6 0v2\"/>", "pm": "<path d=\"M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7\"/>", "ups": "<path d=\"M12 3l7 7h-4v8H9v-8H5z\"/>", "cards": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M2 10h20M6 15h4\"/>", "pres": "<path d=\"M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.8 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z\"/>", "lb": "<path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4\"/>", "share": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"M8.6 13.5l6.8 4M15.4 6.5l-6.8 4\"/>", "admin": "<path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/>", "tax": "<path d=\"M4 21h16M6 18V9M10 18V9M14 18V9M18 18V9M3 7l9-4 9 4z\"/>", "daily": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"5\" rx=\"1\"/><path d=\"M5 13v8h14v-8M12 8v13M12 8C10 4 6 4 6 6.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z\"/>"};
 document.querySelectorAll('nav [data-t]').forEach(b=>{const i=b.querySelector('.ti');if(i)i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(TICO[b.dataset.t]||'')+'</svg>'});
 $('#musBtn').addEventListener('click',()=>{AU.music=!AU.music;auSave();if(AU.music)auInit();auApply()});
 $('#auMus').addEventListener('click',()=>{AU.music=!AU.music;auSave();if(AU.music)auInit();auApply()});
@@ -3348,7 +3371,7 @@ exText();skinApply();drawCity();try{renderCo()}catch(e){}
 
 
 /* ---- fewer tabs: related tabs share one menu entry with a sub-bar ---- */
-const GRP={biz:['biz','ups','cards'],daily:['daily','evt'],co:['co','world'],lux:['lux','pm'],tax:['tax','pres'],lb:['lb','clan'],soc:['soc','share']};
+const GRP={biz:['biz','ups','cards'],daily:['daily','evt'],co:['co','world'],lux:['lux','pm'],tax:['tax','pres'],lb:['lb','clan'],soc:['soc','chat','share']};
 const GLBL={co:'gCo',daily:'gDaily',lux:'gLux',tax:'gTax',lb:'gLb',soc:'gSoc'};
 const grpOf=t=>Object.keys(GRP).find(g=>GRP[g].includes(t))||t;
 const navB=t=>document.querySelector('.shell>nav [data-t="'+t+'"]');
@@ -3758,6 +3781,53 @@ async function delAcc(b){const A=XL();if(!me){toast(A.delNeed);return}
   toast(A.delOk);try{Object.keys(localStorage).filter(k=>/^(egp-|empire)/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
   setTimeout(()=>location.replace('/'),1200)}
 
+exText();gSync();lockSync();
+/* ================= chat: world, continent, alliance ================= */
+Object.assign(X.ar,{tChat:'الشات',chG:'🌍 العالمي',chClan:'🛡️ التحالف',chPh:'اكتب رسالة…',chSend:'إرسال',chEmpty:'لسه مفيش رسايل هنا. ابدأ انت الكلام 👋',
+ chNoClan:'انضم لتحالف الأول عشان تكلم أعضاءه.',chNeed:'سجل حساب عشان تقدر تكتب في الشات.',chSlow:'استنى ثواني قبل الرسالة الجاية',chRules:'خليك محترم: ممنوع الشتيمة والإعلانات واللينكات. اضغط على اسم أي لاعب تشوف ملفه، و🔇 تخفي رسايله.',
+ chMuted:'🔇 اتخفت رسايل {n}',chUnmute:'إظهار المخفيين',chErr:'الرسالة ماتبعتتش، جرب تاني',chNew:'💬 رسايل جديدة في شات التحالف'});
+Object.assign(X.en,{tChat:'Chat',chG:'🌍 World',chClan:'🛡️ Alliance',chPh:'Write a message…',chSend:'Send',chEmpty:'No messages here yet. Say hi 👋',
+ chNoClan:'Join an alliance first to talk with its members.',chNeed:'Create an account to write in the chat.',chSlow:'Wait a few seconds before the next message',chRules:'Be respectful: no insults, ads or links. Tap a player\'s name to see their profile, and 🔇 to hide their messages.',
+ chMuted:'🔇 Hiding messages from {n}',chUnmute:'Show hidden players',chErr:'Message not sent, try again',chNew:'💬 New messages in alliance chat'});
+var CONTN={asia:['🌏 آسيا','🌏 Asia'],africa:['🌍 أفريقيا','🌍 Africa'],america:['🌎 أمريكا','🌎 Americas'],europe:['🌍 أوروبا','🌍 Europe']};
+var CHCUR={aed:'asia',sar:'asia',kwd:'asia',qar:'asia',bhd:'asia',omr:'asia',egp:'africa',usd:'america',eur:'europe'};
+var chRoom='g',chMsgs={g:[],cont:[],clan:[]},chLast={g:0,cont:0,clan:0},chBusy=false,chErr={},chMute=[],chSeenClan=0;
+try{chMute=JSON.parse(localStorage.getItem('empire-mute')||'[]')}catch(e){}
+try{chSeenClan=+localStorage.getItem('empire-chseen')||0}catch(e){}
+const chOpen=()=>!$('#t-chat').hidden&&!document.hidden;
+function chRooms(){const A=XL(),c=CONTN[CHCUR[S.cur]||'asia'][S.lang=='en'?1:0];
+  $('#chRooms').innerHTML=[['g',A.chG],['cont',c],['clan',A.chClan]].map(([k,t])=>`<button data-ch="${k}" class="${k==chRoom?'on':''}">${t}</button>`).join('')}
+function chTime(t){const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function chDraw(){const A=XL(),box=$('#chList');if(!box)return;chRooms();
+  const near=box.scrollHeight-box.scrollTop-box.clientHeight<80,list=chMsgs[chRoom].filter(m=>!chMute.includes(m.player));
+  let h='';if(chErr[chRoom]=='no_clan')h=`<p class="note">${A.chNoClan}</p>`;else if(!list.length)h=`<p class="note">${A.chEmpty}</p>`;
+  else h=list.map(m=>{const mine=me&&m.player==me.id,tt=m.title&&A.T&&A.T[m.title]?A.T[m.title][1]:'';
+    return `<div class="chm${mine?' me':''}"><div class="chh"><button class="chn" data-pf="${m.player}" dir="auto">${m.vip?'👑 ':''}${wEsc(m.name)}</button>${m.tag?`<span class="chtag">[${wEsc(m.tag)}]</span>`:''}${tt?`<span class="chtt">${wEsc(tt)}</span>`:''}<small>${chTime(m.created)}</small>${mine?'':`<button class="chx" data-mute="${m.player}" data-mn="${wEsc(m.name)}" title="🔇">🔇</button>`}${OWNER&&adminOn?`<button class="chx" data-chdel="${m.id}">🗑</button>`:''}</div><div class="chb" dir="auto">${wEsc(m.msg)}</div></div>`}).join('');
+  if(box.innerHTML!=h){box.innerHTML=h;if(near||box.dataset.r!=chRoom){box.scrollTop=box.scrollHeight;box.dataset.r=chRoom}}
+  const can=!!(me&&ACCT),noClan=chRoom=='clan'&&chErr.clan=='no_clan';$('#chIn').disabled=!can||noClan;$('#chGo').disabled=!can||noClan;
+  $('#chIn').placeholder=can?A.chPh:A.chNeed;$('#chGo').textContent=A.chSend;$('#chNote').textContent=A.chRules;$('#chUnm').hidden=!chMute.length;$('#chUnm').textContent=A.chUnmute}
+function chAdd(room,list){if(!list||!list.length)return;const have=new Set(chMsgs[room].map(m=>m.id));
+  chMsgs[room]=chMsgs[room].concat(list.filter(m=>!have.has(m.id))).slice(-150);chLast[room]=Math.max(chLast[room],...list.map(m=>m.id))}
+async function chPoll(room){if(!me||chBusy)return;chBusy=true;room=room||chRoom;
+  try{const {ok,d}=await xApi('chat/list',{room,since:chLast[room]});if(ok){chErr[room]='';chAdd(room,d.list)}else if(d)chErr[room]=d.error}finally{chBusy=false}
+  if(room=='clan'&&chOpen()&&chRoom=='clan'){chSeenClan=chLast.clan;try{localStorage.setItem('empire-chseen',chSeenClan)}catch(e){}}
+  if(chOpen())chDraw()}
+$('#chForm').addEventListener('submit',async e=>{e.preventDefault();const A=XL(),inp=$('#chIn'),msg=inp.value.trim();if(!msg||!me)return;
+  $('#chGo').disabled=true;const {ok,d}=await xApi('chat/send',{room:chRoom,msg,since:chLast[chRoom]});$('#chGo').disabled=false;
+  if(ok){inp.value='';chErr[chRoom]='';chAdd(chRoom,d.list);chDraw();$('#chList').scrollTop=1e9;sfx('click')}
+  else{toast(d&&d.error=='slow'?A.chSlow:d&&d.error=='no_account'?A.chNeed:d&&d.error=='no_clan'?A.chNoClan:A.chErr);sfx('err')}
+  inp.focus()});
+$('#t-chat').addEventListener('click',async e=>{const A=XL();
+  const r=e.target.closest('[data-ch]');if(r){chRoom=r.dataset.ch;chDraw();chPoll();return}
+  const pf=e.target.closest('[data-pf]');if(pf){openProf(pf.dataset.pf);return}
+  const mu=e.target.closest('[data-mute]');if(mu){chMute=[...new Set([...chMute,mu.dataset.mute])].slice(-200);try{localStorage.setItem('empire-mute',JSON.stringify(chMute))}catch(x){}toast(fill(A.chMuted,{n:mu.dataset.mn}));chDraw();return}
+  if(e.target.id=='chUnm'){chMute=[];try{localStorage.removeItem('empire-mute')}catch(x){}chDraw();return}
+  const del=e.target.closest('[data-chdel]');if(del&&OWNER){await fetch('/api/admin/chat/del',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:ADMIN_KEY,msg:+del.dataset.chdel})});
+    Object.keys(chMsgs).forEach(k=>chMsgs[k]=chMsgs[k].filter(m=>m.id!=+del.dataset.chdel));chDraw()}});
+navB('chat').addEventListener('click',()=>{navB('chat').classList.remove('dot');chDraw();chPoll()});
+setInterval(()=>{if(chOpen())chPoll()},4000);
+setInterval(async()=>{if(document.hidden||chOpen()||!me||!clanC)return;await chPoll('clan');
+  if(chLast.clan>chSeenClan&&chMsgs.clan.some(m=>m.id>chSeenClan&&m.player!=me.id)){if(!navB('chat').classList.contains('dot'))toast(XL().chNew);navB('chat').classList.add('dot')}},60000);
 exText();gSync();lockSync();
 }
 </script>

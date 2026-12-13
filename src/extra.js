@@ -15,6 +15,7 @@
 //   POST /api/gem/wear {card, coin}
 //   GET  /api/intl/top?m=eg                   top investors in one foreign market (values sent by ex/sync as wv)
 //   POST /api/ref/set {code} | ref/state | ref/claim      invite a friend: both sides get gems when the friend gets rich
+//   POST /api/chat/list {room: g|cont|clan, since} | chat/send {room, msg}   world, continent and alliance chat
 //   POST /api/acct/delete {confirm: 'DELETE'}  delete the account and its data
 //
 // Money lives in each player's game: whatever moves between players goes through the inbox
@@ -30,6 +31,9 @@ const coInvested = (s, L, E = 0, B = 0) => SECTOR_COST[s] * ((Math.pow(1.35, L) 
 // International expansion: the markets a player can open companies in, and the referral rules.
 const MARKETS = ['ae', 'sa', 'eg', 'us', 'uk', 'cn', 'in', 'de'];
 const REF_GEMS = 50, REF_AT = 1e6, REF_MAX = 20, REF_WINDOW = 7 * DAY;
+// Chat rooms: everyone ('g'), your continent (from your currency, so it can't be faked) and your alliance.
+const CONTINENT = { aed: 'asia', sar: 'asia', kwd: 'asia', qar: 'asia', bhd: 'asia', omr: 'asia', egp: 'africa', usd: 'america', eur: 'europe' };
+const CHAT_GAP = 3000, CHAT_KEEP = 3 * DAY, CHAT_LEN = 200, CHAT_PAGE = 60;
 const refCode = id => id.replace(/-/g, '').slice(0, 8);
 const coPow = c => c.L + c.E / 4 + c.B * 4;
 
@@ -80,6 +84,10 @@ export async function extraSetup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS refs (invitee TEXT PRIMARY KEY, inviter TEXT NOT NULL, created INTEGER NOT NULL,
       paid_i INTEGER NOT NULL DEFAULT 0, paid_r INTEGER NOT NULL DEFAULT 0)`),
     db.prepare('CREATE INDEX IF NOT EXISTS refs_inviter ON refs (inviter)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS chat (id INTEGER PRIMARY KEY AUTOINCREMENT, room TEXT NOT NULL, player TEXT NOT NULL,
+      name TEXT NOT NULL, tag TEXT NOT NULL DEFAULT '', title TEXT NOT NULL DEFAULT '', vip TEXT NOT NULL DEFAULT '', msg TEXT NOT NULL, created INTEGER NOT NULL)`),
+    db.prepare('CREATE INDEX IF NOT EXISTS chat_room ON chat (room, id DESC)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS chat_player ON chat (player, created DESC)'),
     db.prepare('CREATE TABLE IF NOT EXISTS ipo_hold (player TEXT NOT NULL, ipo TEXT NOT NULL, qty REAL NOT NULL DEFAULT 0, PRIMARY KEY (player, ipo))'),
   ]);
   for (const col of ['dep_d INTEGER NOT NULL DEFAULT 0', 'dep_a REAL NOT NULL DEFAULT 0']) {
@@ -207,7 +215,7 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     return null;
   }
 
-  const known = /^(ex|clan|league|auction|to|ipo|gem|ref|acct)\//.test(path);
+  const known = /^(ex|clan|league|auction|to|ipo|gem|ref|acct|chat)\//.test(path);
   if (!known) return null;
   const me = await player(body);
   if (!me) return json({ error: 'not_yours' }, 403);
@@ -229,6 +237,31 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
       .bind(me.id, JSON.stringify(cos), JSON.stringify({ own, re }), title, Number(body.wk), cw, ws).run();
     return json({ ok: true });
   }
+  /* ---- chat ---- */
+  if (path === 'chat/list' || path === 'chat/send') {
+    const info = await db.prepare(`SELECT p.cur, p.title, CASE WHEN p.vip = 'royal' OR p.vip_until > ?2 THEN p.vip ELSE '' END AS vip, m.clan, c.tag,
+      (SELECT 1 FROM accounts a WHERE a.player = p.id) AS acc FROM players p LEFT JOIN clan_members m ON m.player = p.id LEFT JOIN clans c ON c.id = m.clan WHERE p.id = ?1`).bind(me.id, now).first();
+    const cont = CONTINENT[info.cur] || 'asia';
+    const want = String(body.room || 'g');
+    const room = want === 'g' ? 'g' : want === 'cont' ? 'k:' + cont : want === 'clan' ? (info.clan ? 'c:' + info.clan : '') : '';
+    if (!room) return json({ error: want === 'clan' ? 'no_clan' : 'bad_input' }, 400);
+    if (path === 'chat/send') {
+      if (!info.acc) return json({ error: 'no_account' }, 403);
+      let msg = clean(String(body.msg || ''), CHAT_LEN).replace(/\b(https?:\/\/|www\.)\S+/gi, '…');
+      if (!msg.trim()) return json({ error: 'bad_input' }, 400);
+      const last = await db.prepare('SELECT created, msg FROM chat WHERE player = ?1 ORDER BY created DESC LIMIT 1').bind(me.id).first();
+      if (last && now - last.created < CHAT_GAP) return json({ error: 'slow' }, 429);
+      if (last && last.msg === msg && now - last.created < 60000) return json({ error: 'slow' }, 429);
+      await db.prepare('INSERT INTO chat (room, player, name, tag, title, vip, msg, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)')
+        .bind(room, me.id, me.name, info.tag || '', info.title || '', info.vip || '', msg, now).run();
+      if (Math.random() < 0.05) await db.prepare('DELETE FROM chat WHERE created < ?1').bind(now - CHAT_KEEP).run();
+    }
+    const since = Math.max(0, Math.floor(Number(body.since) || 0));
+    const { results } = await db.prepare(`SELECT ch.id, ch.player, ch.name, ch.tag, ch.title, ch.vip, ch.msg, ch.created FROM chat ch JOIN players p ON p.id = ch.player AND p.banned = 0
+      WHERE ch.room = ?1 AND ch.id > ?2 AND ch.created > ?3 ORDER BY ch.id DESC LIMIT ${CHAT_PAGE}`).bind(room, since, now - CHAT_KEEP).all();
+    return json({ ok: true, room: want, cont, list: results.reverse() });
+  }
+
   /* ---- invite a friend: both get gems once the friend reaches REF_AT ---- */
   if (path === 'ref/set') {
     const code = String(body.code || '').toLowerCase();
@@ -287,7 +320,7 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
       by('DELETE FROM clan_members WHERE player = ?1'), by('DELETE FROM accounts WHERE player = ?1'), by('DELETE FROM sessions WHERE player = ?1'),
       by('DELETE FROM saves WHERE player = ?1'), by('DELETE FROM daily WHERE player = ?1'), by('DELETE FROM inbox WHERE player = ?1'),
       by('DELETE FROM social WHERE player = ?1 OR actor = ?1'), by('DELETE FROM claims WHERE player = ?1'), by('DELETE FROM ipo_hold WHERE player = ?1'),
-      by('DELETE FROM refs WHERE invitee = ?1 OR inviter = ?1'), by('DELETE FROM ipos WHERE owner = ?1'),
+      by('DELETE FROM refs WHERE invitee = ?1 OR inviter = ?1'), by('DELETE FROM chat WHERE player = ?1'), by('DELETE FROM ipos WHERE owner = ?1'),
       by("UPDATE listings SET status = 'cancelled' WHERE seller = ?1 AND status = 'open'"),
       by('DELETE FROM players WHERE id = ?1'),
     ]);
