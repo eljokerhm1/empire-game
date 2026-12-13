@@ -1074,7 +1074,7 @@ const bizRate=i=>SLOT[i][1]*S.own[i]*2**msCount(S.own[i])*allMult()*incF(i)*mood
 const POL={bal:{tap:1,inc:1,tax:1},agg:{tap:1.15,inc:1.12,tax:1.32},hedge:{tap:.85,inc:.98,tax:.8}};
 const pol=()=>POL[S.pol]||POL.bal;
 // tax brackets by net worth: [from, tax %]; operating costs are half the bracket rate, as a share of income
-const BRK=[[0,0],[1e9,3],[1e10,5],[1e11,8],[1e12,11],[1e13,14],[1e14,17],[1e15,20],[1e16,23],[1e17,25]];
+const BRK=[[0,0],[1e6,2],[1e8,4],[1e9,6],[1e10,8],[1e11,11],[1e12,14],[1e13,17],[1e15,21],[1e17,25]];
 function brOf(){let w=S.cash;try{w=netWorth()}catch(e){}let k=0;BRK.forEach((b,i)=>{if(w>=b[0])k=i});return k}
 const opPct=()=>adminOn?0:BRK[brOf()][1]*.3*pol().tax*(1-luxPerk().tax);
 const rawRate=()=>SLOT.reduce((s,b,i)=>s+bizRate(i),0)+coRate();
@@ -1243,7 +1243,7 @@ var WM=[
  ['de','🇩🇪','ألمانيا','Germany',190,39,2e10,1.0,1.3,.06,[7,3],8,-4]];
 var WHOMEPT={kwd:[228,61],qar:[231,65],bhd:[230,64],omr:[238,68]};
 /* the stage at which each menu tab opens (new players only) */
-var ULK={chat:2,ups:1,evt:1,mkt:2,soc:2,share:2,cards:3,lux:3,co:5,pm:6,tax:7,bank:8,clan:9,pres:10,world:12};
+var ULK={chat:2,ups:1,evt:1,mkt:2,soc:2,share:2,cards:3,lux:3,co:5,pm:6,tax:6,bank:8,clan:9,pres:10,world:12};
 function wIdx(id){return WM.findIndex(m=>m[0]==id)}
 function wHome(){return {aed:'ae',sar:'sa',egp:'eg',usd:'us',eur:'de'}[S.cur]||''}
 function wFx(i,t){if(t==null)t=Date.now()/20000;const v=WM[i][9],sd=7000+i*37;return Math.exp(v*(.8*vnoise(sd,0,t/60)+.2*vnoise(sd,1,t/4)))}
@@ -2499,6 +2499,7 @@ const TX={ar:{tab:'الضرائب والاستراتيجية',now:'وضعك ال
   pol:{bal:['⚖️ توازن ذكي','نمو ثابت بدون مخاطر',['✓ دخل طبيعي 100%','✓ ضرايب ومصاريف عادية'],['• بدون مكافأة توسع أو خصم']],
        agg:['🚀 توسع هجومي','نمو أسرع مع مصاريف وضرايب أتقل',['✓ +15% قوة الضغطة','✓ +12% دخل المشاريع والشركات'],['• +32% على الضرايب والمصاريف']],
        hedge:['🛡️ تحوّط ضريبي','ضرايب أقل مقابل نمو أهدى',['✓ -20% ضرايب ومصاريف تشغيل'],['• -15% قوة الضغطة','• -2% من الدخل']]},
+  txIn:'🏛️ ثروتك عدّت {w}: بقيت تدفع ضريبة {p}%. افتح «الضرائب والاستراتيجية» علشان تقللها',
   br:['إعفاء رواد البداية','الشريحة الأولى','الشريحة التانية','الشريحة التالتة','الشريحة الرابعة','الشريحة الخامسة','الشريحة السادسة','الشريحة السابعة','شريحة النخبة','الشريحة السيادية العليا'],
   offT:'أرباح إمبراطوريتك وانت غايب 💰',offS:'مشاريعك وشركاتك فضلت شغالة وانت مش هنا',gone:'مدة الغياب: {t}',cap:'سقف التجميع: {h} ساعة',bizP:'أرباح المشاريع',coP:'أرباح الشركات',
   totalP:'الإجمالي الجاهز للتحصيل',collect:'حصّل الأرباح 💰',x2:'حصّل ×2 بـ {g} 💎',vipUp:'👑 مع VIP الذهبي السقف بيبقى 24 ساعة',capHit:'وصلت للسقف! ارجع أبدر علشان متضيعش أرباح',
@@ -2523,7 +2524,7 @@ const TX={ar:{tab:'الضرائب والاستراتيجية',now:'وضعك ال
   newsH:'Market news',rumor:'Rumors — not always right',
   up:['Strong rise expected for {n} in the next minutes 📈','Rumors of a huge deal for {n}, investors excited 🚀','Analysts: {n} is close to breaking resistance 📊'],
   dn:['Selling pressure expected on {n} (risk of a drop) 📉','Reports of profit trouble at {n} ⚠️','Big investors are trimming {n} 🔻'],
-  tips:['💡 Idle cash is taxed, invest the excess','🎁 Don\'t miss your daily reward and lucky wheel','👑 VIP adds up to +100% income','🏆 Every new stage pays gems']}};
+  txIn:'🏛️ Your wealth passed {w}: you now pay {p}% tax. Open «Taxes & strategy» to lower it',tips:['💡 Idle cash is taxed, invest the excess','🎁 Don\'t miss your daily reward and lucky wheel','👑 VIP adds up to +100% income','🏆 Every new stage pays gems']}};
 const TL=()=>TX[S.lang];
 const STT={ar:['المبتدئ','صاحب البسطة','التاجر الصغير','صاحب المحل','رائد الأعمال','المستثمر الناشئ','المليونير','صاحب السلسلة','قطب السوق','نجم البورصة','الملياردير','عرّاب العقارات','إمبراطور التجارة','حوت الأسواق','التريليونير','ملك الطاقة','سيد البنوك','حاكم الأسواق العالمية','صاحب الجزر','إمبراطور القارات','بارون الفضاء','مستعمر القمر','إمبراطور المريخ','حاكم المجرّة','أسطورة الإمبراطورية'],
  en:['Beginner','Stall owner','Small trader','Shop owner','Entrepreneur','Rising investor','Millionaire','Chain owner','Market mover','Stock star','Billionaire','Property godfather','Trade emperor','Market whale','Trillionaire','Energy king','Master of banks','Global markets ruler','Island owner','Continental emperor','Space baron','Moon settler','Mars emperor','Galaxy ruler','Empire legend']};
@@ -2555,6 +2556,8 @@ function txRender(){
     li.querySelector('b').textContent=A.br[i]+(i==b?' · '+A.yours:'');li.querySelector('span').textContent=fill(A.from,{w:money(w)})+' · '+fill(A.tax,{p:(p*pol().tax).toFixed(0)})+' · '+fill(A.opc,{p:(p*.3*pol().tax).toFixed(1)});$('#txBr').appendChild(li)});
 }
 document.querySelector('nav [data-t="tax"]').addEventListener('click',txRender);
+/* one-time notice when a player first crosses into a tax bracket */
+setInterval(()=>{try{if(adminOn||S.txIn||brOf()<1)return;S.txIn=1;toast(fill(TL().txIn,{w:money(BRK[1][0]),p:BRK[1][1]}),6000)}catch(e){}},5000);
 setInterval(()=>{if(!document.hidden&&!$('#t-tax').hidden)txRender()},3000);
 /* offline earnings */
 let offPend=null;
