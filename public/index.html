@@ -449,6 +449,54 @@ button.red{background:linear-gradient(135deg,#ef3340,#e11d48);color:#fff;font-we
 .cobtn{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cobtn button{background:var(--gg);color:#2a1a00;font-weight:700;font-size:13px;min-height:42px;padding:4px 8px}
 .stk small.pcn{display:block;font-size:12px;font-weight:600;margin-top:2px}
 .biz small.btr.up1{color:var(--g2)}.biz small.btr.dn1{color:#ef3340}
+/* v3: events, bank, alliances, skins */
+#evb{background:linear-gradient(90deg,#1d2540,#141b2e);border-bottom:1px solid var(--line);cursor:pointer;font-weight:600;font-size:14px}
+#evb .wrap{padding:8px 16px;text-align:center}
+#evb.crash{background:linear-gradient(90deg,#5a0f18,#3a0a12);color:#ffd5d9}
+#evb.warn{background:linear-gradient(90deg,#4a3606,#2e2205);color:#ffe7a8}
+#evb.chal{background:linear-gradient(90deg,#0f3b2e,#0b2a22);color:#c9f7e3}
+.b3{display:flex;flex-direction:column;gap:14px}
+.x3{max-width:none}
+.x3 h2{font-size:22px}
+.sgrid .vcard,.skg .vcard{align-items:flex-start}
+.mods{white-space:pre-line;font-size:14px;color:var(--ink)}
+.chr{display:flex;flex-direction:column;gap:8px}.chr .prog div{background:linear-gradient(90deg,#10b981,#0ea371)}
+.achg{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.vcard.ach{opacity:.55}.vcard.ach.on{opacity:1;border-color:#eeaa1255}
+.ptrack{display:flex;flex-direction:column;gap:6px}
+.plv{display:grid;grid-template-columns:40px 1fr 1fr;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;opacity:.6}
+.plv.on{opacity:1;border-color:#eeaa1244}.plv>b{font-size:18px;text-align:center;color:var(--gold2)}
+.plv button{font-size:13px;padding:8px}.plv button.pp{background:#2b1f05;border:1px solid #eeaa1266;color:#ffd98a}.plv button.pf{background:#ffffff0d;border:1px solid var(--line2);color:var(--ink)}
+.sw{width:100%;height:64px;border-radius:12px;border:1px solid var(--line2)}
+.sw.swc{background:linear-gradient(135deg,#1a2338,#0c1322 60%,#151022)}
+.sw.swo{width:64px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff3c4,#f5c451 42%,#8a5a06)}
+.bank.sk-card_metal,.sw.sk-card_metal{background:linear-gradient(135deg,#2a2d33,#0d0e10 55%,#1d1f23)!important;border-color:#9aa3ad66!important}
+.bank.sk-card_emerald,.sw.sk-card_emerald{background:linear-gradient(135deg,#064e3b,#022c22 60%,#065f46)!important;border-color:#10b98177!important}
+.bank.sk-card_ruby,.sw.sk-card_ruby{background:linear-gradient(135deg,#7f1d1d,#3b0a0a 60%,#881337)!important;border-color:#ef334077!important}
+.bank.sk-card_diamond,.sw.sk-card_diamond{background:linear-gradient(135deg,#1e3a5f,#0b1830 45%,#2b4c7e 75%,#0e2240)!important;border-color:#7dd3fc88!important}
+.bank.sk-card_aurora,.sw.sk-card_aurora{background:linear-gradient(135deg,#0f2a3d,#1b4d4a 35%,#3b2a6b 70%,#0d1424)!important;border-color:#a78bfa88!important}
+#coin.sk-coin_silver,.sw.sk-coin_silver{background:radial-gradient(circle at 32% 28%,#ffffff,#d9dee5 25%,#9aa3ad 60%,#4b5563);color:#1f2937;box-shadow:0 0 0 6px #b8c0c8,0 0 0 8px #4b5563,0 10px 0 #374151}
+#coin.sk-coin_emerald,.sw.sk-coin_emerald{background:radial-gradient(circle at 32% 28%,#d1fae5,#34d399 30%,#059669 62%,#064e3b);color:#022c22;box-shadow:0 0 0 6px #10b981,0 0 0 8px #064e3b,0 10px 0 #022c22}
+#coin.sk-coin_diamond,.sw.sk-coin_diamond{background:radial-gradient(circle at 32% 28%,#ffffff,#bae6fd 28%,#38bdf8 60%,#0c4a6e);color:#082f49;box-shadow:0 0 0 6px #7dd3fc,0 0 0 8px #0c4a6e,0 10px 0 #082f49}
+#coin.sk-coin_fire,.sw.sk-coin_fire{background:radial-gradient(circle at 32% 28%,#fff1c4,#fb923c 30%,#dc2626 65%,#5a0f0f);color:#3b0a0a;box-shadow:0 0 0 6px #f97316,0 0 0 8px #7f1d1d,0 10px 0 #450a0a}
+.vcard.red .plots{display:flex;flex-direction:column;gap:6px}
+.plot{background:#0b111d;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.plot .row button{flex:1;font-size:13px;padding:8px}
+.mgf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mgf label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.mgf select{background:#0b111d;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:8px}
+.embs{display:flex;flex-wrap:wrap;gap:6px}.embs button{font-size:22px;padding:6px 10px;background:#ffffff0d;border:1px solid var(--line2)}.embs button.on{border-color:var(--gold);background:#eeaa1222}
+.clh{display:flex;gap:14px;align-items:center}.clh .emb{font-size:44px}.clh div{display:flex;flex-direction:column;gap:2px}
+.brow small{flex-basis:100%}.brow button{padding:8px 12px;font-size:13px}
+.lb li.zup{border-color:#10b98166}.lb li.zdn{border-color:#ef334055}
+.auc{display:flex;gap:16px;align-items:center}.aui{font-size:64px}.auc>div{display:flex;flex-direction:column;gap:4px}
+.ctag{color:var(--gold2);font-weight:700;margin-inline-end:6px;font-size:13px}
+.ttl{display:inline-block;margin-inline-start:6px;font-size:11px;padding:2px 8px;border-radius:999px;background:#eeaa1222;color:#ffd98a;border:1px solid #eeaa1244}
+.pftags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pftags .tg{font-size:12px;padding:4px 10px;border-radius:999px;background:#ffffff0d;border:1px solid var(--line2)}
+#pfCity{width:100%;height:160px;border-radius:14px;border:1px solid var(--line2);display:block}
+#prof .sbox{max-height:92vh;overflow:auto}
+.decq{font-size:18px;font-weight:600;line-height:1.7}.decb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.decb button{padding:14px;font-size:15px}
+.ipo .row button{flex:1;font-size:13px;padding:8px}
+
 </style>
 </head>
 <body>
@@ -528,16 +576,19 @@ button.red{background:linear-gradient(135deg,#ef3340,#e11d48);color:#fff;font-we
 </header>
 <div id="news" role="marquee"><div class="wrap nwr"><b id="newsLbl"></b><div class="nwin"><div id="newsTrack"></div></div></div></div>
 <div id="flash" hidden role="status"><div class="wrap flw"><span class="flI" id="flI"></span><div class="flM"><b id="flT"></b><span id="flD"></span><div class="prog"><div id="flBar"></div></div></div><b class="flC" id="flC" dir="ltr"></b></div></div>
+<div id="evb" hidden role="status"><div class="wrap"><span id="evbT"></span></div></div>
 <div id="race" hidden><div class="wrap rcw"><div class="rcr"><span id="rcMe"></span><div class="prog"><div id="rcMeB"></div></div></div><b class="rcvs">VS</b><div class="rcr"><span id="rcHim" dir="auto"></span><div class="prog"><div id="rcHimB"></div></div></div><button class="sec x" id="rcX" aria-label="Close">✕</button></div></div>
 <div id="ann" hidden><div class="wrap"><span class="who" id="annWho" dir="auto"></span><span class="txt" id="annTxt" dir="auto"></span></div></div>
 <div class="wrap shell">
 <nav><div class="navin" role="tablist">
   <button role="tab" data-t="biz" aria-selected="true"><i class="ti"></i><span data-k="tBiz"></span></button>
   <button role="tab" data-t="daily" aria-selected="false"><i class="ti"></i><span data-ac="tab"></span></button>
+  <button role="tab" data-t="evt" aria-selected="false"><i class="ti"></i><span data-x="tEvt"></span></button>
   <button role="tab" data-t="vip" aria-selected="false"><i class="ti"></i><span data-v="tab"></span></button>
   <button role="tab" data-t="mkt" aria-selected="false"><i class="ti"></i><span data-e="tMkt"></span></button>
   <button role="tab" data-t="co" aria-selected="false"><i class="ti"></i><span data-e="tCo"></span></button>
   <button role="tab" data-t="lux" aria-selected="false"><i class="ti"></i><span data-e="tLux"></span></button>
+  <button role="tab" data-t="bank" aria-selected="false"><i class="ti"></i><span data-x="tBank"></span></button>
   <button role="tab" data-t="pm" aria-selected="false"><i class="ti"></i><span data-e="tPm"></span></button>
   <button role="tab" data-t="tax" aria-selected="false"><i class="ti"></i><span data-tx="tab"></span></button>
   <button role="tab" data-t="ups" aria-selected="false"><i class="ti"></i><span data-k="tUps"></span></button>
@@ -545,6 +596,7 @@ button.red{background:linear-gradient(135deg,#ef3340,#e11d48);color:#fff;font-we
   <button role="tab" data-t="pres" aria-selected="false"><i class="ti"></i><span data-k="tPres"></span></button>
   <button role="tab" data-t="lb" aria-selected="false"><i class="ti"></i><span data-b="tab"></span></button>
   <button role="tab" data-t="soc" aria-selected="false"><i class="ti"></i><span data-so="tab"></span></button>
+  <button role="tab" data-t="clan" aria-selected="false"><i class="ti"></i><span data-x="tClan"></span></button>
   <button role="tab" data-t="share" aria-selected="false"><i class="ti"></i><span data-k="tShare"></span></button>
   <button role="tab" data-t="admin" aria-selected="false" class="adm" id="admTab" hidden><i class="ti"></i><span>Admin</span></button>
 </div></nav>
@@ -576,6 +628,9 @@ button.red{background:linear-gradient(135deg,#ef3340,#e11d48);color:#fff;font-we
     </div>
     <h2 style="margin:20px 0 10px;font-size:28px;color:var(--g2)" data-e="myCos"></h2>
     <div class="grid" id="coList"></div>
+    <h2 style="margin:20px 0 6px;font-size:24px;color:var(--gold2)" data-x="ipoH"></h2>
+    <p class="note" data-x="ipoTxt" style="max-width:820px"></p>
+    <div class="grid" id="ipoList"></div>
   </section>
   <section id="t-lux" hidden>
     <div class="sum"><div><span data-e="luxH"></span><b id="luxN">0</b></div><div><span data-e="luxB"></span><b id="luxB">+0%</b></div></div>
@@ -592,6 +647,9 @@ button.red{background:linear-gradient(135deg,#ef3340,#e11d48);color:#fff;font-we
     <p class="note" data-e="pmNote"></p>
   </section>
   <section id="t-daily" hidden><div id="dBody"></div></section>
+  <section id="t-evt" hidden><div class="subt" id="s3-evt"></div><div id="b3-evt" class="b3"></div></section>
+  <section id="t-bank" hidden><div class="subt" id="s3-bank"></div><div id="b3-bank" class="b3"></div></section>
+  <section id="t-clan" hidden><div class="subt" id="s3-clan"></div><div id="b3-clan" class="b3"></div></section>
   <section id="t-vip" hidden>
     <div class="sum"><div><span data-v="bal"></span><b id="vGems">0</b></div><div><span data-v="status"></span><b id="vStat">-</b></div></div>
     <div class="subt" id="vTabs"><button data-vt="gems" class="on" data-v="tGems"></button><button data-vt="vip" data-v="tVip"></button><button data-vt="chest" data-v="tChest"></button><button data-vt="frame" data-v="tFrame"></button><button data-vt="ann" data-v="tAnn"></button></div>
@@ -711,6 +769,13 @@ button.red{background:linear-gradient(135deg,#ef3340,#e11d48);color:#fff;font-we
     <div class="row"><button class="pri" id="sdOk"></button><button class="sec" id="sdNo"></button></div>
   </div>
 </div>
+<div id="dec" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="decH">
+  <div class="sbox decbox">
+    <div class="offhd"><div class="offic" id="decI">🧭</div><div><h2 id="decH"></h2><p class="note" id="decS"></p></div><button class="sec x" id="decX" aria-label="Close">✕</button></div>
+    <p class="decq" id="decQ"></p>
+    <div class="decb"><button class="pri" id="decA"></button><button class="sec" id="decB"></button></div>
+  </div>
+</div>
 <div id="prof" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="sbox pfbox">
     <div class="pfhd"><label class="pfav" id="pfAv"><img id="pfImg" alt=""><span id="pfIni"></span><input type="file" accept="image/*" id="pfFile" hidden></label>
@@ -726,6 +791,7 @@ button.red{background:linear-gradient(135deg,#ef3340,#e11d48);color:#fff;font-we
       <button class="pri" id="gSend" data-so="gSend"></button>
     </div>
     <p class="note" id="pfNote"></p>
+    <div id="pfEx"></div>
   </div>
 </div>
 <div id="bbar" role="toolbar"><button data-bb="biz"><i class="ti"></i><span data-k="tBiz"></span></button><button data-bb="mkt"><i class="ti"></i><span data-e="tMkt"></span></button><button data-bb="lux"><i class="ti"></i><span data-e="tLux"></span></button><button data-bb="soc"><i class="ti"></i><span data-so="tab"></span></button><button data-bb="lb"><i class="ti"></i><span data-b="tab"></span></button><button data-bb="more"><i class="ti"></i><span data-so="more"></span></button></div>
@@ -829,7 +895,7 @@ const VIPB={silver:25,gold:50,royal:100};
 const vipOn=()=>{const v=S.vipc||{};return v.vip&&(v.vip=='royal'||v.until>Date.now())?v.vip:''};
 const vipBonus=()=>VIPB[vipOn()]||0;
 const boostX=()=>{const v=S.vipc||{};return v.bu>Date.now()?(v.bx||1):1};
-const offH=()=>['gold','royal'].includes(vipOn())?24:8;
+const offH=()=>(['gold','royal'].includes(vipOn())?24:8)+mgrOffH();
 const allMult=()=>UPS.reduce((m,u,i)=>u[1]=='all'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02)*(1+luxBonus()/100)*(1+vipBonus()/100)*boostX()*(1+luxPerk().inc);
 const MS=[25,50,100,200,300,400];
 const msCount=o=>MS.filter(m=>o>=m).length;
@@ -844,13 +910,13 @@ const BRK=[[0,0],[1e9,3],[1e10,5],[1e11,8],[1e12,11],[1e13,14],[1e14,17],[1e15,2
 function brOf(){let w=S.cash;try{w=netWorth()}catch(e){}let k=0;BRK.forEach((b,i)=>{if(w>=b[0])k=i});return k}
 const opPct=()=>adminOn?0:BRK[brOf()][1]*.3*pol().tax*(1-luxPerk().tax);
 const rawRate=()=>SLOT.reduce((s,b,i)=>s+bizRate(i),0)+coRate();
-const rate=()=>rawRate()*pol().inc*(1-opPct()/100);
+const rate=()=>rawRate()*pol().inc*(1-opPct()/100)*xMod('inc')+reRate();
 const exemptCash=()=>{let l=0;try{l=luxValue()}catch(e){}return Math.max(5e5,rawRate()*14400)+l*.5};
 // cash above the tax-free amount is taxed at the bracket rate every 10 minutes, never more than 30% of income
 function idleTax(){if(adminOn)return 0;const p=BRK[brOf()][1];if(!p)return 0;const ex=S.cash-exemptCash();if(ex<=0)return 0;return Math.min(ex*p*pol().tax*(1-luxPerk().tax)/100/600,.2*rate())}
-const clickVal=()=>{let v=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02);if(has(5))v+=rate()*.05;return v*pol().tap*(1+luxPerk().tap)*incF(777)*mood()};
+const clickVal=()=>{let v=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02);if(has(5))v+=rate()*.05;return v*pol().tap*(1+luxPerk().tap)*incF(777)*mood()*xMod('tap')};
 // project prices float with the market, every second
-function bizF(i,t){if(t==null)t=Date.now()/20000;const sd=i*7919+13;return Math.exp(.1*vnoise(sd,0,t/40)+.03*vnoise(sd,1,t/2)+.007*vnoise(sd,2,t/.1))}
+function bizF(i,t){if(t==null)t=Date.now()/20000;const sd=i*7919+13;return (.5+.5*crashF(t))*Math.exp(.1*vnoise(sd,0,t/40)+.03*vnoise(sd,1,t/2)+.007*vnoise(sd,2,t/.1))}
 const cost=(i,n)=>{const r=1.15;return SLOT[i][0]*bizF(i)*r**S.own[i]*(r**n-1)/(r-1)};
 const maxN=i=>Math.max(0,Math.floor(Math.log(S.cash*.15/(SLOT[i][0]*bizF(i)*1.15**S.own[i])+1)/Math.log(1.15)));
 const nFor=i=>qty=='max'?Math.max(1,maxN(i)):qty;
@@ -881,33 +947,7 @@ function icon(i){
 /* the city grows with what you own; the backdrop follows the region */
 const SX=[40,90,150,220,300,380,460,540,600,680,600,720,700];
 const STARS=(()=>{let r=7,o='<g fill="#fff">';const rnd=()=>(r=(r*9301+49297)%233280)/233280;for(let i=0;i<60;i++){const x=rnd()*800,y=rnd()*190,z=rnd();o+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(.5+z*1.1).toFixed(2)}" opacity="${(.25+z*.6).toFixed(2)}">${z>.75?`<animate attributeName="opacity" values="${(.25+z*.6).toFixed(2)};.1;${(.25+z*.6).toFixed(2)}" dur="${(2+rnd()*3).toFixed(1)}s" repeatCount="indefinite"/>`:''}</circle>`}return o+'</g>'})();
-function drawCity(){
-  const own=S.own,r=C().r;let g='';
-  g+=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060b1c"/><stop offset=".62" stop-color="#16244a"/><stop offset="1" stop-color="#3d2c5e"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3f78"/><stop offset="1" stop-color="#0d1428"/></linearGradient><radialGradient id="moon"><stop offset=".55" stop-color="#ffe9b0" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient></defs><rect width="800" height="300" fill="url(#sky)"/>${STARS}<circle cx="120" cy="70" r="70" fill="url(#moon)"/><circle cx="120" cy="70" r="26" fill="#fff1c9"/><circle cx="111" cy="63" r="5" fill="#f1dca5"/><circle cx="128" cy="78" r="3.5" fill="#f1dca5"/>`;
-  if(r=='egypt')g+=`<path d="M210 230 L290 150 L370 230Z" fill="#d4a373" opacity=".55"/><path d="M330 230 L390 172 L450 230Z" fill="#c08a52" opacity=".5"/>`;
-  else if(r=='gulf')g+=`<path d="M0 240 Q120 200 240 236 T480 232 T800 236 V262 H0Z" fill="#d9b779" opacity=".55"/><path d="M262 238 L270 120 L274 60 L278 120 L286 238Z" fill="#cfe3ea" opacity=".45"/>`;
-  else g+=`<path d="M0 244 Q160 196 320 240 T640 228 T800 236 V262 H0Z" fill="#4f8f6a" opacity=".6"/><path d="M250 240 h14 v-70 l-7 -16 l-7 16Z" fill="#cfd8dc" opacity=".4"/>`;
-  g+=`<rect y="262" width="800" height="38" fill="#0b1124"/><rect y="262" width="800" height="1.5" fill="#f5c451" opacity=".5"/><rect y="270" width="800" height="22" fill="url(#sea)"/><g fill="#f5c451" opacity=".35">${[60,180,330,470,610,740].map(x=>`<rect x="${x}" y="${276+(x%3)*4}" width="26" height="1.5" rx="1"/>`).join("")}</g>`;
-  const bld=(x,h,w,c)=>{let s=`<rect x="${x}" y="${262-h}" width="${w}" height="${h}" fill="${c}" rx="2"/>`;for(let y=262-h+8;y<254;y+=12)for(let xx=x+5;xx<x+w-6;xx+=10)s+=`<rect x="${xx}" y="${y}" width="5" height="6" fill="#ffe8a3" opacity=".8"/>`;return s};
-  const lv=o=>Math.min(1,Math.log10(o+1)/2.6);
-  own.forEach((o,i)=>{
-    if(!o)return;const x=SX[i],L=lv(o),c=COL[i];let s='';
-    if(i<4)s=`<g transform="translate(${x-20} 226)">${icon(i).replace(/<\/?svg[^>]*>/g,'')}</g>`;
-    else if(i==4)s=`<rect x="${x}" y="${222-30*L}" width="46" height="${40+30*L}" fill="#fff8e7"/><rect x="${x-3}" y="${222-30*L}" width="52" height="10" fill="${c}"/>`;
-    else if(i==5)s=bld(x,50+40*L,64,c);
-    else if(i==6)s=bld(x,50+30*L,70,c)+`<rect x="${x+52}" y="${170-30*L}" width="8" height="45" fill="#666"/>`;
-    else if(i==7)s=bld(x,40+40*L,40,'#9aa5a0')+`<rect x="${x+44}" y="${120-30*L}" width="4" height="${142+30*L}" fill="${c}"/><rect x="${x}" y="${120-30*L}" width="70" height="4" fill="${c}"/>`;
-    else if(i==8)s=bld(x,60+30*L,70,c)+`<path d="M${x} ${202-30*L} Q${x+35} ${180-30*L} ${x+70} ${202-30*L}" fill="#fff"/>`;
-    else if(i==9)s=bld(x+10,110+80*L,34,c)+`<rect x="${x+24}" y="${140-80*L}" width="6" height="14" fill="#fff"/>`;
-    else if(i==10)s=`<g transform="translate(${x} 70)"><path d="M0 16 L70 8 Q80 8 76 16 L6 22Z" fill="#fff"/><path d="M30 14 L46 -8 H52 L44 12Z" fill="#cfd8dc"/><path d="M8 16 L4 2 H9 L16 15Z" fill="#e63946"/></g>`;
-    else if(i==11)s=bld(x,70+60*L,22,c)+bld(x+26,100+70*L,22,c)+bld(x+52,60+50*L,20,c);
-    else s=`<circle cx="${x+40}" cy="50" r="${20+10*L}" fill="${c}"/><circle cx="${x+32}" cy="44" r="4" fill="#0002"/><path d="M${x-30} 120 l10 -30 l10 30z" fill="#fff"/><path d="M${x-26} 120 l2 14 l2 -14z" fill="#f2b632"/>`;
-    const t=document.createElement('title');t.textContent=bizName(i)+': '+o;
-    g+=`<g><title>${t.innerHTML}</title>${s}</g>`;
-  });
-  if(!own.some(o=>o))g+=`<text x="400" y="150" text-anchor="middle" fill="#f6efdc" font-family="Cairo" font-size="22" font-weight="700">${L().empty}</text>`;
-  $('#city').innerHTML=g;
-}
+/* drawCity lives with the living-city code further down */
 
 function renderBiz(){
   $('#bizList').innerHTML=SLOT.map((b,i)=>`<div class="biz" id="b${i}">
@@ -1154,7 +1194,7 @@ $('#prestige').addEventListener('click',()=>{
   const gain=repFor(S.life)-S.rep;if(gain<1)return;const btn=$('#prestige');
   if(!sure){sure=1;btn.textContent=L().presSure;setTimeout(()=>{sure=0;btn.textContent=L().presBtn},4000);return}
   sure=0;btn.textContent=L().presBtn;
-  S=Object.assign(fresh(),{rep:S.rep+gain,life:S.life,best:S.best,name:S.name,cur:S.cur,lang:S.lang,vipc:S.vipc,daily:S.daily,pol:S.pol,polT:S.polT});
+  S=Object.assign(fresh(),{rep:S.rep+gain,life:S.life,best:S.best,name:S.name,cur:S.cur,lang:S.lang,vipc:S.vipc,daily:S.daily,pol:S.pol,polT:S.polT,st:S.st,ach:S.ach,title:S.title,pass:S.pass,skin:S.skin,uniq:S.uniq,sitems:S.sitems,credit:S.credit,loan:S.loan,mgr:S.mgr,decAt:S.decAt,invAt:S.invAt,decLog:S.decLog,wk:S.wk,toSeen:S.toSeen,ipoH:S.ipoH});
   renderUps();drawCity();update();save();toast(fill(L().reborn,{n:S.rep}));
 });
 async function copyText(txt,box,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(e){box.select();toast(L().copyBox)}}
@@ -1232,7 +1272,7 @@ function hsh(n){n|=0;n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x
 function vnoise(seed,k,x){const i=Math.floor(x),f=x-i,a=hsh(seed*1009+k*7919+i),b=hsh(seed*1009+k*7919+i+1),t=f*f*(3-2*f);return (a+(b-a)*t)*2-1}
 const OCT=[[.05,.004],[.25,.006],[3,.015],[15,.035],[60,.06],[300,.09],[1500,.15]];
 const tickNow=()=>Date.now()/20000;
-function priceAt(id,t){const s=STK[id];let l=0;OCT.forEach(([len,amp],k)=>{l+=amp*s.vol*vnoise(s.seed,k,t/len)});return Math.max(.01,s.base*Math.exp(l)*flashF(s.mk,t))}
+function priceAt(id,t){const s=STK[id];let l=0;OCT.forEach(([len,amp],k)=>{l+=amp*s.vol*vnoise(s.seed,k,t/len)});return Math.max(.01,s.base*Math.exp(l)*flashF(s.mk,t)*crashF(t))}
 const price=id=>priceAt(id,tickNow());
 const PICKM=['live','fant'];const isLive=id=>STK[id]&&PICKM.includes(STK[id].mk);
 function uw(t,id){return isLive(id)?t.replace(/أسهماً/g,'أي وحدة').replace(/سهم في/g,'وحدة من').replace(/سهم/g,'وحدة').replace(/\bshares\b/g,'units').replace(/\bshare\b/g,'unit'):t}
@@ -1292,10 +1332,10 @@ const coTier=co=>{let k=0;CTIER.forEach((t,i)=>{if(coPow(co)>=t)k=i});return k};
 const coEmpMax=co=>25*((co.B||0)+1);
 const coHireCost=(co,n=1)=>SEC[co.s][2]*.3*1.08**(co.E||0)*(1.08**n-1)/.08;
 const coBrCost=co=>SEC[co.s][2]*8*2.5**(co.B||0);
-const coInc=co=>secRev(co.s)*co.L*1.08**(co.L-1)*(1+.04*(co.E||0))*(1+.4*(co.B||0))*(1+.25*coTier(co));
+const coInc=co=>secRev(co.s)*co.L*1.08**(co.L-1)*(1+.04*(co.E||0))*(1+.4*(co.B||0))*(1+.25*coTier(co))*(co.ipo?.7:1);
 function coRate(){if(!S.cos||!S.cos.length)return 0;return S.cos.reduce((a,co)=>a+coInc(co)*incF(50+co.s),0)*allMult()*mood()}
 const coCost=co=>SEC[co.s][2]*1.35**co.L;
-const coVal=co=>{const t=tickNow(),sd=[...String(co.n)].reduce((a,c)=>a*31+c.charCodeAt(0),co.s+7)%99991;return co.inv*.7*Math.exp(.12*vnoise(sd,0,t/40)+.03*vnoise(sd,1,t/2)+.006*vnoise(sd,2,t/.1))};
+const coVal=co=>{const t=tickNow(),sd=[...String(co.n)].reduce((a,c)=>a*31+c.charCodeAt(0),co.s+7)%99991;return co.inv*.7*Math.exp(.12*vnoise(sd,0,t/40)+.03*vnoise(sd,1,t/2)+.006*vnoise(sd,2,t/.1))*crashF(t)*(co.ipo?.7:1)};
 const secName=i=>SEC[i][S.lang=='ar'?0:1];
 let pickSec=-1;
 function renderCo(){
@@ -1307,7 +1347,7 @@ function renderCo(){
     <div class="cost3"><div><small>👥 ${SL().coEmp}</small><b id="ce${i}" dir="ltr"></b></div><div><small>🏢 ${SL().coBr}</small><b id="cb${i}"></b></div><div><small>⭐ ${SL().coLv}</small><b id="cL${i}"></b></div></div>
     <span class="coinc" id="ci${i}"></span><div class="ctp"><div class="prog"><div id="cp${i}"></div></div><small id="cpt${i}"></small></div><span class="ps" id="cv${i}"></span>
     <div class="cobtn"><button data-ex="${i}" id="cx${i}"></button><button data-br="${i}" id="cbb${i}"></button><button data-hire="${i}" data-n="1" id="ch1${i}"></button><button data-hire="${i}" data-n="10" id="ch10${i}"></button></div>
-    <div class="row"><button class="sellb" data-cs="${i}">${EL().sellCo}</button><button class="sellb" data-lco="${i}">${EL().listIt}</button></div></div>`).join('');
+    <div class="row"><button class="sellb" data-cs="${i}">${EL().sellCo}</button><button class="sellb" data-lco="${i}">${EL().listIt}</button>${co.ipo?`<span class="ctier t4">${XL().ipoListed||''}</span>`:coPow(co)>=40?`<button class="sec" data-ipo="${i}">${XL().ipoGo||''}</button>`:''}</div></div>`).join('');
   S.cos.forEach((co,i)=>{$('#cn'+i).textContent=co.n});
   updCo();
 }
@@ -1433,7 +1473,7 @@ $('#luxList').addEventListener('click',e=>{
   updLux();update();save();
 });
 
-function netWorth(){return S.cash+stocksValue()+(S.cos||[]).reduce((a,co)=>a+coVal(co),0)+luxValue()}
+function netWorth(){return S.cash+stocksValue()+(S.cos||[]).reduce((a,co)=>a+coVal(co),0)+luxValue()+reValue()+ipoHeld()-(S.loan?S.loan.d:0)}
 const vis=id=>!$('#t-'+id).hidden;
 function ecoLang(){
   document.querySelectorAll('[data-e]').forEach(el=>el.textContent=EL()[el.dataset.e]);
@@ -1560,6 +1600,7 @@ function renderLb(){
     const nm=document.createElement('span');nm.className='nm';const nmT=document.createElement('span');nmT.textContent=String(p.name);
     if(/^(fire|neon|diamond|royal)$/.test(p.frame||''))nmT.className='fr-'+p.frame;nm.appendChild(nmT);
     if(/^(silver|gold|royal)$/.test(p.vip||'')){const vb=document.createElement('span');vb.className='vb '+p.vip;vb.textContent='VIP';nm.appendChild(vb)}
+    try{exLbDecor(nm,p)}catch(e){}
     const sm=document.createElement('small');sm.textContent=(p.id==me.id?BL().you+' · ':'')+TN[S.lang][tierOf(+p.wealth)];nm.appendChild(sm);
     const w=document.createElement('span');w.className='w';w.textContent=money(+p.wealth,CUR[p.cur]?p.cur:'usd');
     if(OWNER){const b=document.createElement('button');b.className='ban';b.textContent=BL().hide;b.addEventListener('click',()=>ban(p.id));w.appendChild(b)}
@@ -1691,6 +1732,7 @@ async function inbox(){
   if(adminOn||inboxBusy)return;inboxBusy=true;
   try{const d=await api('market/inbox',{});
     for(const it of d.items||[]){
+      if(exInbox(it))continue;
       if(socInbox(it))continue;
       if(it.kind=='cash'){S.cash+=+it.amount||0;earn(0);toast(fill(PL().sold,{b:String(it.buyer||''),n:itemName(it.what,it.item||{}),v:money(+it.amount||0)}))}
       else{giveItem(it.kind,it.item||{});toast(fill(PL().back,{n:itemName(it.kind,it.item||{})}))}
@@ -2106,7 +2148,7 @@ setInterval(()=>{if(!document.hidden&&!$('#t-tax').hidden)txRender()},3000);
 let offPend=null;
 function offShow(gone){
   const cap=offH()*3600,g=Math.min(gone,cap),k=pol().inc*(1-opPct()/100);
-  const biz=SLOT.reduce((s,b,i)=>s+bizRate(i),0)*k*g,co=coRate()*k*g;
+  const biz=SLOT.reduce((s,b,i)=>s+bizRate(i),0)*k*g*xMod('inc')*mgrOffX()+reRate()*g,co=coRate()*k*g*xMod('inc')*mgrOffX();
   if(biz+co<=0)return;
   if(offPend){offPend.biz+=biz;offPend.co+=co;offPend.g+=g;offPend.hit=offPend.hit||gone>=cap}else offPend={biz,co,g,hit:gone>=cap};
   const A=TL(),d=$('#offDlg');d.hidden=false;
@@ -2191,7 +2233,7 @@ function comboDraw(){const n=Date.now(),c=$('#combo'),f=$('#cbFill'),t=$('#cbTxt
 setInterval(()=>{if(Date.now()-cbLast>700&&cb>0)cb=Math.max(0,cb-2.5);comboDraw()},100);
 
 /* luxury: moving prices and category perks */
-function luxPrice(i){const x=LUX[i];if(!x)return 0;const t=tickNow(),sd=i*977+31,l=.17*vnoise(sd,0,t/45)+.07*vnoise(sd,1,t/6)+.02*vnoise(sd,2,t/.15);return x[3]*Math.exp(Math.max(-.3,Math.min(.3,l)))}
+function luxPrice(i){const x=LUX[i];if(!x)return 0;const t=tickNow(),sd=i*977+31,l=.17*vnoise(sd,0,t/45)+.07*vnoise(sd,1,t/6)+.02*vnoise(sd,2,t/.15);return x[3]*Math.exp(Math.max(-.3,Math.min(.3,l)))*crashF(t)}
 function luxRank(i){return LUX.slice(0,i+1).filter(y=>y[0]==LUX[i][0]).length}
 function luxPerkOf(i){const r=luxRank(i);return [{tap:.2*r},{def:.03*r},{inc:.03*r},{tax:.04*r},{def:.02*r,tax:.02*r}][LUX[i][0]]}
 function luxPerk(){const z={tap:0,def:0,inc:0,tax:0};let k;try{k=(S.lux||[]).join()+'|'+LUX.length}catch(e){return z}
@@ -2215,7 +2257,7 @@ const soErr=d=>fill(SL().e[d.error]||SL().off,{m:money(+d.max||0),w:d.wait||''})
 /* money moved by other players arrives through the inbox */
 function socInbox(it){const A=SL(),a=+it.amount||0,n=String(it.from||'');
   if(it.kind=='gift'){S.cash+=a;earn(0);toast(fill(A.gotGift,{n,v:money(a)}));sfx('cash');socDot(true);return true}
-  if(it.kind=='robbed'){const v=Math.min(S.cash,a);S.cash-=v;toast(fill(A.gotRob,{n,v:money(v)}));sfx('err');socDot(true);return true}
+  if(it.kind=='robbed'){const v=Math.min(S.cash,a);S.cash-=v;try{S.st.robbed=(S.st.robbed||0)+1}catch(e){}toast(fill(A.gotRob,{n,v:money(v)}));sfx('err');socDot(true);return true}
   if(it.kind=='fine'){S.cash+=a;earn(0);toast(fill(A.gotFine,{n,v:money(a)}));sfx('cash');socDot(true);return true}
   return false}
 function socDot(on){const b=document.querySelector('nav [data-t="soc"]');if(b)b.classList.toggle('dot',on);const bb=document.querySelector('#bbar [data-bb="soc"]');if(bb)bb.classList.toggle('dot',on)}
@@ -2229,11 +2271,11 @@ async function feedLoad(){const A=SL(),box=$('#feed'),z=luxPerk();$('#soDef').te
   const {ok,d}=await socApi('social/feed',{});if(!ok){box.textContent=A.off;return}
   box.textContent='';if(!d.list.length){const p=document.createElement('p');p.className='note';p.textContent=A.empty;box.appendChild(p);return}
   d.list.forEach(x=>{const r=document.createElement('div');r.className='fd '+x.kind;
-    const ic=document.createElement('div');ic.className='fi';ic.textContent=x.kind=='gift'?'🎁':x.kind=='steal_ok'?'🦹':'🚓';
+    const ic=document.createElement('div');ic.className='fi';ic.textContent=x.kind=='gift'?'🎁':x.kind=='steal_ok'?'🦹':x.kind.startsWith('to_')?'⚔️':'🚓';
     const tx=document.createElement('div'),p=document.createElement('p'),sm=document.createElement('small'),n=String(x.actor_name||'?'),v=money(+x.amount||0);
-    p.textContent=fill(x.kind=='gift'?A.fGift:x.kind=='steal_ok'?A.fOk:A.fFail,{n,v});
+    p.textContent=x.kind.startsWith('to_')?xf(XL().fd[x.kind]||'',{n,v}):fill(x.kind=='gift'?A.fGift:x.kind=='steal_ok'?A.fOk:A.fFail,{n,v});
     sm.textContent=(x.kind=='gift'?(A.msgs[x.msg]||'')+' · ':'')+ago(x.created);tx.append(p,sm);
-    const b=document.createElement('button');b.className=x.kind=='steal_ok'?'red':'sec';b.textContent=x.kind=='gift'?A.thank:x.kind=='steal_ok'?A.revenge:A.view;
+    const b=document.createElement('button');b.className=x.kind=='steal_ok'||x.kind.startsWith('to_')?'red':'sec';b.textContent=x.kind=='gift'?A.thank:x.kind=='steal_ok'||x.kind.startsWith('to_')?A.revenge:A.view;
     b.addEventListener('click',()=>openProf(x.actor));r.append(ic,tx,b);box.appendChild(r)})}
 document.querySelector('nav [data-t="soc"]').addEventListener('click',()=>{socDot(false);inbox();feedLoad()});
 $('#myProf').addEventListener('click',()=>openProf(me.id));
@@ -2243,7 +2285,7 @@ let pfId='',pfData=null,gMsg=0;
 async function openProf(id){if(!/^[0-9a-f-]{36}$/.test(id||''))return;const A=SL();pfId=id;pfData=null;
   $('#prof').hidden=false;$('#giftBox').hidden=true;$('#pfName').textContent=A.loading;['pfTier','pfRank','pfW','pfLux','pfDef','pfG','pfS','pfNote'].forEach(k=>$('#'+k).textContent='');
   $('#pfGal').textContent='';$('#pfImg').removeAttribute('src');$('#pfIni').textContent='';$('#pfAct').hidden=true;
-  try{const r=await fetch('/api/profile?id='+id,{cache:'no-store'});const d=await r.json();if(!r.ok)throw d.error||'off';if(pfId!=id)return;pfData=d;profDraw()}
+  try{const r=await fetch('/api/profile?id='+id,{cache:'no-store'});const d=await r.json();if(!r.ok)throw d.error||'off';if(pfId!=id)return;pfData=d;profDraw();profEx(id)}
   catch(e){$('#pfName').textContent=SL().e[e]||A.off}}
 function profDraw(){const A=SL(),d=pfData;if(!d)return;const mine=d.id==me.id,cur=CUR[d.cur]?d.cur:'usd';
   const w=mine?netWorth():+d.wealth,lux=mine?(S.lux||[]):(d.lux||[]),def=mine?luxPerk().def:+d.def||0,c=mine?S.cur:cur;
@@ -2276,12 +2318,12 @@ $('#gSend').addEventListener('click',async()=>{const A=SL(),amount=Math.floor(+S
   if(amount>S.cash){toast(A.noCash);sfx('err');return}
   socBusy=true;const {ok,d}=await socApi('social/gift',{to:pfData.id,amount,msg:gMsg});socBusy=false;
   if(!ok){toast(soErr(d));sfx('err');return}
-  S.cash-=amount;update();save();$('#giftBox').hidden=true;sfx('buy');toast(fill(A.gOk,{n:String(pfData.name),v:money(amount)}));
+  S.cash-=amount;try{S.st.gave=(S.st.gave||0)+1}catch(e){}update();save();$('#giftBox').hidden=true;sfx('buy');toast(fill(A.gOk,{n:String(pfData.name),v:money(amount)}));
   pfData.stats=pfData.stats||{};burst(innerWidth/2,innerHeight/2)});
 $('#pfSteal').addEventListener('click',async()=>{const A=SL();if(socBusy||!pfData)return;if(!ACCT){toast(A.e.no_account);sfx('err');return}
   socBusy=true;const {ok,d}=await socApi('social/steal',{to:pfData.id});socBusy=false;
   if(!ok){toast(soErr(d));sfx('err');return}
-  if(d.success){S.cash+=d.amount;earn(0);toast(fill(A.stOk,{v:money(d.amount),n:String(pfData.name)}));try{celebrate()}catch(e){}}
+  if(d.success){S.cash+=d.amount;earn(0);try{S.st.stole=(S.st.stole||0)+1}catch(e){}toast(fill(A.stOk,{v:money(d.amount),n:String(pfData.name)}));try{celebrate()}catch(e){}}
   else{S.cash=Math.max(0,S.cash-d.fine);toast(fill(A.stFail,{v:money(d.fine)}));sfx('err')}
   update();save()});
 
@@ -2349,6 +2391,7 @@ document.querySelectorAll('nav [data-t]').forEach(b=>b.addEventListener('click',
 document.addEventListener('click',e=>{if(navEl.classList.contains('sheet')&&!e.target.closest('.shell>nav')&&!e.target.closest('#bbar')){navEl.classList.remove('sheet');bbSync()}});
 
 function soText(){document.querySelectorAll('[data-so]').forEach(el=>el.textContent=SL()[el.dataset.so]);
+  try{exText()}catch(e){}
   try{luxPerkBox();bankDraw();raceDraw();flashDraw();comboDraw();bbSync();if(!$('#prof').hidden)profDraw();if(!$('#t-share').hidden)wcDraw();if(!$('#t-soc').hidden)feedLoad()}catch(e){}}
 soText();
 setInterval(()=>{if(document.hidden)return;flashDraw();raceDraw();bankDraw()},1000);
@@ -2392,6 +2435,604 @@ function tapeDraw(){const t=tickNow(),ids=Object.keys(STK);
   $('#tapeT').innerHTML=h+h}
 setInterval(()=>{if(!document.hidden&&vis('mkt'))tapeDraw()},2000);
 document.querySelector('nav [data-t="mkt"]').addEventListener('click',()=>tapeDraw());
+/* ================= v3: decisions, investor, seasons, crash, loans, real estate, managers, alliances, leagues,
+   auction, takeovers, IPOs, living city, achievements & titles, quick challenges, battle pass, skins ================= */
+const X={ar:{tEvt:'التحديات',tBank:'البنك والعقارات',tClan:'التحالفات',
+  sub:{chal:'⚡ تحديات سريعة',ach:'🏅 الإنجازات',pass:'🎫 Pass الشهر',skin:'🎨 الأشكال',loan:'🏦 القروض',re:'🏙️ العقارات',mgr:'🧑‍💼 المديرين',mine:'🛡️ تحالفي',list:'🏆 التحالفات',lg:'🥇 الدوري',auc:'🔨 المزاد',war:'⚔️ الاستحواذ'},
+  decH:'قرار تنفيذي',decS:'اختار بسرعة، كل اختيار ليه مكسب ومخاطرة',invH:'مستثمر غامض',invS:'العرض ده هيختفي خلال {t}',
+  invTxt:'هيدفعلك {v} دلوقتي حالاً، مقابل {p}% من دخلك لمدة {h} ساعة.',invYes:'🤝 اقبل الصفقة',invNo:'❌ ارفض',invOk:'استلمت {v} من المستثمر الغامض',
+  r:{cash:'+{v}',loss:'خسرت {v}',inc:'الدخل {x} لمدة {m} دقيقة',tap:'النقرة {x} لمدة {m} دقيقة',none:'محصلش حاجة… المرة دي عدّت على خير',win:'✅ نجحت المخاطرة! ',lose:'❌ المخاطرة فشلت: '},
+  mods:'التأثيرات الشغالة دلوقتي',noMods:'مفيش تأثيرات شغالة',left:'باقي {t}',decLog:'آخر قراراتك',
+  seasonH:'الموسم الحالي',seasonB:'دخل +{i}% · نقرة +{t}%',seasonItems:'مقتنيات الموسم (متاحة بس في الموسم)',seasonBuy:'اشتري بـ {c}',seasonHave:'معاك ✓',seasonPerk:'دخل +{p}% للأبد',
+  crashNow:'💥 انهيار عالمي! كل الأسواق والمقتنيات والمشاريع رخيصة · باقي {t}',crashSoon:'⚠️ أزمة اقتصادية عالمية جاية خلال {t}، جهّز كاش',crashTxt:'مرة كل شهر الأسواق كلها بتنهار 3 أيام. اللي معاه كاش يشتري كل حاجة رخيص.',
+  chalH:'تحديات بالدقيقة',chalTxt:'تحدي واحد في المرة، 5 جوايز جواهر في اليوم. كل تحدي بيدّيك دخل نص ساعة + جوهرة.',chalGo:'ابدأ',chalLeft:'باقي النهارده: {n} جوايز',
+  chal:{earn:'اكسب {v} في {t}',taps:'انقر {n} نقرة في {t}',buy:'اشتري {n} وحدة مشاريع في {t}',frenzy:'اوصل للجنون 🔥 {n} مرات في {t}'},
+  chalOn:'التحدي الشغال',chalWin:'🎉 كسبت التحدي! +{v}',chalLose:'⏱️ الوقت خلص، جرّب تاني',chalCancel:'إلغاء',
+  achH:'الإنجازات والألقاب',achTxt:'كل إنجاز بيدّيك جواهر ولقب. اختار لقبك وهيظهر جنب اسمك في الترتيب.',achClaim:'خد 💎 {g}',achDone:'✓',achWear:'البس اللقب',achWorn:'لقبك الحالي',achNew:'🏅 إنجاز جديد: {n}',
+  passH:'Pass الشهر',passTxt:'اجمع XP من النقر والشراء والقرارات والتحديات. المستوى المجاني للكل، والذهبي فيه جواهر أكتر وأشكال حصرية.',passLv:'المستوى {n} / 30',passXp:'{x} / {y} XP',
+  passBuy:'افتح الـPass الذهبي بـ {g} 💎',passHave:'الـPass الذهبي مفتوح ✓',free:'مجاني',prem:'ذهبي',passWait:'يفتح بعد كام يوم',passEnds:'الموسم بيخلص خلال {t}',
+  pr:{cash:'دخل {h} س',gems:'{g} 💎',boost:'دخل ×1.5 نص ساعة',skin:'شكل حصري'},
+  skinH:'أشكال الكارت والعملة',skinTxt:'للمنظر بس، مش بتأثر على قوة اللعب.',card:'كارت البنك',coin:'العملة',buyG:'اشتري بـ {g} 💎',wear:'استخدم',worn:'مستخدم ✓',passOnly:'من الـPass الذهبي',def:'الأصلي',
+  skins:{card_:'الكلاسيك',card_metal:'أسود معدن',card_emerald:'زمرد',card_ruby:'ياقوت',card_diamond:'ماسي',card_aurora:'شفق (Pass)',coin_:'ذهب',coin_silver:'فضة',coin_emerald:'زمرد',coin_diamond:'ماس',coin_fire:'نار (Pass)'},
+  loanH:'قروض البنك',loanTxt:'خد قرض علشان تكبر بسرعة. لو اتأخرت البنك بيحجز على أصولك ويزود غرامة 15%. السداد في المعاد بيرفع تصنيفك الائتماني وحد القرض.',
+  loanLim:'حد القرض',credit:'التصنيف الائتماني',term:'{h} ساعة · فايدة {r}%',take:'خد {v}',debt:'عليك',due:'السداد خلال {t}',repay:'سدّد الكل ({v})',repay25:'سدّد 25%',
+  loanOk:'استلمت قرض {v}، ترجّعه {d} خلال {h} ساعة',loanPaid:'🎉 سدّدت القرض! تصنيفك بقى {c}',loanWarn:'⚠️ قرضك لازم يتسدّد خلال {t} وإلا البنك هيحجز',seized:'🏦 البنك حجز على أصول بقيمة {v} علشان القرض المتأخر',noCash:'الكاش مش كفاية',
+  reH:'العقارات',reTxt:'اشتري أراضي وابني عليها. الإيجار دخل ثابت كل ثانية، والأسعار بتختلف من منطقة للتانية وبتتحرك.',reRent:'إيجار',reVal:'القيمة',reLand:'اشتري أرض {c}',reBuild:'ابني {n} بـ {c}',reSell:'بيع {v}',reMax:'وصلت لأقصى عدد أراضي',reTot:'دخل الإيجار',reCnt:'عدد الأراضي',
+  reB:['أرض فضاء','عمارة سكنية','برج','مول'],
+  mgrH:'مديرين الأعمال',mgrTxt:'وظّف مديرين يشتغلوا عنك وانت مش موجود.',hire:'وظّف بـ {c}',up:'رقّي بـ {c}',lvl:'مستوى {n}',maxL:'أعلى مستوى',on:'شغال',off:'متوقف',
+  mg:{off:['مدير الغياب','يزوّد ساعات أرباح الغياب ونسبتها'],biz:['مدير المشاريع','بيشتري المشاريع الأوفر لوحده بجزء من الكاش'],trd:['مدير التداول','بيشتري لما السعر ينزل ويبيع بربح، بالقواعد اللي تحددها']},
+  mgOff:'+{h} ساعة غياب · أرباح ×{x}',mgBiz:'بيصرف لحد {p}% من الكاش',mgTrd:'ميزانية {p}% من الكاش لكل صفقة',dip:'يشتري لما ينزل',tp:'يبيع بربح',mk:'السوق',bot:'صفقات المدير',botBuy:'🤖 المدير اشترى {n}',botSell:'🤖 المدير باع {n} بربح {v}',
+  clanNone:'مش في تحالف لسه. اعمل تحالف أو انضم لواحد، والتحالف الأول كل أسبوع بياخد جايزة.',cName:'اسم التحالف',cTag:'الرمز (2-5 حروف)',cEmb:'الشعار',cMake:'اعمل التحالف ({c})',cJoin:'انضم',cLeave:'اخرج من التحالف',cBank:'خزنة التحالف',cLvl:'مستوى {n} · دخل +{n}% لكل الأعضاء',cRank:'ترتيب الأسبوع #{n}',
+  cDep:'حط في الخزنة',cGive:'ابعت',cKick:'اطرد',cMem:'الأعضاء ({n}/{m})',cScore:'أرباح الأسبوع',cGiven:'ساهم بـ',cPrize:'🏆 تحالفك كان الأول الأسبوع اللي فات! خد {g} 💎',cFull:'التحالف مليان',cOwner:'👑 القائد',cList:'ترتيب التحالفات هذا الأسبوع',cMembers:'{n} عضو',cPower:'القوة',
+  lgH:'الدوري الأسبوعي',lgTxt:'اكسب أكتر من اللي في دوريك. أول {n} بيطلعوا للدوري الأعلى (ومعاهم جواهر)، وآخر {n} بينزلوا.',lgT:['برونزي','فضي','ذهبي','ماسي','أسطوري'],lgEnds:'بيخلص خلال {t}',lgYou:'ترتيبك #{r} من {n} · أرباحك {v}',lgNone:'لسه مالكش أرباح الأسبوع ده',lgUp:'منطقة الصعود',lgDown:'منطقة الهبوط',
+  lgRes:'نتيجة الأسبوع اللي فات: المركز #{r}',lgPro:'🎉 طلعت لدوري {t}!',lgDem:'نزلت لدوري {t}',lgGems:' · +{g} 💎',
+  aucH:'المزاد الأسبوعي',aucTxt:'قطعة نادرة جداً، ولاعب واحد بس في اللعبة كلها هو اللي يملكها. اللي يزايد بأعلى سعر لحد آخر الأسبوع يكسبها. لو حد زايد عليك فلوسك بترجعلك.',aucTop:'أعلى مزايدة',aucBy:'من {n}',aucNo:'محدش زايد لسه',aucEnds:'بيخلص خلال {t}',aucMin:'أقل مزايدة {v}',aucBid:'زايد',aucOk:'🔨 مزايدتك {v} هي الأعلى دلوقتي!',aucPast:'الفايزين اللي فاتوا',aucPerk:'دخل +10% للأبد',aucMine:'مقتنياتك النادرة',
+  U:[['جزيرة لؤلؤة الخليج','🏝️'],['تاج الصحراء','👑'],['ماسة الفجر','💎'],['يخت الأساطير','🛥️'],['قصر الغيوم','🏰'],['ساعة الزمن الذهبي','⌚'],['نسر الإمبراطور','🦅'],['لوحة الأمير المفقودة','🖼️']],
+  warH:'حروب الشركات',warTxt:'من بروفايل أي لاعب تقدر تبدأ استحواذ عدائي على شركته: كل مرة بتشتري 15% من أسهمها. لو وصلت 60% الشركة بقت بتاعتك. صاحبها يقدر يشتري الأسهم تاني ويدافع.',
+  warIn:'هجوم على شركاتك',warOut:'استحواذاتك',warNone:'مفيش حروب دلوقتي',defend:'🛡️ دافع ({c})',attack:'⚔️ اشتري 15% ({c})',stake:'نسبة المهاجم {p}%',myStake:'نسبتك {p}%',
+  toOk:'⚔️ اشتريت 15% من {n}، نسبتك بقت {p}%',toWon:'🏆 استحويت على {n}!',toDef:'🛡️ دافعت عن {n}، نسبة المهاجم بقت {p}%',toLost:'💔 {a} استحوذ على {n}، واستلمت تعويض {v}',toGot:'🏢 {n} بقت بتاعتك',toAlert:'⚔️ {a} بدأ استحواذ عدائي على {n}! ادخل دافع',
+  st:{won:'نجح',defended:'اتصدّ',expired:'انتهى',open:'شغال'},
+  ipoH:'اكتتابات اللاعبين',ipoTxt:'الشركة لما توصل "شركة كبرى" تقدر تطرحها في البورصة: تاخد 30% من قيمتها كاش ودخلها يقل 30%، واللاعبين يشتروا أسهمها وانت تاخد 2% من كل شراء.',ipoGo:'📈 اطرحها في البورصة',ipoSure:'متأكد؟ دوس تاني',ipoDone:'📈 {n} نزلت البورصة! استلمت {v}',ipoNone:'مفيش اكتتابات لسه',ipoOwn:'شركتك',ipoSold:'مباع {p}%',ipoHave:'معاك {q} سهم',ipoBuy:'اشتري {q}',ipoSell:'بيع الكل',ipoListed:'📈 في البورصة',ipoRoy:'💸 {n} اشترى أسهم في {c}، عمولتك {v}',
+  pf:{city:'مدينته',cos:'شركاته',lg:'دوري {t}',noCos:'معندوش شركات',uniq:'مقتنيات نادرة',visit:'🏙️ زور مدينته'},
+  inbox:{clan:'🛡️ استلمت {v} من خزنة {n}',outbid:'🔨 {n} زايد عليك، رجعلك {v}',refund:'↩️ رجعلك {v}',uniq:'👑 كسبت المزاد! {n} بقت بتاعتك',toBack:'↩️ الاستحواذ فشل، رجعلك نص المبلغ {v}'},
+  fd:{to_start:'{n} بدأ استحواذ عدائي على شركة ليك',to_won:'{n} استحوذ على شركة ليك (تعويض {v})'},
+  e:{no_account:'لازم يكون عندك حساب',too_poor:'ثروتك مش كفاية للخطوة دي',cooldown:'استنى {w} دقيقة',taken:'في لاعب تاني بيستحوذ عليها',too_many:'وصلت للحد الأقصى',gone:'العرض ده مبقاش متاح',low_bid:'لازم تزايد بـ {m} على الأقل',outbid:'حد زايد قبلك، جرّب تاني',in_clan:'انت في تحالف بالفعل',tag_taken:'الرمز ده مستخدم',full:'التحالف مليان',bad_input:'راجع البيانات',no_gems:'جواهرك مش كفاية',claimed:'خدتها قبل كده',too_early:'المستوى ده يفتح بعد كام يوم',no_pass:'لازم تفتح الـPass الذهبي',limit:'خلصت جوايز النهارده',too_small:'الشركة لازم توصل "شركة كبرى"',too_valuable:'قيمة الشركة أكبر من ثروتك المسجّلة',dup:'الشركة دي في البورصة بالفعل',sold_out:'الأسهم خلصت',own:'دي شركتك',not_owner:'القائد بس يقدر يعمل كده',too_much:'المبلغ كبير',no_prize:'مفيش جايزة',off:'مفيش اتصال، جرّب تاني'},
+  T:{tap1k:['ألف نقرة','النقّار'],tap10k:['10 آلاف نقرة','صاحب الصباع الذهبي'],tap100k:['100 ألف نقرة','أسطورة النقر'],biz100:['100 وحدة مشاريع','رجل أعمال'],biz1000:['1000 وحدة مشاريع','ملك المشاريع'],
+   co1:['أسّست أول شركة','مؤسس'],coLegend:['شركة "أسطورة خرافية"','صانع الأساطير'],emp1000:['معاك 1000 موظف','صاحب الألف موظف'],lux10:['10 مقتنيات فاخرة','جامع التحف'],
+   dip:['اشتريت في قاع انهيار','صياد القاع'],robbed10:['اتسرقت 10 مرات','الضحية الصبور'],thief:['نجحت في سرقة','الحرامي الظريف'],giver:['دعمت 5 مرات','الكريم'],
+   loan:['سدّدت قرض في معاده','ابن البنك'],loanBig:['سدّدت قرض بالمليارات','حوت القروض'],re10:['10 أراضي','بارون العقارات'],mall:['بنيت مول','ملك المولات'],
+   decide20:['20 قرار تنفيذي','الرئيس التنفيذي'],inv5:['5 صفقات مع المستثمر الغامض','صديق الغموض'],chal10:['كسبت 10 تحديات','المتحدّي'],
+   stage25:['المرحلة 25','الصاعد'],stage50:['المرحلة 50','العملاق'],stage75:['المرحلة 75','الخرافي'],clan:['انضميت لتحالف','ابن العيلة'],auction:['كسبت مزاد','صاحب النادر'],
+   takeover:['استحواذ عدائي ناجح','المستحوذ'],ipo:['طرحت شركة في البورصة','صاحب الجرس'],crash:['عشت ساعة كاملة في الانهيار','ثابت في الأزمات']},
+  SE:{winter:'موسم الشتاء',spring:'موسم الربيع',summer:'موسم الصيف',autumn:'موسم الخريف',ramadan:'رمضان كريم',eidf:'عيد الفطر',eida:'عيد الأضحى',nat:'الأيام الوطنية',ny:'رأس السنة'},
+  SI:{winter:['مدفأة ذهبية','شاليه الجبل'],spring:['حديقة الزهور','منطاد الربيع'],summer:['يخت الصيف','قصر الشاطئ'],autumn:['مزرعة الخريف','قطار الحصاد'],ramadan:['فانوس الذهب','مائدة الخير'],eidf:['كعك العيد الماسي','عيدية الإمبراطور'],eida:['خيمة الضيافة','قافلة العيد'],nat:['علم من ذهب','موكب الاحتفال'],ny:['ألعاب نارية','ساعة منتصف الليل']},
+  DEC:[
+   ['عمال المصنع عاملين إضراب. تعمل إيه؟','💰 زوّد المرتبات 10%','⏳ استنى وشوف'],
+   ['مستثمر أجنبي عايز شراكة سريعة','🤝 اقبل الفلوس دلوقتي','🙅 ارفض وكمّل لوحدك'],
+   ['وقت حملة إعلانية جديدة','📺 حملة ضخمة في التلفزيون','📱 حملة رخيصة على السوشيال'],
+   ['اتسربت أخبار إن منافسك في أزمة','🎯 اضرب واشتري حصته','😌 ركّز في شغلك'],
+   ['السيستم وقع في نص اليوم','🛠️ صلّحه فوراً بأي تمن','⏳ أجّل للصبح'],
+   ['مورد بيعرض بضاعة رخيصة بشكل مريب','📦 خدها','🚫 ارفض'],
+   ['موظف عبقري عايز ترقية وإلا هيمشي','⭐ رقّيه','👋 سيبه يمشي'],
+   ['البنك بيعرض تمويل سريع بفايدة','🏦 خد التمويل','🙅 مش محتاج'],
+   ['مؤثر مشهور عايز يعلن عن شغلك','🤳 ادفعله','🙅 مش مقتنع'],
+   ['حريق صغير في المخزن','🧯 شغّل التأمين','🔧 صلّح بنفسك'],
+   ['فرصة تفتح في سوق جديد','🚀 توسّع حالاً','⏳ استنى السوق يستقر'],
+   ['الزباين زحمة النهارده!','🔥 اعمل عرض خاص على النقر','🏷️ خصم على كل حاجة'],
+   ['منافس بيعرض يشتري مشروع صغير منك','💵 بيع واكسب كاش','🛡️ لا، ده مستقبل'],
+   ['إشاعة إن البورصة هتنزل','📉 بيع وارتاح','💎 اثبت ومتبعش']]},
+ en:{tEvt:'Challenges',tBank:'Bank & Property',tClan:'Alliances',
+  sub:{chal:'⚡ Quick challenges',ach:'🏅 Achievements',pass:'🎫 Monthly Pass',skin:'🎨 Skins',loan:'🏦 Loans',re:'🏙️ Real estate',mgr:'🧑‍💼 Managers',mine:'🛡️ My alliance',list:'🏆 Alliances',lg:'🥇 League',auc:'🔨 Auction',war:'⚔️ Takeovers'},
+  decH:'Executive decision',decS:'Choose fast: every option has a gain and a risk',invH:'Mystery investor',invS:'This offer disappears in {t}',
+  invTxt:'They pay you {v} right now, in return for {p}% of your income for {h} hours.',invYes:'🤝 Take the deal',invNo:'❌ Refuse',invOk:'You got {v} from the mystery investor',
+  r:{cash:'+{v}',loss:'You lost {v}',inc:'Income {x} for {m} min',tap:'Taps {x} for {m} min',none:'Nothing happened… you got away with it',win:'✅ The risk paid off! ',lose:'❌ The risk failed: '},
+  mods:'Effects running now',noMods:'No effects running',left:'{t} left',decLog:'Your last decisions',
+  seasonH:'Current season',seasonB:'Income +{i}% · taps +{t}%',seasonItems:'Season items (only sold this season)',seasonBuy:'Buy for {c}',seasonHave:'Owned ✓',seasonPerk:'Income +{p}% forever',
+  crashNow:'💥 Global crash! Every market, item and project is cheap · {t} left',crashSoon:'⚠️ A global crash is coming in {t}, keep cash ready',crashTxt:'Once a month every market crashes for 3 days. Whoever has cash buys everything cheap.',
+  chalH:'Minute challenges',chalTxt:'One challenge at a time, 5 gem prizes a day. Each win pays half an hour of income + 1 gem.',chalGo:'Start',chalLeft:'Gem prizes left today: {n}',
+  chal:{earn:'Earn {v} in {t}',taps:'Tap {n} times in {t}',buy:'Buy {n} project units in {t}',frenzy:'Reach frenzy 🔥 {n} times in {t}'},
+  chalOn:'Running challenge',chalWin:'🎉 Challenge won! +{v}',chalLose:'⏱️ Time is up, try again',chalCancel:'Cancel',
+  achH:'Achievements & titles',achTxt:'Each achievement pays gems and a title. Pick your title and it shows next to your name on the leaderboard.',achClaim:'Claim 💎 {g}',achDone:'✓',achWear:'Wear title',achWorn:'Your title',achNew:'🏅 New achievement: {n}',
+  passH:'Monthly Pass',passTxt:'Earn XP by tapping, buying, deciding and winning challenges. The free track is for everyone; the gold track has more gems and exclusive skins.',passLv:'Level {n} / 30',passXp:'{x} / {y} XP',
+  passBuy:'Unlock the gold Pass for {g} 💎',passHave:'Gold Pass unlocked ✓',free:'Free',prem:'Gold',passWait:'Opens in a few days',passEnds:'Season ends in {t}',
+  pr:{cash:'{h}h income',gems:'{g} 💎',boost:'Income ×1.5 for 30 min',skin:'Exclusive skin'},
+  skinH:'Card & coin skins',skinTxt:'Looks only: they never change how strong you are.',card:'Bank card',coin:'Coin',buyG:'Buy for {g} 💎',wear:'Use',worn:'In use ✓',passOnly:'From the gold Pass',def:'Original',
+  skins:{card_:'Classic',card_metal:'Black metal',card_emerald:'Emerald',card_ruby:'Ruby',card_diamond:'Diamond',card_aurora:'Aurora (Pass)',coin_:'Gold',coin_silver:'Silver',coin_emerald:'Emerald',coin_diamond:'Diamond',coin_fire:'Fire (Pass)'},
+  loanH:'Bank loans',loanTxt:'Borrow to grow fast. Pay late and the bank seizes your assets plus a 15% penalty. Paying on time raises your credit score and your limit.',
+  loanLim:'Loan limit',credit:'Credit score',term:'{h} hours · {r}% interest',take:'Take {v}',debt:'You owe',due:'Due in {t}',repay:'Repay all ({v})',repay25:'Repay 25%',
+  loanOk:'You got a {v} loan, repay {d} within {h} hours',loanPaid:'🎉 Loan repaid! Your credit score is now {c}',loanWarn:'⚠️ Your loan is due in {t} or the bank seizes assets',seized:'🏦 The bank seized {v} of assets for your late loan',noCash:'Not enough cash',
+  reH:'Real estate',reTxt:'Buy land and build on it. Rent is steady income every second; prices differ by district and keep moving.',reRent:'Rent',reVal:'Value',reLand:'Buy land {c}',reBuild:'Build {n} for {c}',reSell:'Sell {v}',reMax:'Most plots reached',reTot:'Rent income',reCnt:'Plots',
+  reB:['Empty land','Apartments','Tower','Mall'],
+  mgrH:'Business managers',mgrTxt:'Hire managers who work for you while you are away.',hire:'Hire for {c}',up:'Promote for {c}',lvl:'Level {n}',maxL:'Top level',on:'On',off:'Off',
+  mg:{off:['Away manager','More hours and more money while you are away'],biz:['Projects manager','Buys the best-value projects with part of your cash'],trd:['Trading manager','Buys dips and sells at a profit, by your rules']},
+  mgOff:'+{h}h away · earnings ×{x}',mgBiz:'Spends up to {p}% of cash',mgTrd:'Budget {p}% of cash per trade',dip:'Buy after a drop of',tp:'Sell at a profit of',mk:'Market',bot:'Manager trades',botBuy:'🤖 Manager bought {n}',botSell:'🤖 Manager sold {n} for a {v} profit',
+  clanNone:'You are not in an alliance yet. Make one or join one; the top alliance each week wins a prize.',cName:'Alliance name',cTag:'Tag (2-5 letters)',cEmb:'Emblem',cMake:'Create alliance ({c})',cJoin:'Join',cLeave:'Leave alliance',cBank:'Alliance vault',cLvl:'Level {n} · income +{n}% for every member',cRank:'Week rank #{n}',
+  cDep:'Put in the vault',cGive:'Give',cKick:'Kick',cMem:'Members ({n}/{m})',cScore:'Earned this week',cGiven:'Gave',cPrize:'🏆 Your alliance was #1 last week! Claim {g} 💎',cFull:'Alliance is full',cOwner:'👑 Leader',cList:'Alliance ranking this week',cMembers:'{n} members',cPower:'Power',
+  lgH:'Weekly league',lgTxt:'Earn more than the others in your league. The top {n} move up (with gems), the bottom {n} move down.',lgT:['Bronze','Silver','Gold','Diamond','Legend'],lgEnds:'Ends in {t}',lgYou:'You are #{r} of {n} · earned {v}',lgNone:'No earnings this week yet',lgUp:'Promotion zone',lgDown:'Relegation zone',
+  lgRes:'Last week: you finished #{r}',lgPro:'🎉 Promoted to {t}!',lgDem:'Moved down to {t}',lgGems:' · +{g} 💎',
+  aucH:'Weekly auction',aucTxt:'A one-of-a-kind item: only one player in the whole game can own it. The highest bid at the end of the week wins. If someone outbids you, your money comes back.',aucTop:'Top bid',aucBy:'by {n}',aucNo:'No bids yet',aucEnds:'Ends in {t}',aucMin:'Minimum bid {v}',aucBid:'Bid',aucOk:'🔨 Your {v} bid is on top!',aucPast:'Past winners',aucPerk:'Income +10% forever',aucMine:'Your rare items',
+  U:[['Gulf Pearl Island','🏝️'],['Desert Crown','👑'],['Dawn Diamond','💎'],['Yacht of Legends','🛥️'],['Cloud Palace','🏰'],['Golden Time Watch','⌚'],['Emperor\'s Eagle','🦅'],['The Lost Prince Painting','🖼️']],
+  warH:'Company wars',warTxt:'From any player\'s profile you can start a hostile takeover of their company: each move buys 15% of its shares. Reach 60% and the company is yours. The owner can buy shares back to defend.',
+  warIn:'Attacks on your companies',warOut:'Your takeovers',warNone:'No wars right now',defend:'🛡️ Defend ({c})',attack:'⚔️ Buy 15% ({c})',stake:'Attacker holds {p}%',myStake:'You hold {p}%',
+  toOk:'⚔️ You bought 15% of {n}, you now hold {p}%',toWon:'🏆 You took over {n}!',toDef:'🛡️ You defended {n}, the attacker is down to {p}%',toLost:'💔 {a} took over {n}; you got {v} in compensation',toGot:'🏢 {n} is yours now',toAlert:'⚔️ {a} started a hostile takeover of {n}! Go defend it',
+  st:{won:'Won',defended:'Defended',expired:'Expired',open:'Running'},
+  ipoH:'Player IPOs',ipoTxt:'Once a company is a "Major company" you can list it: you get 30% of its value in cash and its income drops 30%; players buy its shares and you get 2% of every purchase.',ipoGo:'📈 List it on the bourse',ipoSure:'Sure? Tap again',ipoDone:'📈 {n} is listed! You got {v}',ipoNone:'No IPOs yet',ipoOwn:'Yours',ipoSold:'{p}% sold',ipoHave:'You hold {q}',ipoBuy:'Buy {q}',ipoSell:'Sell all',ipoListed:'📈 Listed',ipoRoy:'💸 {n} bought shares of {c}; your fee {v}',
+  pf:{city:'Their city',cos:'Their companies',lg:'{t} league',noCos:'No companies',uniq:'Rare items',visit:'🏙️ Visit their city'},
+  inbox:{clan:'🛡️ You got {v} from the {n} vault',outbid:'🔨 {n} outbid you; {v} came back',refund:'↩️ {v} came back to you',uniq:'👑 You won the auction! {n} is yours',toBack:'↩️ The takeover failed; half your money came back: {v}'},
+  fd:{to_start:'{n} started a hostile takeover of your company',to_won:'{n} took over your company (compensation {v})'},
+  e:{no_account:'You need an account',too_poor:'Your wealth is too low for this',cooldown:'Wait {w} min',taken:'Another player is taking it over',too_many:'You reached the limit',gone:'This is no longer available',low_bid:'Bid at least {m}',outbid:'Someone bid first, try again',in_clan:'You are already in an alliance',tag_taken:'That tag is taken',full:'The alliance is full',bad_input:'Check what you entered',no_gems:'Not enough gems',claimed:'Already claimed',too_early:'That level opens in a few days',no_pass:'Unlock the gold Pass first',limit:'No prizes left today',too_small:'The company must be a "Major company"',too_valuable:'The company is worth more than your recorded wealth',dup:'Already listed',sold_out:'No shares left',own:'That is your company',not_owner:'Only the leader can do that',too_much:'Amount too high',no_prize:'No prize',off:'No connection, try again'},
+  T:{tap1k:['1,000 taps','Tapper'],tap10k:['10,000 taps','Golden finger'],tap100k:['100,000 taps','Tap legend'],biz100:['100 project units','Businessman'],biz1000:['1,000 project units','Project king'],
+   co1:['Founded a company','Founder'],coLegend:['A "Mythic legend" company','Legend maker'],emp1000:['1,000 employees','Boss of a thousand'],lux10:['10 luxury items','Collector'],
+   dip:['Bought at the bottom of a crash','Dip hunter'],robbed10:['Robbed 10 times','Patient victim'],thief:['A successful theft','Charming thief'],giver:['Supported 5 times','Generous'],
+   loan:['Repaid a loan on time','Bank\'s friend'],loanBig:['Repaid a billion-size loan','Loan whale'],re10:['10 plots','Property baron'],mall:['Built a mall','Mall king'],
+   decide20:['20 executive decisions','CEO'],inv5:['5 mystery deals','Friend of mystery'],chal10:['10 challenges won','Challenger'],
+   stage25:['Stage 25','Climber'],stage50:['Stage 50','Giant'],stage75:['Stage 75','Mythic'],clan:['Joined an alliance','Family member'],auction:['Won an auction','Rare owner'],
+   takeover:['A hostile takeover','Raider'],ipo:['Listed a company','Bell ringer'],crash:['A full hour inside a crash','Crisis-proof']},
+  SE:{winter:'Winter season',spring:'Spring season',summer:'Summer season',autumn:'Autumn season',ramadan:'Ramadan Kareem',eidf:'Eid al-Fitr',eida:'Eid al-Adha',nat:'National days',ny:'New Year'},
+  SI:{winter:['Golden fireplace','Mountain chalet'],spring:['Flower garden','Spring balloon'],summer:['Summer yacht','Beach palace'],autumn:['Autumn farm','Harvest train'],ramadan:['Golden lantern','Table of plenty'],eidf:['Diamond Eid cookies','Emperor\'s Eidiya'],eida:['Hospitality tent','Eid caravan'],nat:['Golden flag','Parade'],ny:['Fireworks','Midnight clock']},
+  DEC:[
+   ['Factory workers are on strike. What do you do?','💰 Raise pay 10%','⏳ Wait and see'],
+   ['A foreign investor wants a quick partnership','🤝 Take the money now','🙅 Refuse and go alone'],
+   ['Time for a new ad campaign','📺 Huge TV campaign','📱 Cheap social campaign'],
+   ['News leaked that your rival is in trouble','🎯 Strike and buy their share','😌 Focus on your work'],
+   ['Your systems went down mid-day','🛠️ Fix it now at any cost','⏳ Wait until morning'],
+   ['A supplier offers suspiciously cheap goods','📦 Take them','🚫 Refuse'],
+   ['A genius employee wants a promotion or leaves','⭐ Promote','👋 Let them go'],
+   ['The bank offers quick funding with interest','🏦 Take it','🙅 Not needed'],
+   ['A famous influencer wants to promote you','🤳 Pay them','🙅 Not convinced'],
+   ['A small fire in the warehouse','🧯 Use the insurance','🔧 Fix it yourself'],
+   ['A new market just opened','🚀 Expand now','⏳ Wait for it to settle'],
+   ['Customers are flooding in today!','🔥 Special offer on taps','🏷️ Discount on everything'],
+   ['A rival offers to buy a small project from you','💵 Sell for cash','🛡️ No, that is the future'],
+   ['Rumour says the bourse will fall','📉 Sell and relax','💎 Hold tight']]}};
+function XL(){try{return X[S.lang]||X.ar}catch(e){return {e:{},T:{},U:[],SE:{},SI:{}}}}
+function ldur(sec){sec=Math.max(0,sec);if(sec<172800)return dur(sec);const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600);return S.lang=='ar'?d+' يوم '+h+' س':d+'d '+h+'h'}
+function mdur(sec){return sec%60==0?(sec/60)+(S.lang=='ar'?' دقايق':' min'):sec+(S.lang=='ar'?' ثانية':' sec')}
+const xf=(s,o)=>String(s).replace(/\{(\w)\}/g,(_,k)=>o[k]??'');
+// decision effects: cash = hours of income (negative = cost); inc/tap = [multiplier, minutes]; risk = [chance, win, lose]
+const DECE=[
+ [{cash:-.5,inc:[1.15,60]},{risk:[.5,{},{inc:[.8,60]}]}],
+ [{cash:1.5,inc:[.9,120]},{tap:[1.2,60]}],
+ [{cash:-1,inc:[1.3,45]},{cash:-.2,risk:[.6,{inc:[1.2,60]},{}]}],
+ [{risk:[.55,{cash:3},{cash:-1}]},{inc:[1.05,120]}],
+ [{cash:-.7},{risk:[.5,{},{inc:[.7,30]}]}],
+ [{risk:[.6,{cash:2},{inc:[.85,90]}]},{tap:[1.1,60]}],
+ [{cash:-.4,inc:[1.1,180]},{risk:[.3,{inc:[.9,60]},{}]}],
+ [{cash:2,inc:[.92,180]},{tap:[1.05,30]}],
+ [{cash:-.8,risk:[.7,{inc:[1.35,60]},{}]},{}],
+ [{cash:-.3},{risk:[.5,{},{cash:-1.5}]}],
+ [{cash:-2,inc:[1.25,180]},{inc:[1.05,60]}],
+ [{tap:[1.5,20]},{cash:.5}],
+ [{cash:1.2,inc:[.95,120]},{inc:[1.04,180]}],
+ [{cash:.4,inc:[.97,60]},{risk:[.5,{inc:[1.15,60]},{inc:[.9,60]}]}]];
+const WEEKMS=7*864e5,weekNow=()=>Math.floor((Date.now()-4*864e5)/WEEKMS),weekEnd=()=>(weekNow()+1)*WEEKMS+4*864e5;
+const monthKey=(t=Date.now())=>{const d=new Date(t);return d.getUTCFullYear()*100+d.getUTCMonth()+1};
+function X0(){if(!S.mods)S.mods=[];if(!S.st)S.st={};if(!S.re)S.re=[];if(!S.mgr)S.mgr={off:0,biz:0,trd:0,bizOn:true,trdOn:true,tm:'fant',dip:2,tp:3,bot:{}};
+  if(!S.mgr.bot)S.mgr.bot={};if(!S.uniq)S.uniq=[];if(!S.sitems)S.sitems=[];if(!S.ipoH)S.ipoH={};if(!S.ach)S.ach=[];if(!S.decLog)S.decLog=[];
+  const m=monthKey();if(!S.pass||S.pass.m!=m)S.pass={m,xp:0,cl:[]};const w=weekNow();if(!S.wk||S.wk.w!=w)S.wk={w,e:0};if(S.credit==null)S.credit=0;if(!S.skin)S.skin={}}
+
+/* ---- modifiers that touch every income ---- */
+function xMod(k){try{const n=Date.now();let m=1;for(const x of S.mods||[])if(x.k==k&&x.u>n)m*=x.m;
+  if(k=='inc'){const se=seasonNow();if(se)m*=1+se.inc;m*=1+.1*(S.uniq||[]).length;m*=1+sBonus();m*=1+.01*(clanC?clanC.level:0)}
+  else if(k=='tap'){const se=seasonNow();if(se)m*=1+se.tap}return m}catch(e){return 1}}
+function addMod(k,m,min){X0();const n=Date.now();S.mods=S.mods.filter(x=>x.u>n);S.mods.push({k,m,u:n+min*60000})}
+
+/* ---- global crash: 3 days once a month (deterministic) ---- */
+function crashWin(ms){let ct=0;try{ct=+localStorage.getItem('empire-crash-test')||0}catch(e){}if(ct)return {s:ct,e:ct+3*864e5};
+  const d=new Date(ms),y=d.getUTCFullYear(),m=d.getUTCMonth(),k=y*12+m,day=5+Math.floor(hsh(k*131+7)*18),s=Date.UTC(y,m,day,6);return {s,e:s+3*864e5}}
+function crashF(t){const ms=t*20000,w=crashWin(ms);if(ms<w.s||ms>=w.e)return 1;const h=(ms-w.s)/36e5;let x=h<8?h/8:h<48?1:1-(h-48)/24;x=Math.max(0,Math.min(1,x));return 1-.42*x*x*(3-2*x)}
+const crashOn=()=>crashF(Date.now()/20000)<.999;
+
+/* ---- seasons ---- */
+const SED=[['ramadan','2026-02-18','2026-03-19'],['eidf','2026-03-20','2026-03-23'],['eida','2026-05-26','2026-05-30'],['ramadan','2027-02-08','2027-03-09'],['eidf','2027-03-10','2027-03-13'],['eida','2027-05-16','2027-05-20'],
+ ['ramadan','2028-01-28','2028-02-25'],['eidf','2028-02-26','2028-02-29'],['eida','2028-05-05','2028-05-09']];
+const SEB={winter:[.05,.1,'❄️'],spring:[.05,.05,'🌸'],summer:[.08,.05,'☀️'],autumn:[.05,.08,'🍂'],ramadan:[.15,.1,'🌙'],eidf:[.2,.2,'🎉'],eida:[.2,.15,'🐑'],nat:[.15,.15,'🎆'],ny:[.12,.25,'🎇']};
+let seC=null,seT=0;
+function seasonNow(){const n=Date.now();if(seC&&n-seT<60000)return seC;seT=n;const d=new Date(n),iso=d.toISOString().slice(0,10),md=iso.slice(5);let k='';
+  for(const [kk,a,b] of SED)if(iso>=a&&iso<=b){k=kk;break}
+  if(!k){if(md>='12-30'||md<='01-02')k='ny';else if(['07-23','07-24','07-25','09-23','09-24','09-25','12-02','12-03','12-04'].includes(md))k='nat';else{const m=d.getUTCMonth()+1;k=m==12||m<=2?'winter':m<=5?'spring':m<=8?'summer':'autumn'}}
+  const b=SEB[k];seC={k,inc:b[0],tap:b[1],ico:b[2]};return seC}
+const SIH=[3,10],SIB=[.02,.05];
+function sBonus(){return (S.sitems||[]).reduce((a,k)=>a+(SIB[+k.slice(-1)]||0),0)}
+const siPrice=j=>Math.max(5e4,rate()*3600*SIH[j]);
+
+/* ---- loans ---- */
+const LOANS=[[12,.10],[24,.18],[48,.30]];
+const debt=()=>S.loan?S.loan.d:0;
+function loanLimit(){return Math.max(1e4,(netWorth()+debt())*.3*(1+.1*Math.min(10,Math.max(0,S.credit||0))))}
+function loanCheck(){const l=S.loan;if(!l||adminOn)return;const left=l.due-Date.now(),A=XL();
+  if(left<=0){seize();return}
+  if(left<36e5&&!l.w1){l.w1=1;toast(xf(A.loanWarn,{t:dur(left/1000)}));sfx('err')}
+  if(left<6e5&&!l.w2){l.w2=1;toast(xf(A.loanWarn,{t:dur(left/1000)}));sfx('err')}}
+function seize(){const A=XL();let need=S.loan.d*1.15,got=0;const take=v=>{const t=Math.min(v,need);need-=t;got+=t;return t};
+  take(S.cash);S.cash-=Math.min(S.cash,got);
+  while(need>0&&S.lux.length){const i=S.lux.reduce((b,x)=>luxPrice(x)>luxPrice(b)?x:b,S.lux[0]);const v=luxPrice(i)*LUX_SELL;S.lux.splice(S.lux.indexOf(i),1);S.cash+=v-take(v)}
+  for(const id of Object.keys(S.stocks)){if(need<=0)break;const h=S.stocks[id];if(!STK[id])continue;const v=h.q*price(id)*.995;delete S.stocks[id];S.cash+=v-take(v)}
+  while(need>0&&S.re.length){const p=S.re.pop();const v=reVal(p)*.9;S.cash+=v-take(v)}
+  while(need>0&&S.cos.length){const co=S.cos.pop();const v=coVal(co);S.cash+=v-take(v)}
+  S.loan=null;S.credit=(S.credit||0)-3;toast(xf(A.seized,{v:money(got)}));sfx('err');try{renderCo();renderLux()}catch(e){}update();save()}
+
+/* ---- real estate ---- */
+const RED=[['الحي الذهبي','Golden Quarter',2e5],['مرسى اللؤلؤ','Pearl Marina',1.5e6],['وادي التقنية','Tech Valley',1.2e7],['المدينة القديمة','Old Town',8e7],['جزيرة النخيل','Palm Isle',6e8],['مدينة السحاب','Sky City',5e9]];
+const REB=[[0,.00003],[2,.0004],[10,.0025],[50,.014]],RE_MAX=6;
+function reF(d,t){if(t==null)t=Date.now()/20000;const sd=d*313+5;return Math.exp(.15*vnoise(sd,0,t/60)+.04*vnoise(sd,1,t/3)+.008*vnoise(sd,2,t/.1))*crashF(t)}
+function rentF(d,t){if(t==null)t=Date.now()/20000;return Math.exp(.12*vnoise(d*97+11,0,t/80)+.02*vnoise(d*97+11,1,t/2))}
+const reCount=d=>(S.re||[]).filter(p=>p.d==d).length;
+const landPrice=d=>RED[d][2]*reF(d)*1.12**reCount(d);
+const buildCost=(d,b)=>RED[d][2]*REB[b][0]*(.5+.5*crashF(Date.now()/20000));
+function reVal(p){let v=RED[p.d][2]*reF(p.d);for(let b=1;b<=p.b;b++)v+=RED[p.d][2]*REB[b][0]*.8;return v}
+function reRent(p){return RED[p.d][2]*REB[p.b][1]*rentF(p.d)}
+function reRate(){try{return (S.re||[]).reduce((a,p)=>a+reRent(p),0)}catch(e){return 0}}
+function reValue(){try{return (S.re||[]).reduce((a,p)=>a+reVal(p),0)}catch(e){return 0}}
+
+/* ---- managers ---- */
+const MGR=['off','biz','trd'],MGH=[2,6,18];
+const mgrCost=(k,l)=>Math.max(5e4*10**(l+(k=='trd'?1:0)),(rate()||0)*3600*MGH[l]*(k=='trd'?1.5:1));
+function mgrOffH(){try{return [0,4,8,12][S.mgr?.off||0]}catch(e){return 0}}
+function mgrOffX(){try{return [1,1.1,1.25,1.5][S.mgr?.off||0]}catch(e){return 1}}
+function mgrBiz(){const l=S.mgr.biz;if(!l||!S.mgr.bizOn||adminOn)return;let budget=S.cash*[0,.1,.2,.35][l],n=0;
+  for(let k=0;k<8;k++){let best=-1,bv=0;SLOT.forEach((b,i)=>{const locked=i>0&&S.own[i-1]==0&&S.own[i]==0;if(locked)return;const c=cost(i,1);if(c>budget)return;const v=SLOT[i][1]*2**msCount(S.own[i]+1)/c;if(v>bv){bv=v;best=i}});
+    if(best<0)break;const c=cost(best,1);budget-=c;S.cash-=c;S.own[best]++;n++}
+  if(n){drawCity();update()}}
+function mgrTrd(){const g=S.mgr,l=g.trd;if(!l||!g.trdOn||adminOn)return;const A=XL(),t=tickNow(),mk=MKT[g.tm]?g.tm:'fant',ids=MKT[mk].list.map(x=>x[0]);
+  for(const id of Object.keys(g.bot)){const b=g.bot[id],h=S.stocks[id];if(!h||!STK[id]){delete g.bot[id];continue}const p=price(id),q=Math.min(b.q,h.q),avg=b.c/b.q;
+    if(p>=avg*(1+g.tp/100)||p<=avg*(1-2*g.tp/100)){const v=p*q*.995;h.c*=(h.q-q)/h.q;h.q-=q;if(h.q<1e-9)delete S.stocks[id];S.cash+=v;delete g.bot[id];
+      if(v>b.c)toast(xf(A.botSell,{n:stName(id),v:money(v-b.c)}));S.st.botT=(S.st.botT||0)+1}}
+  if(Object.keys(g.bot).length>=3)return;
+  for(const id of ids){if(g.bot[id])continue;const p=price(id);let s=0;for(let k=1;k<=20;k++)s+=priceAt(id,t-k*9);const avg=s/20;
+    if(p<avg*(1-g.dip/100)){const bud=S.cash*[0,.05,.1,.2][l];let q=bud/(p*1.005);if(!PICKM.includes(STK[id].mk))q=Math.floor(q);if(!(q>0)||bud<1)return;
+      const c=p*q*1.005;S.cash-=c;const h=S.stocks[id]||{q:0,c:0};h.q+=q;h.c+=c;S.stocks[id]=h;g.bot[id]={q,c};return}}}
+
+/* ---- IPO prices ---- */
+let ipoData=null;
+const sSeed=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))%99991,17);
+function ipoPrice(id,base,sold,t){if(t==null)t=tickNow();const sd=sSeed(id);return base*Math.exp(.15*vnoise(sd,0,t/40)+.04*vnoise(sd,1,t/2)+.01*vnoise(sd,2,t/.1))*(1+.6*sold/300000)*crashF(t)}
+function ipoHeld(){try{let v=0;for(const id in S.ipoH||{}){const h=S.ipoH[id];v+=h.q*ipoPrice(id,h.base,h.sold)}return v}catch(e){return 0}}
+
+/* ---- achievements ---- */
+const ACHL=[['tap1k',2],['tap10k',5],['tap100k',10],['biz100',3],['biz1000',8],['co1',2],['coLegend',15],['emp1000',10],['lux10',5],['dip',8],['robbed10',5],['thief',5],['giver',5],['loan',4],['loanBig',8],['re10',5],['mall',8],['decide20',5],['inv5',5],['chal10',5],['stage25',5],['stage50',10],['stage75',15],['clan',3],['auction',10],['takeover',10],['ipo',10],['crash',8]];
+function achOk(k){const st=S.st,own=S.own.reduce((a,b)=>a+b,0),sg=stageOf(S.best);
+  return {tap1k:S.clicks>=1e3,tap10k:S.clicks>=1e4,tap100k:S.clicks>=1e5,biz100:own>=100,biz1000:own>=1000,co1:S.cos.length>0,coLegend:S.cos.some(c=>coTier(c)>=8),
+   emp1000:S.cos.reduce((a,c)=>a+(c.E||0),0)>=1000,lux10:S.lux.length>=10,dip:(st.dip||0)>0,robbed10:(st.robbed||0)>=10,thief:(st.stole||0)>0,giver:(st.gave||0)>=5,
+   loan:(st.loans||0)>0,loanBig:(st.loanBig||0)>0,re10:S.re.length>=10,mall:S.re.some(p=>p.b==3),decide20:(st.dec||0)>=20,inv5:(st.inv||0)>=5,chal10:(st.chal||0)>=10,
+   stage25:sg>=25,stage50:sg>=50,stage75:sg>=75,clan:!!clanC||!!st.clan,auction:S.uniq.length>0,takeover:(st.takeover||0)>0,ipo:(st.ipo||0)>0,crash:(st.crashS||0)>=3600}[k]}
+function achScan(){if(adminOn)return;const A=XL();ACHL.forEach(([k])=>{if(!S.ach.includes(k)&&achOk(k)){S.ach.push(k);xp(50);toast(xf(A.achNew,{n:A.T[k][0]}));exDot('evt',true)}})}
+
+/* ---- battle pass ---- */
+const PXP=150;
+const passLv=()=>Math.min(30,Math.floor((S.pass?.xp||0)/PXP));
+function xp(n){X0();S.pass.xp+=n}
+const PFG={5:2,10:3,15:3,20:5,25:5,30:10},PPG={3:5,8:10,13:10,18:15,23:20,28:30},PSK={15:'card_aurora',30:'coin_fire'};
+function prw(l,tr){if(tr=='f')return PFG[l]?{gems:PFG[l]}:{cash:+(.5+l*.05).toFixed(2)};if(PSK[l])return {skin:PSK[l]};if(PPG[l])return {gems:PPG[l]};return l%2?{boost:1}:{cash:+(1+l*.1).toFixed(1)}}
+
+/* ---- server helpers ---- */
+let EXME=null,clanC=null;
+async function xApi(path,body){let r,d={};try{r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,...(body||{})}),cache:'no-store'});d=await r.json()}catch(e){return {ok:false,d:{error:'off'}}}return {ok:r.ok,d}}
+const xErr=d=>xf(XL().e[d.error]||XL().e.off,{w:d.wait||'',m:money(+d.min||0)});
+async function exMe(){if(!me||adminOn)return;const {ok,d}=await xApi('ex/me');if(ok){EXME=d;S.skin=d.skin||{};skinApply();if(typeof setShop=='function'&&SH){SH.gems=d.gems;try{setShop(SH)}catch(e){}}}}
+async function exSync(){if(!me||adminOn)return;X0();
+  await xApi('ex/sync',{cos:S.cos.map(c=>({n:c.n,s:c.s,L:c.L,E:c.E||0,B:c.B||0})),own:S.own,re:S.re.map(p=>p.b),title:S.title||'',wk:S.wk.w,ws:Math.floor(S.wk.e)});
+  const {ok,d}=await xApi('clan/mine');if(ok){clanC=d.clan;if(d.clan)S.st.clan=1}
+  const t=await xApi('to/list');if(t.ok){const A=XL();(t.d.list||[]).forEach(x=>{if(x.target==me.id&&x.status=='open'&&!(S.toSeen||[]).includes(x.id)){S.toSeen=[...(S.toSeen||[]).slice(-20),x.id];toast(xf(A.toAlert,{a:x.attacker_name,n:x.co.n}));sfx('err');exDot('clan',true)}})}}
+
+/* ---- inbox kinds from this part ---- */
+function exInbox(it){const A=XL(),a=+it.amount||0;X0();
+  if(it.kind=='clan'){S.cash+=a;earn(0);toast(xf(A.inbox.clan,{v:money(a),n:String(it.from||'')}));sfx('cash');return true}
+  if(it.kind=='refund'){S.cash+=a;earn(0);toast(it.why=='outbid'?xf(A.inbox.outbid,{n:String(it.by||''),v:money(a)}):it.why=='to_failed'||it.why=='to_expired'?xf(A.inbox.toBack,{v:money(a)}):xf(A.inbox.refund,{v:money(a)}));sfx('cash');return true}
+  if(it.kind=='unique'){if(!S.uniq.includes(it.u))S.uniq.push(+it.u);toast(xf(A.inbox.uniq,{n:(A.U[it.u]||['?'])[0]}));try{celebrate()}catch(e){}return true}
+  if(it.kind=='toco'){giveItem('co',it.item||{});toast(xf(A.toGot,{n:String(it.item?.n||'')}));try{celebrate()}catch(e){}return true}
+  if(it.kind=='lostco'){const i=S.cos.findIndex(c=>c.n==it.item?.n&&c.s==it.item?.s);if(i>=0)S.cos.splice(i,1);S.cash+=a;earn(0);try{renderCo()}catch(e){}toast(xf(A.toLost,{a:String(it.from||''),n:String(it.item?.n||''),v:money(a)}));sfx('err');return true}
+  if(it.kind=='ipo'){S.cash+=a;earn(0);toast(xf(A.ipoRoy,{n:String(it.from||''),c:String(it.n||''),v:money(a)}));return true}
+  return false}
+
+/* ---- skins ---- */
+const SKL=['card_','card_metal','card_emerald','card_ruby','card_diamond','card_aurora','coin_','coin_silver','coin_emerald','coin_diamond','coin_fire'];
+const SKP={card_metal:150,card_emerald:250,card_ruby:250,card_diamond:500,coin_silver:100,coin_emerald:200,coin_diamond:400};
+function skinApply(){const b=document.querySelector('.bank'),c=$('#coin'),s=S.skin||{};if(!b||!c)return;
+  [...b.classList].filter(x=>x.startsWith('sk-')).forEach(x=>b.classList.remove(x));[...c.classList].filter(x=>x.startsWith('sk-')).forEach(x=>c.classList.remove(x));
+  if(s.card)b.classList.add('sk-'+s.card);if(s.coin)c.classList.add('sk-'+s.coin)}
+
+/* ---- the living city ---- */
+function cityDay(){const h=new Date().getHours()+new Date().getMinutes()/60;return h>=7&&h<17?'day':h>=5&&h<7?'dawn':h>=17&&h<19.5?'dusk':'night'}
+function drawCity(el,own,r,re){el=el||$('#city');own=own||S.own;r=r||C().r;re=re||(S.re||[]).map(p=>p.b);const ph=cityDay(),night=ph=='night';let still=false;try{still=calm.matches}catch(e){}let g='';
+  const SKY={night:['#060b1c','#16244a','#3d2c5e'],dawn:['#2b3f78','#e7a07a','#ffd6a5'],day:['#3a86ff','#79b8ff','#cfe8ff'],dusk:['#241a4a','#b4537a','#ffb067']}[ph];
+  g+=`<defs><linearGradient id="sky${el.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SKY[0]}"/><stop offset=".62" stop-color="${SKY[1]}"/><stop offset="1" stop-color="${SKY[2]}"/></linearGradient><linearGradient id="sea${el.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?'#2b3f78':'#2a6fb0'}"/><stop offset="1" stop-color="${night?'#0d1428':'#123a66'}"/></linearGradient></defs><rect width="800" height="300" fill="url(#sky${el.id})"/>`;
+  if(night)g+=STARS+`<circle cx="120" cy="70" r="26" fill="#ffe9b0" opacity=".9"/><circle cx="131" cy="62" r="24" fill="${SKY[0]}" opacity=".85"/>`;
+  else g+=`<circle cx="${ph=='dawn'?90:ph=='dusk'?700:640}" cy="${ph=='day'?60:150}" r="30" fill="${ph=='day'?'#fff3b0':'#ffb36b'}" opacity=".95"/>`;
+  if(!night)g+=`<g fill="#fff" opacity=".75">${[[80,50,1],[420,80,1.4],[620,40,.9]].map(([x,y,s],i)=>`<g>${still?'':`<animateTransform attributeName="transform" type="translate" from="-120 0" to="920 0" dur="${70+i*25}s" begin="-${i*20}s" repeatCount="indefinite"/>`}<ellipse cx="${x-x}" cy="${y}" rx="${30*s}" ry="${10*s}"/><ellipse cx="${18*s}" cy="${y-6*s}" rx="${18*s}" ry="${10*s}"/></g>`).join('')}</g>`;
+  if(r=='egypt')g+=`<path d="M210 230 L290 150 L370 230Z" fill="#d4a373" opacity=".55"/><path d="M330 230 L390 172 L450 230Z" fill="#c08a52" opacity=".5"/>`;
+  else if(r=='gulf')g+=`<path d="M0 240 Q120 200 240 236 T480 232 T800 236 V262 H0Z" fill="#d9b779" opacity=".55"/><path d="M262 238 L270 120 L274 60 L278 120 L286 238Z" fill="#cfe3ea" opacity=".45"/>`;
+  else g+=`<path d="M0 244 Q160 196 320 240 T640 228 T800 236 V262 H0Z" fill="#4f8f6a" opacity=".6"/><path d="M250 240 h14 v-70 l-7 -16 l-7 16Z" fill="#cfd8dc" opacity=".4"/>`;
+  const win=night?'#ffe8a3':'#bcd6f0';
+  const bld=(x,h,w,c,o=1)=>{let s=`<rect x="${x}" y="${262-h}" width="${w}" height="${h}" fill="${c}" rx="2" opacity="${o}"/>`;for(let y=262-h+8;y<254;y+=12)for(let xx=x+5;xx<x+w-6;xx+=10)s+=`<rect x="${xx}" y="${y}" width="5" height="6" fill="${win}" opacity="${night?(hsh(xx*7+y)>.25?.85:.15):.55}"/>`;return s};
+  // real estate in the back row
+  re.slice(0,16).forEach((b,k)=>{const x=10+k*49;if(b==1)g+=bld(x,46,30,'#5b6a8a',.85);else if(b==2)g+=bld(x+4,120,24,'#4a5f8f',.85)+`<rect x="${x+14}" y="${132}" width="3" height="10" fill="#ef3340"/>`;else if(b==3)g+=bld(x-4,38,46,'#7b5ea7',.9)+`<rect x="${x-4}" y="${222}" width="46" height="5" fill="#f5c451"/>`;else g+=`<rect x="${x}" y="258" width="30" height="4" fill="#6b8f5a" opacity=".7"/>`});
+  g+=`<rect y="262" width="800" height="10" fill="#1b2236"/><g fill="#f5c451" opacity=".5">${Array.from({length:20},(_,i)=>`<rect x="${i*40+8}" y="266.5" width="16" height="1.2"/>`).join('')}</g><rect y="272" width="800" height="28" fill="url(#sea${el.id})"/>`;
+  const lv=o=>Math.min(1,Math.log10(o+1)/2.6);
+  own.forEach((o,i)=>{if(!o||i>=SLOT.length)return;const x=SX[i],L=lv(o),c=COL[i];let s='';
+    if(i<4)s=`<g transform="translate(${x-20} 226)">${icon(i).replace(/<\/?svg[^>]*>/g,'')}</g>`;
+    else if(i==4)s=`<rect x="${x}" y="${222-30*L}" width="46" height="${40+30*L}" fill="#fff8e7"/><rect x="${x-3}" y="${222-30*L}" width="52" height="10" fill="${c}"/>`;
+    else if(i==5)s=bld(x,50+40*L,64,c);else if(i==6)s=bld(x,50+30*L,70,c)+`<rect x="${x+52}" y="${170-30*L}" width="8" height="45" fill="#666"/>`+(still?'':`<circle cx="${x+56}" cy="${160-30*L}" r="5" fill="#cfd8dc" opacity=".5"><animate attributeName="cy" values="${160-30*L};${120-30*L}" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="4s" repeatCount="indefinite"/></circle>`);
+    else if(i==7)s=bld(x,40+40*L,40,'#9aa5a0')+`<rect x="${x+44}" y="${120-30*L}" width="4" height="${142+30*L}" fill="${c}"/><g>${still?'':`<animateTransform attributeName="transform" type="rotate" values="0 ${x+46} ${120-30*L};8 ${x+46} ${120-30*L};0 ${x+46} ${120-30*L}" dur="6s" repeatCount="indefinite"/>`}<rect x="${x}" y="${120-30*L}" width="70" height="4" fill="${c}"/></g>`;
+    else if(i==8)s=bld(x,60+30*L,70,c)+`<path d="M${x} ${202-30*L} Q${x+35} ${180-30*L} ${x+70} ${202-30*L}" fill="#fff"/>`;
+    else if(i==9)s=bld(x+10,110+80*L,34,c)+`<rect x="${x+24}" y="${140-80*L}" width="6" height="14" fill="#fff"/>`+(night?`<circle cx="${x+27}" cy="${138-80*L}" r="3" fill="#ef3340">${still?'':'<animate attributeName="opacity" values="1;.1;1" dur="1.4s" repeatCount="indefinite"/>'}</circle>`:'');
+    else if(i==10)s=`<g transform="translate(${x} 70)">${still?'':`<animateTransform attributeName="transform" type="translate" values="${x} 70;${x-260} 60;${x} 70" dur="40s" repeatCount="indefinite"/>`}<path d="M0 16 L70 8 Q80 8 76 16 L6 22Z" fill="#fff"/><path d="M30 14 L46 -8 H52 L44 12Z" fill="#cfd8dc"/><path d="M8 16 L4 2 H9 L16 15Z" fill="#e63946"/></g>`;
+    else if(i==11)s=bld(x,70+60*L,22,c)+bld(x+26,100+70*L,22,c)+bld(x+52,60+50*L,20,c);
+    else s=`<circle cx="${x+40}" cy="50" r="${20+10*L}" fill="${c}"/><circle cx="${x+32}" cy="44" r="4" fill="#0002"/><g>${still?'':'<animateTransform attributeName="transform" type="translate" values="0 0;0 -14;0 0" dur="3s" repeatCount="indefinite"/>'}<path d="M${x-30} 120 l10 -30 l10 30z" fill="#fff"/><path d="M${x-26} 120 l2 14 l2 -14z" fill="#f2b632"/></g>`;
+    g+=`<g><title>${bizName(i).replace(/[<&]/g,'')}: ${o}</title>${s}</g>`});
+  const tot=own.reduce((a,b)=>a+b,0),cars=Math.min(8,Math.ceil(tot/15)),ppl=Math.min(10,Math.ceil(tot/10));
+  if(!still){const CC=['#ef3340','#3a86ff','#f5c451','#10b981','#e2e8f0','#a78bfa','#fb923c','#22d3ee'];
+    for(let k=0;k<cars;k++){const rev=k%2,d=9+(k*3.7)%8,y=rev?263.5:267.5;g+=`<g><animateTransform attributeName="transform" type="translate" from="${rev?860:-60} 0" to="${rev?-60:860} 0" dur="${d}s" begin="-${(k*2.3)%d}s" repeatCount="indefinite"/><rect x="0" y="${y}" width="16" height="5" rx="2" fill="${CC[k%8]}"/><rect x="${rev?1:10}" y="${y+1}" width="4" height="2" fill="#bde0fe"/>${night?`<circle cx="${rev?0:16}" cy="${y+2.5}" r="1.5" fill="#fff6c4"/>`:''}</g>`}
+    for(let k=0;k<ppl;k++){const x0=30+((k*137)%740),d=18+(k*5)%14;g+=`<circle r="1.8" cy="259.5" cx="${x0}" fill="${night?'#cbd5e1':'#1f2937'}"><animate attributeName="cx" values="${x0};${x0+40+k%3*20};${x0}" dur="${d}s" repeatCount="indefinite"/></circle>`}}
+  if(!tot&&!re.length&&el.id=='city')g+=`<text x="400" y="150" text-anchor="middle" fill="#f6efdc" font-family="Cairo" font-size="22" font-weight="700">${L().empty}</text>`;
+  el.style.background=SKY[0];el.innerHTML=g}
+
+/* ---- UI: tabs ---- */
+const TAB3={evt:['chal','ach','pass','skin'],bank:['loan','re','mgr'],clan:['mine','list','lg','auc','war']};
+const sub3={evt:'chal',bank:'loan',clan:'mine'};
+const ICO3={evt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',bank:'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/>',clan:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'};
+function exDot(t,on){const b=document.querySelector('nav [data-t="'+t+'"]');if(b)b.classList.toggle('dot',on)}
+function exText(){const A=XL();document.querySelectorAll('[data-x]').forEach(el=>el.textContent=A[el.dataset.x]);
+  Object.entries(TAB3).forEach(([t,subs])=>{const box=$('#s3-'+t);if(!box)return;box.innerHTML=subs.map(k=>`<button data-s3="${k}" class="${sub3[t]==k?'on':''}">${A.sub[k]}</button>`).join('')})}
+function exRender(t){X0();const k=sub3[t],box=$('#b3-'+t);if(!box)return;box.dataset.k=k;
+  try{({chal:rChal,ach:rAch,pass:rPass,skin:rSkin,loan:rLoan,re:rRe,mgr:rMgr,mine:rMine,list:rList,lg:rLg,auc:rAuc,war:rWar})[k](box)}catch(e){console.error(e);box.textContent='…'}}
+function exLive(){['evt','bank','clan'].forEach(t=>{if(!$('#t-'+t).hidden){const b=$('#b3-'+t);if(b)(({chal:uChal,pass:null,loan:uLoan,re:uRe,mgr:uMgr,auc:uAuc,lg:uLg})[sub3[t]]||(()=>{}))(b)}})}
+const H=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+function panel(box,h,p){const d=H('div','panel x3');if(h)d.appendChild(H('h2','',h));if(p)d.appendChild(H('p','note',p));box.appendChild(d);return d}
+const need=(box)=>{if(ACCT)return false;const d=panel(box,'',AL_().needAcct);const b=H('button','pri',AL_().makeAcct);b.addEventListener('click',showAuth);d.appendChild(b);return true};
+
+/* challenges tab */
+function rChal(box){const A=XL();box.textContent='';
+  const se=seasonNow(),sp=panel(box,se.ico+' '+A.SE[se.k],xf(A.seasonB,{i:Math.round(se.inc*100),t:Math.round(se.tap*100)}));
+  sp.appendChild(H('b','',A.seasonItems));const g=H('div','grid sgrid');sp.appendChild(g);
+  [0,1].forEach(j=>{const key=se.k+j,c=H('div','vcard'),have=S.sitems.includes(key);c.appendChild(H('h3','',(j?'🏆 ':'🎁 ')+A.SI[se.k][j]));c.appendChild(H('small','up1',xf(A.seasonPerk,{p:SIB[j]*100})));
+    const b=H('button',have?'sec':'pri',have?A.seasonHave:xf(A.seasonBuy,{c:money(siPrice(j))}));b.dataset.si=j;b.disabled=have;c.appendChild(b);g.appendChild(c)});
+  const cp=panel(box,S.lang=='ar'?'💥 الأزمة الاقتصادية الشهرية':'💥 Monthly global crash',A.crashTxt);cp.appendChild(H('b','',''));cp.lastChild.id='crashT';
+  const mp=panel(box,A.mods);mp.appendChild(H('div','mods'));mp.lastChild.id='modList';
+  const ch=panel(box,'⚡ '+A.chalH,A.chalTxt);const cb=H('div','');cb.id='chalBox';ch.appendChild(cb);
+  if(S.decLog.length){const lp=panel(box,A.decLog);S.decLog.slice(-6).reverse().forEach(x=>lp.appendChild(H('div','brow',x)))}
+  uChal(box)}
+function uChal(box){const A=XL(),ct=$('#crashT');if(ct){const n=Date.now();let w=crashWin(n);if(n>=w.e){const d=new Date(n);w=crashWin(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1))}
+    ct.textContent=n>=w.s&&n<w.e?xf(A.crashNow,{t:ldur((w.e-n)/1000)}):xf(A.crashSoon,{t:ldur((w.s-n)/1000)})}
+  const ml=$('#modList');if(ml){const n=Date.now(),act=S.mods.filter(x=>x.u>n);const s=act.map(x=>`${x.k=='inc'?'💰':'👆'} ${x.m>=1?'+':''}${Math.round((x.m-1)*100)}% · ${xf(A.left,{t:dur((x.u-n)/1000)})}`).join('\n')||A.noMods;if(ml.textContent!=s)ml.textContent=s}
+  const cb=$('#chalBox');if(!cb)return;const c=S.chal;
+  if(c){const p=chalProg(c),left=Math.max(0,(c.end-Date.now())/1000);let k=cb.querySelector('.chr');if(!k||cb.dataset.k!=c.id){cb.dataset.k=c.id;cb.innerHTML='<div class="chr"><b></b><div class="prog"><div></div></div><small></small><button class="sec"></button></div>';k=cb.querySelector('.chr');
+      k.querySelector('button').textContent=A.chalCancel;k.querySelector('button').addEventListener('click',()=>{S.chal=null;cb.dataset.k='';uChal(box)})}
+    k.querySelector('b').textContent=chalTxt(c);k.querySelector('.prog div').style.width=Math.min(100,p/c.n*100)+'%';k.querySelector('small').textContent=(c.k=='earn'?money(p)+' / '+money(c.n):Math.floor(p)+' / '+c.n)+' · '+dur(left)}
+  else if(cb.dataset.k!='list'){cb.dataset.k='list';cb.innerHTML='';const left=EXME?EXME.chalLeft:5;cb.appendChild(H('small','note',xf(A.chalLeft,{n:Math.max(0,left)})));const g=H('div','grid');cb.appendChild(g);
+    chalOpts().forEach((o,i)=>{const d=H('div','vcard');d.appendChild(H('b','',chalTxt(o)));const b=H('button','pri',A.chalGo);b.addEventListener('click',()=>{S.chal={...o,id:Date.now(),end:Date.now()+o.s*1000,b0:chalBase(o.k)};cb.dataset.k='';uChal(box)});d.appendChild(b);g.appendChild(d)})}}
+function chalOpts(){const r=Math.max(rate(),1),seed=Math.floor(Date.now()/36e5);const pick=(a)=>a[Math.floor(hsh(seed*7+a.length)*a.length)];
+  return [{k:'earn',n:Math.ceil(r*300*1.6+clickVal()*150),s:300},{k:'taps',n:pick([120,150,180]),s:60},{k:'buy',n:pick([15,20,25]),s:180},{k:'frenzy',n:2,s:180}]}
+function chalBase(k){return k=='earn'?S.total:k=='taps'?S.clicks:k=='buy'?S.own.reduce((a,b)=>a+b,0):(S.st.fz||0)}
+const chalProg=c=>Math.max(0,chalBase(c.k)-c.b0);
+const chalTxt=c=>{const A=XL();return xf(A.chal[c.k],{v:money(c.n),n:c.n,t:mdur(c.s)})};
+async function chalTick(){const c=S.chal;if(!c)return;const A=XL();
+  if(chalProg(c)>=c.n){S.chal=null;const v=rMoney(.5);earn(v);S.st.chal=(S.st.chal||0)+1;xp(60);toast(xf(A.chalWin,{v:money(v)}));try{celebrate()}catch(e){}
+    if(ACCT){const {ok,d}=await xApi('gem/claim',{kind:'chal'});if(ok){EXME&&(EXME.chalLeft=Math.max(0,EXME.chalLeft-1));shopMe()}}save();return}
+  if(Date.now()>c.end){S.chal=null;toast(A.chalLose);sfx('err')}}
+
+/* achievements */
+function rAch(box){const A=XL();box.textContent='';if(need(box))return;const p=panel(box,A.achH,A.achTxt);
+  if(S.title)p.appendChild(H('b','gold',A.achWorn+': '+A.T[S.title][1]));const g=H('div','grid achg');p.appendChild(g);
+  ACHL.forEach(([k,gm])=>{const done=S.ach.includes(k),cl=EXME&&EXME.claims.includes('ach:'+k),d=H('div','vcard ach'+(done?' on':''));
+    d.appendChild(H('b','',(done?'🏅 ':'🔒 ')+A.T[k][0]));d.appendChild(H('small','note','« '+A.T[k][1]+' » · 💎 '+gm));const r=H('div','row');
+    if(done&&!cl){const b=H('button','pri',xf(A.achClaim,{g:gm}));b.dataset.ach=k;r.appendChild(b)}
+    if(done){const w=H('button','sec',S.title==k?'✓ '+A.achWorn:A.achWear);w.dataset.wt=k;r.appendChild(w)}d.appendChild(r);g.appendChild(d)})}
+
+/* battle pass */
+function rPass(box){const A=XL();box.textContent='';if(need(box))return;const lv=passLv(),x=S.pass.xp-lv*PXP,mx=EXME?EXME.passMax:30,prem=EXME&&EXME.premium;
+  const p=panel(box,'🎫 '+A.passH,A.passTxt);const end=new Date();const ms=Date.UTC(end.getUTCFullYear(),end.getUTCMonth()+1,1)-Date.now();
+  p.appendChild(H('b','gold',xf(A.passLv,{n:lv})+' · '+xf(A.passEnds,{t:ldur(ms/1000)})));const pr=H('div','prog');pr.innerHTML='<div></div>';pr.firstChild.style.width=(lv>=30?100:x/PXP*100)+'%';p.appendChild(pr);
+  p.appendChild(H('small','note',xf(A.passXp,{x:lv>=30?PXP:Math.floor(x),y:PXP})));
+  if(!prem){const b=H('button','pri',xf(A.passBuy,{g:300}));b.id='passBuy';p.appendChild(b)}else p.appendChild(H('b','up1',A.passHave));
+  const t=H('div','ptrack');box.appendChild(t);
+  for(let l=1;l<=30;l++){const row=H('div','plv'+(l<=lv?' on':''));row.appendChild(H('b','',String(l)));
+    ['f','p'].forEach(tr=>{const r=prw(l,tr),key=tr+l,got=S.pass.cl.includes(key)||(EXME&&EXME.claims.includes('pass:'+S.pass.m+':'+l+tr));
+      const txt=r.gems?xf(A.pr.gems,{g:r.gems}):r.cash?xf(A.pr.cash,{h:r.cash}):r.boost?A.pr.boost:A.pr.skin+' · '+A.skins[r.skin];
+      const b=H('button',tr=='p'?'pp':'pf',(tr=='p'?'⭐ ':'')+txt+(got?' ✓':''));b.dataset.pl=l;b.dataset.tr=tr;b.disabled=got||l>lv||(tr=='p'&&!prem)||(r.gems||r.skin)&&l>mx;
+      if(!got&&l<=lv&&l>mx&&(r.gems||r.skin))b.title=A.passWait;row.appendChild(b)});t.appendChild(row)}}
+async function passClaim(l,tr){const A=XL(),r=prw(l,tr),key=tr+l;if(S.pass.cl.includes(key))return;
+  if(r.gems||r.skin){const {ok,d}=await xApi('gem/claim',{kind:'pass',lvl:l,track:tr});if(!ok&&d.error!='claimed'){toast(xErr(d));sfx('err');return}await exMe();shopMe()}
+  if(r.cash){const v=rMoney(r.cash);earn(v);toast('+'+money(v))}if(r.boost){addMod('inc',1.5,30);toast(A.pr.boost)}if(r.gems)toast('+'+r.gems+' 💎');if(r.skin)toast('🎨 '+A.skins[r.skin]);
+  S.pass.cl.push(key);sfx('cash');save()}
+
+/* skins */
+function rSkin(box){const A=XL();box.textContent='';if(need(box))return;const own=EXME?EXME.skins:[],cur=S.skin||{};
+  ['card','coin'].forEach(kind=>{const p=panel(box,'🎨 '+A[kind],A.skinTxt);const g=H('div','grid skg');p.appendChild(g);
+    SKL.filter(k=>k.startsWith(kind+'_')).forEach(k=>{const has=k.endsWith('_')||own.includes(k),on=(cur[kind]||'')==(k.endsWith('_')?'':k),d=H('div','vcard');
+      const sw=H('div','sw '+(kind=='card'?'swc':'swo')+(k.endsWith('_')?'':' sk-'+k));d.appendChild(sw);d.appendChild(H('b','',A.skins[k]));
+      let b;if(on)b=H('button','sec',A.worn);else if(has){b=H('button','pri',A.wear);b.dataset.wear=kind+'|'+k}else if(SKP[k]){b=H('button','pri',xf(A.buyG,{g:SKP[k]}));b.dataset.skb=k}else b=H('button','sec',A.passOnly);
+      b.disabled=on||(!has&&!SKP[k]);d.appendChild(b);g.appendChild(d)})})}
+
+/* loans */
+function rLoan(box){const A=XL();box.textContent='';const p=panel(box,'🏦 '+A.loanH,A.loanTxt);const s=H('div','sum');s.innerHTML='<div><span></span><b id="lnLim"></b></div><div><span></span><b id="lnCr"></b></div>';
+  s.querySelectorAll('span')[0].textContent=A.loanLim;s.querySelectorAll('span')[1].textContent=A.credit;p.appendChild(s);const b=H('div','');b.id='lnBody';p.appendChild(b);uLoan(box,true)}
+function uLoan(box,force){const A=XL(),b=$('#lnBody');if(!b)return;$('#lnLim').textContent=money(loanLimit());$('#lnCr').textContent=(S.credit||0)+' ★';
+  const st=S.loan?'on':'off';if(!force&&b.dataset.st==st&&!S.loan)return;
+  if(S.loan){const l=S.loan;if(b.dataset.st!='on'){b.dataset.st='on';b.innerHTML='<div class="brow"><span></span><b id="lnD"></b></div><div class="brow"><span id="lnDue"></span></div><div class="row"><button class="pri" id="lnPay"></button><button class="sec" id="lnPay25"></button></div>';b.querySelector('span').textContent=A.debt}
+    $('#lnD').textContent=money(l.d);$('#lnDue').textContent=xf(A.due,{t:dur((l.due-Date.now())/1000)});$('#lnPay').textContent=xf(A.repay,{v:money(l.d)});$('#lnPay').disabled=S.cash<l.d;$('#lnPay25').textContent=A.repay25;$('#lnPay25').disabled=S.cash<l.d*.25}
+  else{if(b.dataset.st=='off'&&!force)return;b.dataset.st='off';b.textContent='';const lim=loanLimit();const g=H('div','grid');b.appendChild(g);
+    LOANS.forEach(([h,r],j)=>{const d=H('div','vcard');d.appendChild(H('b','',xf(A.term,{h,r:Math.round(r*100)})));[.25,.5,1].forEach(f=>{const v=Math.floor(lim*f),bt=H('button',f==1?'pri':'sec',xf(A.take,{v:money(v)}));bt.dataset.ln=j+'|'+f;d.appendChild(bt)});g.appendChild(d)})}}
+
+/* real estate */
+function rRe(box){const A=XL();box.textContent='';const p=panel(box,'🏙️ '+A.reH,A.reTxt);const s=H('div','sum');s.innerHTML='<div><span></span><b id="reR"></b></div><div><span></span><b id="reN"></b></div>';
+  s.querySelectorAll('span')[0].textContent=A.reTot;s.querySelectorAll('span')[1].textContent=A.reCnt;p.appendChild(s);
+  const g=H('div','grid');box.appendChild(g);RED.forEach((d,i)=>{const c=H('div','vcard red');c.innerHTML=`<div class="row" style="justify-content:space-between"><b></b><small class="btr" id="rtr${i}"></small></div><small class="note" id="rri${i}"></small><button class="pri" data-land="${i}" id="rl${i}"></button><div class="plots" id="rp${i}"></div>`;
+    c.querySelector('b').textContent='📍 '+d[S.lang=='ar'?0:1];g.appendChild(c)});uRe(box,true)}
+function uRe(box,force){const A=XL();if(!$('#reR'))return;$('#reR').textContent=pmoney(reRate())+L().perSec;$('#reN').textContent=S.re.length;
+  RED.forEach((d,i)=>{const lp=landPrice(i),ch=(reF(i)/reF(i,tickNow()-180)-1)*100,tr=$('#rtr'+i);tr.textContent=(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'%';tr.className='btr '+(ch>=0?'up1':'dn1');
+    $('#rri'+i).textContent=A.reRent+' ×'+rentF(i).toFixed(2);const bl=$('#rl'+i),cnt=reCount(i);bl.textContent=cnt>=RE_MAX?A.reMax:xf(A.reLand,{c:money(lp)});bl.disabled=cnt>=RE_MAX||S.cash<pay(lp);
+    const pl=$('#rp'+i),mine=S.re.map((p,k)=>[p,k]).filter(([p])=>p.d==i),sig=mine.map(([p])=>p.b).join(',');
+    if(force||pl.dataset.s!=sig){pl.dataset.s=sig;pl.innerHTML=mine.map(([p,k])=>`<div class="plot"><b>${['🟩','🏢','🏙️','🛍️'][p.b]} ${A.reB[p.b]}</b><small id="rpr${k}"></small><div class="row">${p.b<3?`<button class="sec" data-bld="${k}" id="rpb${k}"></button>`:''}<button class="sellb" data-rs="${k}" id="rps${k}"></button></div></div>`).join('')}
+    mine.forEach(([p,k])=>{const r=$('#rpr'+k);if(!r)return;r.textContent=A.reRent+' '+pmoney(reRent(p))+L().perSec+' · '+A.reVal+' '+money(reVal(p));
+      const bb=$('#rpb'+k);if(bb){const c=buildCost(p.d,p.b+1);bb.textContent=xf(A.reBuild,{n:A.reB[p.b+1],c:money(c)});bb.disabled=S.cash<pay(c)}$('#rps'+k).textContent=xf(A.reSell,{v:money(reVal(p)*.9)})})})}
+
+/* managers */
+function rMgr(box){const A=XL();box.textContent='';panel(box,'🧑‍💼 '+A.mgrH,A.mgrTxt);const g=H('div','grid');box.appendChild(g);
+  MGR.forEach(k=>{const d=H('div','vcard');d.innerHTML=`<h3></h3><small class="note"></small><b class="gold" id="mgL${k}"></b><small id="mgI${k}"></small><button class="pri" data-mg="${k}" id="mgB${k}"></button>`+(k!='off'?`<button class="sec" data-mgt="${k}" id="mgT${k}"></button>`:'');
+    d.querySelector('h3').textContent=A.mg[k][0];d.querySelector('small').textContent=A.mg[k][1];
+    if(k=='trd'){const f=H('div','mgf');f.innerHTML=`<label><span></span><select id="mgM">${['fant','live','world',localKey()].map(m=>`<option value="${m}">${m=='fant'?'🦄':m=='live'?'🥇':m=='world'?'🌍':'🏠'} ${m}</option>`).join('')}</select></label><label><span></span><select id="mgD">${[1,2,3,5].map(v=>`<option value="${v}">${v}%</option>`).join('')}</select></label><label><span></span><select id="mgP">${[2,3,5,8].map(v=>`<option value="${v}">${v}%</option>`).join('')}</select></label>`;
+      const sp=f.querySelectorAll('span');sp[0].textContent=A.mk;sp[1].textContent=A.dip;sp[2].textContent=A.tp;d.appendChild(f);setTimeout(()=>{$('#mgM').value=S.mgr.tm;$('#mgD').value=S.mgr.dip;$('#mgP').value=S.mgr.tp},0)}
+    g.appendChild(d)});uMgr(box)}
+function uMgr(){const A=XL();MGR.forEach(k=>{const l=S.mgr[k],b=$('#mgB'+k);if(!b)return;$('#mgL'+k).textContent=l?xf(A.lvl,{n:l}):'—';
+  $('#mgI'+k).textContent=k=='off'?xf(A.mgOff,{h:[0,4,8,12][l],x:[1,1.1,1.25,1.5][l]}):k=='biz'?xf(A.mgBiz,{p:[0,10,20,35][l]}):xf(A.mgTrd,{p:[0,5,10,20][l]})+(Object.keys(S.mgr.bot).length?' · '+A.bot+': '+Object.keys(S.mgr.bot).map(stName).join('، '):'');
+  if(l>=3){b.textContent=A.maxL;b.disabled=true}else{const c=mgrCost(k,l);b.textContent=xf(l?A.up:A.hire,{c:money(c)});b.disabled=S.cash<pay(c)}
+  const t=$('#mgT'+k);if(t){const on=k=='biz'?S.mgr.bizOn:S.mgr.trdOn;t.textContent=(on?'⏸ ':'▶ ')+(on?A.on:A.off);t.hidden=!l}})}
+
+/* alliances */
+async function rMine(box){const A=XL();box.textContent='…';if(!ACCT){box.textContent='';need(box);return}const {ok,d}=await xApi('clan/mine');box.textContent='';if(!ok){box.textContent=xErr(d);return}clanC=d.clan;
+  if(!d.clan){const p=panel(box,'🛡️ '+A.sub.mine,A.clanNone);p.innerHTML+=`<label>${A.cName}<input id="cnN" maxlength="24"></label><label>${A.cTag}<input id="cnT" maxlength="5" dir="ltr"></label><b>${A.cEmb}</b><div class="embs" id="cnE">${EMB.map((e,i)=>`<button data-emb="${i}" class="${i==0?'on':''}">${e}</button>`).join('')}</div><button class="pri" id="cnGo"></button>`;
+    $('#cnGo').textContent=xf(A.cMake,{c:money(clanFee())});$('#cnGo').disabled=S.cash<clanFee();rList(box,true);return}
+  S.st.clan=1;const c=d.clan,mine=c.owner==me.id,p=panel(box,'');p.innerHTML=`<div class="clh"><span class="emb">${EMB[c.emblem]||'🛡️'}</span><div><h2></h2><small class="gold"></small><small class="note"></small></div></div>`;
+  p.querySelector('h2').textContent=c.name+' ['+c.tag+']';p.querySelector('.gold').textContent=xf(A.cLvl,{n:c.level});p.querySelector('.note').textContent=xf(A.cRank,{n:c.rank||'-'});
+  if(d.prize){const b=H('button','pri',xf(A.cPrize,{g:d.prizeGems}));b.id='cnPrize';p.appendChild(b)}
+  const s=H('div','sum');s.innerHTML='<div><span></span><b></b></div>';s.querySelector('span').textContent=A.cBank;s.querySelector('b').textContent=money(c.bank);p.appendChild(s);
+  const r=H('div','row');r.innerHTML='<input id="cnD" inputmode="numeric" style="flex:1 1 140px"><button class="pri" id="cnDep"></button>';r.querySelector('button').textContent=A.cDep;p.appendChild(r);
+  const ml=panel(box,xf(A.cMem,{n:d.members.length,m:d.max}));d.members.forEach(m=>{const row=H('div','brow');const n=H('span','',(m.id==c.owner?'👑 ':'')+m.name+(m.title&&A.T[m.title]?' · '+A.T[m.title][1]:''));n.dir='auto';row.appendChild(n);
+    row.appendChild(H('small','note',A.cScore+' '+money(+m.score||0)+' · '+A.cGiven+' '+money(+m.given||0)));
+    if(mine&&m.id!=me.id){const g=H('button','sec',A.cGive);g.dataset.cg=m.id;const k=H('button','sellb',A.cKick);k.dataset.ck=m.id;row.append(g,k)}ml.appendChild(row)});
+  const lv=H('button','sellb',A.cLeave);lv.id='cnLeave';box.appendChild(lv)}
+const EMB=['🛡️','🦅','🦁','🐉','⚔️','👑','🔥','💎','🌙','⭐','🐺','🏰'];
+const clanFee=()=>Math.max(1e6,netWorth()*.01);
+async function rList(box,append){const A=XL();if(!append)box.textContent='…';let d;try{d=await (await fetch('/api/clan/list',{cache:'no-store'})).json()}catch(e){d={list:[]}}if(!append)box.textContent='';
+  const p=panel(box,'🏆 '+A.cList);if(!d.list||!d.list.length)p.appendChild(H('p','note','—'));
+  (d.list||[]).forEach((c,i)=>{const r=H('div','brow');r.appendChild(H('b','',`#${i+1} ${EMB[c.emblem]||''} ${c.name} [${c.tag}]`));r.appendChild(H('small','note',xf(A.cMembers,{n:c.members})+' · '+A.cScore+' '+money(+c.score||0)+' · '+A.cPower+' '+money(+c.power||0)));
+    if(!clanC&&ACCT){const b=H('button','pri',A.cJoin);b.dataset.cj=c.id;b.disabled=c.members>=20;r.appendChild(b)}p.appendChild(r)})}
+
+/* league */
+let LG=null;
+async function rLg(box){const A=XL();box.textContent='…';if(!ACCT){box.textContent='';need(box);return}await exSync();const {ok,d}=await xApi('league/state');box.textContent='';if(!ok){box.textContent=xErr(d);return}LG=d;
+  if(d.res){const r=d.res;toast((r.to>r.from?xf(A.lgPro,{t:A.lgT[r.to]}):r.to<r.from?xf(A.lgDem,{t:A.lgT[r.to]}):xf(A.lgRes,{r:r.rank}))+(r.gems?xf(A.lgGems,{g:r.gems}):''));if(r.to>r.from)try{celebrate()}catch(e){}}
+  const p=panel(box,['🥉','🥈','🥇','💎','👑'][d.lg]+' '+A.lgH+' · '+A.lgT[d.lg],xf(A.lgTxt,{n:d.up}));p.appendChild(H('b','gold',''));p.lastChild.id='lgEnd';
+  p.appendChild(H('b','',d.rank?xf(A.lgYou,{r:d.rank,n:d.n,v:money(d.score)}):A.lgNone));
+  const ol=H('ol','lb');box.appendChild(ol);d.list.forEach((x,i)=>{const li=H('li',(x.id==me.id?'me ':'')+(i<d.up&&d.lg<4?'zup':d.n>=15&&i>=d.n-d.up?'zdn':''));li.appendChild(H('span','rk',String(i+1)));const n=H('span','nm',x.name+(x.title&&A.T[x.title]?' · '+A.T[x.title][1]:''));n.dir='auto';li.appendChild(n);li.appendChild(H('span','w',money(x.score)));li.dataset.pid=x.id;li.classList.add('clk');ol.appendChild(li)});
+  uLg()}
+function uLg(){const e=$('#lgEnd');if(e)e.textContent=xf(XL().lgEnds,{t:ldur((weekEnd()-Date.now())/1000)})}
+
+/* auction */
+let AUC=null;
+async function rAuc(box){const A=XL();box.textContent='…';let d;try{d=await (await fetch('/api/auction',{cache:'no-store'})).json()}catch(e){box.textContent=A.e.off;return}AUC=d;box.textContent='';
+  const u=A.U[d.item]||['?','?'],p=panel(box,'🔨 '+A.aucH,A.aucTxt);p.innerHTML+=`<div class="auc"><span class="aui">${u[1]}</span><div><h2></h2><small class="up1">${A.aucPerk}</small><b class="gold" id="aucT"></b><small class="note" id="aucE"></small></div></div><div class="row"><input id="aucV" inputmode="numeric" style="flex:1 1 160px"><button class="pri" id="aucGo">${A.aucBid}</button></div><div class="row gq"><button class="sec" data-ab="1">${S.lang=='ar'?'أقل مزايدة':'Minimum'}</button><button class="sec" data-ab="1.25">+25%</button><button class="sec" data-ab="2">×2</button></div><small class="note" id="aucM"></small>`;
+  p.querySelector('h2').textContent=u[0];
+  if(S.uniq.length){const q=panel(box,A.aucMine);S.uniq.forEach(i=>q.appendChild(H('div','brow',(A.U[i]||['?','?'])[1]+' '+(A.U[i]||['?'])[0]+' · '+A.aucPerk)))}
+  if(d.past&&d.past.length){const q=panel(box,A.aucPast);d.past.forEach(x=>q.appendChild(H('div','brow',(A.U[x.item]||['?','?'])[1]+' '+(A.U[x.item]||['?'])[0]+' · '+x.top_name+' · '+money(x.top))))}
+  uAuc()}
+function uAuc(){const A=XL(),d=AUC;if(!d||!$('#aucT'))return;$('#aucT').textContent=A.aucTop+': '+(d.top_player?money(d.top)+' '+xf(A.aucBy,{n:d.top_name}):A.aucNo);$('#aucE').textContent=xf(A.aucEnds,{t:ldur((d.ends-Date.now())/1000)});$('#aucM').textContent=xf(A.aucMin,{v:money(d.min)})}
+
+/* takeovers */
+async function rWar(box){const A=XL();box.textContent='…';if(!ACCT){box.textContent='';need(box);return}const {ok,d}=await xApi('to/list');box.textContent='';if(!ok){box.textContent=xErr(d);return}
+  panel(box,'⚔️ '+A.warH,A.warTxt);[['in',x=>x.target==me.id],['out',x=>x.attacker==me.id]].forEach(([k,f])=>{const p=panel(box,k=='in'?A.warIn:A.warOut),l=d.list.filter(f);if(!l.length)p.appendChild(H('p','note',A.warNone));
+    l.forEach(x=>{const r=H('div','brow');r.appendChild(H('b','',(k=='in'?'🛡️ ':'⚔️ ')+x.co.n+' · '+(k=='in'?x.attacker_name:x.target_name)));
+      r.appendChild(H('small',x.status=='open'?'gold':'note',(k=='in'?xf(A.stake,{p:x.stake}):xf(A.myStake,{p:x.stake}))+' · '+A.st[x.status]));
+      if(x.status=='open'){const b=H('button',k=='in'?'pri':'red',xf(k=='in'?A.defend:A.attack,{c:money(x.step)}));if(k=='in')b.dataset.tdef=x.id;else{b.dataset.tatk=x.target;b.dataset.tco=JSON.stringify(x.co)}r.appendChild(b)}p.appendChild(r)})})}
+
+/* IPOs in the companies tab */
+async function ipoLoad(){try{ipoData=await (await fetch('/api/ipo/list',{cache:'no-store'})).json()}catch(e){ipoData=ipoData||{list:[]}}ipoRender()}
+function ipoRender(){const A=XL(),box=$('#ipoList');if(!box||!ipoData)return;box.textContent='';if(!ipoData.list.length){box.appendChild(H('p','note',A.ipoNone));return}
+  ipoData.list.forEach(i=>{const d=H('div','vcard ipo');d.innerHTML=`<div class="row" style="justify-content:space-between"><b></b><small class="btr" id="ipc-${i.id}"></small></div><small class="note"></small><b class="gold" id="ipp-${i.id}" dir="ltr"></b><small id="iph-${i.id}"></small><div class="row" id="ipb-${i.id}"></div>`;
+    d.querySelector('b').textContent='📈 '+i.name;d.querySelector('.note').textContent=secName(i.s)+' · '+(i.owner==me.id?A.ipoOwn:i.owner_name)+' · '+xf(A.ipoSold,{p:(i.sold/3000).toFixed(1)});
+    const r=d.querySelector('#ipb-'+i.id);if(i.owner!=me.id){[100,1000,10000].forEach(q=>{const b=H('button','sec',xf(A.ipoBuy,{q:q.toLocaleString('en')}));b.dataset.ipb=i.id;b.dataset.q=q;r.appendChild(b)});const s=H('button','sellb',A.ipoSell);s.dataset.ips=i.id;r.appendChild(s)}
+    box.appendChild(d)});ipoUpd()}
+function ipoUpd(){const A=XL();if(!ipoData)return;ipoData.list.forEach(i=>{const e=$('#ipp-'+i.id);if(!e)return;const p=ipoPrice(i.id,i.base,i.sold),p0=ipoPrice(i.id,i.base,i.sold,tickNow()-180),ch=(p/p0-1)*100;e.textContent=pmoney(p);
+  const c=$('#ipc-'+i.id);c.textContent=(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'%';c.className='btr '+(ch>=0?'up1':'dn1');const h=S.ipoH[i.id];$('#iph-'+i.id).textContent=h?xf(A.ipoHave,{q:Math.round(h.q).toLocaleString('en')})+' · '+money(h.q*p):'';
+  if(h)Object.assign(h,{base:i.base,sold:i.sold});document.querySelectorAll(`[data-ipb="${i.id}"]`).forEach(b=>{b.disabled=S.cash<p*(+b.dataset.q)*1.01});const s=document.querySelector(`[data-ips="${i.id}"]`);if(s)s.disabled=!h})}
+
+/* ---- profile: city, companies, takeovers ---- */
+let PX=null;
+async function profEx(id){PX=null;const box=$('#pfEx');if(!box)return;box.textContent='';try{const r=await fetch('/api/ex/city?id='+id,{cache:'no-store'});if(!r.ok)return;PX=await r.json()}catch(e){return}if(pfId!=id)return;profExDraw()}
+function profExDraw(){const A=XL(),d=PX,box=$('#pfEx');if(!d||!box)return;const mine=d.id==me.id;box.textContent='';
+  const tg=H('div','pftags');if(d.title&&A.T[d.title])tg.appendChild(H('span','tg',A.T[d.title][1]));if(d.clan)tg.appendChild(H('span','tg',(EMB[d.clan.emblem]||'')+' '+d.clan.name+' ['+d.clan.tag+']'));tg.appendChild(H('span','tg',['🥉','🥈','🥇','💎','👑'][d.lg||0]+' '+xf(A.pf.lg,{t:A.lgT[d.lg||0]})));
+  (d.uniq||[]).forEach(u=>tg.appendChild(H('span','tg gold',(A.U[u]||['?','?'])[1]+' '+(A.U[u]||['?'])[0])));box.appendChild(tg);
+  box.appendChild(H('h3','',A.pf.city));const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.id='pfCity';sv.setAttribute('viewBox','0 0 800 300');sv.setAttribute('preserveAspectRatio','xMidYMax slice');box.appendChild(sv);
+  const own=mine?S.own:(d.city.own||[]),re=mine?S.re.map(p=>p.b):(d.city.re||[]);drawCity(sv,own.length?own:SLOT.map(()=>0),CUR[pfData?.cur]?CUR[pfData.cur].r:'west',re);
+  box.appendChild(H('h3','',A.pf.cos));if(!d.cos.length)box.appendChild(H('p','note',A.pf.noCos));
+  d.cos.forEach((co,i)=>{const r=H('div','brow');const t=(d.takeovers||[]).find(x=>x.co.n==co.n&&x.co.s==co.s);r.appendChild(H('b','',co.n));r.appendChild(H('small','note',secName(co.s)+' · '+SL().coT[coTier(co)]+(t?' · '+xf(A.stake,{p:t.stake}):'')));
+    if(!mine&&!adminOn){const v=coInvested(co.s,co.L,co.E,co.B)*.7*.15,b=H('button','red',xf(A.attack,{c:money(v)}));b.dataset.tatk=d.id;b.dataset.tci=i;b.disabled=S.cash<v||(t&&t.attacker!=me.id);r.appendChild(b)}box.appendChild(r)})}
+async function toBuy(to,ci,btn){const A=XL();if(!ACCT){toast(A.e.no_account);return}btn.disabled=true;const {ok,d}=await xApi('to/buy',{to,co:ci});btn.disabled=false;if(!ok){toast(xErr(d));sfx('err');return}
+  S.cash=Math.max(0,S.cash-d.cost);if(d.won){S.st.takeover=(S.st.takeover||0)+1;toast(xf(A.toWon,{n:d.item.n}));try{celebrate()}catch(e){}setTimeout(inbox,800)}else toast(xf(A.toOk,{n:(PX?.cos?.[ci]?.n)||'',p:d.stake}));update();save();if(PX&&pfId==to)profEx(to)}
+
+/* ---- events: decisions & mystery investor ---- */
+let decCur=null;
+function evShow(kind){const A=XL(),m=$('#dec');if(!m||!m.hidden||!$('#offDlg').hidden||!$('#auth').hidden)return false;
+  if(kind=='dec'){const i=Math.floor(Math.random()*DECE.length);decCur={kind,i};$('#decI').textContent='🧭';$('#decH').textContent=A.decH;$('#decS').textContent=A.decS;$('#decQ').textContent=A.DEC[i][0];$('#decA').textContent=A.DEC[i][1];$('#decB').textContent=A.DEC[i][2];$('#decB').hidden=false}
+  else{const H2=[2,3,4,6][Math.floor(Math.random()*4)],p=[.15,.2,.25,.3][Math.floor(Math.random()*4)],h=[6,8,12][Math.floor(Math.random()*3)];if(H2<p*h*.9)return evShow(kind);
+    decCur={kind,H:H2,p,h,end:Date.now()+90000};$('#decI').textContent='🕵️';$('#decH').textContent=A.invH;$('#decQ').textContent=xf(A.invTxt,{v:money(rMoney(H2)),p:Math.round(p*100),h});$('#decA').textContent=A.invYes;$('#decB').textContent=A.invNo}
+  m.hidden=false;sfx('level');return true}
+function evPick(j){const A=XL(),c=decCur;$('#dec').hidden=true;decCur=null;if(!c)return;X0();
+  if(c.kind=='inv'){if(j==0){const v=rMoney(c.H);earn(v);addMod('inc',1-c.p,c.h*60);S.st.inv=(S.st.inv||0)+1;xp(40);toast(xf(A.invOk,{v:money(v)}));try{celebrate()}catch(e){}}save();return}
+  const e=DECE[c.i][j];let out=[];const ap=e=>{if(e.cash){const v=rMoney(Math.abs(e.cash));if(e.cash>0){earn(v);out.push(xf(A.r.cash,{v:money(v)}))}else{S.cash=Math.max(0,S.cash-v);out.push(xf(A.r.loss,{v:money(v)}))}}
+    if(e.inc){addMod('inc',e.inc[0],e.inc[1]);out.push(xf(A.r.inc,{x:(e.inc[0]>=1?'+':'')+Math.round((e.inc[0]-1)*100)+'%',m:e.inc[1]}))}
+    if(e.tap){addMod('tap',e.tap[0],e.tap[1]);out.push(xf(A.r.tap,{x:'+'+Math.round((e.tap[0]-1)*100)+'%',m:e.tap[1]}))}};
+  const pre=[];if(e.cash||e.inc||e.tap)ap({cash:e.cash,inc:e.inc,tap:e.tap});
+  if(e.risk){const win=Math.random()<e.risk[0],r=win?e.risk[1]:e.risk[2];const n0=out.length;ap(r);pre.push(win?A.r.win:A.r.lose);if(out.length==n0)out.push(A.r.none)}
+  if(!out.length)out.push(A.r.none);const msg=pre.join('')+out.join(' · ');S.st.dec=(S.st.dec||0)+1;xp(40);
+  S.decLog=[...(S.decLog||[]).slice(-9),'🧭 '+A.DEC[c.i][0]+' ← '+A.DEC[c.i][1+j]+' : '+msg];toast(msg);update();save()}
+function evTick(){if(adminOn||!ACCT||document.hidden)return;X0();const n=Date.now();
+  if(!S.decAt)S.decAt=n+5*60000;if(!S.invAt)S.invAt=n+15*60000;
+  if(decCur&&decCur.kind=='inv'){const left=decCur.end-n;if(left<=0){$('#dec').hidden=true;decCur=null}else $('#decS').textContent=xf(XL().invS,{t:dur(left/1000)})}
+  if(n>S.decAt&&rate()>0){if(evShow('dec'))S.decAt=n+(35+Math.random()*25)*60000}
+  else if(n>S.invAt&&rate()>0){if(evShow('inv'))S.invAt=n+(90+Math.random()*60)*60000}}
+
+/* ---- banner for crash / season ---- */
+function evBanner(){const b=$('#evb');if(!b)return;const A=XL(),n=Date.now();let w=crashWin(n),t='',cls='';
+  if(n>=w.s&&n<w.e){t=xf(A.crashNow,{t:ldur((w.e-n)/1000)});cls='crash'}
+  else if(w.s>n&&w.s-n<864e5){t=xf(A.crashSoon,{t:dur((w.s-n)/1000)});cls='warn'}
+  else if(S.loan&&S.loan.due-n<36e5){t=xf(A.loanWarn,{t:dur((S.loan.due-n)/1000)});cls='warn'}
+  else if(S.chal){const c=S.chal;t='⚡ '+chalTxt(c)+' · '+(c.k=='earn'?money(chalProg(c))+' / '+money(c.n):Math.floor(chalProg(c))+' / '+c.n)+' · '+dur(Math.max(0,(c.end-n)/1000));cls='chal'}
+  else{const se=seasonNow();t=se.ico+' '+A.SE[se.k]+' · '+xf(A.seasonB,{i:Math.round(se.inc*100),t:Math.round(se.tap*100)});cls='season'}
+  if(b.dataset.t!=t){b.dataset.t=t;$('#evbT').textContent=t}b.className=cls;b.hidden=false}
+
+/* ---- leaderboard decoration ---- */
+function exLbDecor(nm,p){const A=XL();if(p.clan){const c=H('span','ctag','['+String(p.clan)+']');nm.insertBefore(c,nm.firstChild)}if(p.title&&A.T[p.title]){const t=H('span','ttl',A.T[p.title][1]);nm.appendChild(t)}}
+
+/* ---- wiring ---- */
+X0();
+document.querySelectorAll('nav [data-t="evt"],nav [data-t="bank"],nav [data-t="clan"]').forEach(b=>{b.querySelector('.ti').innerHTML=SVG(ICO3[b.dataset.t]);
+  b.addEventListener('click',()=>{exDot(b.dataset.t,false);exText();exRender(b.dataset.t);if(b.dataset.t=='evt')exMe().then(()=>{if(!$('#t-evt').hidden&&sub3.evt!='chal')exRender('evt')})})});
+Object.keys(TAB3).forEach(t=>{$('#s3-'+t).addEventListener('click',e=>{const b=e.target.closest('[data-s3]');if(!b)return;sub3[t]=b.dataset.s3;exText();exRender(t);if(t=='evt'&&b.dataset.s3!='chal')exMe().then(()=>{if(sub3.evt==b.dataset.s3)exRender('evt')})})});
+$('#decA').addEventListener('click',()=>evPick(0));$('#decB').addEventListener('click',()=>evPick(1));$('#decX').addEventListener('click',()=>{$('#dec').hidden=true;decCur=null});
+$('#evb').addEventListener('click',()=>{const c=$('#evb').className;if(c=='warn'&&S.loan){sub3.bank='loan';document.querySelector('nav [data-t="bank"]').click()}else if(c=='crash'||c=='warn')document.querySelector('nav [data-t="mkt"]').click();else{sub3.evt='chal';document.querySelector('nav [data-t="evt"]').click()}});
+$('#b3-evt').addEventListener('click',async e=>{const A=XL(),t=e.target.closest('button');if(!t)return;
+  if(t.dataset.si!=null){const j=+t.dataset.si,se=seasonNow(),key=se.k+j,c=siPrice(j);if(S.sitems.includes(key)||S.cash<c)return;S.cash-=c;S.sitems.push(key);toast('🎁 '+A.SI[se.k][j]);try{celebrate()}catch(e){}rChal($('#b3-evt'));update();save();return}
+  if(t.dataset.ach){t.disabled=true;const {ok,d}=await xApi('gem/claim',{kind:'ach',key:t.dataset.ach});if(!ok&&d.error!='claimed'){toast(xErr(d));t.disabled=false;return}toast('+'+(d.got||0)+' 💎');sfx('cash');await exMe();shopMe();rAch($('#b3-evt'));return}
+  if(t.dataset.wt){S.title=S.title==t.dataset.wt?'':t.dataset.wt;save();rAch($('#b3-evt'));exSync();return}
+  if(t.dataset.pl){t.disabled=true;await passClaim(+t.dataset.pl,t.dataset.tr);rPass($('#b3-evt'));return}
+  if(t.id=='passBuy'){t.disabled=true;const {ok,d}=await xApi('gem/buy',{kind:'pass'});if(!ok){toast(xErr(d));t.disabled=false;return}await exMe();shopMe();try{celebrate()}catch(e){}rPass($('#b3-evt'));return}
+  if(t.dataset.skb){t.disabled=true;const {ok,d}=await xApi('gem/buy',{kind:'skin',key:t.dataset.skb});if(!ok){toast(xErr(d));t.disabled=false;return}const kind=t.dataset.skb.split('_')[0];await xApi('gem/wear',{...S.skin,[kind]:t.dataset.skb});await exMe();shopMe();try{celebrate()}catch(e){}rSkin($('#b3-evt'));return}
+  if(t.dataset.wear){const [kind,k]=t.dataset.wear.split('|');const sk={card:S.skin.card||'',coin:S.skin.coin||''};sk[kind]=k.endsWith('_')?'':k;S.skin=sk;skinApply();save();rSkin($('#b3-evt'));xApi('gem/wear',sk)}});
+$('#b3-bank').addEventListener('click',e=>{const A=XL(),t=e.target.closest('button');if(!t)return;
+  if(t.dataset.ln){if(S.loan)return;const [j,f]=t.dataset.ln.split('|'),[h,r]=LOANS[+j],p=Math.floor(loanLimit()*+f);S.loan={p,d:p*(1+r),t0:Date.now(),due:Date.now()+h*36e5,h};S.cash+=p;toast(xf(A.loanOk,{v:money(p),d:money(p*(1+r)),h}));uLoan(null,true);update();save();return}
+  if(t.id=='lnPay'||t.id=='lnPay25'){const l=S.loan;if(!l)return;const v=t.id=='lnPay'?l.d:l.d*.25;if(S.cash<v){toast(A.noCash);return}S.cash-=v;l.d-=v;
+    if(l.d<1e-6*l.p+.01){S.loan=null;S.credit=(S.credit||0)+1;S.st.loans=(S.st.loans||0)+1;if(l.p>=1e9)S.st.loanBig=1;xp(30);toast(xf(A.loanPaid,{c:S.credit}));try{celebrate()}catch(e){}}uLoan(null,true);update();save();return}
+  if(t.dataset.land!=null){const d=+t.dataset.land,c=pay(landPrice(d));if(reCount(d)>=RE_MAX||S.cash<c)return;S.cash-=c;S.re.push({d,b:0,t:Date.now()});xp(20);toast('📍 '+RED[d][S.lang=='ar'?0:1]);drawCity();uRe(null,true);update();save();return}
+  if(t.dataset.bld!=null){const p=S.re[+t.dataset.bld];if(!p||p.b>=3)return;const c=pay(buildCost(p.d,p.b+1));if(S.cash<c)return;S.cash-=c;p.b++;xp(20);toast('🏗️ '+A.reB[p.b]);drawCity();uRe(null,true);update();save();return}
+  if(t.dataset.rs!=null){const k=+t.dataset.rs,p=S.re[k];if(!p)return;const v=reVal(p)*.9;S.cash+=v;S.re.splice(k,1);toast('+'+money(v));drawCity();uRe(null,true);update();save();return}
+  if(t.dataset.mg){const k=t.dataset.mg,l=S.mgr[k];if(l>=3)return;const c=pay(mgrCost(k,l));if(S.cash<c)return;S.cash-=c;S.mgr[k]=l+1;toast('🧑‍💼 '+A.mg[k][0]+' · '+xf(A.lvl,{n:l+1}));try{celebrate()}catch(e){}uMgr();update();save();return}
+  if(t.dataset.mgt){const k=t.dataset.mgt;if(k=='biz')S.mgr.bizOn=!S.mgr.bizOn;else S.mgr.trdOn=!S.mgr.trdOn;uMgr();save()}});
+$('#b3-bank').addEventListener('change',e=>{const id=e.target.id;if(id=='mgM')S.mgr.tm=e.target.value;if(id=='mgD')S.mgr.dip=+e.target.value;if(id=='mgP')S.mgr.tp=+e.target.value;save()});
+$('#b3-clan').addEventListener('click',async e=>{const A=XL(),t=e.target.closest('button,li.clk');if(!t)return;const box=$('#b3-clan');
+  if(t.matches('li.clk')){openProf(t.dataset.pid);return}
+  if(t.dataset.emb!=null){box.querySelectorAll('[data-emb]').forEach(x=>x.classList.toggle('on',x==t));return}
+  if(t.id=='cnGo'){const fee=clanFee();if(S.cash<fee){toast(A.noCash);return}const emb=+(box.querySelector('[data-emb].on')?.dataset.emb||0);t.disabled=true;
+    const {ok,d}=await xApi('clan/create',{name:$('#cnN').value,tag:$('#cnT').value,emblem:emb});t.disabled=false;if(!ok){toast(xErr(d));return}S.cash-=fee;S.st.clan=1;update();save();try{celebrate()}catch(e){}rMine(box);return}
+  if(t.dataset.cj){t.disabled=true;const {ok,d}=await xApi('clan/join',{clan:t.dataset.cj});if(!ok){toast(xErr(d));t.disabled=false;return}S.st.clan=1;sub3.clan='mine';exText();rMine(box);return}
+  if(t.id=='cnDep'){const v=Math.floor(+String($('#cnD').value).replace(/[^\d.]/g,''));if(!(v>=1)||v>S.cash){toast(A.noCash);return}t.disabled=true;const {ok,d}=await xApi('clan/deposit',{amount:v});t.disabled=false;if(!ok){toast(xErr(d));return}S.cash-=v;update();save();toast('🛡️ -'+money(v));rMine(box);return}
+  if(t.dataset.cg){const v=Math.floor(+String(prompt(A.cGive,'')||'').replace(/[^\d.]/g,''));if(!(v>=1))return;const {ok,d}=await xApi('clan/give',{to:t.dataset.cg,amount:v});if(!ok){toast(xErr(d));return}toast('✓');rMine(box);return}
+  if(t.dataset.ck){if(!confirm(A.cKick+'?'))return;const {ok,d}=await xApi('clan/kick',{to:t.dataset.ck});if(!ok){toast(xErr(d));return}rMine(box);return}
+  if(t.id=='cnLeave'){if(!confirm(A.cLeave+'?'))return;const {ok,d}=await xApi('clan/leave');if(!ok){toast(xErr(d));return}clanC=null;rMine(box);return}
+  if(t.id=='cnPrize'){t.disabled=true;const {ok,d}=await xApi('clan/claim');if(!ok){toast(xErr(d));return}toast('+'+d.gems+' 💎');try{celebrate()}catch(e){}shopMe();rMine(box);return}
+  if(t.dataset.ab){if(!AUC)return;$('#aucV').value=Math.ceil(t.dataset.ab=='1'?AUC.min:Math.max(AUC.min,AUC.top*+t.dataset.ab));return}
+  if(t.id=='aucGo'){if(!ACCT){showAuth();return}const v=Math.floor(+String($('#aucV').value).replace(/[^\d.]/g,''));if(!(v>=1)||v>S.cash){toast(A.noCash);return}t.disabled=true;
+    const {ok,d}=await xApi('auction/bid',{amount:v});t.disabled=false;if(!ok){toast(xErr(d));rAuc(box);return}S.cash-=v;update();save();toast(xf(A.aucOk,{v:money(v)}));sfx('buy');rAuc(box);return}
+  if(t.dataset.tdef){t.disabled=true;const {ok,d}=await xApi('to/defend',{tid:t.dataset.tdef});if(!ok){toast(xErr(d));t.disabled=false;return}S.cash=Math.max(0,S.cash-d.cost);update();save();toast(xf(A.toDef,{n:'',p:d.stake}));rWar(box);return}
+  if(t.dataset.tatk){let ci=0;try{const r=await (await fetch('/api/ex/city?id='+t.dataset.tatk,{cache:'no-store'})).json();const co=JSON.parse(t.dataset.tco);ci=r.cos.findIndex(c=>c.n==co.n&&c.s==co.s)}catch(e){}if(ci<0){toast(A.e.gone);return}await toBuy(t.dataset.tatk,ci,t);rWar(box)}});
+$('#pfEx')?.addEventListener('click',e=>{const t=e.target.closest('[data-tatk]');if(t)toBuy(t.dataset.tatk,+t.dataset.tci,t)});
+$('#coList').addEventListener('click',async e=>{const t=e.target.closest('[data-ipo]');if(!t)return;const A=XL(),co=S.cos[+t.dataset.ipo];if(!co||co.ipo)return;
+  if(!t.dataset.sure){t.dataset.sure=1;t.textContent=A.ipoSure;setTimeout(()=>{t.dataset.sure='';t.textContent=A.ipoGo},4000);return}
+  if(!ACCT){showAuth();return}t.disabled=true;const {ok,d}=await xApi('ipo/create',{co:{n:co.n,s:co.s,L:co.L,E:co.E||0,B:co.B||0}});t.disabled=false;if(!ok){toast(xErr(d));return}
+  co.ipo=d.ipo.id;S.cash+=d.cash;S.st.ipo=(S.st.ipo||0)+1;toast(xf(A.ipoDone,{n:co.n,v:money(d.cash)}));try{celebrate()}catch(e){}renderCo();update();save();ipoLoad()},true);
+$('#ipoList').addEventListener('click',async e=>{const A=XL(),t=e.target.closest('button');if(!t||!ipoData)return;const id=t.dataset.ipb||t.dataset.ips,i=ipoData.list.find(x=>x.id==id);if(!i)return;
+  const p=ipoPrice(i.id,i.base,i.sold);if(!ACCT){showAuth();return}
+  if(t.dataset.ipb){const q=+t.dataset.q,c=p*q*1.01;if(S.cash<c){toast(A.noCash);return}t.disabled=true;const {ok,d}=await xApi('ipo/trade',{ipo:id,qty:q,amount:c});t.disabled=false;if(!ok){toast(xErr(d));return}
+    S.cash-=c;i.sold=d.sold;const h=S.ipoH[id]||{q:0,c:0,n:i.name};h.q+=q;h.c+=c;h.base=i.base;h.sold=i.sold;S.ipoH[id]=h;toast('📈 +'+q.toLocaleString('en')+' '+i.name)}
+  else{const h=S.ipoH[id];if(!h)return;t.disabled=true;const {ok,d}=await xApi('ipo/trade',{ipo:id,qty:-Math.round(h.q),amount:p*h.q});t.disabled=false;if(!ok){toast(xErr(d));return}const v=p*h.q*.99;S.cash+=v;i.sold=d.sold;delete S.ipoH[id];toast('+'+money(v))}
+  update();save();ipoRender()});
+document.querySelector('nav [data-t="co"]').addEventListener('click',()=>ipoLoad());
+document.addEventListener('click',e=>{if(e.target.closest('[data-sb]')&&crashOn()&&S.cash<cashBefore)S.st.dip=(S.st.dip||0)+1},false);
+
+/* per-second loop for this part */
+let lastClicks=S.clicks,lastOwn=S.own.reduce((a,b)=>a+b,0),lastTot=S.total,wasFz=false,tk=0;
+setInterval(()=>{X0();tk++;const n=Date.now();S.mods=S.mods.filter(x=>x.u>n);
+  const own=S.own.reduce((a,b)=>a+b,0),dc=S.clicks-lastClicks,dob=own-lastOwn,dt=S.total-lastTot;lastClicks=S.clicks;lastOwn=own;lastTot=S.total;
+  if(!adminOn){if(dc>0)S.pass.xp+=dc/10;if(dob>0&&dob<1e4)S.pass.xp+=dob*2;if(dt>0)S.wk.e+=dt}
+  const fz=Date.now()<fzUntil;if(fz&&!wasFz)S.st.fz=(S.st.fz||0)+1;wasFz=fz;if(crashOn())S.st.crashS=(S.st.crashS||0)+1;
+  loanCheck();chalTick();evTick();evBanner();if(tk%5==0){mgrBiz();achScan()}if(tk%15==0)mgrTrd();
+  if(!document.hidden){exLive();if(!$('#t-co').hidden)ipoUpd()}
+  if(tk%600==0)drawCity()},1000);
+setInterval(()=>{if(!document.hidden){exSync()}},120000);
+setTimeout(()=>{exSync();exMe()},9000);
+exText();skinApply();drawCity();try{renderCo()}catch(e){}
+
 }
 </script>
 </body>

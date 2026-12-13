@@ -1,0 +1,478 @@
+// Alliances, weekly leagues, the weekly auction, hostile takeovers, player IPOs, cities to visit,
+// titles, achievements / battle pass / quick-challenge gems, and card & coin skins.
+//
+//   POST /api/ex/sync     {id, token, cos, own, re, title, wk, ws}   what others see of you + your weekly score
+//   GET  /api/ex/city?id= another player's city, companies, title, alliance, league, auction trophies
+//   POST /api/ex/me       {id, token}         gems, skins, battle pass, claimed rewards
+//   GET  /api/clan/list                       top alliances this week
+//   POST /api/clan/mine | clan/create {name, tag, emblem} | clan/join {clan} | clan/leave
+//   POST /api/clan/deposit {amount} | clan/give {to, amount} | clan/kick {to} | clan/claim
+//   POST /api/league/state                    your league, your group and last week's result
+//   GET  /api/auction                         this week's unique item;  POST /api/auction/bid {amount}
+//   POST /api/to/list | to/buy {to, co} | to/defend {tid}        hostile takeovers
+//   GET  /api/ipo/list                        POST /api/ipo/create {co} | ipo/trade {ipo, qty, amount}
+//   POST /api/gem/claim {kind: ach|chal|pass, key, lvl, track}   POST /api/gem/buy {kind: skin|pass, key}
+//   POST /api/gem/wear {card, coin}
+//
+// Money lives in each player's game: whatever moves between players goes through the inbox
+// (kinds clan, refund, unique, toco, lostco, ipo), and the receiver's leaderboard grant is raised.
+
+const DAY = 86400000, WEEK = 7 * DAY;
+export const weekOf = t => Math.floor((t - 4 * DAY) / WEEK);          // weeks start Monday 00:00 UTC
+const dayOf = t => Math.floor((t + 4 * 3600000) / DAY);
+const monthOf = t => { const d = new Date(t); return d.getUTCFullYear() * 100 + d.getUTCMonth() + 1; };
+const ID_RE = /^[0-9a-f-]{36}$/;
+const SECTOR_COST = [5e3, 8e4, 1.5e6, 3e7, 6e8, 1.2e10, 2.5e11, 5e12, 1e14, 2e15];
+const coInvested = (s, L, E = 0, B = 0) => SECTOR_COST[s] * ((Math.pow(1.35, L) - 1) / 0.35 + 0.3 * (Math.pow(1.08, E) - 1) / 0.08 + 8 * (Math.pow(2.5, B) - 1) / 1.5);
+const coPow = c => c.L + c.E / 4 + c.B * 4;
+
+const CLAN_MAX = 20, CLAN_PRIZE = 20;
+const LG_MAX = 4, LG_UP = 10;
+const AUCTION_MIN = 1e6, AUCTION_STEP = 1.1, AUCTION_ITEMS = 8;
+const TO_STEP = 15, TO_WIN = 60, TO_COST = 0.15, TO_GAP = 10 * 60000, TO_EXPIRE = 2 * DAY;
+const IPO_SHARES = 300000, IPO_MAX = 3, IPO_TIER = 40, IPO_FEE = 0.02;
+export const ACH = {
+  tap1k: 2, tap10k: 5, tap100k: 10, biz100: 3, biz1000: 8, co1: 2, coLegend: 15, emp1000: 10, lux10: 5,
+  dip: 8, robbed10: 5, thief: 5, giver: 5, loan: 4, loanBig: 8, re10: 5, mall: 8, decide20: 5, inv5: 5,
+  chal10: 5, stage25: 5, stage50: 10, stage75: 15, clan: 3, auction: 10, takeover: 10, ipo: 10, crash: 8,
+};
+const PASS_FREE = { 5: 2, 10: 3, 15: 3, 20: 5, 25: 5, 30: 10 };
+const PASS_PREM = { 3: 5, 8: 10, 13: 10, 18: 15, 23: 20, 28: 30 };
+const PASS_SKINS = { 15: 'card_aurora', 30: 'coin_fire' };
+const PASS_GEMS = 300, CHAL_PER_DAY = 5;
+export const SKINS = { card_metal: 150, card_emerald: 250, card_ruby: 250, card_diamond: 500, coin_silver: 100, coin_emerald: 200, coin_diamond: 400 };
+
+let ready = false;
+export async function extraSetup(db) {
+  if (ready) return;
+  for (const col of ["cos TEXT NOT NULL DEFAULT '[]'", "city TEXT NOT NULL DEFAULT '{}'", "title TEXT NOT NULL DEFAULT ''",
+    'lg INTEGER NOT NULL DEFAULT 0', 'lg_w INTEGER NOT NULL DEFAULT 0', 'lg_s REAL NOT NULL DEFAULT 0',
+    'lg_pw INTEGER NOT NULL DEFAULT 0', 'lg_ps REAL NOT NULL DEFAULT 0', 'lg_pl INTEGER NOT NULL DEFAULT 0',
+    "lg_res TEXT NOT NULL DEFAULT ''", "skins TEXT NOT NULL DEFAULT '[]'", "skin TEXT NOT NULL DEFAULT '{}'"]) {
+    try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* exists */ }
+  }
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS clans (id TEXT PRIMARY KEY, name TEXT NOT NULL, tag TEXT NOT NULL, emblem INTEGER NOT NULL,
+      owner TEXT NOT NULL, bank REAL NOT NULL DEFAULT 0, created INTEGER NOT NULL)`),
+    db.prepare('CREATE UNIQUE INDEX IF NOT EXISTS clans_tag ON clans (tag)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS clan_members (player TEXT PRIMARY KEY, clan TEXT NOT NULL, joined INTEGER NOT NULL,
+      given REAL NOT NULL DEFAULT 0, claimed_w INTEGER NOT NULL DEFAULT 0)`),
+    db.prepare('CREATE INDEX IF NOT EXISTS clan_members_clan ON clan_members (clan)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS auctions (week INTEGER PRIMARY KEY, item INTEGER NOT NULL, top REAL NOT NULL DEFAULT 0,
+      top_player TEXT, top_name TEXT, bids INTEGER NOT NULL DEFAULT 0, settled INTEGER NOT NULL DEFAULT 0)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS takeovers (id TEXT PRIMARY KEY, attacker TEXT NOT NULL, attacker_name TEXT NOT NULL,
+      target TEXT NOT NULL, target_name TEXT NOT NULL, co TEXT NOT NULL, value REAL NOT NULL, stake INTEGER NOT NULL,
+      paid REAL NOT NULL, status TEXT NOT NULL, created INTEGER NOT NULL, updated INTEGER NOT NULL)`),
+    db.prepare('CREATE INDEX IF NOT EXISTS takeovers_t ON takeovers (target, status)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS takeovers_a ON takeovers (attacker, status)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS ipos (id TEXT PRIMARY KEY, owner TEXT NOT NULL, owner_name TEXT NOT NULL, name TEXT NOT NULL,
+      s INTEGER NOT NULL, base REAL NOT NULL, sold REAL NOT NULL DEFAULT 0, created INTEGER NOT NULL)`),
+    db.prepare('CREATE TABLE IF NOT EXISTS claims (player TEXT NOT NULL, key TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (player, key))'),
+  ]);
+  ready = true;
+}
+
+const uid = () => crypto.randomUUID();
+const deliver = (db, player, kind, data) => db.prepare('INSERT INTO inbox (id, player, kind, data, created) VALUES (?1, ?2, ?3, ?4, ?5)')
+  .bind(uid(), player, kind, JSON.stringify(data), Date.now());
+const grant = (db, player, v) => db.prepare('UPDATE players SET grants = grants + ?2 WHERE id = ?1').bind(player, Math.max(0, v));
+const note = (db, player, actor, name, kind, amount) => db.prepare(
+  'INSERT INTO social (id, player, actor, actor_name, kind, amount, msg, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7)')
+  .bind(uid(), player, actor, name, kind, amount, Date.now());
+const gemLog = (db, player, delta, reason) =>
+  db.prepare('INSERT INTO gemlog (id, player, delta, reason, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(uid(), player, delta, reason, Date.now());
+function clean(raw, max) {
+  if (typeof raw !== 'string') return '';
+  return raw.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+function readCo(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const s = Number(raw.s), L = Number(raw.L), E = Number(raw.E || 0), B = Number(raw.B || 0), n = clean(String(raw.n || ''), 28);
+  if (!n || !Number.isInteger(s) || s < 0 || s >= SECTOR_COST.length || !Number.isInteger(L) || L < 1 || L > 400) return null;
+  if (!Number.isInteger(B) || B < 0 || B > 30 || !Number.isInteger(E) || E < 0 || E > 25 * (B + 1)) return null;
+  return { n, s, L, E, B };
+}
+const num = (v, lo, hi) => { const x = Number(v); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : lo; };
+async function hasAccount(db, id) { return !!(await db.prepare('SELECT 1 AS a FROM accounts WHERE player = ?1').bind(id).first('a')); }
+
+/* ---------------- leagues ---------------- */
+const scoreFor = "CASE WHEN lg_w = ?1 AND lg = ?2 THEN lg_s WHEN lg_pw = ?1 AND lg_pl = ?2 THEN lg_ps ELSE 0 END";
+async function lgRoll(db, id) {
+  const cw = weekOf(Date.now());
+  const p = await db.prepare('SELECT lg, lg_w, lg_s FROM players WHERE id = ?1').bind(id).first();
+  if (!p || p.lg_w === cw) return;
+  let lg = p.lg, gems = 0, res = '';
+  if (p.lg_w > 0 && p.lg_s > 0) {
+    const W = p.lg_w, L = p.lg;
+    const above = await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE banned = 0 AND (${scoreFor}) > ?3`).bind(W, L, p.lg_s).first('n');
+    const n = await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE banned = 0 AND (${scoreFor}) > 0`).bind(W, L).first('n');
+    const rank = above + 1;
+    if (rank <= LG_UP && L < LG_MAX) { lg = L + 1; gems = rank === 1 ? 25 : rank <= 3 ? 15 : 10; }
+    else if (n >= 15 && rank > n - LG_UP && L > 0) lg = L - 1;
+    else if (rank <= LG_UP) gems = rank === 1 ? 25 : rank <= 3 ? 15 : 10;
+    res = JSON.stringify({ w: W, rank, n, from: L, to: lg, gems });
+  }
+  const st = [db.prepare(`UPDATE players SET lg_pw = lg_w, lg_ps = lg_s, lg_pl = lg, lg = ?2, lg_w = ?3, lg_s = 0, lg_res = ?4, gems = gems + ?5
+    WHERE id = ?1 AND lg_w = ?6`).bind(id, lg, cw, res, gems, p.lg_w)];
+  if (gems) st.push(gemLog(db, id, gems, 'league'));
+  await db.batch(st);
+}
+
+/* ---------------- auction ---------------- */
+async function settleAuctions(db) {
+  const cw = weekOf(Date.now());
+  const { results } = await db.prepare('SELECT week, item, top, top_player FROM auctions WHERE week < ?1 AND settled = 0 LIMIT 5').bind(cw).all();
+  for (const a of results) {
+    const r = await db.prepare('UPDATE auctions SET settled = 1 WHERE week = ?1 AND settled = 0').bind(a.week).run();
+    if (r.meta.changes && a.top_player) await db.batch([deliver(db, a.top_player, 'unique', { u: a.item, w: a.week, amount: a.top }), grant(db, a.top_player, a.top)]);
+  }
+}
+async function auctionNow(db) {
+  const cw = weekOf(Date.now());
+  await db.prepare('INSERT OR IGNORE INTO auctions (week, item) VALUES (?1, ?2)').bind(cw, ((cw % AUCTION_ITEMS) + AUCTION_ITEMS) % AUCTION_ITEMS).run();
+  return db.prepare('SELECT week, item, top, top_player, top_name, bids FROM auctions WHERE week = ?1').bind(cw).first();
+}
+
+/* ---------------- takeovers ---------------- */
+async function expireTakeovers(db) {
+  const { results } = await db.prepare("SELECT id, attacker, paid FROM takeovers WHERE status = 'open' AND updated < ?1 LIMIT 20").bind(Date.now() - TO_EXPIRE).all();
+  for (const t of results) {
+    const r = await db.prepare("UPDATE takeovers SET status = 'expired', updated = ?2 WHERE id = ?1 AND status = 'open'").bind(t.id, Date.now()).run();
+    if (r.meta.changes) await db.batch([deliver(db, t.attacker, 'refund', { amount: t.paid * 0.5, why: 'to_expired' }), grant(db, t.attacker, t.paid * 0.5)]);
+  }
+}
+
+/* ---------------- clans ---------------- */
+const clanScore = `SUM(CASE WHEN p.lg_w = ?1 THEN p.lg_s WHEN p.lg_pw = ?1 THEN p.lg_ps ELSE 0 END)`;
+async function clanRanking(db, W, limit = 50) {
+  const { results } = await db.prepare(`SELECT c.id, c.name, c.tag, c.emblem, c.bank, COUNT(m.player) AS members, SUM(p.wealth) AS power, ${clanScore} AS score
+    FROM clans c JOIN clan_members m ON m.clan = c.id JOIN players p ON p.id = m.player AND p.banned = 0
+    GROUP BY c.id ORDER BY score DESC, power DESC LIMIT ${limit}`).bind(W).all();
+  return results;
+}
+const clanLevel = bank => Math.max(0, Math.min(10, Math.floor(Math.log10(Math.max(1, bank))) - 5));
+
+export async function extraRoute({ db, path, method, url, body, json, player }) {
+  const now = Date.now(), cw = weekOf(now);
+  if (method === 'GET') {
+    if (path === 'ex/city') {
+      const id = url.searchParams.get('id') || '';
+      if (!ID_RE.test(id)) return json({ error: 'bad_id' }, 400);
+      const p = await db.prepare('SELECT id, name, cur, cos, city, title, lg FROM players WHERE id = ?1 AND banned = 0').bind(id).first();
+      if (!p) return json({ error: 'not_found' }, 404);
+      const clan = await db.prepare('SELECT c.id, c.name, c.tag, c.emblem FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = ?1').bind(id).first();
+      const { results } = await db.prepare('SELECT item FROM auctions WHERE top_player = ?1 AND week < ?2').bind(id, cw).all();
+      const tos = await db.prepare("SELECT id, co, stake, attacker FROM takeovers WHERE target = ?1 AND status = 'open'").bind(id).all();
+      return json({ id: p.id, cos: JSON.parse(p.cos || '[]'), city: JSON.parse(p.city || '{}'), title: p.title, lg: p.lg, clan: clan || null,
+        uniq: results.map(r => r.item), takeovers: tos.results.map(t => ({ id: t.id, co: JSON.parse(t.co), stake: t.stake, attacker: t.attacker })) });
+    }
+    if (path === 'clan/list') {
+      const list = await clanRanking(db, cw);
+      return json({ list: list.map(c => ({ ...c, level: clanLevel(c.bank) })) });
+    }
+    if (path === 'auction') {
+      await settleAuctions(db);
+      const a = await auctionNow(db);
+      const { results } = await db.prepare('SELECT week, item, top, top_name FROM auctions WHERE week < ?1 AND top_player IS NOT NULL ORDER BY week DESC LIMIT 5').bind(cw).all();
+      return json({ ...a, ends: (cw + 1) * WEEK + 4 * DAY, min: Math.max(AUCTION_MIN, a.top * AUCTION_STEP), past: results });
+    }
+    if (path === 'ipo/list') {
+      const { results } = await db.prepare(`SELECT i.id, i.owner, i.owner_name, i.name, i.s, i.base, i.sold, i.created FROM ipos i
+        JOIN players p ON p.id = i.owner AND p.banned = 0 ORDER BY i.created DESC LIMIT 60`).all();
+      return json({ list: results, shares: IPO_SHARES });
+    }
+    return null;
+  }
+
+  const known = /^(ex|clan|league|auction|to|ipo|gem)\//.test(path);
+  if (!known) return null;
+  const me = await player(body);
+  if (!me) return json({ error: 'not_yours' }, 403);
+  if (me.banned) return json({ error: 'banned' }, 403);
+
+  /* ---- sync & me ---- */
+  if (path === 'ex/sync') {
+    const cos = (Array.isArray(body.cos) ? body.cos : []).slice(0, 40).map(readCo).filter(Boolean);
+    const own = (Array.isArray(body.own) ? body.own : []).slice(0, 16).map(v => Math.floor(num(v, 0, 1e6)));
+    const re = (Array.isArray(body.re) ? body.re : []).slice(0, 60).map(v => Math.floor(num(v, 0, 3)));
+    const title = clean(String(body.title || ''), 16);
+    await lgRoll(db, me.id);
+    const ws = num(body.ws, 0, Math.max(me.wealth * 50, 1e7));
+    await db.prepare(`UPDATE players SET cos = ?2, city = ?3, title = ?4, lg_s = CASE WHEN ?5 = ?6 THEN MAX(lg_s, ?7) ELSE lg_s END WHERE id = ?1`)
+      .bind(me.id, JSON.stringify(cos), JSON.stringify({ own, re }), title, Number(body.wk), cw, ws).run();
+    return json({ ok: true });
+  }
+  if (path === 'ex/me') {
+    const p = await db.prepare('SELECT gems, skins, skin FROM players WHERE id = ?1').bind(me.id).first();
+    const m = monthOf(now);
+    const { results } = await db.prepare("SELECT key FROM claims WHERE player = ?1 AND (key LIKE 'ach:%' OR key LIKE ?2 OR key LIKE ?3)")
+      .bind(me.id, 'pass:' + m + ':%', 'chal:' + dayOf(now) + ':%').all();
+    const keys = results.map(r => r.key);
+    return json({ gems: p.gems, skins: JSON.parse(p.skins || '[]'), skin: JSON.parse(p.skin || '{}'), month: m,
+      premium: keys.includes('pass:' + m + ':buy'), claims: keys, passMax: passMax(now), chalLeft: CHAL_PER_DAY - keys.filter(k => k.startsWith('chal:')).length });
+  }
+
+  /* ---- gems: achievements, challenges, battle pass, skins ---- */
+  if (path === 'gem/claim') {
+    const kind = body.kind;
+    let key, gems = 0, skin = '';
+    if (kind === 'ach') { if (!ACH[body.key]) return json({ error: 'bad_input' }, 400); key = 'ach:' + body.key; gems = ACH[body.key]; }
+    else if (kind === 'chal') {
+      const d = dayOf(now);
+      const n = await db.prepare('SELECT COUNT(*) AS n FROM claims WHERE player = ?1 AND key LIKE ?2').bind(me.id, 'chal:' + d + ':%').first('n');
+      if (n >= CHAL_PER_DAY) return json({ error: 'limit' }, 429);
+      key = 'chal:' + d + ':' + n; gems = 1;
+    } else if (kind === 'pass') {
+      const lvl = Number(body.lvl), m = monthOf(now), prem = body.track === 'p';
+      if (!Number.isInteger(lvl) || lvl < 1 || lvl > 30) return json({ error: 'bad_input' }, 400);
+      if (lvl > passMax(now)) return json({ error: 'too_early' }, 409);
+      if (prem && !(await db.prepare('SELECT 1 AS a FROM claims WHERE player = ?1 AND key = ?2').bind(me.id, 'pass:' + m + ':buy').first('a'))) return json({ error: 'no_pass' }, 403);
+      key = 'pass:' + m + ':' + lvl + (prem ? 'p' : 'f');
+      gems = (prem ? PASS_PREM : PASS_FREE)[lvl] || 0;
+      if (prem) skin = PASS_SKINS[lvl] || '';
+    } else return json({ error: 'bad_input' }, 400);
+    const r = await db.prepare('INSERT OR IGNORE INTO claims (player, key, created) VALUES (?1, ?2, ?3)').bind(me.id, key, now).run();
+    if (!r.meta.changes) return json({ error: 'claimed' }, 409);
+    const st = [];
+    if (gems) st.push(db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(me.id, gems), gemLog(db, me.id, gems, key));
+    if (skin) st.push(db.prepare(`UPDATE players SET skins = json_insert(skins, '$[#]', ?2) WHERE id = ?1 AND NOT EXISTS
+      (SELECT 1 FROM json_each(players.skins) WHERE value = ?2)`).bind(me.id, skin));
+    if (st.length) await db.batch(st);
+    const g = await db.prepare('SELECT gems FROM players WHERE id = ?1').bind(me.id).first('gems');
+    return json({ ok: true, got: gems, skin, gems: g });
+  }
+  if (path === 'gem/buy') {
+    let cost, key, skin = '';
+    if (body.kind === 'pass') { cost = PASS_GEMS; key = 'pass:' + monthOf(now) + ':buy'; }
+    else if (body.kind === 'skin' && SKINS[body.key]) { cost = SKINS[body.key]; skin = body.key; key = 'skin:' + skin; }
+    else return json({ error: 'bad_input' }, 400);
+    const have = await db.prepare('SELECT 1 AS a FROM claims WHERE player = ?1 AND key = ?2').bind(me.id, key).first('a');
+    if (have) return json({ error: 'claimed' }, 409);
+    const r = await db.prepare('UPDATE players SET gems = gems - ?2 WHERE id = ?1 AND gems >= ?2').bind(me.id, cost).run();
+    if (!r.meta.changes) return json({ error: 'no_gems' }, 402);
+    const st = [gemLog(db, me.id, -cost, key), db.prepare('INSERT OR IGNORE INTO claims (player, key, created) VALUES (?1, ?2, ?3)').bind(me.id, key, now)];
+    if (skin) st.push(db.prepare(`UPDATE players SET skins = json_insert(skins, '$[#]', ?2) WHERE id = ?1 AND NOT EXISTS
+      (SELECT 1 FROM json_each(players.skins) WHERE value = ?2)`).bind(me.id, skin));
+    await db.batch(st);
+    const g = await db.prepare('SELECT gems, skins FROM players WHERE id = ?1').bind(me.id).first();
+    return json({ ok: true, gems: g.gems, skins: JSON.parse(g.skins || '[]') });
+  }
+  if (path === 'gem/wear') {
+    const p = await db.prepare('SELECT skins FROM players WHERE id = ?1').bind(me.id).first();
+    const own = JSON.parse(p.skins || '[]');
+    const card = own.includes(body.card) && String(body.card).startsWith('card_') ? body.card : '';
+    const coin = own.includes(body.coin) && String(body.coin).startsWith('coin_') ? body.coin : '';
+    await db.prepare('UPDATE players SET skin = ?2 WHERE id = ?1').bind(me.id, JSON.stringify({ card, coin })).run();
+    return json({ ok: true, skin: { card, coin } });
+  }
+
+  /* ---- leagues ---- */
+  if (path === 'league/state') {
+    await lgRoll(db, me.id);
+    const p = await db.prepare('SELECT lg, lg_s, lg_res FROM players WHERE id = ?1').bind(me.id).first();
+    const { results } = await db.prepare(`SELECT id, name, lg_s AS score, title FROM players WHERE banned = 0 AND lg = ?1 AND lg_w = ?2 AND lg_s > 0
+      ORDER BY lg_s DESC LIMIT 30`).bind(p.lg, cw).all();
+    const above = await db.prepare('SELECT COUNT(*) AS n FROM players WHERE banned = 0 AND lg = ?1 AND lg_w = ?2 AND lg_s > ?3').bind(p.lg, cw, p.lg_s).first('n');
+    const n = await db.prepare('SELECT COUNT(*) AS n FROM players WHERE banned = 0 AND lg = ?1 AND lg_w = ?2 AND lg_s > 0').bind(p.lg, cw).first('n');
+    let res = null; try { res = p.lg_res ? JSON.parse(p.lg_res) : null; } catch { /* none */ }
+    if (res) await db.prepare("UPDATE players SET lg_res = '' WHERE id = ?1").bind(me.id).run();
+    return json({ lg: p.lg, score: p.lg_s, rank: p.lg_s > 0 ? above + 1 : 0, n, list: results, ends: (cw + 1) * WEEK + 4 * DAY, res, up: LG_UP });
+  }
+
+  /* ---- auction ---- */
+  if (path === 'auction/bid') {
+    await settleAuctions(db);
+    const a = await auctionNow(db);
+    const amount = Math.floor(Number(body.amount));
+    const min = Math.max(AUCTION_MIN, a.top * AUCTION_STEP);
+    if (!(amount >= min)) return json({ error: 'low_bid', min }, 409);
+    if (amount > Math.max(me.wealth, 0)) return json({ error: 'too_poor' }, 422);
+    const r = await db.prepare(`UPDATE auctions SET top = ?2, top_player = ?3, top_name = ?4, bids = bids + 1 WHERE week = ?1 AND top = ?5`)
+      .bind(a.week, amount, me.id, me.name, a.top).run();
+    if (!r.meta.changes) return json({ error: 'outbid' }, 409);
+    if (a.top_player) await db.batch([deliver(db, a.top_player, 'refund', { amount: a.top, why: 'outbid', by: me.name }), grant(db, a.top_player, a.top)]);
+    return json({ ok: true, top: amount });
+  }
+
+  /* ---- takeovers ---- */
+  if (path === 'to/list') {
+    await expireTakeovers(db);
+    const { results } = await db.prepare(`SELECT id, attacker, attacker_name, target, target_name, co, value, stake, paid, status, updated FROM takeovers
+      WHERE (attacker = ?1 OR target = ?1) AND (status = 'open' OR updated > ?2) ORDER BY updated DESC LIMIT 30`).bind(me.id, now - 3 * DAY).all();
+    return json({ list: results.map(t => ({ ...t, co: JSON.parse(t.co), step: t.value * TO_COST })), win: TO_WIN, stepPct: TO_STEP });
+  }
+  if (path === 'to/buy') {
+    if (!(await hasAccount(db, me.id))) return json({ error: 'no_account' }, 403);
+    await expireTakeovers(db);
+    const to = String(body.to || '');
+    if (!ID_RE.test(to) || to === me.id) return json({ error: 'bad_input' }, 400);
+    const t = await db.prepare('SELECT id, name, cos, banned FROM players WHERE id = ?1').bind(to).first();
+    if (!t || t.banned) return json({ error: 'not_found' }, 404);
+    const co = readCo(JSON.parse(t.cos || '[]')[Number(body.co)]);
+    if (!co) return json({ error: 'gone' }, 409);
+    const value = coInvested(co.s, co.L, co.E, co.B) * 0.7, step = value * TO_COST;
+    if (step > me.wealth * 0.5) return json({ error: 'too_poor', need: step }, 422);
+    const key = JSON.stringify(co);
+    let row = await db.prepare("SELECT * FROM takeovers WHERE target = ?1 AND co = ?2 AND status = 'open'").bind(to, key).first();
+    if (row && row.attacker !== me.id) return json({ error: 'taken' }, 409);
+    if (row && now - row.updated < TO_GAP) return json({ error: 'cooldown', wait: Math.ceil((TO_GAP - (now - row.updated)) / 60000) }, 429);
+    if (!row) {
+      const open = await db.prepare("SELECT COUNT(*) AS n FROM takeovers WHERE attacker = ?1 AND status = 'open'").bind(me.id).first('n');
+      if (open >= 3) return json({ error: 'too_many' }, 429);
+      row = { id: uid(), stake: 0, paid: 0 };
+      await db.prepare(`INSERT INTO takeovers (id, attacker, attacker_name, target, target_name, co, value, stake, paid, status, created, updated)
+        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, 0, 'open', ?8, ?8)`).bind(row.id, me.id, me.name, to, t.name, key, value, now - TO_GAP).run();
+    }
+    const stake = Math.min(100, row.stake + TO_STEP), paid = row.paid + step;
+    if (stake >= TO_WIN) {
+      const r = await db.prepare("UPDATE takeovers SET stake = ?2, paid = ?3, status = 'won', updated = ?4 WHERE id = ?1 AND status = 'open' AND stake = ?5")
+        .bind(row.id, stake, paid, now, row.stake).run();
+      if (!r.meta.changes) return json({ error: 'gone' }, 409);
+      const cos = JSON.parse(t.cos || '[]').filter(c => JSON.stringify(readCo(c)) !== key);
+      await db.batch([
+        deliver(db, me.id, 'toco', { item: co, from: t.name }), grant(db, me.id, value),
+        deliver(db, to, 'lostco', { item: co, amount: paid * 0.8, from: me.name }), grant(db, to, paid * 0.8),
+        db.prepare('UPDATE players SET cos = ?2 WHERE id = ?1').bind(to, JSON.stringify(cos)),
+        note(db, to, me.id, me.name, 'to_won', paid * 0.8),
+      ]);
+      return json({ ok: true, won: true, stake, cost: step, item: co });
+    }
+    const r = await db.prepare("UPDATE takeovers SET stake = ?2, paid = ?3, updated = ?4 WHERE id = ?1 AND status = 'open' AND stake = ?5")
+      .bind(row.id, stake, paid, now, row.stake).run();
+    if (!r.meta.changes) return json({ error: 'gone' }, 409);
+    if (row.stake === 0) await note(db, to, me.id, me.name, 'to_start', value).run();
+    return json({ ok: true, won: false, stake, cost: step, tid: row.id });
+  }
+  if (path === 'to/defend') {
+    const row = await db.prepare("SELECT * FROM takeovers WHERE id = ?1 AND target = ?2 AND status = 'open'").bind(String(body.tid || ''), me.id).first();
+    if (!row) return json({ error: 'gone' }, 409);
+    const step = row.value * TO_COST;
+    if (step > Math.max(me.wealth, 1e4)) return json({ error: 'too_poor', need: step }, 422);
+    const stake = Math.max(0, row.stake - TO_STEP);
+    const r = await db.prepare(`UPDATE takeovers SET stake = ?2, status = ?3, updated = ?4 WHERE id = ?1 AND status = 'open' AND stake = ?5`)
+      .bind(row.id, stake, stake === 0 ? 'defended' : 'open', now, row.stake).run();
+    if (!r.meta.changes) return json({ error: 'gone' }, 409);
+    if (stake === 0) await db.batch([deliver(db, row.attacker, 'refund', { amount: row.paid * 0.5, why: 'to_failed', by: me.name }), grant(db, row.attacker, row.paid * 0.5)]);
+    return json({ ok: true, stake, cost: step });
+  }
+
+  /* ---- IPOs ---- */
+  if (path === 'ipo/create') {
+    const co = readCo(body.co);
+    if (!co) return json({ error: 'bad_input' }, 400);
+    if (coPow(co) < IPO_TIER) return json({ error: 'too_small' }, 409);
+    const value = coInvested(co.s, co.L, co.E, co.B) * 0.7;
+    if (value > Math.max(me.wealth, 1e4) * 2) return json({ error: 'too_valuable' }, 422);
+    const n = await db.prepare('SELECT COUNT(*) AS n FROM ipos WHERE owner = ?1').bind(me.id).first('n');
+    if (n >= IPO_MAX) return json({ error: 'too_many' }, 429);
+    const dup = await db.prepare('SELECT 1 AS a FROM ipos WHERE owner = ?1 AND name = ?2').bind(me.id, co.n).first('a');
+    if (dup) return json({ error: 'dup' }, 409);
+    const id = uid(), base = value / 1e6;
+    await db.prepare('INSERT INTO ipos (id, owner, owner_name, name, s, base, sold, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7)')
+      .bind(id, me.id, me.name, co.n, co.s, base, now).run();
+    return json({ ok: true, ipo: { id, owner: me.id, owner_name: me.name, name: co.n, s: co.s, base, sold: 0, created: now }, cash: value * 0.3 });
+  }
+  if (path === 'ipo/trade') {
+    const i = await db.prepare('SELECT * FROM ipos WHERE id = ?1').bind(String(body.ipo || '')).first();
+    if (!i) return json({ error: 'gone' }, 409);
+    const qty = Math.floor(Number(body.qty)), amount = Math.abs(Number(body.amount) || 0);
+    if (!qty || Math.abs(qty) > IPO_SHARES || amount > i.base * Math.abs(qty) * 6) return json({ error: 'bad_input' }, 400);
+    if (qty > 0) {
+      if (i.owner === me.id) return json({ error: 'own' }, 400);
+      if (amount > Math.max(me.wealth, 1e4)) return json({ error: 'too_poor' }, 422);
+      const r = await db.prepare('UPDATE ipos SET sold = sold + ?2 WHERE id = ?1 AND sold + ?2 <= ?3').bind(i.id, qty, IPO_SHARES).run();
+      if (!r.meta.changes) return json({ error: 'sold_out' }, 409);
+      const fee = amount * IPO_FEE;
+      await db.batch([deliver(db, i.owner, 'ipo', { amount: fee, from: me.name, n: i.name }), grant(db, i.owner, fee)]);
+    } else {
+      await db.prepare('UPDATE ipos SET sold = MAX(0, sold + ?2) WHERE id = ?1').bind(i.id, qty).run();
+    }
+    const sold = await db.prepare('SELECT sold FROM ipos WHERE id = ?1').bind(i.id).first('sold');
+    return json({ ok: true, sold });
+  }
+
+  /* ---- clans ---- */
+  const mine = await db.prepare('SELECT m.clan, m.joined, m.given, m.claimed_w, c.owner, c.name, c.tag, c.emblem, c.bank FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = ?1').bind(me.id).first();
+  if (path === 'clan/mine') {
+    if (!mine) return json({ clan: null });
+    const { results } = await db.prepare(`SELECT p.id, p.name, p.wealth, p.title, m.given, m.joined, CASE WHEN p.lg_w = ?2 THEN p.lg_s ELSE 0 END AS score
+      FROM clan_members m JOIN players p ON p.id = m.player WHERE m.clan = ?1 ORDER BY score DESC, p.wealth DESC`).bind(mine.clan, cw).all();
+    const rank = (await clanRanking(db, cw, 200)).findIndex(c => c.id === mine.clan) + 1;
+    const last = await clanRanking(db, cw - 1, 1);
+    const prize = last[0] && last[0].id === mine.clan && last[0].score > 0 && mine.claimed_w < cw - 1 && mine.joined < (cw) * WEEK + 4 * DAY;
+    return json({ clan: { id: mine.clan, name: mine.name, tag: mine.tag, emblem: mine.emblem, bank: mine.bank, owner: mine.owner, level: clanLevel(mine.bank), rank },
+      members: results, prize: !!prize, prizeGems: CLAN_PRIZE, max: CLAN_MAX });
+  }
+  if (path === 'clan/create') {
+    if (mine) return json({ error: 'in_clan' }, 409);
+    if (!(await hasAccount(db, me.id))) return json({ error: 'no_account' }, 403);
+    if (me.wealth < 1e6) return json({ error: 'too_poor' }, 422);
+    const name = clean(String(body.name || ''), 24), tag = clean(String(body.tag || ''), 5).toUpperCase(), emblem = Math.floor(num(body.emblem, 0, 11));
+    if (name.length < 3 || tag.length < 2) return json({ error: 'bad_input' }, 400);
+    const id = uid();
+    try {
+      await db.batch([
+        db.prepare('INSERT INTO clans (id, name, tag, emblem, owner, bank, created) VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6)').bind(id, name, tag, emblem, me.id, now),
+        db.prepare('INSERT INTO clan_members (player, clan, joined) VALUES (?1, ?2, ?3)').bind(me.id, id, now),
+      ]);
+    } catch { return json({ error: 'tag_taken' }, 409); }
+    return json({ ok: true, clan: id });
+  }
+  if (path === 'clan/join') {
+    if (mine) return json({ error: 'in_clan' }, 409);
+    const c = await db.prepare('SELECT id FROM clans WHERE id = ?1').bind(String(body.clan || '')).first();
+    if (!c) return json({ error: 'not_found' }, 404);
+    const n = await db.prepare('SELECT COUNT(*) AS n FROM clan_members WHERE clan = ?1').bind(c.id).first('n');
+    if (n >= CLAN_MAX) return json({ error: 'full' }, 409);
+    await db.prepare('INSERT OR IGNORE INTO clan_members (player, clan, joined, claimed_w) VALUES (?1, ?2, ?3, ?4)').bind(me.id, c.id, now, cw - 1).run();
+    return json({ ok: true });
+  }
+  if (!mine) return json({ error: 'no_clan' }, 409);
+  if (path === 'clan/leave') {
+    await db.prepare('DELETE FROM clan_members WHERE player = ?1').bind(me.id).run();
+    if (mine.owner === me.id) {
+      const next = await db.prepare('SELECT player FROM clan_members WHERE clan = ?1 ORDER BY joined LIMIT 1').bind(mine.clan).first('player');
+      if (next) await db.prepare('UPDATE clans SET owner = ?2 WHERE id = ?1').bind(mine.clan, next).run();
+      else await db.prepare('DELETE FROM clans WHERE id = ?1').bind(mine.clan).run();
+    }
+    return json({ ok: true });
+  }
+  if (path === 'clan/deposit') {
+    const amount = Math.floor(Number(body.amount));
+    if (!(amount >= 1) || amount > Math.max(me.wealth, 1e4) * 0.5) return json({ error: 'too_much' }, 400);
+    await db.batch([
+      db.prepare('UPDATE clans SET bank = bank + ?2 WHERE id = ?1').bind(mine.clan, amount),
+      db.prepare('UPDATE clan_members SET given = given + ?2 WHERE player = ?1').bind(me.id, amount),
+    ]);
+    return json({ ok: true });
+  }
+  if (path === 'clan/give' || path === 'clan/kick') {
+    if (mine.owner !== me.id) return json({ error: 'not_owner' }, 403);
+    const to = String(body.to || '');
+    const m = await db.prepare('SELECT player FROM clan_members WHERE player = ?1 AND clan = ?2').bind(to, mine.clan).first();
+    if (!m) return json({ error: 'not_found' }, 404);
+    if (path === 'clan/kick') {
+      if (to === me.id) return json({ error: 'bad_input' }, 400);
+      await db.prepare('DELETE FROM clan_members WHERE player = ?1').bind(to).run();
+      return json({ ok: true });
+    }
+    const amount = Math.floor(Number(body.amount));
+    if (!(amount >= 1)) return json({ error: 'bad_input' }, 400);
+    const r = await db.prepare('UPDATE clans SET bank = bank - ?2 WHERE id = ?1 AND bank >= ?2').bind(mine.clan, amount).run();
+    if (!r.meta.changes) return json({ error: 'too_much' }, 400);
+    await db.batch([deliver(db, to, 'clan', { amount, from: mine.name }), grant(db, to, amount)]);
+    return json({ ok: true });
+  }
+  if (path === 'clan/claim') {
+    const last = await clanRanking(db, cw - 1, 1);
+    if (!(last[0] && last[0].id === mine.clan && last[0].score > 0 && mine.claimed_w < cw - 1)) return json({ error: 'no_prize' }, 409);
+    const r = await db.prepare('UPDATE clan_members SET claimed_w = ?2 WHERE player = ?1 AND claimed_w < ?2').bind(me.id, cw - 1).run();
+    if (!r.meta.changes) return json({ error: 'claimed' }, 409);
+    await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(me.id, CLAN_PRIZE), gemLog(db, me.id, CLAN_PRIZE, 'clan week ' + (cw - 1))]);
+    return json({ ok: true, gems: CLAN_PRIZE });
+  }
+  return json({ error: 'not_found' }, 404);
+}
+
+// Highest battle-pass level that can be claimed so far this month (stops anyone claiming all 30 on day one).
+function passMax(t) { const d = new Date(t).getUTCDate(); return Math.min(30, 3 + Math.floor(d * 1.2)); }

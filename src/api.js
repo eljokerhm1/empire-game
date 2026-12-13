@@ -1,6 +1,7 @@
 import { shopSetup, shopRoute } from './shop.js';
 import { accountSetup, accountRoute, tokOk } from './account.js';
 import { socialSetup, socialRoute } from './social.js';
+import { extraSetup, extraRoute } from './extra.js';
 
 // Leaderboard API for the game (called from src/worker.js for /api/* requests).
 // Needs a D1 database bound as DB, and an ADMIN_KEY secret for the admin panel.
@@ -94,7 +95,7 @@ async function top(db, url) {
   const where = region === 'all' ? 'banned = 0' : 'banned = 0 AND region = ?1';
   const bind = region === 'all' ? [] : [region];
   const { results } = await db.prepare(
-    `SELECT id, name, wealth, cur, frame, CASE WHEN vip = 'royal' OR vip_until > ${Date.now()} THEN vip ELSE '' END AS vip
+    `SELECT id, name, wealth, cur, frame, title, (SELECT c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = players.id) AS clan, CASE WHEN vip = 'royal' OR vip_until > ${Date.now()} THEN vip ELSE '' END AS vip
      FROM players WHERE ${where} ORDER BY wealth DESC, updated ASC LIMIT 100`
   ).bind(...bind).all();
   const total = await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE ${where}`).bind(...bind).first('n');
@@ -155,6 +156,7 @@ export async function handleApi(request, env, path) {
   await shopSetup(db);
   await accountSetup(db);
   await socialSetup(db);
+  await extraSetup(db);
   const url = new URL(request.url);
 
   try {
@@ -163,6 +165,8 @@ export async function handleApi(request, env, path) {
       if (a) return a;
       const so = await socialRoute({ db, path, method: 'GET', url, json });
       if (so) return so;
+      const ex = await extraRoute({ db, path, method: 'GET', url, json });
+      if (ex) return ex;
       const r = await shopRoute({ db, env, path, method: 'GET', url, json });
       if (r) return r;
     }
@@ -171,7 +175,7 @@ export async function handleApi(request, env, path) {
     if (request.method !== 'POST') return json({ error: 'not_found' }, 404);
 
     const len = Number(request.headers.get('content-length') || 0);
-    if (len > (path === 'save/put' ? 220_000 : path === 'social/avatar' ? 90_000 : 4096)) return json({ error: 'too_big' }, 413);
+    if (len > (path === 'save/put' ? 220_000 : path === 'social/avatar' ? 90_000 : path === 'ex/sync' ? 16_000 : 4096)) return json({ error: 'too_big' }, 413);
     let body;
     try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
     if (!body || typeof body !== 'object') return json({ error: 'bad_json' }, 400);
@@ -181,6 +185,8 @@ export async function handleApi(request, env, path) {
       if (a) return a;
       const so = await socialRoute({ db, path, method: 'POST', url, body, json, player: b => player(db, b) });
       if (so) return so;
+      const ex = await extraRoute({ db, path, method: 'POST', url, body, json, player: b => player(db, b) });
+      if (ex) return ex;
       const r = await shopRoute({ db, env, path, method: 'POST', url, body, json,
         player: b => player(db, b), isAdmin: key => isAdmin(env, key) });
       if (r) return r;
