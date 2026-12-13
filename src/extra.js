@@ -13,6 +13,9 @@
 //   GET  /api/ipo/list                        POST /api/ipo/create {co} | ipo/trade {ipo, qty, amount}
 //   POST /api/gem/claim {kind: ach|chal|pass, key, lvl, track}   POST /api/gem/buy {kind: skin|pass, key}
 //   POST /api/gem/wear {card, coin}
+//   GET  /api/intl/top?m=eg                   top investors in one foreign market (values sent by ex/sync as wv)
+//   POST /api/ref/set {code} | ref/state | ref/claim      invite a friend: both sides get gems when the friend gets rich
+//   POST /api/acct/delete {confirm: 'DELETE'}  delete the account and its data
 //
 // Money lives in each player's game: whatever moves between players goes through the inbox
 // (kinds clan, refund, unique, toco, lostco, ipo), and the receiver's leaderboard grant is raised.
@@ -24,6 +27,10 @@ const monthOf = t => { const d = new Date(t); return d.getUTCFullYear() * 100 + 
 const ID_RE = /^[0-9a-f-]{36}$/;
 const SECTOR_COST = [5e3, 8e4, 1.5e6, 3e7, 6e8, 1.2e10, 2.5e11, 5e12, 1e14, 2e15];
 const coInvested = (s, L, E = 0, B = 0) => SECTOR_COST[s] * ((Math.pow(1.35, L) - 1) / 0.35 + 0.3 * (Math.pow(1.08, E) - 1) / 0.08 + 8 * (Math.pow(2.5, B) - 1) / 1.5);
+// International expansion: the markets a player can open companies in, and the referral rules.
+const MARKETS = ['ae', 'sa', 'eg', 'us', 'uk', 'cn', 'in', 'de'];
+const REF_GEMS = 50, REF_AT = 1e6, REF_MAX = 20, REF_WINDOW = 7 * DAY;
+const refCode = id => id.replace(/-/g, '').slice(0, 8);
 const coPow = c => c.L + c.E / 4 + c.B * 4;
 
 const CLAN_MAX = 20, CLAN_PRIZE = 20;
@@ -49,7 +56,8 @@ export async function extraSetup(db) {
   for (const col of ["cos TEXT NOT NULL DEFAULT '[]'", "city TEXT NOT NULL DEFAULT '{}'", "title TEXT NOT NULL DEFAULT ''",
     'lg INTEGER NOT NULL DEFAULT 0', 'lg_w INTEGER NOT NULL DEFAULT 0', 'lg_s REAL NOT NULL DEFAULT 0',
     'lg_pw INTEGER NOT NULL DEFAULT 0', 'lg_ps REAL NOT NULL DEFAULT 0', 'lg_pl INTEGER NOT NULL DEFAULT 0',
-    "lg_res TEXT NOT NULL DEFAULT ''", "skins TEXT NOT NULL DEFAULT '[]'", "skin TEXT NOT NULL DEFAULT '{}'"]) {
+    "lg_res TEXT NOT NULL DEFAULT ''", "skins TEXT NOT NULL DEFAULT '[]'", "skin TEXT NOT NULL DEFAULT '{}'",
+    "intl TEXT NOT NULL DEFAULT '{}'"]) {
     try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* exists */ }
   }
   await db.batch([
@@ -69,6 +77,9 @@ export async function extraSetup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS ipos (id TEXT PRIMARY KEY, owner TEXT NOT NULL, owner_name TEXT NOT NULL, name TEXT NOT NULL,
       s INTEGER NOT NULL, base REAL NOT NULL, sold REAL NOT NULL DEFAULT 0, created INTEGER NOT NULL)`),
     db.prepare('CREATE TABLE IF NOT EXISTS claims (player TEXT NOT NULL, key TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (player, key))'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS refs (invitee TEXT PRIMARY KEY, inviter TEXT NOT NULL, created INTEGER NOT NULL,
+      paid_i INTEGER NOT NULL DEFAULT 0, paid_r INTEGER NOT NULL DEFAULT 0)`),
+    db.prepare('CREATE INDEX IF NOT EXISTS refs_inviter ON refs (inviter)'),
     db.prepare('CREATE TABLE IF NOT EXISTS ipo_hold (player TEXT NOT NULL, ipo TEXT NOT NULL, qty REAL NOT NULL DEFAULT 0, PRIMARY KEY (player, ipo))'),
   ]);
   for (const col of ['dep_d INTEGER NOT NULL DEFAULT 0', 'dep_a REAL NOT NULL DEFAULT 0']) {
@@ -181,6 +192,13 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
       const { results } = await db.prepare('SELECT week, item, top, top_name FROM auctions WHERE week < ?1 AND top_player IS NOT NULL ORDER BY week DESC LIMIT 5').bind(cw).all();
       return json({ ...a, ends: (cw + 1) * WEEK + 4 * DAY, min: Math.max(AUCTION_MIN, a.top * AUCTION_STEP), past: results });
     }
+    if (path === 'intl/top') {
+      const m = url.searchParams.get('m');
+      if (!MARKETS.includes(m)) return json({ error: 'bad_input' }, 400);
+      const { results } = await db.prepare(`SELECT id, name, cur, title, CAST(json_extract(intl, '$.' || ?1) AS REAL) AS v FROM players
+        WHERE banned = 0 AND CAST(json_extract(intl, '$.' || ?1) AS REAL) > 0 ORDER BY v DESC LIMIT 20`).bind(m).all();
+      return json({ list: results });
+    }
     if (path === 'ipo/list') {
       const { results } = await db.prepare(`SELECT i.id, i.owner, i.owner_name, i.name, i.s, i.base, i.sold, i.created FROM ipos i
         JOIN players p ON p.id = i.owner AND p.banned = 0 ORDER BY i.created DESC LIMIT 60`).all();
@@ -189,7 +207,7 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     return null;
   }
 
-  const known = /^(ex|clan|league|auction|to|ipo|gem)\//.test(path);
+  const known = /^(ex|clan|league|auction|to|ipo|gem|ref|acct)\//.test(path);
   if (!known) return null;
   const me = await player(body);
   if (!me) return json({ error: 'not_yours' }, 403);
@@ -202,12 +220,80 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     const own = (Array.isArray(body.own) ? body.own : []).slice(0, 16).map(v => Math.floor(num(v, 0, 1e6)));
     const re = (Array.isArray(body.re) ? body.re : []).slice(0, 60).map(v => Math.floor(num(v, 0, 3)));
     const title = clean(String(body.title || ''), 16);
+    const wv = {};
+    if (body.wv && typeof body.wv === 'object') for (const m of MARKETS) { const v = num(body.wv[m], 0, coCap); if (v > 0) wv[m] = Math.round(v); }
+    await db.prepare('UPDATE players SET intl = ?2 WHERE id = ?1').bind(me.id, JSON.stringify(wv)).run();
     await lgRoll(db, me.id);
     const ws = num(body.ws, 0, Math.max(me.wealth * 50, 1e7));
     await db.prepare(`UPDATE players SET cos = ?2, city = ?3, title = ?4, lg_s = CASE WHEN ?5 = ?6 THEN MAX(lg_s, ?7) ELSE lg_s END WHERE id = ?1`)
       .bind(me.id, JSON.stringify(cos), JSON.stringify({ own, re }), title, Number(body.wk), cw, ws).run();
     return json({ ok: true });
   }
+  /* ---- invite a friend: both get gems once the friend reaches REF_AT ---- */
+  if (path === 'ref/set') {
+    const code = String(body.code || '').toLowerCase();
+    if (!/^[0-9a-f]{8}$/.test(code)) return json({ error: 'bad_input' }, 400);
+    if (refCode(me.id) === code) return json({ error: 'self' }, 400);
+    const row = await db.prepare('SELECT p.created, (SELECT 1 FROM accounts a WHERE a.player = p.id) AS acc FROM players p WHERE p.id = ?1').bind(me.id).first();
+    if (!row || !row.acc) return json({ error: 'no_account' }, 403);
+    if (now - row.created > REF_WINDOW) return json({ error: 'too_late' }, 409);
+    if (await db.prepare('SELECT 1 AS a FROM refs WHERE invitee = ?1').bind(me.id).first('a')) return json({ error: 'already' }, 409);
+    const { results } = await db.prepare("SELECT id FROM players WHERE banned = 0 AND substr(replace(id, '-', ''), 1, 8) = ?1 LIMIT 2").bind(code).all();
+    if (results.length !== 1) return json({ error: 'not_found' }, 404);
+    const inviter = results[0].id;
+    if (await db.prepare('SELECT 1 AS a FROM refs WHERE invitee = ?1 AND inviter = ?2').bind(inviter, me.id).first('a')) return json({ error: 'self' }, 400);
+    const n = await db.prepare('SELECT COUNT(*) AS n FROM refs WHERE inviter = ?1').bind(inviter).first('n');
+    if (n >= REF_MAX) return json({ error: 'limit' }, 429);
+    await db.prepare('INSERT OR IGNORE INTO refs (invitee, inviter, created) VALUES (?1, ?2, ?3)').bind(me.id, inviter, now).run();
+    return json({ ok: true });
+  }
+  if (path === 'ref/state' || path === 'ref/claim') {
+    const { results } = await db.prepare(`SELECT r.invitee, r.paid_r, p.name, p.wealth, p.banned FROM refs r JOIN players p ON p.id = r.invitee
+      WHERE r.inviter = ?1 ORDER BY r.created DESC LIMIT ${REF_MAX}`).bind(me.id).all();
+    const mine = await db.prepare(`SELECT r.inviter, r.paid_i, p.name FROM refs r JOIN players p ON p.id = r.inviter WHERE r.invitee = ?1`).bind(me.id).first();
+    const ready = results.filter(r => !r.paid_r && !r.banned && r.wealth >= REF_AT);
+    const meReady = !!(mine && !mine.paid_i && me.wealth >= REF_AT);
+    if (path === 'ref/claim') {
+      let gems = 0;
+      for (const r of ready) {
+        const u = await db.prepare('UPDATE refs SET paid_r = 1 WHERE invitee = ?1 AND inviter = ?2 AND paid_r = 0').bind(r.invitee, me.id).run();
+        if (u.meta.changes) gems += REF_GEMS;
+      }
+      if (meReady) {
+        const u = await db.prepare('UPDATE refs SET paid_i = 1 WHERE invitee = ?1 AND paid_i = 0').bind(me.id).run();
+        if (u.meta.changes) gems += REF_GEMS;
+      }
+      if (!gems) return json({ error: 'nothing' }, 409);
+      await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(me.id, gems), gemLog(db, me.id, gems, 'referral')]);
+      const g = await db.prepare('SELECT gems FROM players WHERE id = ?1').bind(me.id).first('gems');
+      return json({ ok: true, got: gems, gems: g });
+    }
+    return json({ code: refCode(me.id), gems: REF_GEMS, at: REF_AT, max: REF_MAX,
+      list: results.map(r => ({ name: r.name, done: r.wealth >= REF_AT, paid: !!r.paid_r })),
+      ready: ready.length + (meReady ? 1 : 0), inviter: mine ? { name: mine.name, paid: !!mine.paid_i, ready: meReady } : null });
+  }
+
+  /* ---- delete my account and everything tied to it ---- */
+  if (path === 'acct/delete') {
+    if (body.confirm !== 'DELETE') return json({ error: 'bad_input' }, 400);
+    const own = await db.prepare('SELECT id FROM clans WHERE owner = ?1').bind(me.id).first();
+    if (own) {
+      const next = await db.prepare('SELECT player FROM clan_members WHERE clan = ?1 AND player != ?2 ORDER BY joined LIMIT 1').bind(own.id, me.id).first('player');
+      if (next) await db.prepare('UPDATE clans SET owner = ?2 WHERE id = ?1').bind(own.id, next).run();
+      else await db.prepare('DELETE FROM clans WHERE id = ?1').bind(own.id).run();
+    }
+    const by = sql => db.prepare(sql).bind(me.id);
+    await db.batch([
+      by('DELETE FROM clan_members WHERE player = ?1'), by('DELETE FROM accounts WHERE player = ?1'), by('DELETE FROM sessions WHERE player = ?1'),
+      by('DELETE FROM saves WHERE player = ?1'), by('DELETE FROM daily WHERE player = ?1'), by('DELETE FROM inbox WHERE player = ?1'),
+      by('DELETE FROM social WHERE player = ?1 OR actor = ?1'), by('DELETE FROM claims WHERE player = ?1'), by('DELETE FROM ipo_hold WHERE player = ?1'),
+      by('DELETE FROM refs WHERE invitee = ?1 OR inviter = ?1'), by('DELETE FROM ipos WHERE owner = ?1'),
+      by("UPDATE listings SET status = 'cancelled' WHERE seller = ?1 AND status = 'open'"),
+      by('DELETE FROM players WHERE id = ?1'),
+    ]);
+    return json({ ok: true });
+  }
+
   if (path === 'ex/me') {
     const p = await db.prepare('SELECT gems, skins, skin FROM players WHERE id = ?1').bind(me.id).first();
     const m = monthOf(now);

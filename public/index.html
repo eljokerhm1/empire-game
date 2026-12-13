@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#070b14">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>إمبراطورية الجنيه</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -535,6 +539,44 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .cres.up{background:#10b98122;color:#34d399}.cres.dn{background:#ef334022;color:#ff6b74}
 .callrep{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .callrep .cend{background:#ef3340;color:#fff;font-weight:800}
+
+/* world */
+.wwk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 14px;margin:0 0 14px;border-radius:14px;background:linear-gradient(90deg,#f7bd2b1f,#ef33401a);border:1px solid #f7bd2b44;font-size:14px}
+.wwk b{color:var(--gold2)}.wwk small{color:var(--mute);margin-inline-start:auto}
+.wmap{border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:#0a1426}
+.wmap svg{display:block;width:100%;height:auto}
+.wdot text{pointer-events:none}.wpulse{animation:wpl 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes wpl{50%{opacity:.25;transform:scale(1.35)}}
+.warc{animation:wfl 1.4s linear infinite}@keyframes wfl{to{stroke-dashoffset:-11}}
+.wsum{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.wsum small{color:var(--mute);font-size:11px;display:block}
+.wttl{color:var(--gold2)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin:14px 0}
+.wmk{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .2s,transform .2s}
+.wmk:hover{transform:translateY(-2px)}.wmk.on{border-color:#f5c451cc;box-shadow:0 0 0 1px #f5c45166 inset}.wmk.own{background:linear-gradient(160deg,#f7bd2b14,var(--card) 60%)}
+.wmh{display:flex;align-items:center;gap:8px}.wmh b{flex:1;font-size:16px}.wfl{font-size:24px;line-height:1}.wfl.big{font-size:40px}
+.wfx{font-size:12px;font-weight:700;white-space:nowrap}.wfx.wup{color:var(--g2)}.wfx.wdn{color:#ff7b84}
+.wsp{color:var(--mute);font-size:12px}.wchips{display:flex;flex-wrap:wrap;gap:4px;min-height:4px}
+.wev{font-size:11px;padding:2px 8px;border-radius:99px;background:#ffffff10;white-space:nowrap}.wev.boom{background:#10b98126;color:#5ee0b0}.wev.crisis{background:#ef334026;color:#ff8a92}.wev.sale{background:#a78bfa26;color:#c9b7ff}.wev.wk{background:#f7bd2b26;color:var(--gold2)}.wev.perk{background:#38bdf826;color:#8fd8ff}
+.wrow{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}.wrow b{color:var(--g2)}
+.wdet{gap:12px}.wdh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.wdh>div{flex:1;min-width:160px}.wdh h2{margin:0}.wdh small{color:var(--mute)}
+.wco{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px;border:1px solid var(--line2);border-radius:12px;background:var(--glass)}
+.wco>div:first-child{display:flex;flex-direction:column}.wco small{color:var(--mute)}.wco .row{grid-column:1/-1;gap:8px;flex-wrap:wrap}.wco .row button{flex:1}
+.wsecs button.spec{border-color:#f5c45166}.wcheap{color:var(--g2)}
+.wtoph{margin:8px 0 0;font-size:18px;color:var(--gold2)}
+.wlb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.wlb li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--glass)}
+.wlb li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wlb li.me{border-color:#f5c451aa}
+.wabtn{display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:12px;padding:0 16px;min-height:44px;flex:1}
+.danger{background:#ef3340!important;color:#fff!important;border-color:#ef3340!important}
+.shell>nav button.lk,#bbar [data-bb].lk{display:none!important}
+.alinks{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:12px;margin-top:10px}.alinks a{color:var(--mute)}
+/* guided start */
+#tut{position:fixed;z-index:120;background:#111a2e;border:1px solid #f5c451aa;border-radius:14px;padding:12px 14px;box-shadow:0 18px 50px #000a;font-size:15px;line-height:1.6}
+#tut p{margin:0 0 8px}#tutSkip{background:none;border:0;color:var(--mute);text-decoration:underline;font-weight:500}#tut .row{gap:8px;justify-content:flex-end}#tut button{min-height:36px;padding:0 14px}
+#tut .tutA{position:absolute;width:14px;height:14px;background:#111a2e;border:1px solid #f5c451aa;transform:translateX(-50%) rotate(45deg)}
+#tut.up .tutA{top:-8px;border-right:0;border-bottom:0}#tut.dn .tutA{bottom:-8px;border-left:0;border-top:0}#tut:not(.up):not(.dn) .tutA{display:none}
+.tutHi{position:relative;z-index:2;animation:tutP 1.3s ease-in-out infinite;border-radius:14px}
+@keyframes tutP{0%,100%{box-shadow:0 0 0 0 #f5c451cc}50%{box-shadow:0 0 0 8px #f5c45100}}
 </style>
 </head>
 <body>
@@ -562,6 +604,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     </form>
     <div class="orl" data-ac="or"></div>
     <div id="gBtn" hidden></div>
+    <div class="alinks"><a href="/privacy.html" target="_blank" rel="noopener">Privacy · الخصوصية</a><a href="/terms.html" target="_blank" rel="noopener">Terms · الشروط</a></div>
   </div>
 </div>
 <div id="offDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="offT">
@@ -625,6 +668,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
   <button role="tab" data-t="vip" aria-selected="false"><i class="ti"></i><span data-v="tab"></span></button>
   <button role="tab" data-t="mkt" aria-selected="false"><i class="ti"></i><span data-e="tMkt"></span></button>
   <button role="tab" data-t="co" aria-selected="false"><i class="ti"></i><span data-e="tCo"></span></button>
+  <button role="tab" data-t="world" aria-selected="false"><i class="ti"></i><span data-x="tWorld"></span></button>
   <button role="tab" data-t="lux" aria-selected="false"><i class="ti"></i><span data-e="tLux"></span></button>
   <button role="tab" data-t="bank" aria-selected="false"><i class="ti"></i><span data-x="tBank"></span></button>
   <button role="tab" data-t="pm" aria-selected="false"><i class="ti"></i><span data-e="tPm"></span></button>
@@ -656,7 +700,20 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     <p class="note" data-e="fee"></p>
     <p class="note" id="lvNote" hidden></p>
   </section>
+  <section id="t-world" hidden>
+    <div class="wwk" id="wWk"></div>
+    <div class="panel" style="max-width:none">
+      <h2 data-x="wH"></h2>
+      <p class="note" data-x="wP"></p>
+      <div class="wmap"><svg id="wMap" viewBox="0 6 360 140" role="img" aria-label="map"></svg></div>
+      <div class="sum wsum" id="wSum"></div>
+      <p class="note" data-x="wTip"></p>
+    </div>
+    <div class="wgrid" id="wList"></div>
+    <div class="panel wdet" id="wDet" style="max-width:none"></div>
+  </section>
   <section id="t-co" hidden>
+    <div class="wwk" id="coWk"></div>
     <div class="panel">
       <h2 data-e="coH"></h2>
       <label for="coName" data-e="coName"></label>
@@ -719,6 +776,16 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
   </section>
   <section id="t-share" hidden>
     <div class="panel" style="margin-bottom:16px">
+      <h2 data-x="refH"></h2>
+      <p class="note" id="refP"></p>
+      <div id="refBox"></div>
+    </div>
+    <div class="panel" style="margin-bottom:16px">
+      <h2 data-x="instH"></h2>
+      <p class="note" id="instNote"></p>
+      <button class="pri" id="instBtn" data-x="instBtn" hidden></button>
+    </div>
+    <div class="panel" style="margin-bottom:16px">
       <h2 data-x="stH"></h2>
       <p class="note" data-x="stP"></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="pri" href="/story.html" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;display:block;border-radius:12px;line-height:44px;padding:0 16px" data-x="stBtn"></a><a class="sec" href="/story.mp4" download="empire-story.mp4" style="flex:1;text-align:center;text-decoration:none;display:block;border-radius:12px;line-height:42px;padding:0 16px" data-x="stDl"></a></div>
@@ -736,6 +803,11 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
       <p class="note" data-so="cardTxt"></p>
       <canvas id="wcCan" width="1080" height="1350"></canvas>
       <div class="row"><button class="pri" id="wcShare" data-so="cardShare"></button><button class="sec" id="wcDl" data-so="cardDl"></button></div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2 data-x="accH"></h2>
+      <div class="row"><a class="sec wabtn" href="/privacy.html" target="_blank" rel="noopener" data-x="privL"></a><a class="sec wabtn" href="/terms.html" target="_blank" rel="noopener" data-x="termsL"></a></div>
+      <button class="sellb" id="delAcc" data-x="delBtn"></button>
     </div>
   </section>
   <section id="t-soc" hidden>
@@ -954,7 +1026,7 @@ const BRK=[[0,0],[1e9,3],[1e10,5],[1e11,8],[1e12,11],[1e13,14],[1e14,17],[1e15,2
 function brOf(){let w=S.cash;try{w=netWorth()}catch(e){}let k=0;BRK.forEach((b,i)=>{if(w>=b[0])k=i});return k}
 const opPct=()=>adminOn?0:BRK[brOf()][1]*.3*pol().tax*(1-luxPerk().tax);
 const rawRate=()=>SLOT.reduce((s,b,i)=>s+bizRate(i),0)+coRate();
-const rate=()=>rawRate()*pol().inc*(1-opPct()/100)*xMod('inc')+reRate();
+const rate=()=>(rawRate()*pol().inc*(1-opPct()/100)*xMod('inc')+reRate())*wSpread()+wRate()*pol().inc;
 const exemptCash=()=>{let l=0;try{l=luxValue()}catch(e){}return Math.max(5e5,rawRate()*14400)+l*.5};
 // cash above the tax-free amount is taxed at the bracket rate every 10 minutes, never more than 30% of income
 function idleTax(){if(adminOn)return 0;const p=BRK[brOf()][1];if(!p)return 0;const ex=S.cash-exemptCash();if(ex<=0)return 0;return Math.min(ex*p*pol().tax*(1-luxPerk().tax)/100/600,.2*rate())}
@@ -1106,6 +1178,43 @@ function callAv2(c,sz){
    <ellipse cx="40" cy="38" rx="15.5" ry="18.5" fill="${sk}"/>${shade}<ellipse cx="32" cy="44.5" rx="3" ry="1.6" fill="#e0707033"/><ellipse cx="48" cy="44.5" rx="3" ry="1.6" fill="#e0707033"/>
    ${fh}${hairF}${brows}${eyes}${nose}${mouth}${gl}${fem?`<circle cx="24" cy="44" r="1.4" fill="url(#g-gold)"/><circle cx="56" cy="44" r="1.4" fill="url(#g-gold)"/>`:''}</svg>`}
 
+/* ================= international expansion: data & formulas ================= */
+/* id, flag, ar, en, map x, map y, license, income ×, cost ×, exchange-rate swing, specialty sectors, label dx, label dy */
+var WM=[
+ ['ae','🇦🇪','الإمارات','UAE',237,64,1e10,1.0,1.2,.02,[4,5,6],9,2],
+ ['sa','🇸🇦','السعودية','Saudi Arabia',224,68,1.2e10,1.15,1.1,.04,[7,4],-9,6],
+ ['eg','🇪🇬','مصر','Egypt',211,60,2e9,1.35,.6,.22,[0,3,4],-9,-3],
+ ['us','🇺🇸','أمريكا','USA',82,51,5e10,1.2,1.6,.05,[2,8,9],0,-7],
+ ['uk','🇬🇧','بريطانيا','UK',178,37,2.5e10,.95,1.4,.07,[6,5],-9,-3],
+ ['cn','🇨🇳','الصين','China',290,55,8e9,1.25,.8,.1,[3,1,5],0,-7],
+ ['in','🇮🇳','الهند','India',258,69,3e9,1.3,.65,.14,[2,8],0,9],
+ ['de','🇩🇪','ألمانيا','Germany',190,39,2e10,1.0,1.3,.06,[7,3],8,-4]];
+var WHOMEPT={kwd:[228,61],qar:[231,65],bhd:[230,64],omr:[238,68]};
+/* the stage at which each menu tab opens (new players only) */
+var ULK={ups:1,evt:1,mkt:2,soc:2,share:2,cards:3,lux:3,co:5,pm:6,tax:7,bank:8,clan:9,pres:10,world:12};
+function wIdx(id){return WM.findIndex(m=>m[0]==id)}
+function wHome(){return {aed:'ae',sar:'sa',egp:'eg',usd:'us',eur:'de'}[S.cur]||''}
+function wFx(i,t){if(t==null)t=Date.now()/20000;const v=WM[i][9],sd=7000+i*37;return Math.exp(v*(.8*vnoise(sd,0,t/60)+.2*vnoise(sd,1,t/4)))}
+function wPer(){return Math.floor(Date.now()/(2*864e5))}
+function wEv(i){const p=wPer();if(hsh(p*97+i*13+5)>=.3)return '';return ['boom','crisis','sale'][Math.floor(hsh(p*41+i*7+1)*3)]}
+function wWeek(){return Math.floor((Date.now()-4*864e5)/(7*864e5))}
+function wkSec(){return Math.floor(hsh(wWeek()*7+3)*10)}
+function wkMk(){return Math.floor(hsh(wWeek()*13+5)*8)}
+function wkSecM(s){return s==wkSec()?2:1}
+function wIncM(i){const e=wEv(i);return WM[i][7]*(e=='boom'?1.4:e=='crisis'?.7:1)*(i==wkMk()?1.5:1)*(WM[i][0]=='ae'?1.1:1)}
+function wCostM(i){return WM[i][8]*(wEv(i)=='sale'?.7:1)*wFx(i)}
+function wLicCost(i){return WM[i][6]*(wEv(i)=='sale'?.7:1)}
+function wSpecM(i,s){return WM[i][10].includes(s)?1.5:1}
+function wCoInc(c){const i=wIdx(c.m);if(i<0)return 0;return secRev(c.s)*c.L*1.08**(c.L-1)*wSpecM(i,c.s)*wIncM(i)*wkSecM(c.s)*wFx(i)}
+function wOpenCost(i,s){return SEC[s][2]*2*wCostM(i)}
+function wUpCost(c){return SEC[c.s][2]*1.35**c.L*wCostM(wIdx(c.m))}
+function wCoVal(c){const i=wIdx(c.m);return (c.inv||0)*.7*(i<0?1:wFx(i))}
+function wMarkets(){return S&&S.wco?new Set(S.wco.map(c=>c.m)).size:0}
+function wSpread(){return 1+.05*wMarkets()}
+function wRate(){if(!S||!S.wco||!S.wco.length)return 0;return S.wco.reduce((a,c)=>a+wCoInc(c),0)*allMult()*xMod('inc')}
+function wValue(){if(!S||!S.wco)return 0;return S.wco.reduce((a,c)=>a+wCoVal(c),0)}
+function wVals(){const o={};(S.wco||[]).forEach(c=>{o[c.m]=(o[c.m]||0)+wCoVal(c)});return o}
+function tabOk(t){if(adminOn)return true;if(!S||S.unlAll||S.unl==null)return true;return stageOf(S.best||0)>=(ULK[t]||0)}
 function icon(i){
   const c=COL[i];
   const p=[
@@ -1304,7 +1413,7 @@ function celebrate(){sfx('level');if(calm.matches)return;const f=document.create
     c.style.setProperty('--t',2+Math.random()*1.8+'s');c.style.setProperty('--x',(Math.random()*200-100)+'px');c.style.setProperty('--rz',Math.random()*900+'deg');c.style.animationDelay=Math.random()*.5+'s';
     document.body.appendChild(c);setTimeout(()=>c.remove(),4500)}}
 
-const TICO={"biz": "<path d=\"M4 21V5l8-3v19M12 21h8V9l-8-3M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2\"/>", "vip": "<path d=\"M3 8l4 4 5-7 5 7 4-4-2 11H5z\"/>", "mkt": "<path d=\"M3 20h18M5 16l4-5 4 3 6-8\"/><path d=\"M15 6h4v4\"/>", "co": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18\"/>", "lux": "<path d=\"M6 8h12l-1 13H7z\"/><path d=\"M9 8V6a3 3 0 0 1 6 0v2\"/>", "pm": "<path d=\"M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7\"/>", "ups": "<path d=\"M12 3l7 7h-4v8H9v-8H5z\"/>", "cards": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M2 10h20M6 15h4\"/>", "pres": "<path d=\"M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.8 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z\"/>", "lb": "<path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4\"/>", "share": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"M8.6 13.5l6.8 4M15.4 6.5l-6.8 4\"/>", "admin": "<path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/>", "tax": "<path d=\"M4 21h16M6 18V9M10 18V9M14 18V9M18 18V9M3 7l9-4 9 4z\"/>", "daily": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"5\" rx=\"1\"/><path d=\"M5 13v8h14v-8M12 8v13M12 8C10 4 6 4 6 6.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z\"/>"};
+const TICO={"world":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18\"/>","biz": "<path d=\"M4 21V5l8-3v19M12 21h8V9l-8-3M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2\"/>", "vip": "<path d=\"M3 8l4 4 5-7 5 7 4-4-2 11H5z\"/>", "mkt": "<path d=\"M3 20h18M5 16l4-5 4 3 6-8\"/><path d=\"M15 6h4v4\"/>", "co": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18\"/>", "lux": "<path d=\"M6 8h12l-1 13H7z\"/><path d=\"M9 8V6a3 3 0 0 1 6 0v2\"/>", "pm": "<path d=\"M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7\"/>", "ups": "<path d=\"M12 3l7 7h-4v8H9v-8H5z\"/>", "cards": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M2 10h20M6 15h4\"/>", "pres": "<path d=\"M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.8 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z\"/>", "lb": "<path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4\"/>", "share": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"M8.6 13.5l6.8 4M15.4 6.5l-6.8 4\"/>", "admin": "<path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/>", "tax": "<path d=\"M4 21h16M6 18V9M10 18V9M14 18V9M18 18V9M3 7l9-4 9 4z\"/>", "daily": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"5\" rx=\"1\"/><path d=\"M5 13v8h14v-8M12 8v13M12 8C10 4 6 4 6 6.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z\"/>"};
 document.querySelectorAll('nav [data-t]').forEach(b=>{const i=b.querySelector('.ti');if(i)i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(TICO[b.dataset.t]||'')+'</svg>'});
 $('#musBtn').addEventListener('click',()=>{AU.music=!AU.music;auSave();if(AU.music)auInit();auApply()});
 $('#auMus').addEventListener('click',()=>{AU.music=!AU.music;auSave();if(AU.music)auInit();auApply()});
@@ -1386,7 +1495,7 @@ $('#prestige').addEventListener('click',()=>{
   const gain=repFor(S.life)-S.rep;if(gain<1)return;const btn=$('#prestige');
   if(!sure){sure=1;btn.textContent=L().presSure;setTimeout(()=>{sure=0;btn.textContent=L().presBtn},4000);return}
   sure=0;btn.textContent=L().presBtn;
-  S=Object.assign(fresh(),{rep:S.rep+gain,life:S.life,best:S.best,name:S.name,cur:S.cur,lang:S.lang,vipc:S.vipc,daily:S.daily,pol:S.pol,polT:S.polT,st:S.st,ach:S.ach,title:S.title,pass:S.pass,skin:S.skin,uniq:S.uniq,sitems:S.sitems,credit:S.credit,loan:S.loan,mgr:S.mgr,decAt:S.decAt,invAt:S.invAt,decLog:S.decLog,wk:S.wk,toSeen:S.toSeen,ipoH:S.ipoH});
+  S=Object.assign(fresh(),{rep:S.rep+gain,life:S.life,best:S.best,name:S.name,cur:S.cur,lang:S.lang,vipc:S.vipc,daily:S.daily,pol:S.pol,polT:S.polT,st:S.st,ach:S.ach,title:S.title,pass:S.pass,skin:S.skin,uniq:S.uniq,sitems:S.sitems,credit:S.credit,loan:S.loan,mgr:S.mgr,decAt:S.decAt,invAt:S.invAt,decLog:S.decLog,wk:S.wk,toSeen:S.toSeen,ipoH:S.ipoH,wlic:S.wlic,unl:S.unl,unlAll:S.unlAll,tut:S.tut,wT:S.wT});
   renderUps();drawCity();update();save();toast(fill(L().reborn,{n:S.rep}));
 });
 async function copyText(txt,box,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(e){box.select();toast(L().copyBox)}}
@@ -1533,7 +1642,7 @@ const coEmpMax=co=>25*((co.B||0)+1);
 const coHireCost=(co,n=1)=>SEC[co.s][2]*.3*1.08**(co.E||0)*(1.08**n-1)/.08;
 const coBrCost=co=>SEC[co.s][2]*8*2.5**(co.B||0);
 const coInc=co=>secRev(co.s)*co.L*1.08**(co.L-1)*(1+.04*(co.E||0))*(1+.4*(co.B||0))*(1+.25*coTier(co))*(co.ipo?.7:1);
-function coRate(){if(!S.cos||!S.cos.length)return 0;return S.cos.reduce((a,co)=>a+coInc(co)*incF(50+co.s),0)*allMult()*mood()}
+function coRate(){if(!S.cos||!S.cos.length)return 0;return S.cos.reduce((a,co)=>a+coInc(co)*incF(50+co.s)*wkSecM(co.s),0)*allMult()*mood()}
 const coCost=co=>SEC[co.s][2]*1.35**co.L;
 const coVal=co=>{const t=tickNow(),sd=[...String(co.n)].reduce((a,c)=>a*31+c.charCodeAt(0),co.s+7)%99991;return co.inv*.7*Math.exp(.12*vnoise(sd,0,t/40)+.03*vnoise(sd,1,t/2)+.006*vnoise(sd,2,t/.1))*crashF(t)*(co.ipo?.7:1)};
 const secName=i=>SEC[i][S.lang=='ar'?0:1];
@@ -1673,7 +1782,7 @@ $('#luxList').addEventListener('click',e=>{
   updLux();update();save();
 });
 
-function netWorth(){return S.cash+stocksValue()+(S.cos||[]).reduce((a,co)=>a+coVal(co),0)+luxValue()+reValue()+ipoHeld()-(S.loan?S.loan.d:0)}
+function netWorth(){return S.cash+stocksValue()+(S.cos||[]).reduce((a,co)=>a+coVal(co),0)+luxValue()+reValue()+ipoHeld()+wValue()-(S.loan?S.loan.d:0)}
 const vis=id=>!$('#t-'+id).hidden;
 function ecoLang(){
   document.querySelectorAll('[data-e]').forEach(el=>el.textContent=EL()[el.dataset.e]);
@@ -2348,7 +2457,7 @@ setInterval(()=>{if(!document.hidden&&!$('#t-tax').hidden)txRender()},3000);
 let offPend=null;
 function offShow(gone){
   const cap=offH()*3600,g=Math.min(gone,cap),k=pol().inc*(1-opPct()/100);
-  const biz=SLOT.reduce((s,b,i)=>s+bizRate(i),0)*k*g*xMod('inc')*mgrOffX()+reRate()*g,co=coRate()*k*g*xMod('inc')*mgrOffX();
+  const biz=SLOT.reduce((s,b,i)=>s+bizRate(i),0)*k*g*xMod('inc')*mgrOffX()+reRate()*g,co=(coRate()*k*xMod('inc')+wRate()*pol().inc)*g*mgrOffX();
   if(biz+co<=0)return;
   if(offPend){offPend.biz+=biz;offPend.co+=co;offPend.g+=g;offPend.hit=offPend.hit||gone>=cap}else offPend={biz,co,g,hit:gone>=cap};
   const A=TL(),d=$('#offDlg');d.hidden=false;
@@ -2891,7 +3000,7 @@ async function xApi(path,body){let r,d={};try{r=await fetch('/api/'+path,{method
 const xErr=d=>xf(XL().e[d.error]||XL().e.off,{w:d.wait||'',m:money(+d.min||0)});
 async function exMe(){if(!me||adminOn)return;const {ok,d}=await xApi('ex/me');if(ok){EXME=d;S.skin=d.skin||{};skinApply();if(typeof setShop=='function'&&SH){SH.gems=d.gems;try{setShop(SH)}catch(e){}}}}
 async function exSync(){if(!me||adminOn)return;X0();
-  await xApi('ex/sync',{cos:S.cos.map(c=>({n:c.n,s:c.s,L:c.L,E:c.E||0,B:c.B||0})),own:S.own,re:S.re.map(p=>p.b),title:S.title||'',wk:S.wk.w,ws:Math.floor(S.wk.e)});
+  await xApi('ex/sync',{cos:S.cos.map(c=>({n:c.n,s:c.s,L:c.L,E:c.E||0,B:c.B||0})),own:S.own,re:S.re.map(p=>p.b),title:S.title||'',wk:S.wk.w,ws:Math.floor(S.wk.e),wv:wVals()});
   const {ok,d}=await xApi('clan/mine');if(ok){clanC=d.clan;if(d.clan)S.st.clan=1}
   const t=await xApi('to/list');if(t.ok){const A=XL();(t.d.list||[]).forEach(x=>{if(x.target==me.id&&x.status=='open'&&!(S.toSeen||[]).includes(x.id)){S.toSeen=[...(S.toSeen||[]).slice(-20),x.id];toast(xf(A.toAlert,{a:x.attacker_name,n:x.co.n}));sfx('err');exDot('clan',true)}})}}
 
@@ -3239,8 +3348,8 @@ exText();skinApply();drawCity();try{renderCo()}catch(e){}
 
 
 /* ---- fewer tabs: related tabs share one menu entry with a sub-bar ---- */
-const GRP={biz:['biz','ups','cards'],daily:['daily','evt'],lux:['lux','pm'],tax:['tax','pres'],lb:['lb','clan'],soc:['soc','share']};
-const GLBL={daily:'gDaily',lux:'gLux',tax:'gTax',lb:'gLb',soc:'gSoc'};
+const GRP={biz:['biz','ups','cards'],daily:['daily','evt'],co:['co','world'],lux:['lux','pm'],tax:['tax','pres'],lb:['lb','clan'],soc:['soc','share']};
+const GLBL={co:'gCo',daily:'gDaily',lux:'gLux',tax:'gTax',lb:'gLb',soc:'gSoc'};
 const grpOf=t=>Object.keys(GRP).find(g=>GRP[g].includes(t))||t;
 const navB=t=>document.querySelector('.shell>nav [data-t="'+t+'"]');
 Object.entries(GRP).forEach(([g,m])=>{m.slice(1).forEach(t=>navB(t).classList.add('gsub'));
@@ -3249,7 +3358,7 @@ function gLabel(t){const b=navB(t),sp=b.querySelector('span:not(.gl)');return sp
 function gSync(){const cur=document.querySelector('.shell>nav [data-t][aria-selected=true]')?.dataset.t||'biz',g=grpOf(cur),bar=$('#gbar');
   Object.keys(GRP).forEach(k=>{const b=navB(k);b.classList.toggle('gon',k==g&&cur!=k);b.classList.toggle('gdot',GRP[k].slice(1).some(t=>navB(t).classList.contains('dot')))});
   if(!GRP[g]){bar.hidden=true;return}bar.hidden=false;
-  const html=GRP[g].map(t=>`<button data-gt="${t}" class="${t==cur?'on':''}${navB(t).classList.contains('dot')?' dot':''}">${gLabel(t).replace(/[<&]/g,'')}</button>`).join('');
+  const html=GRP[g].filter(t=>tabOk(t)).map(t=>`<button data-gt="${t}" class="${t==cur?'on':''}${navB(t).classList.contains('dot')?' dot':''}">${gLabel(t).replace(/[<&]/g,'')}</button>`).join('');
   if(bar.innerHTML!=html)bar.innerHTML=html}
 $('#gbar').addEventListener('click',e=>{const b=e.target.closest('[data-gt]');if(!b)return;navB(b.dataset.gt).click()});
 document.querySelectorAll('.shell>nav [data-t]').forEach(b=>b.addEventListener('click',()=>setTimeout(gSync,0)));
@@ -3434,6 +3543,222 @@ function callTick(){try{if(adminOn||!ACCT||document.hidden||callCur)return;X0();
 setInterval(callTick,3000);
 window.__callTest=(k,id)=>{callForce=k||null;callForceId=id||null;callShow()};
 
+/* ================= international expansion: screen ================= */
+Object.assign(X.ar,{tWorld:'العالم',gCo:'الشركات والعالم',wH:'🌍 التوسع الدولي',
+ wP:'افتح شركات في دول تانية. لكل سوق ترخيص وتكاليف ودخل مختلف، وسعر صرف بيتحرك. كل سوق تدخله بيزود دخلك كله 5%.',
+ wTip:'💡 اشتري لما سعر الصرف يكون واطي (▼): التكلفة بتقل. ودخلك بيزيد لما سعر الصرف يعلى (▲).',
+ unlT:'اتفتح قسم جديد: {t}',refH:'🤝 ادعي صحابك واكسبوا سوا',refP:'لما صاحبك يسجل حساب من لينكك وثروته توصل {v}، انت وهو كل واحد ياخد {g} جوهرة 💎',
+ refCopy:'انسخ اللينك',refWa:'ابعت على واتساب',refClaim:'استلم المكافأة 💎',refNone:'لسه مفيش حد سجل من لينكك.',refNeed:'سجل حساب الأول عشان يبقى ليك لينك دعوة.',
+ refGot:'🎉 خدت {g} جوهرة من الدعوات!',refBy:'جيت بدعوة من {n}',refJoined:'🤝 اتسجلت إنك جاي بدعوة من صاحبك. أول ما ثروتك توصل {v} هتاخدوا جواهر انتو الاتنين',
+ refDone:'✓ وصل',refWait:'⏳ لسه',refPaid:'✓ استلمت',refShare:'العب معايا «إمبراطورية الثروة» 👑 ابني إمبراطوريتك من الصفر، ولما توصل لأول مليون هناخد جواهر احنا الاتنين:',
+ instH:'📲 ثبّت اللعبة على موبايلك',instP:'افتحها زي أي تطبيق من الشاشة الرئيسية، من غير متصفح.',instBtn:'ثبّت دلوقتي',instDone:'✓ اللعبة متثبتة على جهازك',
+ instIos:'على الآيفون: اضغط زر المشاركة ⬆️ في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».',instOther:'من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة للشاشة الرئيسية».',
+ accH:'⚙️ حسابك وخصوصيتك',privL:'سياسة الخصوصية',termsL:'شروط الاستخدام',delBtn:'امسح حسابي',delSure:'متأكد؟ اضغط تاني وهيتمسح كل حاجة نهائياً',delOk:'اتمسح حسابك. مع السلامة 👋',delNeed:'مفيش حساب على السيرفر لسه',
+ tut1:'👆 اضغط على العملة عشان تكسب أول فلوسك ({n}/10)',tut2:'🛒 اشتري أول مشروع ليك. لو الفلوس مش كفاية، اضغط على العملة شوية كمان',
+ tut3:'📈 مشروعك بيكسبلك فلوس لوحده كل ثانية! اشتري أكتر لحد ما يبقى عندك 5 مشاريع ({n}/5)',tut4:'🎉 برافو! خد هدية {v} تبدأ بيها. كل ما ثروتك تكبر هتتفتح أقسام جديدة 🔓',
+ tutSkip:'تخطي',tutGo:'يلا بينا'});
+Object.assign(X.en,{tWorld:'World',gCo:'Companies & world',wH:'🌍 Going global',
+ wP:'Open companies in other countries. Every market has its own license, costs, income and a moving exchange rate. Each market you enter adds 5% to all your income.',
+ wTip:'💡 Buy when the exchange rate is low (▼): things cost less. Your income grows when the rate goes up (▲).',
+ unlT:'New section unlocked: {t}',refH:'🤝 Invite friends, earn together',refP:'When a friend signs up from your link and reaches {v}, you each get {g} gems 💎',
+ refCopy:'Copy link',refWa:'Send on WhatsApp',refClaim:'Claim reward 💎',refNone:'Nobody has joined from your link yet.',refNeed:'Create an account first to get your invite link.',
+ refGot:'🎉 You got {g} gems from invites!',refBy:'Invited by {n}',refJoined:'🤝 You joined from a friend\'s invite. Reach {v} and you both get gems',
+ refDone:'✓ Reached',refWait:'⏳ Not yet',refPaid:'✓ Claimed',refShare:'Play «Wealth Empire» with me 👑 Build your empire from zero. When you hit your first million we both get gems:',
+ instH:'📲 Install the game on your phone',instP:'Open it like any app from your home screen, without the browser.',instBtn:'Install now',instDone:'✓ The game is installed on this device',
+ instIos:'On iPhone: tap Share ⬆️ in Safari, then «Add to Home Screen».',instOther:'From the browser menu (⋮) pick «Install app» or «Add to Home screen».',
+ accH:'⚙️ Your account & privacy',privL:'Privacy policy',termsL:'Terms of use',delBtn:'Delete my account',delSure:'Sure? Tap again and everything is deleted for good',delOk:'Your account was deleted. Bye 👋',delNeed:'No account on the server yet',
+ tut1:'👆 Tap the coin to earn your first money ({n}/10)',tut2:'🛒 Buy your first business. Not enough money? Tap the coin a bit more',
+ tut3:'📈 Your business earns money by itself every second! Buy more until you have 5 ({n}/5)',tut4:'🎉 Well done! Here is a {v} gift to get going. New sections open as your wealth grows 🔓',
+ tutSkip:'Skip',tutGo:'Let\'s go'});
+var WT={ar:{mk:'الأسواق',home:'🏠 بلدك',lic:'🔒 ترخيص',licOk:'✓ مرخّص',spec:'تخصص',fx:'سعر الصرف',cos:'شركات',inc:'الدخل',val:'القيمة',
+  buyLic:'اشتري ترخيص السوق · {c}',licTxt:'عشان تشتغل في {m} لازم ترخيص الأول. بعدها تقدر تفتح لحد 3 شركات هنا.',open:'افتح شركة جديدة',max:'وصلت للحد: 3 شركات في السوق ده',
+  up:'طوّر · {c}',sell:'بيع · {c}',sure:'متأكد؟',lv:'مستوى',wInc:'دخل العالم',spread:'بونص الانتشار',markets:'الأسواق',title:'لقبك',
+  t5:'مستثمر عالمي 🌍',t8:'إمبراطور القارات 👑',tNext:'باقي {n} أسواق للقب «{t}»',
+  ev:{boom:'📈 طفرة: الدخل +40%',crisis:'⚠️ أزمة: الدخل أقل 30%',sale:'🏷️ حوافز: التكاليف أقل 30%'},evEnd:'لحد {t}',
+  wk:'🔥 حدث الأسبوع',wkTxt:'قطاع «{s}» دخله ×2 في كل مكان، وسوق {m} دخله +50%',wkLeft:'باقي {t}',
+  top:'🏆 أغنى المستثمرين في {m}',topBtn:'🏆 ترتيب السوق',topNone:'لسه محدش استثمر هنا. خليك الأول!',
+  licGot:'🎉 مبروك! معاك ترخيص {m}',coGot:'🏢 افتتحت {n}',sold:'بعت الشركة بـ {v}',newMk:'🌍 دخلت سوق جديد: {m}',
+  title5:'🏅 لقب جديد: مستثمر عالمي 🌍',title8:'👑 لقب جديد: إمبراطور القارات',homeNote:'ده بلدك. شركاتك هنا بتتدار من قسم «الشركات».',
+  pick:'👆 اختار سوق من الخريطة أو من الكروت',perkAe:'🏝️ من غير ضرايب: +10% دخل',sec:'/ث',d:'ي',cheap:'💡 سعر الصرف واطي دلوقتي: وقت شراء',noCash:'فلوسك مش كفاية',star:'⭐ تخصص السوق: دخل ×1.5'},
+ en:{mk:'Markets',home:'🏠 Home',lic:'🔒 License',licOk:'✓ Licensed',spec:'Strong in',fx:'Exchange rate',cos:'Companies',inc:'Income',val:'Value',
+  buyLic:'Buy market license · {c}',licTxt:'To do business in {m} you need a license first. Then you can open up to 3 companies here.',open:'Open a new company',max:'Limit reached: 3 companies in this market',
+  up:'Upgrade · {c}',sell:'Sell · {c}',sure:'Sure?',lv:'Level',wInc:'World income',spread:'Spread bonus',markets:'Markets',title:'Your title',
+  t5:'Global investor 🌍',t8:'Emperor of continents 👑',tNext:'{n} more markets for «{t}»',
+  ev:{boom:'📈 Boom: income +40%',crisis:'⚠️ Crisis: income down 30%',sale:'🏷️ Incentives: costs down 30%'},evEnd:'for {t}',
+  wk:'🔥 Event of the week',wkTxt:'«{s}» earns ×2 everywhere, and {m} earns +50%',wkLeft:'{t} left',
+  top:'🏆 Top investors in {m}',topBtn:'🏆 Market ranking',topNone:'Nobody has invested here yet. Be the first!',
+  licGot:'🎉 Congrats! You hold a license for {m}',coGot:'🏢 You opened {n}',sold:'Company sold for {v}',newMk:'🌍 New market entered: {m}',
+  title5:'🏅 New title: Global investor 🌍',title8:'👑 New title: Emperor of continents',homeNote:'This is your home country. Your companies here are in the «Companies» tab.',
+  pick:'👆 Pick a market on the map or from the cards',perkAe:'🏝️ No taxes: +10% income',sec:'/s',d:'d',cheap:'💡 The exchange rate is low now: a good time to buy',noCash:'Not enough money',star:'⭐ Market specialty: income ×1.5'}};
+var WCONT=['20,30 40,20 80,12 115,18 125,35 120,42 105,50 100,65 95,78 82,70 70,62 62,56 55,42 30,36',
+ '100,80 115,78 130,88 145,98 140,112 125,125 112,145 106,132 104,110 99,95',
+ '170,54 168,46 176,42 182,40 185,32 196,24 205,20 220,25 222,40 218,45 208,50 200,48 195,52 183,53',
+ '163,75 170,60 190,53 212,59 220,72 231,79 222,92 220,105 200,125 192,105 188,86 172,85',
+ '220,45 220,25 280,13 350,22 352,30 320,40 312,50 302,60 288,70 285,80 280,75 268,72 260,82 252,68 240,66 232,73 223,78 215,62 216,54',
+ '295,112 310,102 322,101 333,117 325,128 296,124',
+ '176,33 180,33 181,42 175,42',
+ '300,60 304,55 306,62 302,68'];
+var wSel=-1,wSure=-1,wSureT=0,wHold=0,wTopM='',wTopL=null,wLast={};
+const WL_=()=>WT[S.lang]||WT.ar;
+const wEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wNm=i=>WM[i][S.lang=='en'?3:2];
+const wPct=i=>{const f=wFx(i);return (f>=1?'▲ +':'▼ −')+(Math.abs(f-1)*100).toFixed(1)+'%'};
+const wLeft=ms=>{const s=Math.max(0,ms/1000),d=Math.floor(s/86400);return d?d+WL_().d+' '+dur(s%86400):dur(s)};
+const wSet=(id,html)=>{const el=$(id);if(el&&wLast[id]!==html){wLast[id]=html;el.innerHTML=html}};
+function wInit(){if(!S.wlic)S.wlic=[];if(!S.wco)S.wco=[]}
+function wWkHtml(){const A=WL_(),m=wkMk();
+  return `<b>${A.wk}</b><span>${fill(A.wkTxt,{s:wEsc(secName(wkSec())),m:WM[m][1]+' '+wNm(m)})}</span><small>${fill(A.wkLeft,{t:wLeft(weekEnd()-Date.now())})}</small>`}
+function wMapHtml(){const own=new Set(S.wco.map(c=>c.m)),h=wIdx(wHome()),hp=h>=0?[WM[h][4],WM[h][5]]:WHOMEPT[S.cur]||null;
+  let s='<rect x="0" y="6" width="360" height="140" fill="#0a1426"/>';
+  for(let x=30;x<360;x+=30)s+=`<line x1="${x}" y1="6" x2="${x}" y2="146" stroke="#ffffff08" stroke-width=".4"/>`;
+  for(let y=30;y<146;y+=30)s+=`<line x1="0" y1="${y}" x2="360" y2="${y}" stroke="#ffffff08" stroke-width=".4"/>`;
+  s+=WCONT.map(p=>`<polygon points="${p}" fill="#16233b" stroke="#2b4068" stroke-width=".5" stroke-linejoin="round"/>`).join('');
+  if(hp)WM.forEach((m,i)=>{if(!own.has(m[0])||i==h)return;const [x1,y1]=hp,x2=m[4],y2=m[5],mx=(x1+x2)/2,my=Math.min(y1,y2)-Math.abs(x2-x1)*.22-6;
+    s+=`<path d="M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#f7bd2b" stroke-width=".9" stroke-dasharray="3 2.5" class="warc" opacity=".85"/>`});
+  if(hp&&h<0)s+=`<circle cx="${hp[0]}" cy="${hp[1]}" r="2.6" fill="#f7bd2b"/><text x="${hp[0]}" y="${hp[1]-4}" font-size="6" text-anchor="middle">👑</text>`;
+  WM.forEach((m,i)=>{const o=own.has(m[0]),l=S.wlic.includes(m[0]),e=wEv(i),hm=i==h,sel=i==wSel;
+    s+=`<g data-wm="${i}" class="wdot${sel?' sel':''}" style="cursor:pointer">`+
+      (e?`<circle cx="${m[4]}" cy="${m[5]}" r="7" fill="none" stroke="${e=='crisis'?'#ef3340':'#10b981'}" stroke-width=".8" class="wpulse"/>`:'')+
+      (sel?`<circle cx="${m[4]}" cy="${m[5]}" r="5.2" fill="none" stroke="#fff" stroke-width=".8"/>`:'')+
+      `<circle cx="${m[4]}" cy="${m[5]}" r="${o||hm?3.4:2.6}" fill="${hm?'#f7bd2b':o?'#f7bd2b':l?'#a78bfa':'#8d96ab'}" stroke="#070b14" stroke-width=".7"/>`+
+      `<circle cx="${m[4]}" cy="${m[5]}" r="10" fill="transparent"/>`+
+      `<text x="${m[4]+m[11]}" y="${m[5]+m[12]+2}" font-size="7" text-anchor="middle">${hm?'👑':m[1]}</text></g>`});
+  return s}
+function wSumHtml(){const A=WL_(),n=wMarkets(),t=n>=8?A.t8:n>=5?A.t5:'';
+  return `<div><span>${A.wInc}</span><b>${money(wRate()*pol().inc)}${A.sec}</b></div><div><span>${A.markets}</span><b>${n} / 8</b></div>`+
+    `<div><span>${A.spread}</span><b>+${n*5}%</b></div><div><span>${A.title}</span><b class="wttl">${t||'—'}</b><small>${n<8?fill(A.tNext,{n:(n<5?5:8)-n,t:n<5?A.t5:A.t8}):''}</small></div>`}
+function wCardsHtml(){const A=WL_(),h=wIdx(wHome());
+  return WM.map((m,i)=>{const l=S.wlic.includes(m[0]),cs=S.wco.filter(c=>c.m==m[0]),inc=cs.reduce((a,c)=>a+wCoInc(c),0)*allMult(),e=wEv(i),f=wFx(i);
+    return `<div class="wmk${i==wSel?' on':''}${cs.length?' own':''}" data-wm="${i}" role="button" tabindex="0">
+      <div class="wmh"><span class="wfl">${m[1]}</span><b>${wNm(i)}</b><span class="wfx ${f>=1?'wup':'wdn'}" dir="ltr">${wPct(i)}</span></div>
+      <small class="wsp">${A.spec}: ${m[10].map(secName).join(' · ')}</small>
+      <div class="wchips">${e?`<span class="wev ${e}">${A.ev[e]}</span>`:''}${i==wkMk()?'<span class="wev wk">🔥 +50%</span>':''}${m[0]=='ae'?`<span class="wev perk">${A.perkAe}</span>`:''}</div>
+      <div class="wrow"><span>${i==h?A.home:l?`🏢 ${cs.length}/3`:`${A.lic} · ${money(wLicCost(i))}`}</span><b>${inc>0?'+'+money(inc*pol().inc)+A.sec:''}</b></div></div>`}).join('')}
+function wDetHtml(){const A=WL_(),i=wSel;if(i<0)return `<p class="note">${A.pick}</p>`;
+  const m=WM[i],h=wIdx(wHome()),l=S.wlic.includes(m[0]),e=wEv(i),f=wFx(i);
+  let s=`<div class="wdh"><span class="wfl big">${m[1]}</span><div><h2>${wNm(i)}</h2><small>${A.fx}: <b class="wfx ${f>=1?'wup':'wdn'}" dir="ltr">${wPct(i)}</b>${e?` · <span class="wev ${e}">${A.ev[e]} · ${fill(A.evEnd,{t:wLeft((wPer()+1)*2*864e5-Date.now())})}</span>`:''}</small></div>
+    <button class="sec" data-wtop="${i}">${A.topBtn}</button></div>`;
+  if(f<.97&&i!=h)s+=`<p class="note wcheap">${A.cheap}</p>`;
+  if(i==h)s+=`<p class="note">${A.homeNote}</p>`;
+  else if(!l){const c=wLicCost(i);s+=`<p class="note">${fill(A.licTxt,{m:wNm(i)})}</p><button class="pri" data-wlic="${i}" ${S.cash<pay(c)?'disabled':''}>${fill(A.buyLic,{c:money(c)})}</button>`}
+  else{const cs=S.wco.map((c,k)=>[c,k]).filter(([c])=>c.m==m[0]);
+    s+=cs.map(([c,k])=>{const uc=wUpCost(c),v=wCoVal(c);return `<div class="wco"><div><b>${wEsc(c.n)}</b><small>${secName(c.s)} · ${A.lv} ${c.L}${wSpecM(i,c.s)>1?' · ⭐':''}${wkSecM(c.s)>1?' · 🔥':''}</small></div>
+      <span class="coinc">+${money(wCoInc(c)*allMult()*pol().inc)}${A.sec}</span><small>${A.val}: ${money(v)}</small>
+      <div class="row"><button class="sec" data-wup="${k}" ${S.cash<pay(uc)?'disabled':''}>${fill(A.up,{c:money(uc)})}</button><button class="sellb" data-wsell="${k}">${wSure==k?A.sure:fill(A.sell,{c:money(v)})}</button></div></div>`}).join('');
+    if(cs.length>=3)s+=`<p class="note">${A.max}</p>`;
+    else s+=`<b>${A.open}</b><div class="secs wsecs">${SEC.map((x,s2)=>{const c=wOpenCost(i,s2);return `<button data-wnew="${s2}" class="${wSpecM(i,s2)>1?'spec':''}" ${S.cash<pay(c)?'disabled':''}><b>${secName(s2)}${wSpecM(i,s2)>1?' ⭐':''}${wkSecM(s2)>1?' 🔥':''}</b><small>${money(c)}</small><small>+${money(secRev(s2)*wSpecM(i,s2)*wIncM(i)*wkSecM(s2)*wFx(i)*allMult()*pol().inc)}${A.sec}</small></button>`}).join('')}</div><small class="note">${A.star}</small>`}
+  if(wTopM==m[0]&&wTopL){s+=`<h3 class="wtoph">${fill(A.top,{m:m[1]+' '+wNm(i)})}</h3>`;
+    s+=wTopL.length?`<ol class="wlb">${wTopL.map((r,k)=>`<li class="${me&&r.id==me.id?'me':''}"><span>${k==0?'🥇':k==1?'🥈':k==2?'🥉':'#'+(k+1)}</span><b dir="auto">${wEsc(r.name)}</b><span>${money(r.v,CUR[r.cur]?r.cur:S.cur)}</span></li>`).join('')}</ol>`:`<p class="note">${A.topNone}</p>`}
+  return s}
+function wRender(force){if(!$('#t-world')||$('#t-world').hidden&&!force)return;wInit();if(!force&&Date.now()-wHold<1500)return;
+  wSet('#wWk',wWkHtml());wSet('#wMap',wMapHtml());wSet('#wSum',wSumHtml());wSet('#wList',wCardsHtml());wSet('#wDet',wDetHtml())}
+function wCoWk(){wSet('#coWk',wWkHtml())}
+function wTitles(){const n=wMarkets(),A=WL_();if(n>=8&&(S.wT||0)<8){S.wT=8;toast(A.title8);sfx('level')}else if(n>=5&&(S.wT||0)<5){S.wT=5;toast(A.title5);sfx('level')}}
+async function wTop(i){const id=WM[i][0];try{const r=await fetch('/api/intl/top?m='+id,{cache:'no-store'});const d=await r.json();wTopM=id;wTopL=d.list||[]}catch(e){wTopM=id;wTopL=[]}wHold=0;wRender(true)}
+$('#t-world').addEventListener('pointerdown',()=>{wHold=Date.now()});
+$('#t-world').addEventListener('click',e=>{wInit();const A=WL_();
+  const top=e.target.closest('[data-wtop]');if(top){wTop(+top.dataset.wtop);return}
+  const lic=e.target.closest('[data-wlic]');if(lic){const i=+lic.dataset.wlic,c=wLicCost(i);if(S.cash<pay(c)){toast(A.noCash);return}
+    S.cash-=pay(c);S.wlic.push(WM[i][0]);toast(fill(A.licGot,{m:WM[i][1]+' '+wNm(i)}));sfx('level');update();save();wHold=0;wRender(true);return}
+  const nw=e.target.closest('[data-wnew]');if(nw&&wSel>=0){const i=wSel,s=+nw.dataset.wnew,c=wOpenCost(i,s),id=WM[i][0];
+    if(S.wco.filter(x=>x.m==id).length>=3||!S.wlic.includes(id))return;if(S.cash<pay(c)){toast(A.noCash);return}
+    const before=wMarkets();S.cash-=pay(c);const n=secName(s)+' '+wNm(i);S.wco.push({m:id,s,L:1,n,inv:c,t:Date.now()});
+    toast(wMarkets()>before?fill(A.newMk,{m:WM[i][1]+' '+wNm(i)}):fill(A.coGot,{n}));sfx('buy');wTitles();update();save();wHold=0;wRender(true);exSync();return}
+  const up=e.target.closest('[data-wup]');if(up){const c=S.wco[+up.dataset.wup];if(!c)return;const k=wUpCost(c);if(S.cash<pay(k)){toast(A.noCash);return}
+    S.cash-=pay(k);c.L++;c.inv=(c.inv||0)+k;sfx('buy');update();save();wHold=0;wRender(true);return}
+  const sl=e.target.closest('[data-wsell]');if(sl){const k=+sl.dataset.wsell,c=S.wco[k];if(!c)return;
+    if(wSure!=k){wSure=k;clearTimeout(wSureT);wSureT=setTimeout(()=>{wSure=-1;wHold=0;wRender(true)},4000);wHold=0;wRender(true);return}
+    wSure=-1;const v=wCoVal(c);S.cash+=v;S.wco.splice(k,1);toast(fill(A.sold,{v:money(v)}));sfx('cash');update();save();wHold=0;wRender(true);return}
+  const mk=e.target.closest('[data-wm]');if(mk){wSel=+mk.dataset.wm;wSure=-1;wHold=0;wRender(true);
+    if(e.target.closest('.wmk'))$('#wDet').scrollIntoView({block:'nearest',behavior:'smooth'})}});
+$('#t-world').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('.wmk'))e.target.click()});
+navB('world').addEventListener('click',()=>{wHold=0;if(wSel<0){const h=wIdx(wHome()),f=WM.findIndex((m,i)=>i!=h&&S.wlic&&S.wlic.includes(m[0]));wSel=f>=0?f:WM.findIndex((m,i)=>i!=h)}wRender(true)});
+navB('co').addEventListener('click',wCoWk);
+setInterval(()=>{if(document.hidden)return;if(!$('#t-world').hidden)wRender();if(!$('#t-co').hidden)wCoWk()},1000);
+
+/* ================= tabs open step by step ================= */
+function lockSync(){if(!S||$('#setup').hidden===false&&!S.total)return;
+  if(S.unl==null){S.unlAll=(S.total||0)>2e3||(S.best||0)>=STAGE_AT[ULK.world]?1:0;S.unl=Object.keys(ULK).filter(t=>stageOf(S.best||0)>=ULK[t])}
+  document.querySelectorAll('.shell>nav [data-t]').forEach(b=>b.classList.toggle('lk',!tabOk(b.dataset.t)));
+  document.querySelectorAll('#bbar [data-bb]').forEach(b=>{if(b.dataset.bb!='more')b.classList.toggle('lk',!tabOk(b.dataset.bb))});
+  if(S.unlAll)return;
+  const nw=Object.keys(ULK).filter(t=>tabOk(t)&&!S.unl.includes(t));
+  if(nw.length){S.unl.push(...nw);save();if(!adminOn){toast('🔓 '+fill(XL().unlT,{t:nw.map(t=>gLabel(t)).join(S.lang=='en'?', ':'، ')}));sfx('level')}}}
+setInterval(()=>{if(!document.hidden)lockSync()},1500);
+
+/* ================= first minutes: a short guided start ================= */
+var TUT=null;
+function tutEl(){let t=$('#tut');if(t)return t;t=document.createElement('div');t.id='tut';t.hidden=true;t.setAttribute('role','status');
+  t.innerHTML='<p id="tutT"></p><div class="row"><button class="sec" id="tutSkip"></button><button class="pri" id="tutGo" hidden></button></div><i class="tutA"></i>';document.body.appendChild(t);
+  $('#tutSkip').addEventListener('click',()=>tutEnd(false));$('#tutGo').addEventListener('click',()=>tutEnd(true));return t}
+function tutEnd(done){S.tut=1;save();TUT=null;const t=$('#tut');if(t)t.hidden=true;document.querySelectorAll('.tutHi').forEach(x=>x.classList.remove('tutHi'))}
+function tutTick(){if(!S||S.tut){if(TUT)tutEnd();return}if(!S.cur||!$('#setup').hidden||!$('#auth').hidden||document.querySelector('.modal:not([hidden])'))return;
+  if((S.best||0)>=1e3&&!TUT){S.tut=1;return}
+  const A=XL(),t=tutEl();if(!TUT)TUT={k:0,c0:S.clicks||0,sc:-1};
+  const own=S.own.reduce((a,b)=>a+b,0);
+  if(TUT.k==0&&(S.clicks||0)-TUT.c0>=10)TUT.k=1;
+  if(TUT.k==1&&S.own[0]>=1)TUT.k=2;
+  if(TUT.k==2&&own>=5){TUT.k=3;TUT.gift=Math.max(50,cost(1,1));S.cash+=TUT.gift;update();save();sfx('level')}
+  const tgt=TUT.k==0?$('#coin'):TUT.k<3?$('#bb0'):null;
+  document.querySelectorAll('.tutHi').forEach(x=>{if(x!=tgt)x.classList.remove('tutHi')});
+  const onBiz=!$('#t-biz').hidden;
+  if(TUT.k<3&&(!onBiz&&TUT.k>0||!tgt)){t.hidden=true;return}
+  $('#tutT').textContent=fill([A.tut1,A.tut2,A.tut3,A.tut4][TUT.k],{n:TUT.k==0?Math.min(10,(S.clicks||0)-TUT.c0):own,v:money(TUT.gift||0)});
+  $('#tutSkip').textContent=A.tutSkip;$('#tutSkip').hidden=TUT.k==3;$('#tutGo').textContent=A.tutGo;$('#tutGo').hidden=TUT.k!=3;t.hidden=false;
+  if(tgt){tgt.classList.add('tutHi');if(TUT.sc!=TUT.k){TUT.sc=TUT.k;tgt.scrollIntoView({block:'center',behavior:'smooth'})}}
+  tutPos(tgt)}
+function tutPos(tgt){const t=$('#tut');if(!t||t.hidden)return;const W=Math.min(320,innerWidth-24);t.style.width=W+'px';
+  if(!tgt){t.style.left=(innerWidth-W)/2+'px';t.style.top=Math.max(12,innerHeight/2-80)+'px';t.classList.remove('up','dn');return}
+  const r=tgt.getBoundingClientRect(),h=t.offsetHeight,below=r.bottom+h+18<innerHeight;
+  let x=r.left+r.width/2-W/2;x=Math.max(12,Math.min(innerWidth-W-12,x));
+  t.style.left=x+'px';t.style.top=(below?r.bottom+12:Math.max(8,r.top-h-12))+'px';t.classList.toggle('up',below);t.classList.toggle('dn',!below);
+  t.querySelector('.tutA').style.left=Math.max(14,Math.min(W-14,r.left+r.width/2-x))+'px'}
+setInterval(tutTick,400);addEventListener('scroll',()=>{if(TUT)tutPos(TUT.k==0?$('#coin'):TUT.k<3?$('#bb0'):null)},{passive:true});addEventListener('resize',()=>{if(TUT)tutTick()});
+
+/* ================= install on the phone (PWA) ================= */
+var instEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;instSync()});
+addEventListener('appinstalled',()=>{instEv=null;instSync()});
+function instSync(){const A=XL(),b=$('#instBtn'),n=$('#instNote');if(!b)return;
+  const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  b.hidden=sa||!instEv;n.textContent=sa?A.instDone:instEv?A.instP:ios?A.instIos:A.instOther}
+$('#instBtn').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;instSync()});
+if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('/sw.js').catch(()=>{});document.readyState=='complete'?reg():addEventListener('load',reg)}
+
+/* ================= invite friends ================= */
+{const q=new URLSearchParams(location.search).get('ref');if(q&&/^[0-9a-f]{8}$/i.test(q)){try{localStorage.setItem('empire-ref',q.toLowerCase())}catch(e){}}}
+var refD=null;
+async function refTry(){let c='';try{c=localStorage.getItem('empire-ref')||''}catch(e){}if(!c||!me||!ACCT||adminOn)return;
+  const {ok,d}=await xApi('ref/set',{code:c});
+  if(ok){toast(fill(XL().refJoined,{v:money(1e6)}));try{localStorage.removeItem('empire-ref')}catch(e){}}
+  else if(d&&['already','self','too_late','not_found','limit','bad_input'].includes(d.error)){try{localStorage.removeItem('empire-ref')}catch(e){}}}
+async function refLoad(){if(!me||!ACCT){refD=null;refDraw();return}const {ok,d}=await xApi('ref/state');refD=ok?d:null;refDraw()}
+function refLink(){return refD?location.origin+'/?ref='+refD.code:''}
+function refDraw(){const A=XL(),box=$('#refBox');if(!box)return;
+  $('#refP').textContent=fill(A.refP,{v:money(refD?refD.at:1e6),g:refD?refD.gems:50});
+  if(!refD){box.innerHTML=`<p class="note">${A.refNeed}</p>`;return}
+  const L2=refLink(),wa='https://wa.me/?text='+encodeURIComponent(A.refShare+' '+L2);
+  box.innerHTML=`<input id="refUrl" readonly dir="ltr" value="${wEsc(L2)}"><div class="row"><button class="pri" id="refCp">${A.refCopy}</button><a class="sec wabtn" href="${wa}" target="_blank" rel="noopener">${A.refWa}</a></div>`+
+    (refD.inviter?`<p class="note">🤝 ${fill(A.refBy,{n:wEsc(refD.inviter.name)})} · ${refD.inviter.paid?A.refPaid:refD.inviter.ready?A.refDone:A.refWait}</p>`:'')+
+    (refD.list.length?`<ol class="wlb">${refD.list.map(r=>`<li><b dir="auto">${wEsc(r.name)}</b><span>${r.paid?A.refPaid:r.done?A.refDone:A.refWait}</span></li>`).join('')}</ol>`:`<p class="note">${A.refNone}</p>`)+
+    (refD.ready?`<button class="pri" id="refClaim">${A.refClaim} (${refD.ready*refD.gems})</button>`:'')}
+$('#t-share').addEventListener('click',async e=>{
+  if(e.target.id=='refCp'){copyText(refLink(),$('#refUrl'),L().copied);return}
+  if(e.target.id=='refClaim'){e.target.disabled=true;const {ok,d}=await xApi('ref/claim');if(ok){toast(fill(XL().refGot,{g:d.got}));sfx('level');try{shopMe()}catch(x){}}refLoad();return}
+  if(e.target.id=='delAcc'){delAcc(e.target);return}});
+navB('share').addEventListener('click',()=>{refLoad();instSync()});
+setTimeout(refTry,8000);setInterval(()=>{if(!document.hidden)refTry()},90000);
+
+/* ================= delete my account ================= */
+var delSure=0,delT=0;
+async function delAcc(b){const A=XL();if(!me){toast(A.delNeed);return}
+  if(!delSure){delSure=1;b.textContent=A.delSure;b.classList.add('danger');clearTimeout(delT);delT=setTimeout(()=>{delSure=0;b.textContent=A.delBtn;b.classList.remove('danger')},5000);return}
+  delSure=0;b.disabled=true;const {ok}=await xApi('acct/delete',{confirm:'DELETE'});
+  if(!ok){b.disabled=false;b.textContent=A.delBtn;toast(XL().e&&XL().e.net||'Error');return}
+  toast(A.delOk);try{Object.keys(localStorage).filter(k=>/^(egp-|empire)/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  setTimeout(()=>location.replace('/'),1200)}
+
+exText();gSync();lockSync();
 }
 </script>
 </body>
