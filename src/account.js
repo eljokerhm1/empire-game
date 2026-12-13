@@ -1,0 +1,385 @@
+// Player accounts (username + password, or Google), cloud saves, and the daily features:
+// login streak reward, three daily missions and a free daily wheel spin.
+//
+//   GET  /api/auth/config                                   {google: client id or ''}
+//   POST /api/auth/register {id, token, username, password, name, cur}   turn this device's player into an account
+//   POST /api/auth/login    {username, password}            -> {id, token, username}
+//   POST /api/auth/google   {credential, id?, token?}       sign in / sign up / link with a Google ID token
+//   POST /api/auth/me       {id, token}                     -> {account: {username, google, email} | null}
+//   POST /api/auth/logout   {id, token}
+//   POST /api/save/get      {id, token}                     -> {data, updated}
+//   POST /api/save/put      {id, token, data}
+//   POST /api/daily/state   {id, token}                     streak, missions, wheel
+//   POST /api/daily/claim   {id, token}                     today's streak reward
+//   POST /api/daily/mission {id, token, mission}            claim a finished mission ('all' = bonus)
+//   POST /api/daily/spin    {id, token, paid?}              spin the wheel (free once a day, or for gems)
+// Admin (key):
+//   POST /api/admin/google/set {clientId}
+
+const DAY = 86400000;
+const DAY_SHIFT = 4 * 3600000;                 // the day resets at midnight UAE time (UTC+4)
+const today = (t = Date.now()) => Math.floor((t + DAY_SHIFT) / DAY);
+const PBKDF2_ITER = 20000;                     // kept modest: Workers have a small CPU budget per request
+const SAVE_MAX = 200_000;
+
+export const STREAK = [
+  { cash: 1 }, { cash: 2 }, { gems: 10 }, { cash: 4 }, { gems: 20 }, { cash: 8 }, { gems: 50, boost: 2, hours: 2 },
+];
+// kind, target, gems. Targets of kind 'earn' and 'play' are minutes of income / of play.
+const MISSIONS = [
+  ['taps', 150, 10], ['taps', 400, 15], ['biz', 25, 10], ['biz', 60, 15], ['ups', 1, 10], ['stock', 3, 10],
+  ['lux', 1, 15], ['earn', 30, 10], ['earn', 90, 15], ['play', 10, 10], ['spin', 1, 5], ['chest', 1, 15],
+];
+const MISSION_BONUS = 20;
+export const WHEEL = [
+  [22, { cash: 1 }], [20, { gems: 5 }], [16, { cash: 3 }], [14, { gems: 15 }],
+  [12, { boost: 2, hours: 1 }], [9, { cash: 6 }], [5, { gems: 30 }], [2, { gems: 100 }],
+];
+const SPIN_GEMS = 25;
+
+let ready = false;
+export async function accountSetup(db) {
+  if (ready) return;
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS accounts (player TEXT PRIMARY KEY, ukey TEXT UNIQUE, uname TEXT, pass TEXT,
+      email TEXT, google TEXT UNIQUE, created INTEGER NOT NULL, fails INTEGER NOT NULL DEFAULT 0, lock_until INTEGER NOT NULL DEFAULT 0)`),
+    db.prepare('CREATE TABLE IF NOT EXISTS sessions (tok TEXT PRIMARY KEY, player TEXT NOT NULL, created INTEGER NOT NULL)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS sessions_player ON sessions (player)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS saves (player TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS daily (player TEXT PRIMARY KEY, streak INTEGER NOT NULL DEFAULT 0, claimed INTEGER NOT NULL DEFAULT 0,
+      spun INTEGER NOT NULL DEFAULT 0, mday INTEGER NOT NULL DEFAULT 0, mdone TEXT NOT NULL DEFAULT '[]')`),
+  ]);
+  ready = true;
+}
+
+/* ---------- small helpers ---------- */
+const enc = new TextEncoder();
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const sha256 = async text => hex(await crypto.subtle.digest('SHA-256', enc.encode(text)));
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64url = s => unb64(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
+function same(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+const newToken = () => { const a = new Uint8Array(32); crypto.getRandomValues(a); return hex(a); };
+function randInt(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+const CURS = { aed: 'gulf', sar: 'gulf', kwd: 'gulf', qar: 'gulf', bhd: 'gulf', omr: 'gulf', usd: 'west', eur: 'west', egp: 'egypt' };
+const ID_RE = /^[0-9a-f-]{36}$/, TOK_RE = /^[0-9a-f]{32,64}$/;
+const UNAME_RE = /^[\p{L}\p{N}_.]{3,20}$/u;
+const ukeyOf = u => u.normalize('NFKC').toLowerCase();
+function cleanName(raw) {
+  if (typeof raw !== 'string') return '';
+  return raw.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+}
+
+async function hashPass(pw, salt = crypto.getRandomValues(new Uint8Array(16)), iter = PBKDF2_ITER) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256);
+  return `pbkdf2$${iter}$${b64(salt)}$${b64(bits)}`;
+}
+async function checkPass(pw, stored) {
+  const [kind, iter, salt] = String(stored || '').split('$');
+  if (kind !== 'pbkdf2') return false;
+  return same(await hashPass(pw, unb64(salt), Number(iter)), stored);
+}
+
+// A device's own token (players.tok) or a login session token both prove who the player is.
+export async function tokOk(db, id, tokHash, rowTok) {
+  if (same(rowTok, tokHash)) return true;
+  const s = await db.prepare('SELECT 1 AS ok FROM sessions WHERE tok = ?1 AND player = ?2').bind(tokHash, id).first('ok');
+  return !!s;
+}
+async function who(db, body) {
+  const { id, token } = body || {};
+  if (typeof id !== 'string' || !ID_RE.test(id) || typeof token !== 'string' || !TOK_RE.test(token)) return null;
+  const row = await db.prepare('SELECT id, tok, name, banned FROM players WHERE id = ?1').bind(id).first();
+  if (!row || !(await tokOk(db, id, await sha256(token), row.tok))) return null;
+  return row;
+}
+async function session(db, player) {
+  const token = newToken();
+  await db.prepare('INSERT INTO sessions (tok, player, created) VALUES (?1, ?2, ?3)').bind(await sha256(token), player, Date.now()).run();
+  return token;
+}
+// Make a player row for a device that never reached the leaderboard yet.
+async function ensurePlayer(db, body, name) {
+  const { id, token } = body;
+  if (typeof id !== 'string' || !ID_RE.test(id) || typeof token !== 'string' || !TOK_RE.test(token)) return { error: 'bad_id' };
+  const row = await db.prepare('SELECT id, tok FROM players WHERE id = ?1').bind(id).first();
+  const tok = await sha256(token);
+  if (row) return (await tokOk(db, id, tok, row.tok)) ? { id } : { error: 'not_yours' };
+  const cur = CURS[body.cur] ? body.cur : 'usd', now = Date.now();
+  // same rule as the leaderboard: a new player starts under 1M
+  const w = Number(body.wealth), wealth = Number.isFinite(w) && w > 0 && w <= 1e6 ? w : 0;
+  await db.prepare(`INSERT INTO players (id, tok, name, wealth, cur, region, created, updated) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)`)
+    .bind(id, tok, name, wealth, cur, CURS[cur], now).run();
+  return { id, fresh: true };
+}
+
+/* ---------- Google ID tokens ---------- */
+let certs = null, certsAt = 0;
+async function googleKeys(env) {
+  if (certs && Date.now() - certsAt < 3600000) return certs;
+  const r = await fetch(env.GOOGLE_CERTS || 'https://www.googleapis.com/oauth2/v3/certs');
+  if (!r.ok) throw new Error('certs');
+  certs = (await r.json()).keys || []; certsAt = Date.now();
+  return certs;
+}
+async function googleId(env, db, credential) {
+  const clientId = await googleClient(env, db);
+  if (!clientId || typeof credential !== 'string') return null;
+  const parts = credential.split('.');
+  if (parts.length !== 3) return null;
+  let head, pay;
+  try { head = JSON.parse(new TextDecoder().decode(b64url(parts[0]))); pay = JSON.parse(new TextDecoder().decode(b64url(parts[1]))); } catch { return null; }
+  if (head.alg !== 'RS256') return null;
+  const jwk = (await googleKeys(env)).find(k => k.kid === head.kid);
+  if (!jwk) return null;
+  const key = await crypto.subtle.importKey('jwk', { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: 'RS256', ext: true },
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64url(parts[2]), enc.encode(parts[0] + '.' + parts[1]));
+  if (!ok) return null;
+  if (pay.aud !== clientId || !['accounts.google.com', 'https://accounts.google.com'].includes(pay.iss)) return null;
+  if (!(pay.exp * 1000 > Date.now()) || !pay.sub) return null;
+  return { sub: String(pay.sub), email: pay.email_verified ? String(pay.email || '') : '', name: String(pay.given_name || pay.name || '') };
+}
+async function googleClient(env, db) {
+  if (env.GOOGLE_CLIENT_ID) return String(env.GOOGLE_CLIENT_ID).trim();
+  const v = await db.prepare("SELECT value FROM settings WHERE name = 'google_client_id'").first('value');
+  return String(v || '').trim();
+}
+// A free username built from a Google name or e-mail.
+async function freeName(db, base) {
+  let b = (base || '').normalize('NFKC').replace(/[^\p{L}\p{N}_.]/gu, '').slice(0, 14);
+  if (b.length < 3) b = 'player';
+  for (let i = 0; i < 20; i++) {
+    const u = i ? b + (1000 + randInt(9000)) : b;
+    const taken = await db.prepare('SELECT 1 AS t FROM accounts WHERE ukey = ?1').bind(ukeyOf(u)).first('t');
+    if (!taken) return u;
+  }
+  return b + newToken().slice(0, 6);
+}
+
+/* ---------- daily ---------- */
+function hashNum(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function missionsFor(player, day) {
+  let h = hashNum(player + ':' + day);
+  const pool = MISSIONS.map((m, i) => i), out = [], kinds = new Set();
+  while (out.length < 3 && pool.length) {
+    const j = h % pool.length; h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
+    const i = pool.splice(j, 1)[0], [kind, n, gems] = MISSIONS[i];
+    if (kinds.has(kind)) continue;
+    kinds.add(kind); out.push({ id: 'm' + i, kind, n, gems });
+  }
+  return out;
+}
+async function dailyRow(db, player) {
+  await db.prepare('INSERT OR IGNORE INTO daily (player) VALUES (?1)').bind(player).run();
+  const row = await db.prepare('SELECT * FROM daily WHERE player = ?1').bind(player).first();
+  const d = today();
+  if (row.mday !== d) { row.mday = d; row.mdone = '[]'; await db.prepare("UPDATE daily SET mday = ?2, mdone = '[]' WHERE player = ?1").bind(player, d).run(); }
+  return row;
+}
+async function serverDone(db, player, kind, row) {
+  const d = today();
+  if (kind === 'spin') return row.spun === d;
+  if (kind === 'chest') {
+    const since = d * DAY - DAY_SHIFT;
+    return !!(await db.prepare("SELECT 1 AS x FROM gemlog WHERE player = ?1 AND reason LIKE 'chest %' AND reason != 'chest prize' AND created >= ?2 LIMIT 1").bind(player, since).first('x'));
+  }
+  return null;
+}
+async function dailyState(db, player) {
+  const row = await dailyRow(db, player), d = today(), done = JSON.parse(row.mdone || '[]');
+  const missions = [];
+  for (const m of missionsFor(player, d)) missions.push({ ...m, claimed: done.includes(m.id), server: await serverDone(db, player, m.kind, row) });
+  const streakNext = row.claimed === d ? row.streak : row.claimed === d - 1 ? row.streak + 1 : 1;
+  return {
+    day: d, streak: row.streak, canClaim: row.claimed !== d, nextIndex: (streakNext - 1) % 7, streakNext,
+    rewards: STREAK, missions, bonus: MISSION_BONUS, bonusClaimed: done.includes('all'),
+    wheel: WHEEL.map(w => w[1]), wheelOdds: WHEEL.map(w => w[0]), spinFree: row.spun !== d, spinGems: SPIN_GEMS,
+    resetIn: (d + 1) * DAY - DAY_SHIFT - Date.now(),
+  };
+}
+async function give(db, player, r, why) {
+  const stmts = [];
+  if (r.gems) stmts.push(db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(player, r.gems),
+    db.prepare('INSERT INTO gemlog (id, player, delta, reason, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(crypto.randomUUID(), player, r.gems, why, Date.now()));
+  if (r.boost) {
+    const now = Date.now(), row = await db.prepare('SELECT boost_until, boost_x FROM players WHERE id = ?1').bind(player).first();
+    const live = row && row.boost_until > now;
+    stmts.push(db.prepare('UPDATE players SET boost_until = ?2, boost_x = ?3 WHERE id = ?1')
+      .bind(player, (live ? row.boost_until : now) + r.hours * 3600000, Math.max(r.boost, live ? row.boost_x : 1)));
+  }
+  if (stmts.length) await db.batch(stmts);
+}
+
+/* ---------- routes ---------- */
+export async function accountRoute({ db, env, path, method, body, json, isAdmin }) {
+  if (method === 'GET' && path === 'auth/config') return json({ google: await googleClient(env, db) });
+  if (method !== 'POST') return null;
+
+  if (path === 'admin/google/set') {
+    if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
+    const v = String(body.clientId || '').trim();
+    if (v && !/^[\w.-]+\.apps\.googleusercontent\.com$/.test(v)) return json({ error: 'bad_input' }, 400);
+    if (v) await db.prepare("INSERT OR REPLACE INTO settings (name, value) VALUES ('google_client_id', ?1)").bind(v).run();
+    else await db.prepare("DELETE FROM settings WHERE name = 'google_client_id'").run();
+    return json({ ok: true, google: v });
+  }
+
+  if (path === 'auth/register') {
+    const username = typeof body.username === 'string' ? body.username.normalize('NFKC').trim() : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (!UNAME_RE.test(username)) return json({ error: 'bad_username' }, 400);
+    if (password.length < 8 || password.length > 200) return json({ error: 'short_password' }, 400);
+    const ukey = ukeyOf(username);
+    if (await db.prepare('SELECT 1 AS t FROM accounts WHERE ukey = ?1').bind(ukey).first('t')) return json({ error: 'taken' }, 409);
+    const p = await ensurePlayer(db, body, cleanName(body.name) || username);
+    if (p.error) return json({ error: p.error }, 403);
+    const has = await db.prepare('SELECT ukey FROM accounts WHERE player = ?1').bind(p.id).first();
+    if (has && has.ukey) return json({ error: 'has_account' }, 409);
+    const pass = await hashPass(password);
+    try {
+      if (has) await db.prepare('UPDATE accounts SET ukey = ?2, uname = ?3, pass = ?4 WHERE player = ?1').bind(p.id, ukey, username, pass).run();
+      else await db.prepare('INSERT INTO accounts (player, ukey, uname, pass, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(p.id, ukey, username, pass, Date.now()).run();
+    } catch { return json({ error: 'taken' }, 409); }
+    return json({ ok: true, username });
+  }
+
+  if (path === 'auth/login') {
+    const username = typeof body.username === 'string' ? body.username.normalize('NFKC').trim() : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (!username || !password || password.length > 200) return json({ error: 'wrong_login' }, 400);
+    const acc = await db.prepare('SELECT player, uname, pass, fails, lock_until FROM accounts WHERE ukey = ?1').bind(ukeyOf(username)).first();
+    const now = Date.now();
+    if (acc && acc.lock_until > now) return json({ error: 'locked', wait: Math.ceil((acc.lock_until - now) / 60000) }, 429);
+    if (!acc || !(await checkPass(password, acc.pass))) {
+      if (acc) {
+        const fails = acc.fails + 1;
+        await db.prepare('UPDATE accounts SET fails = ?2, lock_until = ?3 WHERE player = ?1').bind(acc.player, fails >= 5 ? 0 : fails, fails >= 5 ? now + 10 * 60000 : 0).run();
+      }
+      return json({ error: 'wrong_login' }, 403);
+    }
+    await db.prepare('UPDATE accounts SET fails = 0, lock_until = 0 WHERE player = ?1').bind(acc.player).run();
+    const ban = await db.prepare('SELECT banned FROM players WHERE id = ?1').bind(acc.player).first('banned');
+    if (ban) return json({ error: 'banned' }, 403);
+    return json({ ok: true, id: acc.player, token: await session(db, acc.player), username: acc.uname });
+  }
+
+  if (path === 'auth/google') {
+    let g;
+    try { g = await googleId(env, db, body.credential); } catch { return json({ error: 'google_down' }, 502); }
+    if (!g) return json({ error: 'bad_google' }, 403);
+    const found = await db.prepare('SELECT player, uname FROM accounts WHERE google = ?1').bind(g.sub).first();
+    if (found) {
+      const ban = await db.prepare('SELECT banned FROM players WHERE id = ?1').bind(found.player).first('banned');
+      if (ban) return json({ error: 'banned' }, 403);
+      return json({ ok: true, id: found.player, token: await session(db, found.player), username: found.uname, login: true });
+    }
+    // Not seen before: attach Google to this device's player (making an account if it has none).
+    const me = await who(db, body);
+    if (me) {
+      const acc = await db.prepare('SELECT player, uname, google FROM accounts WHERE player = ?1').bind(me.id).first();
+      if (acc && acc.google) return json({ error: 'other_google' }, 409);
+      if (acc) {
+        await db.prepare('UPDATE accounts SET google = ?2, email = ?3 WHERE player = ?1').bind(me.id, g.sub, g.email).run();
+        return json({ ok: true, id: me.id, token: body.token, username: acc.uname, linked: true });
+      }
+      const uname = await freeName(db, g.name || g.email.split('@')[0]);
+      await db.prepare('INSERT INTO accounts (player, ukey, uname, email, google, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
+        .bind(me.id, ukeyOf(uname), uname, g.email, g.sub, Date.now()).run();
+      return json({ ok: true, id: me.id, token: body.token, username: uname, created: true });
+    }
+    const p = await ensurePlayer(db, body, cleanName(g.name) || 'Player');
+    if (p.error) return json({ error: p.error }, 403);
+    const uname = await freeName(db, g.name || g.email.split('@')[0]);
+    await db.prepare('INSERT INTO accounts (player, ukey, uname, email, google, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
+      .bind(p.id, ukeyOf(uname), uname, g.email, g.sub, Date.now()).run();
+    return json({ ok: true, id: p.id, token: body.token, username: uname, created: true });
+  }
+
+  if (!['auth/me', 'auth/logout', 'save/get', 'save/put', 'daily/state', 'daily/claim', 'daily/mission', 'daily/spin'].includes(path)) return null;
+  const me = await who(db, body);
+  if (path === 'auth/me' && !me) return json({ account: null, known: false });
+  if (!me) return json({ error: 'not_yours' }, 403);
+
+  if (path === 'auth/me') {
+    const acc = await db.prepare('SELECT uname, email, google, pass FROM accounts WHERE player = ?1').bind(me.id).first();
+    return json({ known: true, account: acc ? { username: acc.uname, google: !!acc.google, email: acc.email || '', password: !!acc.pass } : null });
+  }
+  if (path === 'auth/logout') {
+    await db.prepare('DELETE FROM sessions WHERE tok = ?1 AND player = ?2').bind(await sha256(body.token), me.id).run();
+    return json({ ok: true });
+  }
+  const acc = await db.prepare('SELECT 1 AS a FROM accounts WHERE player = ?1').bind(me.id).first('a');
+  if (!acc) return json({ error: 'no_account' }, 403);
+  if (me.banned) return json({ error: 'banned' }, 403);
+
+  if (path === 'save/get') {
+    const row = await db.prepare('SELECT data, updated FROM saves WHERE player = ?1').bind(me.id).first();
+    return json(row ? { data: row.data, updated: row.updated } : { data: null });
+  }
+  if (path === 'save/put') {
+    const data = typeof body.data === 'string' ? body.data : '';
+    if (!data || data.length > SAVE_MAX) return json({ error: 'bad_input' }, 400);
+    try { if (typeof JSON.parse(data) !== 'object') throw 0; } catch { return json({ error: 'bad_input' }, 400); }
+    await db.prepare('INSERT OR REPLACE INTO saves (player, data, updated) VALUES (?1, ?2, ?3)').bind(me.id, data, Date.now()).run();
+    return json({ ok: true });
+  }
+
+  if (path === 'daily/state') return json(await dailyState(db, me.id));
+  if (path === 'daily/claim') {
+    const row = await dailyRow(db, me.id), d = today();
+    if (row.claimed === d) return json({ error: 'claimed' }, 409);
+    const streak = row.claimed === d - 1 ? row.streak + 1 : 1;
+    const r = await db.prepare('UPDATE daily SET streak = ?2, claimed = ?3 WHERE player = ?1 AND claimed = ?4').bind(me.id, streak, d, row.claimed).run();
+    if (!r.meta.changes) return json({ error: 'claimed' }, 409);
+    const reward = STREAK[(streak - 1) % 7];
+    await give(db, me.id, reward, 'daily day ' + streak);
+    return json({ ok: true, streak, reward, ...(await dailyState(db, me.id)) });
+  }
+  if (path === 'daily/mission') {
+    const row = await dailyRow(db, me.id), d = today(), done = JSON.parse(row.mdone || '[]');
+    const list = missionsFor(me.id, d), id = String(body.mission || '');
+    let reward;
+    if (id === 'all') {
+      if (!list.every(m => done.includes(m.id))) return json({ error: 'not_done' }, 409);
+      reward = { gems: MISSION_BONUS };
+    } else {
+      const m = list.find(x => x.id === id);
+      if (!m) return json({ error: 'bad_input' }, 400);
+      const sd = await serverDone(db, me.id, m.kind, row);
+      if (sd === false) return json({ error: 'not_done' }, 409);
+      reward = { gems: m.gems };
+    }
+    if (done.includes(id)) return json({ error: 'claimed' }, 409);
+    const r = await db.prepare('UPDATE daily SET mdone = ?2 WHERE player = ?1 AND mdone = ?3 AND mday = ?4')
+      .bind(me.id, JSON.stringify([...done, id]), row.mdone, d).run();
+    if (!r.meta.changes) return json({ error: 'claimed' }, 409);
+    await give(db, me.id, reward, 'mission ' + id);
+    return json({ ok: true, reward, ...(await dailyState(db, me.id)) });
+  }
+  if (path === 'daily/spin') {
+    const row = await dailyRow(db, me.id), d = today();
+    if (body.paid === true) {
+      const r = await db.prepare('UPDATE players SET gems = gems - ?2 WHERE id = ?1 AND gems >= ?2').bind(me.id, SPIN_GEMS).run();
+      if (!r.meta.changes) return json({ error: 'no_gems' }, 402);
+      await db.prepare('INSERT INTO gemlog (id, player, delta, reason, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(crypto.randomUUID(), me.id, -SPIN_GEMS, 'wheel spin', Date.now()).run();
+    } else {
+      if (row.spun === d) return json({ error: 'claimed' }, 409);
+      const r = await db.prepare('UPDATE daily SET spun = ?2 WHERE player = ?1 AND spun = ?3').bind(me.id, d, row.spun).run();
+      if (!r.meta.changes) return json({ error: 'claimed' }, 409);
+    }
+    let x = randInt(10000) / 100, index = WHEEL.length - 1;
+    for (let i = 0; i < WHEEL.length; i++) { if (x < WHEEL[i][0]) { index = i; break; } x -= WHEEL[i][0]; }
+    const reward = WHEEL[index][1];
+    await give(db, me.id, reward, 'wheel');
+    return json({ ok: true, index, reward, ...(await dailyState(db, me.id)) });
+  }
+  return null;
+}

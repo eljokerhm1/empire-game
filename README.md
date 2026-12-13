@@ -70,3 +70,22 @@ The keys are stored in the D1 `settings` table and are never sent to players. To
 - `PAY_TEST` (`1` turns on test mode)
 
 Secrets take priority over the keys saved in the admin panel. The flow is in `src/autopay.js`.
+
+## Accounts, Gmail sign-in and daily rewards
+
+Every player has to create an account before they can play: either a username and password, or "Continue with Google". Progress is saved on the server, so players can log in on any device.
+
+Daily features (they reset at midnight UAE time):
+- **Login reward:** grows over 7 days in a row.
+- **Daily missions:** 3 missions with gems, plus a bonus for finishing all of them.
+- **Lucky wheel:** one free spin a day; extra spins cost 25 gems.
+
+To turn on Gmail sign-in:
+1. Open console.cloud.google.com and create a project.
+2. Go to **APIs & Services → OAuth consent screen**. Pick External and fill in the app name and your email.
+3. Go to **Credentials → Create credentials → OAuth client ID**. Pick **Web application**.
+4. Under **Authorized JavaScript origins**, add `https://empire-game.uniteduae.workers.dev`.
+5. Copy the **Client ID**, which ends in `.apps.googleusercontent.com`.
+6. Paste it in the game at `#admin` → Admin tab → **Google Client ID**. You can set the `GOOGLE_CLIENT_ID` variable instead.
+
+The code is in `src/account.js`.

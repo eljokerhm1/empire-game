@@ -241,6 +241,39 @@ section{padding-block:18px 48px;animation:sec .35s ease-out}
 .pmc .row button.x{background:transparent;color:var(--ink);border:1px solid var(--line2)}
 .pmc .row button.del{background:var(--red);color:#fff;flex:0 0 auto}
 #luxB,#repBonus{unicode-bidi:plaintext}
+
+nav button.dot{position:relative}
+nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--bg),0 0 10px var(--red);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.35)}}
+#auth{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:16px;overflow:auto;background:radial-gradient(800px 500px at 50% 0%,#f5c45126,transparent 60%),#05080fee;backdrop-filter:blur(10px)}
+#auth[hidden]{display:none}
+#auth .sbox{max-width:440px;text-align:center;align-items:stretch}
+#auth .sbox>svg{width:64px;height:64px;margin:auto;filter:drop-shadow(0 8px 24px #f5c45188)}
+#auth form{display:flex;flex-direction:column;gap:10px;text-align:start}
+#auth label{font-weight:600;font-size:14px;color:var(--mute)}
+#auTabs{justify-content:center}
+.orl{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px}.orl::before,.orl::after{content:"";flex:1;height:1px;background:var(--line2)}
+#gBtn,#gLink{display:flex;justify-content:center;min-height:44px}
+#auErr{color:var(--red);min-height:1.4em;margin:0;font-weight:600}
+#acBox{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--glass);border:1px solid var(--line2);border-radius:14px;padding:10px 12px}
+#acBox b{color:var(--gold2)}#acG{color:var(--g2);font-weight:600;font-size:13px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start}
+.dgrid .panel{max-width:none}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dday{background:#0b111d;border:1px solid var(--line2);border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.dday small{color:var(--mute);font-size:12px}.dday b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.dday.past{opacity:.5}.dday.past b::before{content:"✓ ";color:var(--g2)}
+.dday.cur{border-color:var(--gold);background:#f5c4511a;box-shadow:0 0 24px -8px var(--gold)}
+.dday.big7{grid-column:span 1;background:linear-gradient(145deg,#2c1f4a,#0b111d)}
+.wheel{width:100%;max-width:330px;display:block;margin:auto;filter:drop-shadow(0 20px 40px #000)}
+#wRot{transform-origin:0 0}
+.dwheel{align-items:stretch;text-align:center}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:#0b111d;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.mrow b{display:block;font-weight:600;font-size:14px;margin-bottom:6px}.mrow small{color:var(--mute);font-size:12px}
+.mrow .prog{margin:0 0 4px}
+.mrow.got{opacity:.55}
+.mrow.bonus{background:linear-gradient(90deg,#f5c45114,#0b111d);border-color:#f5c45144}
+.mrow button{min-width:84px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -251,8 +284,24 @@ section{padding-block:18px 48px;animation:sec .35s ease-out}
     <div><b data-k="langLbl"></b><div class="row langs" id="langs" style="margin-top:6px"><button data-l="ar">العربية</button><button data-l="en">English</button></div></div>
     <div><b data-k="curLbl"></b><div class="curs" id="curs" style="margin-top:6px"></div></div>
     <div><b data-au="snd"></b><div class="aud" style="margin-top:6px"><button class="sec" id="auMus" data-au="music"></button><button class="sec" id="auSfx" data-au="sfx"></button><label class="aud" style="flex:1 1 200px"><span data-au="vol"></span><input type="range" id="auVol" min="0" max="100"></label></div></div>
+    <div><b data-ac="acct"></b><div id="acBox" style="margin-top:6px"><div><b id="acName"></b> <span id="acG"></span></div><div class="row"><div id="gLink" hidden></div><button class="sec" id="acMake" data-ac="makeAcct" hidden></button><button class="sellb" id="acOut" data-ac="logout" hidden></button></div></div></div>
     <p class="note" data-k="setupNote"></p>
     <button class="pri" id="sGo" data-k="start"></button>
+  </div>
+</div>
+<div id="auth" hidden role="dialog" aria-modal="true" aria-labelledby="auT">
+  <div class="sbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".5" stop-color="#f5c451"/><stop offset="1" stop-color="#b9810f"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="url(#lg)"/><circle cx="24" cy="24" r="16.5" fill="none" stroke="#8a5a06" stroke-opacity=".5" stroke-width="1.5"/><path d="M14 30l2-11 5 5 3-7 3 7 5-5 2 11z" fill="#6d4704"/><rect x="14" y="31.5" width="20" height="3" rx="1.5" fill="#6d4704"/></svg>
+    <h2 id="auT" data-ac="authT"></h2>
+    <p class="ps" data-ac="authS"></p>
+    <div class="subt" id="auTabs"><button data-am="signup" data-ac="signup"></button><button data-am="login" data-ac="login"></button></div>
+    <form id="auForm">
+      <label for="auUser" data-ac="user"></label><input id="auUser" autocomplete="username" maxlength="20" data-acp="userPh">
+      <label for="auPass" data-ac="pass"></label><input id="auPass" type="password" autocomplete="new-password" maxlength="200" data-acp="passPh">
+      <p id="auErr" role="alert"></p>
+      <button class="pri" id="auGo"></button>
+    </form>
+    <div class="orl" data-ac="or"></div>
+    <div id="gBtn" hidden></div>
   </div>
 </div>
 <div id="chal" class="banner" hidden><div class="wrap"><span id="chalTxt"></span><button id="chalGo" data-k="accept"></button></div></div>
@@ -283,6 +332,7 @@ section{padding-block:18px 48px;animation:sec .35s ease-out}
 <div class="wrap shell">
 <nav><div class="navin" role="tablist">
   <button role="tab" data-t="biz" aria-selected="true"><i class="ti"></i><span data-k="tBiz"></span></button>
+  <button role="tab" data-t="daily" aria-selected="false"><i class="ti"></i><span data-ac="tab"></span></button>
   <button role="tab" data-t="vip" aria-selected="false"><i class="ti"></i><span data-v="tab"></span></button>
   <button role="tab" data-t="mkt" aria-selected="false"><i class="ti"></i><span data-e="tMkt"></span></button>
   <button role="tab" data-t="co" aria-selected="false"><i class="ti"></i><span data-e="tCo"></span></button>
@@ -333,6 +383,7 @@ section{padding-block:18px 48px;animation:sec .35s ease-out}
     <div class="grid" id="pmList"></div>
     <p class="note" data-e="pmNote"></p>
   </section>
+  <section id="t-daily" hidden><div id="dBody"></div></section>
   <section id="t-vip" hidden>
     <div class="sum"><div><span data-v="bal"></span><b id="vGems">0</b></div><div><span data-v="status"></span><b id="vStat">-</b></div></div>
     <div class="subt" id="vTabs"><button data-vt="gems" class="on" data-v="tGems"></button><button data-vt="vip" data-v="tVip"></button><button data-vt="chest" data-v="tChest"></button><button data-vt="frame" data-v="tFrame"></button><button data-vt="ann" data-v="tAnn"></button></div>
@@ -404,6 +455,8 @@ section{padding-block:18px 48px;animation:sec .35s ease-out}
     <div class="panel apanel" id="aShop" hidden style="margin-top:16px">
       <h2 data-v="aPayH"></h2>
       <div id="aPays"></div>
+      <h2 data-ac="gid"></h2>
+      <div class="row"><input id="gid" placeholder="xxxx.apps.googleusercontent.com" style="flex:1 1 240px"><button class="sec" id="gidGo" data-ac="gSave"></button></div>
       <h2 data-v="aAutoH"></h2>
       <p class="note" data-v="aAutoNote"></p>
       <label><span data-v="aZiina"></span> · <b id="aZst"></b><input id="aZk" type="password" autocomplete="off"></label>
@@ -634,6 +687,7 @@ function applyLang(){
   try{ecoLang()}catch(e){}
   try{vText();if(!$('#t-vip').hidden)vRender();showAnn()}catch(e){}
   try{audText()}catch(e){}
+  try{acText()}catch(e){}
 }
 
 let lastTier=-1;
@@ -750,7 +804,9 @@ let cashBefore=0;
 document.addEventListener('click',()=>{cashBefore=S.cash},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id=='coin'||b.id=='musBtn')return;
   if(S.cash<cashBefore-1e-9)sfx('buy');else if(S.cash>cashBefore+1e-9)sfx('cash');else sfx('click');
-  const card=b.closest('.biz,.up,.lux,.co,.stk,.vcard');if(card&&S.cash<cashBefore){card.classList.remove('bought');void card.offsetWidth;card.classList.add('bought')}});
+  const card=b.closest('.biz,.up,.lux,.co,.stk,.vcard');
+  if(card&&S.cash<cashBefore-1e-9){if(card.matches('.up'))dq('ups');else if(card.matches('.stk'))dq('stock');else if(card.matches('.lux'))dq('lux')}
+  if(card&&S.cash<cashBefore){card.classList.remove('bought');void card.offsetWidth;card.classList.add('bought')}});
 /* visual juice */
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 function burst(x,y){if(calm.matches)return;const r=document.createElement('div');r.className='ripple';r.style.left=x+'px';r.style.top=y+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),520);
@@ -762,7 +818,7 @@ function celebrate(){sfx('level');if(calm.matches)return;const f=document.create
     c.style.setProperty('--t',2+Math.random()*1.8+'s');c.style.setProperty('--x',(Math.random()*200-100)+'px');c.style.setProperty('--rz',Math.random()*900+'deg');c.style.animationDelay=Math.random()*.5+'s';
     document.body.appendChild(c);setTimeout(()=>c.remove(),4500)}}
 
-const TICO={"biz": "<path d=\"M4 21V5l8-3v19M12 21h8V9l-8-3M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2\"/>", "vip": "<path d=\"M3 8l4 4 5-7 5 7 4-4-2 11H5z\"/>", "mkt": "<path d=\"M3 20h18M5 16l4-5 4 3 6-8\"/><path d=\"M15 6h4v4\"/>", "co": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18\"/>", "lux": "<path d=\"M6 8h12l-1 13H7z\"/><path d=\"M9 8V6a3 3 0 0 1 6 0v2\"/>", "pm": "<path d=\"M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7\"/>", "ups": "<path d=\"M12 3l7 7h-4v8H9v-8H5z\"/>", "cards": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M2 10h20M6 15h4\"/>", "pres": "<path d=\"M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.8 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z\"/>", "lb": "<path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4\"/>", "share": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"M8.6 13.5l6.8 4M15.4 6.5l-6.8 4\"/>", "admin": "<path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/>"};
+const TICO={"biz": "<path d=\"M4 21V5l8-3v19M12 21h8V9l-8-3M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2\"/>", "vip": "<path d=\"M3 8l4 4 5-7 5 7 4-4-2 11H5z\"/>", "mkt": "<path d=\"M3 20h18M5 16l4-5 4 3 6-8\"/><path d=\"M15 6h4v4\"/>", "co": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18\"/>", "lux": "<path d=\"M6 8h12l-1 13H7z\"/><path d=\"M9 8V6a3 3 0 0 1 6 0v2\"/>", "pm": "<path d=\"M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7\"/>", "ups": "<path d=\"M12 3l7 7h-4v8H9v-8H5z\"/>", "cards": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M2 10h20M6 15h4\"/>", "pres": "<path d=\"M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.8 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z\"/>", "lb": "<path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4\"/>", "share": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"M8.6 13.5l6.8 4M15.4 6.5l-6.8 4\"/>", "admin": "<path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/>", "daily": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"5\" rx=\"1\"/><path d=\"M5 13v8h14v-8M12 8v13M12 8C10 4 6 4 6 6.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z\"/>"};
 document.querySelectorAll('nav [data-t]').forEach(b=>{const i=b.querySelector('.ti');if(i)i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(TICO[b.dataset.t]||'')+'</svg>'});
 $('#musBtn').addEventListener('click',()=>{AU.music=!AU.music;auSave();if(AU.music)auInit();auApply()});
 $('#auMus').addEventListener('click',()=>{AU.music=!AU.music;auSave();if(AU.music)auInit();auApply()});
@@ -808,7 +864,7 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#setup').hidden&&!firstRu
 
 /* events */
 $('#coin').addEventListener('click',e=>{
-  const v=clickVal();earn(v);S.clicks++;sfx('tap');burst(e.clientX||innerWidth/2,e.clientY||innerHeight/2);
+  const v=clickVal();earn(v);S.clicks++;sfx('tap');dq('taps');burst(e.clientX||innerWidth/2,e.clientY||innerHeight/2);
   const p=document.createElement('div');p.className='pop';p.textContent='+'+fmt(v);
   p.style.left=(e.clientX||innerWidth/2)-20+'px';p.style.top=(e.clientY||innerHeight/2)-20+'px';
   document.body.appendChild(p);setTimeout(()=>p.remove(),900);update();
@@ -819,7 +875,7 @@ $('#bizList').addEventListener('click',e=>{
     const v=.5*SLOT[i][0]*r**(o-n)*(r**n-1)/(r-1);S.own[i]-=n;S.cash+=v;
     toast(fill(E[S.lang].bizSold,{q:n,n:bizName(i),v:money(v)}));drawCity();update();save();return}
   const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,n=nFor(i),c=cost(i,n);
-  if(S.cash<pay(c))return;S.cash-=pay(c);const before=msCount(S.own[i]);S.own[i]+=n;
+  if(S.cash<pay(c))return;S.cash-=pay(c);const before=msCount(S.own[i]);S.own[i]+=n;dq('biz',n);
   if(msCount(S.own[i])>before){toast(bizName(i)+L().doubled);setTimeout(()=>sfx('level'),150)}
   drawCity();update();save();
 });
@@ -837,7 +893,7 @@ $('#prestige').addEventListener('click',()=>{
   const gain=repFor(S.life)-S.rep;if(gain<1)return;const btn=$('#prestige');
   if(!sure){sure=1;btn.textContent=L().presSure;setTimeout(()=>{sure=0;btn.textContent=L().presBtn},4000);return}
   sure=0;btn.textContent=L().presBtn;
-  S=Object.assign(fresh(),{rep:S.rep+gain,life:S.life,best:S.best,name:S.name,cur:S.cur,lang:S.lang,vipc:S.vipc});
+  S=Object.assign(fresh(),{rep:S.rep+gain,life:S.life,best:S.best,name:S.name,cur:S.cur,lang:S.lang,vipc:S.vipc,daily:S.daily});
   renderUps();drawCity();update();save();toast(fill(L().reborn,{n:S.rep}));
 });
 async function copyText(txt,box,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(e){box.select();toast(L().copyBox)}}
@@ -1482,6 +1538,157 @@ async function payConfirm(show){try{const d=await api('shop/confirm',{});setShop
 setTimeout(()=>{shopMe();loadAnn()},4000);
 setInterval(()=>{if(!document.hidden){shopMe();loadAnn();if(OWNER&&!$('#t-admin').hidden)aShopLoad()}},60000);
 setInterval(()=>{if(!document.hidden){inbox();if(!$('#t-pm').hidden)pmLoad()}},60000);
+
+/* ---------- accounts, cloud save, daily reward / missions / wheel ---------- */
+const AC_={ar:{
+  authT:'أهلاً بيك في الإمبراطورية 👑',authS:'اعمل حساب علشان تقدّمك يتحفظ وتلعب من أي جهاز.',signup:'حساب جديد',login:'تسجيل الدخول',
+  user:'اسم المستخدم',userPh:'3–20 حرف أو رقم',pass:'كلمة السر',passPh:'8 أحرف على الأقل',go1:'أنشئ الحساب',go2:'ادخل',or:'أو',
+  acct:'حسابك',linkG:'اربط حسابك بـ Gmail',gOn:'مربوط بـ Gmail ✓',logout:'تسجيل الخروج',noAcct:'لسه معملتش حساب',makeAcct:'اعمل حساب',
+  welcome:'أهلاً {n}! حسابك جاهز 🎉',linked:'تم ربط Gmail بحسابك ✓',loading:'جارِ تحميل حسابك…',
+  e:{bad_username:'اسم المستخدم من 3 لـ 20 حرف أو رقم بدون مسافات',short_password:'كلمة السر لازم 8 أحرف على الأقل',taken:'الاسم ده محجوز، جرّب اسم تاني',
+     wrong_login:'اسم المستخدم أو كلمة السر غلط',locked:'محاولات كتير، استنى {w} دقايق',has_account:'الجهاز ده عليه حساب بالفعل، سجّل خروج الأول',
+     bad_google:'تسجيل Gmail مش شغال، جرّب تاني',google_down:'جوجل مش بترد دلوقتي',other_google:'حسابك مربوط بـ Gmail تاني',banned:'الحساب ده موقوف',off:'السيرفر مش بيرد، جرّب بعد شوية'},
+  tab:'المكافآت اليومية',streakH:'مكافأة الدخول اليومي',day:'يوم {n}',claim:'استلم مكافأة اليوم',claimed:'استلمت مكافأة النهارده ✓',streakNow:'دخلت {n} يوم ورا بعض 🔥',streakNote:'لو فوّت يوم ترجع من الأول.',
+  inc:'دخل {h} ساعة',gems:'{g} جوهرة',boost:'×{x} لمدة {h} س',
+  wheelH:'عجلة الحظ',spinFree:'لف مجاناً 🎡',spinPaid:'لفة كمان بـ {g} 💎',spinning:'بتلف…',nextFree:'اللفة المجانية الجاية بعد {t}',
+  misH:'مهام النهارده',bonus:'خلّص الـ 3 مهام وخد {g} جوهرة زيادة',take:'استلم',done:'تم ✓',resetIn:'المهام بتتجدد بعد {t}',
+  m:{taps:'دوس على العملة {n} مرة',biz:'اشتري {n} مشروع',ups:'اشتري ترقية',stock:'اشتري أسهم {n} مرات',lux:'اشتري حاجة من المتجر',earn:'اكسب دخل {n} دقيقة',play:'العب {n} دقايق',spin:'لف عجلة الحظ',chest:'افتح خزنة'},
+  won:'كسبت {r}!',ready:'🎁 مكافأتك اليومية جاهزة!',needAcct:'اعمل حساب الأول علشان المكافآت اليومية',gid:'Google Client ID (لتسجيل Gmail)',gSave:'احفظ'},
+ en:{
+  authT:'Welcome to the Empire 👑',authS:'Create an account so your progress is saved and you can play on any device.',signup:'New account',login:'Log in',
+  user:'Username',userPh:'3–20 letters or numbers',pass:'Password',passPh:'At least 8 characters',go1:'Create account',go2:'Log in',or:'or',
+  acct:'Your account',linkG:'Link your account to Gmail',gOn:'Linked to Gmail ✓',logout:'Log out',noAcct:'No account yet',makeAcct:'Create account',
+  welcome:'Welcome {n}! Your account is ready 🎉',linked:'Gmail linked to your account ✓',loading:'Loading your account…',
+  e:{bad_username:'Username must be 3–20 letters or numbers, no spaces',short_password:'Password needs at least 8 characters',taken:'That name is taken, try another',
+     wrong_login:'Wrong username or password',locked:'Too many tries, wait {w} minutes',has_account:'This device already has an account, log out first',
+     bad_google:'Gmail sign-in failed, try again',google_down:'Google is not answering right now',other_google:'Your account is linked to another Gmail',banned:'This account is suspended',off:'The server is not answering, try again shortly'},
+  tab:'Daily rewards',streakH:'Daily login reward',day:'Day {n}',claim:'Claim today\'s reward',claimed:'Today\'s reward claimed ✓',streakNow:'{n} days in a row 🔥',streakNote:'Miss a day and it starts over.',
+  inc:'{h}h of income',gems:'{g} gems',boost:'×{x} for {h}h',
+  wheelH:'Lucky wheel',spinFree:'Free spin 🎡',spinPaid:'Another spin for {g} 💎',spinning:'Spinning…',nextFree:'Next free spin in {t}',
+  misH:'Today\'s missions',bonus:'Finish all 3 for {g} extra gems',take:'Claim',done:'Done ✓',resetIn:'New missions in {t}',
+  m:{taps:'Tap the coin {n} times',biz:'Buy {n} businesses',ups:'Buy an upgrade',stock:'Buy shares {n} times',lux:'Buy something in the shop',earn:'Earn {n} minutes of income',play:'Play for {n} minutes',spin:'Spin the lucky wheel',chest:'Open a chest'},
+  won:'You won {r}!',ready:'🎁 Your daily reward is ready!',needAcct:'Create an account first to get daily rewards',gid:'Google Client ID (for Gmail sign-in)',gSave:'Save'}};
+const AL_=()=>AC_[S.lang];
+let ACCT=null,DS=null,authMode='signup',GCID='',gLoaded=false,lastPush='',wheelRot=0,spinBusy=false,readyShown=false;
+const isAdminDevice=()=>{try{return location.hash=='#admin'||!!localStorage.getItem(KEY+'-akey')}catch(e){return false}};
+async function post(path,body){const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
+  let d={};try{d=await r.json()}catch(e){}if(!r.ok){const er=new Error(d.error||'off');er.d=d;throw er}return d}
+const aErr=e=>fill(AL_().e[e.message]||AL_().e.off,{w:e.d?.wait||10});
+function acText(){document.querySelectorAll('[data-ac]').forEach(el=>el.textContent=AL_()[el.dataset.ac]);
+  document.querySelectorAll('[data-acp]').forEach(el=>el.placeholder=AL_()[el.dataset.acp]);
+  $('#auGo').textContent=authMode=='signup'?AL_().go1:AL_().go2;
+  document.querySelectorAll('#auTabs button').forEach(b=>b.classList.toggle('on',b.dataset.am==authMode));
+  $('#auPass').autocomplete=authMode=='signup'?'new-password':'current-password';
+  acctBox();if(!$('#t-daily').hidden)dRender()}
+function acctBox(){const box=$('#acBox');if(!box)return;
+  $('#acName').textContent=ACCT?ACCT.username:AL_().noAcct;$('#acG').textContent=ACCT&&ACCT.google?AL_().gOn:'';
+  $('#acOut').hidden=!ACCT;$('#acMake').hidden=!!ACCT;$('#gLink').hidden=!ACCT||ACCT.google||!GCID;if(ACCT&&!ACCT.google&&GCID)gButton('#gLink')}
+function showAuth(){$('#auth').hidden=false;acText();if(GCID)gButton('#gBtn');setTimeout(()=>$('#auUser').focus(),50)}
+// after logging in to an account that may live on another device: take its cloud save and restart
+async function adopt(d){
+  try{localStorage.setItem(PKEY,JSON.stringify({id:d.id,token:d.token,tag:me.tag}))}catch(e){}
+  try{const g=await post('save/get',{id:d.id,token:d.token});if(g.data){S=Object.assign(fresh(),JSON.parse(g.data));localStorage.setItem(KEY,g.data);localStorage.removeItem(KEY+'-mode')}}catch(e){}
+  location.reload()}
+function joined(d){ACCT={username:d.username,google:!!d.google};$('#auth').hidden=true;
+  if(!S.name){S.name=d.username;save()}toast(fill(AL_().welcome,{n:d.username}));celebrate();cloudPush(true);dLoad();acctBox();try{submit(true)}catch(e){}}
+$('#auTabs').addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;authMode=b.dataset.am;$('#auErr').textContent='';acText()});
+$('#auForm').addEventListener('submit',async e=>{e.preventDefault();const username=$('#auUser').value.trim(),password=$('#auPass').value,btn=$('#auGo');
+  $('#auErr').textContent='';btn.disabled=true;
+  try{if(authMode=='signup'){const d=await post('auth/register',{id:me.id,token:me.token,username,password,name:S.name,cur:S.cur,wealth:S.best});joined(d)}
+      else{const d=await post('auth/login',{username,password});$('#auErr').textContent=AL_().loading;await adopt(d)}}
+  catch(err){$('#auErr').textContent=aErr(err);sfx('err')}btn.disabled=false});
+function gButton(sel){
+  const el=$(sel);if(!el||!GCID)return;el.hidden=false;
+  const draw=()=>{try{google.accounts.id.initialize({client_id:GCID,callback:gDone,ux_mode:'popup'});el.textContent='';
+    google.accounts.id.renderButton(el,{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:S.lang,width:Math.min(320,el.clientWidth||320)})}catch(e){}};
+  if(window.google&&google.accounts)return draw();
+  if(!gLoaded){gLoaded=true;const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>{gButton('#gBtn');acctBox()};document.head.appendChild(s)}}
+async function gDone(r){try{const d=await post('auth/google',{credential:r.credential,id:me.id,token:me.token,cur:S.cur,wealth:S.best});
+  if(d.login&&d.id!=me.id){$('#auErr').textContent=AL_().loading;return adopt(d)}
+  if(d.linked){ACCT.google=true;acctBox();toast(AL_().linked);return}
+  joined({...d,google:true})}catch(err){$('#auErr').textContent=aErr(err);toast(aErr(err))}}
+$('#acOut').addEventListener('click',async()=>{await cloudPush(true);try{await post('auth/logout',{id:me.id,token:me.token})}catch(e){}
+  S=Object.assign(fresh(),{cur:S.cur,lang:S.lang});
+  try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY);localStorage.removeItem(KEY+'-mode')}catch(e){}location.reload()});
+$('#acMake').addEventListener('click',()=>{$('#setup').hidden=true;showAuth()});
+async function authInit(){
+  try{GCID=(await (await fetch('/api/auth/config',{cache:'no-store'})).json()).google||''}catch(e){}
+  let d;try{d=await post('auth/me',{id:me.id,token:me.token})}catch(e){acctBox();return}
+  ACCT=d.account;acctBox();
+  if(ACCT){dLoad();cloudPush()}else if(!isAdminDevice())showAuth();
+}
+async function cloudPush(force){if(!ACCT||adminOn)return;const data=JSON.stringify(S);if(!force&&data==lastPush)return;
+  try{await post('save/put',{id:me.id,token:me.token,data});lastPush=data}catch(e){}}
+setInterval(()=>{if(!document.hidden)cloudPush()},45000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ACCT&&!adminOn){const data=JSON.stringify(S);if(data==lastPush)return;
+  try{fetch('/api/save/put',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,data}),keepalive:data.length<60000});lastPush=data}catch(e){}}});
+
+/* daily progress kept in the save */
+const dayNow=()=>Math.floor((Date.now()+4*3600000)/86400000);
+function dEnsure(){if(!S.daily||S.daily.d!=dayNow())S.daily={d:dayNow(),taps:0,biz:0,ups:0,stock:0,lux:0,sec:0,e0:S.life||0,r0:Math.max(rate(),.5)};return S.daily}
+function dq(k,n=1){if(adminOn)return;dEnsure()[k]+=n;dDot()}
+setInterval(()=>{if(!document.hidden&&!adminOn){dEnsure().sec++;if(S.daily.sec%30==0)dDot()}},1000);
+function mProg(m){const d=dEnsure();
+  if(m.kind=='earn')return Math.floor((S.life-d.e0)/d.r0/60);if(m.kind=='play')return Math.floor(d.sec/60);
+  if(m.kind=='spin'||m.kind=='chest')return m.server?1:0;return d[m.kind]||0}
+function dDot(){const b=document.querySelector('nav [data-t="daily"]');if(!b)return;let on=false;
+  if(DS)on=DS.canClaim||DS.spinFree||DS.missions.some(m=>!m.claimed&&mProg(m)>=m.n)||(!DS.bonusClaimed&&DS.missions.every(m=>m.claimed));
+  b.classList.toggle('dot',on)}
+async function dLoad(){if(!ACCT)return;try{DS=await post('daily/state',{id:me.id,token:me.token});dDot();
+  if(DS.canClaim&&!readyShown){readyShown=true;setTimeout(()=>toast(AL_().ready),1200)}if(!$('#t-daily').hidden)dRender()}catch(e){}}
+setInterval(()=>{if(!document.hidden&&ACCT)dLoad()},5*60000);
+const hrs=ms=>{const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+function rText(r){const A=AL_();if(r.cash)return fill(A.inc,{h:r.cash});if(r.boost)return fill(A.boost,{x:r.boost,h:r.hours});return fill(A.gems,{g:r.gems})}
+function rMoney(h){return Math.max(rate()*3600*h,clickVal()*300*h)}
+function applyReward(r){let t=rText(r);if(r.cash){const v=rMoney(r.cash);earn(v);dEnsure().e0+=v;t=money(v)}update();save();shopMe();return t}
+const WCOL=['#1f2a44','#3a2a0c','#1b3a33','#2c1f4a','#1f2a44','#3a2a0c','#1b3a33','#4a1f2c'];
+function wheelSvg(){const n=DS.wheel.length,R=150;let g='';
+  DS.wheel.forEach((r,i)=>{const a0=(i/n)*2*Math.PI-Math.PI/2,a1=((i+1)/n)*2*Math.PI-Math.PI/2,am=(a0+a1)/2;
+    g+=`<path d="M0 0 L${R*Math.cos(a0)} ${R*Math.sin(a0)} A${R} ${R} 0 0 1 ${R*Math.cos(a1)} ${R*Math.sin(a1)}Z" fill="${WCOL[i]}" stroke="#f5c45155" stroke-width="1.5"/>`;
+    const lbl=r.cash?(S.lang=='ar'?r.cash+' س دخل':r.cash+'h cash'):r.boost?'×'+r.boost+(S.lang=='ar'?' بوست':' boost'):'💎 '+r.gems;
+    const deg=am*180/Math.PI;g+=`<text transform="rotate(${deg}) translate(${R*.62} 0) rotate(90)" text-anchor="middle" dominant-baseline="middle" fill="${r.gems>=30?'#ffe29a':'#eef1f7'}" font-size="14" font-weight="700" font-family="Readex Pro,Cairo">${lbl}</text>`});
+  return `<svg viewBox="-170 -175 340 345" class="wheel" aria-hidden="true"><circle r="162" fill="#0b111d" stroke="url(#wg)" stroke-width="8"/><defs><linearGradient id="wg"><stop offset="0" stop-color="#ffe7a8"/><stop offset="1" stop-color="#c98a12"/></linearGradient></defs>
+    <g id="wRot" style="transform:rotate(${wheelRot}deg)">${g}</g><circle r="26" fill="url(#wg)"/><circle r="14" fill="#2a1a00"/><path d="M-14 -172 L14 -172 L0 -142Z" fill="#ffe29a" stroke="#2a1a00" stroke-width="2"/></svg>`}
+function dRender(){
+  const box=$('#dBody'),A=AL_();if(!box)return;
+  if(!ACCT){box.innerHTML='<div class="panel"><p></p><button class="pri"></button></div>';box.querySelector('p').textContent=A.needAcct;const b=box.querySelector('button');b.textContent=A.makeAcct;b.addEventListener('click',showAuth);return}
+  if(!DS){box.textContent='…';return}
+  box.innerHTML=`<div class="dgrid"><div class="panel dstreak"><h2></h2><p class="ps" id="dsNow"></p><div class="days" id="dDays"></div><button class="pri" id="dClaim"></button><p class="note"></p></div>
+   <div class="panel dwheel"><h2></h2><div id="wBox"></div><button class="pri" id="wSpin"></button><button class="sec" id="wPaid"></button><p class="note" id="wNote"></p></div>
+   <div class="panel dmis"><h2></h2><div id="mList"></div><div class="mrow bonus" id="mBonus"></div><p class="note" id="mReset"></p></div></div>`;
+  const [h1,h2,h3]=box.querySelectorAll('h2');h1.textContent=A.streakH;h2.textContent=A.wheelH;h3.textContent=A.misH;
+  $('#dsNow').textContent=fill(A.streakNow,{n:DS.canClaim?DS.streakNext-1:DS.streak});
+  DS.rewards.forEach((r,i)=>{const t=document.createElement('div');const cur=DS.canClaim?i==DS.nextIndex:i==(DS.streak-1)%7;const past=DS.canClaim?i<DS.nextIndex:i<=(DS.streak-1)%7;
+    t.className='dday'+(cur?' cur':'')+(past?' past':'')+(i==6?' big7':'');t.innerHTML='<small></small><b></b>';t.querySelector('small').textContent=fill(A.day,{n:i+1});
+    t.querySelector('b').textContent=r.gems?'💎 '+r.gems:r.cash?money(rMoney(r.cash)):'';$('#dDays').appendChild(t)});
+  const cb=$('#dClaim');cb.textContent=DS.canClaim?A.claim:A.claimed;cb.disabled=!DS.canClaim;box.querySelector('.dstreak .note').textContent=A.streakNote;
+  cb.addEventListener('click',async()=>{cb.disabled=true;try{const d=await post('daily/claim',{id:me.id,token:me.token});DS=d;const t=applyReward(d.reward);celebrate();toast(fill(A.won,{r:t}))}catch(e){toast(aErr(e))}dRender();dDot()});
+  $('#wBox').innerHTML=wheelSvg();
+  const ws=$('#wSpin'),wp=$('#wPaid');ws.textContent=A.spinFree;ws.hidden=!DS.spinFree;wp.textContent=fill(A.spinPaid,{g:DS.spinGems});wp.hidden=DS.spinFree;
+  $('#wNote').textContent=DS.spinFree?'':fill(A.nextFree,{t:hrs(DS.resetIn)});
+  const spin=async paid=>{if(spinBusy)return;spinBusy=true;ws.disabled=wp.disabled=true;
+    let d;try{d=await post('daily/spin',{id:me.id,token:me.token,paid})}catch(e){toast(aErr(e));spinBusy=false;ws.disabled=wp.disabled=false;return}
+    const n=DS.wheel.length,seg=360/n,target=360-(d.index*seg+seg/2)+(Math.random()-.5)*seg*.6;
+    wheelRot=wheelRot-(wheelRot%360)+360*6+target;const g=$('#wRot');g.style.transition='transform 4.6s cubic-bezier(.12,.75,.12,1)';g.style.transform=`rotate(${wheelRot}deg)`;
+    let k=0;const tick=()=>{if(k>26)return;sfx('click');k++;setTimeout(tick,40+k*k*6)};tick();
+    setTimeout(()=>{DS=d;const t=applyReward(d.reward);if(d.reward.gems>=30||d.reward.boost)celebrate();else sfx('buy');toast(fill(A.won,{r:t}));spinBusy=false;dRender();dDot()},4800)};
+  ws.addEventListener('click',()=>spin(false));wp.addEventListener('click',()=>spin(true));
+  DS.missions.forEach(m=>{const p=Math.min(mProg(m),m.n),ok=p>=m.n,row=document.createElement('div');row.className='mrow'+(m.claimed?' got':'');
+    row.innerHTML='<div><b></b><div class="prog"><div></div></div><small></small></div><button></button>';row.querySelector('b').textContent=fill(A.m[m.kind],{n:m.n});
+    row.querySelector('.prog div').style.width=p/m.n*100+'%';row.querySelector('small').textContent=p+' / '+m.n+' · 💎 '+m.gems;
+    const b=row.querySelector('button');b.className=ok&&!m.claimed?'pri':'sec';b.textContent=m.claimed?A.done:A.take;b.disabled=m.claimed||!ok;
+    b.addEventListener('click',async()=>{b.disabled=true;try{const d=await post('daily/mission',{id:me.id,token:me.token,mission:m.id});DS=d;applyReward(d.reward);sfx('level');toast(fill(A.won,{r:rText(d.reward)}))}catch(e){toast(aErr(e))}dRender();dDot()});
+    $('#mList').appendChild(row)});
+  const all=DS.missions.every(m=>m.claimed),bb=$('#mBonus');bb.innerHTML='<div><b></b></div><button></button>';bb.querySelector('b').textContent=fill(A.bonus,{g:DS.bonus});
+  const b2=bb.querySelector('button');b2.className=all&&!DS.bonusClaimed?'pri':'sec';b2.textContent=DS.bonusClaimed?A.done:A.take;b2.disabled=!all||DS.bonusClaimed;
+  b2.addEventListener('click',async()=>{b2.disabled=true;try{const d=await post('daily/mission',{id:me.id,token:me.token,mission:'all'});DS=d;applyReward(d.reward);celebrate();toast(fill(A.won,{r:rText(d.reward)}))}catch(e){toast(aErr(e))}dRender();dDot()});
+  $('#mReset').textContent=fill(A.resetIn,{t:hrs(DS.resetIn)});
+}
+document.querySelector('nav [data-t="daily"]').addEventListener('click',()=>{dRender();dLoad()});
+setInterval(()=>{if(!$('#t-daily').hidden&&!spinBusy&&DS)document.querySelectorAll('#mList .mrow').length&&dRender()},5000);
+/* admin: Google client id */
+$('#gidGo').addEventListener('click',async()=>{try{const d=await adminPost('google/set',{clientId:$('#gid').value.trim()});GCID=d.google;toast(VL().saved);acctBox()}catch(e){toast(VL().e.bad_input)}});
+acText();authInit();
 }
 </script>
 </body>

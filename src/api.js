@@ -1,4 +1,5 @@
 import { shopSetup, shopRoute } from './shop.js';
+import { accountSetup, accountRoute, tokOk } from './account.js';
 
 // Leaderboard API for the game (called from src/worker.js for /api/* requests).
 // Needs a D1 database bound as DB, and an ADMIN_KEY secret for the admin panel.
@@ -132,7 +133,7 @@ async function score(db, body) {
       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)`).bind(id, tok, name, wealth, cur, CURS[cur], now).run();
     return json({ ok: true });
   }
-  if (!same(row.tok, tok)) return json({ error: 'not_yours' }, 403);
+  if (!(await tokOk(db, id, tok, row.tok))) return json({ error: 'not_yours' }, 403);
   if (row.banned) return json({ ok: true });            // quietly ignored
   if (now - row.updated < MIN_GAP_MS) return json({ error: 'slow_down' }, 429);
 
@@ -151,10 +152,13 @@ export async function handleApi(request, env, path) {
   const db = env.DB;
   await setup(db);
   await shopSetup(db);
+  await accountSetup(db);
   const url = new URL(request.url);
 
   try {
     if (request.method === 'GET') {
+      const a = await accountRoute({ db, env, path, method: 'GET', json });
+      if (a) return a;
       const r = await shopRoute({ db, env, path, method: 'GET', url, json });
       if (r) return r;
     }
@@ -163,12 +167,14 @@ export async function handleApi(request, env, path) {
     if (request.method !== 'POST') return json({ error: 'not_found' }, 404);
 
     const len = Number(request.headers.get('content-length') || 0);
-    if (len > 4096) return json({ error: 'too_big' }, 413);
+    if (len > (path === 'save/put' ? 220_000 : 4096)) return json({ error: 'too_big' }, 413);
     let body;
     try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
     if (!body || typeof body !== 'object') return json({ error: 'bad_json' }, 400);
 
     {
+      const a = await accountRoute({ db, env, path, method: 'POST', body, json, isAdmin: key => isAdmin(env, key) });
+      if (a) return a;
       const r = await shopRoute({ db, env, path, method: 'POST', url, body, json,
         player: b => player(db, b), isAdmin: key => isAdmin(env, key) });
       if (r) return r;
@@ -231,7 +237,7 @@ async function player(db, body) {
   if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/.test(id)) return null;
   if (typeof token !== 'string' || !/^[0-9a-f]{32,64}$/.test(token)) return null;
   const row = await db.prepare('SELECT id, tok, name, wealth, banned FROM players WHERE id = ?1').bind(id).first();
-  if (!row || !same(row.tok, await sha256(token))) return null;
+  if (!row || !(await tokOk(db, id, await sha256(token), row.tok))) return null;
   return row;
 }
 
