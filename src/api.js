@@ -1,6 +1,7 @@
 import { shopSetup, shopRoute } from './shop.js';
 import { accountSetup, accountRoute, tokOk } from './account.js';
 import { socialSetup, socialRoute } from './social.js';
+import { liveRoute } from './live.js';
 
 // Leaderboard API for the game (called from src/worker.js for /api/* requests).
 // Needs a D1 database bound as DB, and an ADMIN_KEY secret for the admin panel.
@@ -159,6 +160,8 @@ export async function handleApi(request, env, path) {
 
   try {
     if (request.method === 'GET') {
+      const lv = await liveRoute({ db, env, path, method: 'GET', json });
+      if (lv) return lv;
       const a = await accountRoute({ db, env, path, method: 'GET', json });
       if (a) return a;
       const so = await socialRoute({ db, path, method: 'GET', url, json });

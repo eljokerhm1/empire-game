@@ -404,6 +404,25 @@ button.red{background:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;font-we
  .shell>nav.sheet button{flex-direction:column;gap:2px;font-size:11.5px;white-space:normal;text-align:center;min-height:58px;padding:6px 4px;line-height:1.25;justify-content:center;background:var(--glass)}
  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+
+/* live market */
+#tape{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#0b111d;margin:10px 0;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+#tapeT{display:flex;gap:30px;width:max-content;white-space:nowrap;padding:9px 0;font-size:13px;color:#cfd5e2;animation:tkL 70s linear infinite;font-variant-numeric:tabular-nums}
+:root[dir=rtl] #tapeT{animation-name:tkR}#tape:hover #tapeT{animation-play-state:paused}
+#tapeT b{color:var(--ink);font-weight:700}#tapeT i{font-style:normal;font-size:12px}
+.mix{background:linear-gradient(180deg,#0f1d1a,#0b111d);border:1px solid #34d39955;border-radius:var(--r);padding:14px 16px 10px;margin-bottom:12px;max-width:860px}
+.mix.dn{background:linear-gradient(180deg,#1f0f14,#0b111d);border-color:#fb718555}
+.mixh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.mixn{display:flex;flex-direction:column;gap:2px}.mixn b{font-size:16px}.mixn small{color:var(--mute);font-size:12px}
+.lvd{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#fb7185;letter-spacing:.08em}
+.lvd::before{content:"";width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444;animation:pulse 1.2s ease-in-out infinite}
+.ixv{text-align:end}.ixv b{display:block;font:800 clamp(22px,5vw,30px) var(--disp);font-variant-numeric:tabular-nums}.ixv span{font-size:13px;font-weight:700}
+#ixG{width:100%;height:110px;display:block;margin-top:6px}
+.ixf{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.stk .pr b.tu{animation:tu .8s}.stk .pr b.td{animation:td .8s}
+@keyframes tu{0%{color:#34d399;text-shadow:0 0 12px #34d399}100%{color:inherit}}@keyframes td{0%{color:#fb7185;text-shadow:0 0 12px #fb7185}100%{color:inherit}}
+.stk.lv{cursor:pointer}.stk.pk{border-color:#f5c451aa;box-shadow:0 0 0 1px #f5c45155 inset}
+#mktTabs .lvtab{border-color:#f5c45166}
 </style>
 </head>
 <body>
@@ -509,11 +528,14 @@ button.red{background:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;font-we
     <p class="note" data-k="msNote"></p>
   </section>
   <section id="t-mkt" hidden>
-    <div class="subt" id="mktTabs"><button data-m="local" class="on"></button><button data-m="world"></button></div>
+    <div class="subt" id="mktTabs"><button data-m="local" class="on"></button><button data-m="world"></button><button data-m="live" class="lvtab"></button></div>
+    <div id="tape"><div id="tapeT"></div></div>
+    <div class="mix" id="mIdx"><div class="mixh"><div class="mixn"><span class="lvd" id="ixL"></span><b id="ixN"></b><small id="ixS"></small></div><div class="ixv"><b id="ixV" dir="ltr"></b><span id="ixC" dir="ltr"></span></div></div><svg id="ixG" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"></svg><div class="ixf"><span id="ixHi"></span><span id="ixLo"></span><span id="ixT"></span></div></div>
     <div class="sum"><div><span data-e="pv"></span><b id="pv">0</b></div><div><span data-e="pl"></span><b id="pl">0</b></div></div>
-    <div class="bar"><span data-k="buyLbl"></span><div class="seg row" id="sq"><button data-q="1" class="on">×1</button><button data-q="10">×10</button><button data-q="100">×100</button><button data-q="max" data-k="max"></button></div></div>
+    <div class="bar"><span data-k="buyLbl"></span><div class="seg row" id="sq"></div></div>
     <div class="grid" id="stkList"></div>
     <p class="note" data-e="fee"></p>
+    <p class="note" id="lvNote" hidden></p>
   </section>
   <section id="t-co" hidden>
     <div class="panel">
@@ -1158,50 +1180,69 @@ const MKT={
  gulf:{ar:'سوق الخليج',en:'Gulf Exchange',list:[['SHRA','صحراء للطاقة','Sahra Energy',85,1],['LULU','لؤلؤة للعقارات','Lulua Properties',42,1.2],['SAQR','صقر للطيران','Saqr Airways',120,1.1],['WAHA','واحة للأغذية','Waha Foods',18,.8],['MRJN','مرجان للاتصالات','Marjan Telecom',64,.9],['GGLD','ذهب الخليج للتعدين','Gulf Gold Mining',230,1.4]]},
  egypt:{ar:'سوق النيل',en:'Nile Exchange',list:[['NCMT','النيل للأسمنت','Nile Cement',22,1],['PHTR','فرعون للسياحة','Pharaoh Tours',15,1.3],['DLTA','دلتا للزراعة','Delta Agri',9,.9],['CTEC','القاهرة للتقنية','Cairo Tech',48,1.5],['BAHR','بحر للشحن','Bahr Shipping',31,1.1],['HRMB','بنك الهرم','Haram Bank',75,.8]]},
  west:{ar:'سوق الأطلسي',en:'Atlantic Exchange',list:[['NOVA','نوفا للبرمجيات','Nova Software',310,1.4],['ALPM','ألباين للسيارات','Alpine Motors',140,1.1],['BOEN','المحيط الأزرق للطاقة','Blue Ocean Energy',72,1],['STBR','ستونبريدج بنك','Stonebridge Bank',95,.8],['FMRT','فريش مارت','FreshMart',54,.7],['ORBT','أوربت للفضاء','Orbit Aerospace',420,1.6]]},
- world:{ar:'السوق العالمي',en:'Global market',list:[['GLNK','جلوبلينك للشحن','Globelink Logistics',66,.9],['QNAI','كوانتم للذكاء الاصطناعي','Quantum AI',780,1.8],['AQWA','أكوا للمياه','Aqua Water',38,.6],['MTLC','ميتال كور للحديد','MetalCore Steel',112,1.1],['STPH','ستار فارما للأدوية','Star Pharma',205,1],['CVLT','كريبتو فولت','CryptoVault',1500,2.4]]}
+ world:{ar:'السوق العالمي',en:'Global market',list:[['GLNK','جلوبلينك للشحن','Globelink Logistics',66,.9],['QNAI','كوانتم للذكاء الاصطناعي','Quantum AI',780,1.8],['AQWA','أكوا للمياه','Aqua Water',38,.6],['MTLC','ميتال كور للحديد','MetalCore Steel',112,1.1],['STPH','ستار فارما للأدوية','Star Pharma',205,1],['CVLT','كريبتو فولت','CryptoVault',1500,2.4]]},
+ live:{ar:'الذهب والنفط والكريبتو',en:'Gold, oil & crypto',list:[['XAU','الذهب','Gold',4000,.5],['XAG','الفضة','Silver',50,.8],['BRENT','نفط برنت','Brent crude',65,.9],['WTI','النفط الأمريكي','WTI crude',62,.9],['BTC','بيتكوين','Bitcoin',100000,1.4],['ETH','إيثريوم','Ethereum',3500,1.6],['BNB','بي إن بي','BNB',900,1.4],['SOL','سولانا','Solana',180,1.8],['XRP','ريبل','XRP',2.3,1.8],['DOGE','دوج كوين','Dogecoin',.2,2]]}
 };
+// real assets are priced in US dollars and shown in the player's currency at an approximate rate
+const FXU={usd:1,aed:3.6725,sar:3.75,kwd:.307,qar:3.64,bhd:.376,omr:.3845,eur:.86,egp:47.5};
+const LUNIT={XAU:'oz',XAG:'oz',BRENT:'bbl',WTI:'bbl'};
+const LVS={ar:{real:'أسعار حقيقية من الأسواق العالمية',upd:'آخر تحديث منذ {s} ث',upm:'آخر تحديث منذ {m} د',sim:'جارِ الاتصال بالأسواق… الأسعار تقريبية الآن',d24:'خلال 24 ساعة',
+  unit:{oz:'للأونصة',bbl:'للبرميل',coin:'للعملة'},idx:'مؤشر {m}',day:'اليوم',hi:'أعلى: {v}',lo:'أقل: {v}',live:'مباشر',fx:'أسعار الذهب والنفط والكريبتو حقيقية بالدولار ومحوّلة لعملتك بسعر صرف تقريبي. تقدر تشتري جزء من الوحدة.',pick:'دوس على أي أصل تشوف الرسم بتاعه'},
+ en:{real:'Real prices from world markets',upd:'Updated {s}s ago',upm:'Updated {m} min ago',sim:'Connecting to markets… prices are approximate for now',d24:'24h',
+  unit:{oz:'per ounce',bbl:'per barrel',coin:'per coin'},idx:'{m} index',day:'today',hi:'High: {v}',lo:'Low: {v}',live:'LIVE',fx:'Gold, oil and crypto prices are real, in US dollars, converted to your currency at an approximate rate. You can buy part of a unit.',pick:'Tap any asset to see its chart'}};
+const LV_=()=>LVS[S.lang]||LVS.ar;
+let LV=null;try{LV=JSON.parse(localStorage.getItem('empire-live')||'null')}catch(e){}
 const STK={};Object.entries(MKT).forEach(([mk,m])=>m.list.forEach((x,i)=>{STK[x[0]]={id:x[0],mk,ar:x[1],en:x[2],base:x[3],vol:x[4],seed:[...x[0]].reduce((a,c)=>a*31+c.charCodeAt(0),7)%100000}}));
 function hsh(n){n|=0;n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);n^=n>>>16;return (n>>>0)/4294967296}
 function vnoise(seed,k,x){const i=Math.floor(x),f=x-i,a=hsh(seed*1009+k*7919+i),b=hsh(seed*1009+k*7919+i+1),t=f*f*(3-2*f);return (a+(b-a)*t)*2-1}
-const OCT=[[3,.02],[15,.05],[60,.1],[300,.18],[1500,.3]];
+const OCT=[[.1,.003],[3,.015],[15,.035],[60,.06],[300,.09],[1500,.15]];
 const tickNow=()=>Date.now()/20000;
-function priceAt(id,t){const s=STK[id];let l=0;OCT.forEach(([len,amp],k)=>{l+=amp*s.vol*vnoise(s.seed,k,t/len)});return Math.max(.01,s.base*Math.exp(l)*flashF(s.mk,t))}
+function priceAt(id,t){const s=STK[id];if(s.mk=='live')return liveUsd(id,t)*(FXU[S.cur]||1);let l=0;OCT.forEach(([len,amp],k)=>{l+=amp*s.vol*vnoise(s.seed,k,t/len)});return Math.max(.01,s.base*Math.exp(l)*flashF(s.mk,t))}
 const price=id=>priceAt(id,tickNow());
+function liveUsd(id,t){const q=LV&&LV.q&&LV.q[id];if(q&&q.p>0)return q.p;const s=STK[id];let l=0;OCT.forEach(([len,amp],k)=>{l+=amp*s.vol*.4*vnoise(s.seed,k,t/len)});return s.base*Math.exp(l)}
+const isLive=id=>STK[id]&&STK[id].mk=='live';
+function uw(t,id){return isLive(id)?t.replace(/أسهماً/g,'أي وحدة').replace(/سهم في/g,'وحدة من').replace(/سهم/g,'وحدة').replace(/\bshares\b/g,'units').replace(/\bshare\b/g,'unit'):t}
+function qfmt(x){return x>=1000?fmt(x):(+x.toFixed(x<1?6:x<10?4:2)).toLocaleString('en',{maximumFractionDigits:6})}
 const stName=id=>S.lang=='ar'?STK[id].ar:STK[id].en;
 function stocksValue(){let v=0;for(const id in S.stocks)if(STK[id])v+=S.stocks[id].q*price(id);return v}
 function stocksCost(){let v=0;for(const id in S.stocks)v+=S.stocks[id].c;return v}
 let mkt='local',sq=1;
 const localKey=()=>C().r;
 function renderMkt(){
-  const m=mkt=='local'?MKT[localKey()]:MKT.world;
+  const m=mktM();
   $('#mktTabs [data-m=local]').textContent=EL().local+(S.lang=='ar'?MKT[localKey()].ar:MKT[localKey()].en);
-  $('#mktTabs [data-m=world]').textContent=EL().world;
-  $('#stkList').innerHTML=m.list.map(x=>`<div class="stk"><div><b>${S.lang=='ar'?x[1]:x[2]}</b><span class="tk">${x[0]}</span></div><svg id="sp-${x[0]}" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"></svg><div class="pr"><b id="pp-${x[0]}"></b><small id="pc-${x[0]}"></small></div><div class="row"><span id="po-${x[0]}"></span><div class="row"><button class="s" data-ss="${x[0]}">${EL().sellS}</button><button data-sb="${x[0]}">${EL().buyS}</button></div></div></div>`).join('');
+  $('#mktTabs [data-m=world]').textContent=EL().world;$('#mktTabs [data-m=live]').textContent='🥇 '+(S.lang=='ar'?MKT.live.ar:MKT.live.en);
+  document.querySelectorAll('#mktTabs button').forEach(x=>x.classList.toggle('on',x.dataset.m==mkt));sqBar();$('#lvNote').hidden=mkt!='live';$('#lvNote').textContent=LV_().fx;
+  $('#stkList').innerHTML=m.list.map(x=>`<div class="stk${mkt=='live'?' lv':''}" data-pick="${x[0]}"><div><b>${S.lang=='ar'?x[1]:x[2]}</b><span class="tk">${x[0]}${mkt=='live'?' · '+LV_().unit[LUNIT[x[0]]||'coin']:''}</span></div><svg id="sp-${x[0]}" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"></svg><div class="pr"><b id="pp-${x[0]}"></b><small id="pc-${x[0]}"></small></div><div class="row"><span id="po-${x[0]}"></span><div class="row"><button class="s" data-ss="${x[0]}">${EL().sellS}</button><button data-sb="${x[0]}">${EL().buyS}</button></div></div></div>`).join('');
   updMkt();
 }
-function sqN(id,sell){const p=price(id);if(sell){const h=S.stocks[id]?.q||0;return sq=='max'?h:Math.min(sq,h)}return sq=='max'?Math.max(1,Math.floor(S.cash/(p*1.005))):sq}
+function sqN(id,sell){const p=price(id);if(sell){const h=S.stocks[id]?.q||0;return sq=='max'?h:Math.min(sq,h)}if(isLive(id))return sq=='max'?Math.floor(S.cash/(p*1.005)*1e6)/1e6:sq;return sq=='max'?Math.max(1,Math.floor(S.cash/(p*1.005))):sq}
+const mktM=()=>mkt=='live'?MKT.live:mkt=='world'?MKT.world:MKT[localKey()];
+function sqBar(){const opts=mkt=='live'?[.01,.1,1,'max']:[1,10,100,'max'];if(!opts.includes(sq))sq=opts[0];
+  $('#sq').innerHTML=opts.map(q=>`<button data-q="${q}" class="${q==sq?'on':''}">${q=='max'?L().max:'×'+q}</button>`).join('')}
 function updMkt(){
-  const t=tickNow(),m=mkt=='local'?MKT[localKey()]:MKT.world;
-  m.list.forEach(x=>{const id=x[0],p=priceAt(id,t),p0=priceAt(id,t-180),ch=(p/p0-1)*100;
-    const pp=$('#pp-'+id);if(!pp)return;pp.textContent=money(p);
-    const pc=$('#pc-'+id);pc.textContent=(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'% · '+EL().ch;pc.className=ch>=0?'up1':'dn1';
-    const pts=[];let lo=1e99,hi=0;for(let j=0;j<=40;j++){const v=priceAt(id,t-360+j*9);pts.push(v);lo=Math.min(lo,v);hi=Math.max(hi,v)}
-    const sp=$('#sp-'+id);sp.innerHTML=`<polyline fill="none" stroke="${ch>=0?'#1b8a5a':'#e63946'}" stroke-width="2" points="${pts.map((v,j)=>(j*3)+','+(34-(v-lo)/(hi-lo||1)*32)).join(' ')}"/>`;
-    const h=S.stocks[id];$('#po-'+id).textContent=h&&h.q?fill(EL().own,{q:fmt(h.q),v:money(h.q*p)}):EL().none;
+  const t=tickNow(),m=mktM(),lv=mkt=='live';
+  m.list.forEach(x=>{const id=x[0],q=lv&&LV&&LV.q&&LV.q[id],p=priceAt(id,t),p0=lv?(q?p/(1+q.ch/100):p):priceAt(id,t-180),ch=(p/p0-1)*100;
+    const pp=$('#pp-'+id);if(!pp)return;const pt=money(p);if(pp.textContent!=pt){const up=p>=(+pp.dataset.p||p);pp.textContent=pt;if(pp.dataset.p){pp.classList.remove('tu','td');void pp.offsetWidth;pp.classList.add(up?'tu':'td')}pp.dataset.p=p}
+    const pc=$('#pc-'+id);pc.textContent=(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'% · '+(lv?LV_().d24:EL().ch);pc.className=ch>=0?'up1':'dn1';
+    let pts=[];let lo=1e99,hi=0;if(lv){const fx=FXU[S.cur]||1;pts=(q&&q.spark&&q.spark.length>1?q.spark:[p0/fx,p/fx]).map(v=>v*fx);pts.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)})}else for(let j=0;j<=40;j++){const v=priceAt(id,t-360+j*9);pts.push(v);lo=Math.min(lo,v);hi=Math.max(hi,v)}
+    const sp=$('#sp-'+id);sp.innerHTML=`<polyline fill="none" stroke="${ch>=0?'#1b8a5a':'#e63946'}" stroke-width="2" points="${pts.map((v,j)=>(j*120/(pts.length-1)).toFixed(1)+','+(34-(v-lo)/(hi-lo||1)*32).toFixed(1)).join(' ')}"/>`;
+    const h=S.stocks[id];$('#po-'+id).textContent=uw(h&&h.q?fill(EL().own,{q:qfmt(h.q),v:money(h.q*p)}):EL().none,id);
     const b=document.querySelector(`[data-sb="${id}"]`),sb=document.querySelector(`[data-ss="${id}"]`);
     b.disabled=S.cash<pay(p*1.005*sqN(id));sb.disabled=!(h&&h.q);
   });
+  try{mixDraw()}catch(e){}
   const v=stocksValue(),c=stocksCost(),pl=v-c;
   $('#pv').textContent=money(v);$('#pl').textContent=(pl>=0?'+':'-')+money(Math.abs(pl));$('#pl').className=pl>=0?'up1':'dn1';
 }
-$('#mktTabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mkt=b.dataset.m;document.querySelectorAll('#mktTabs button').forEach(x=>x.classList.toggle('on',x==b));renderMkt()});
-$('#sq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;sq=b.dataset.q=='max'?'max':+b.dataset.q;document.querySelectorAll('#sq button').forEach(x=>x.classList.toggle('on',x==b));updMkt()});
+$('#mktTabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mkt=b.dataset.m;renderMkt();if(mkt=='live')liveLoad()});
+$('#sq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;sq=b.dataset.q=="max"?"max":+b.dataset.q;document.querySelectorAll('#sq button').forEach(x=>x.classList.toggle('on',x==b));updMkt()});
 $('#stkList').addEventListener('click',e=>{
-  const b=e.target.closest('[data-sb],[data-ss]');if(!b)return;
-  if(b.dataset.sb){const id=b.dataset.sb,p=price(id),q=sqN(id),c=pay(p*q*1.005);if(q<1||S.cash<c)return;
-    S.cash-=c;const h=S.stocks[id]||{q:0,c:0};h.q+=q;h.c+=p*q*1.005;S.stocks[id]=h;toast(fill(EL().bought,{q:fmt(q),n:stName(id)}))}
+  const b=e.target.closest('[data-sb],[data-ss]');if(!b){const k=e.target.closest('[data-pick]');if(k&&mkt=='live'){livePick=k.dataset.pick;mixDraw()}return}
+  if(b.dataset.sb){const id=b.dataset.sb,p=price(id),q=sqN(id),c=pay(p*q*1.005);if(!(q>0)||S.cash<c)return;
+    S.cash-=c;const h=S.stocks[id]||{q:0,c:0};h.q+=q;h.c+=p*q*1.005;S.stocks[id]=h;toast(uw(fill(EL().bought,{q:qfmt(q),n:stName(id)}),id))}
   else{const id=b.dataset.ss,h=S.stocks[id];if(!h||!h.q)return;const q=sqN(id,true),p=price(id),v=p*q*.995;
-    h.c*=(h.q-q)/h.q;h.q-=q;if(!h.q)delete S.stocks[id];S.cash+=v;toast(fill(EL().sold,{q:fmt(q),n:stName(id),v:money(v)}))}
+    h.c*=(h.q-q)/h.q;h.q-=q;if(h.q<1e-9)delete S.stocks[id];S.cash+=v;toast(uw(fill(EL().sold,{q:qfmt(q),n:stName(id),v:money(v)}),id))}
   updMkt();update();save();
 });
 
@@ -2046,7 +2087,7 @@ setInterval(()=>{if(!document.hidden)stLoad()},120000);setTimeout(stLoad,6000);
 function newsItems(){const A=TL(),win=Math.floor(tickNow()/15),ids=[...MKT[localKey()].list,...MKT.world.list].map(x=>x[0]),out=[];
   ids.map(id=>{const ch=priceAt(id,(win+1)*15+7)/priceAt(id,tickNow())-1;return {id,ch}}).filter(x=>Math.abs(x.ch)>.02).sort((a,b)=>Math.abs(b.ch)-Math.abs(a.ch)).slice(0,4)
    .forEach(({id,ch},j)=>{const h=hsh(STK[id].seed*131+win),truth=h<.72,upw=truth?ch>0:ch<0,arr=upw?A.up:A.dn;out.push(fill(arr[Math.floor(hsh(win*7+j)*arr.length)],{n:stName(id)}))});
-  const tip=A.tips[win%A.tips.length];out.splice(Math.min(2,out.length),0,tip);return out}
+  const tip=A.tips[win%A.tips.length];out.splice(Math.min(2,out.length),0,tip);try{out.splice(1,0,...liveChips())}catch(e){}return out}
 let newsWin=-1;
 function newsDraw(force){const win=Math.floor(tickNow()/15);if(!force&&win==newsWin)return;newsWin=win;
   const items=newsItems(),tr=$('#newsTrack');tr.textContent='';
@@ -2250,6 +2291,41 @@ function soText(){document.querySelectorAll('[data-so]').forEach(el=>el.textCont
 soText();
 setInterval(()=>{if(document.hidden)return;flashDraw();raceDraw();bankDraw()},1000);
 setTimeout(()=>socSync(true),8000);
+/* live market: real prices, market index chart, price tape */
+let livePick='BTC';
+async function liveLoad(){try{const r=await fetch('/api/live',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(!d||!d.q||!Object.keys(d.q).length)return;
+  LV=d;try{localStorage.setItem('empire-live',JSON.stringify(d))}catch(e){}
+  if(vis('mkt')){updMkt();tapeDraw()}newsDraw(true)}catch(e){}}
+function liveChips(){if(!LV||!LV.q)return [];return [['XAU','🥇'],['BRENT','🛢️'],['BTC','₿'],['XAG','🥈'],['ETH','💎']].filter(([id])=>LV.q[id]).map(([id,e])=>{const ch=LV.q[id].ch||0;return `${e} ${stName(id)}: ${money(price(id))} ${ch>=0?'▲':'▼'}${Math.abs(ch).toFixed(2)}%`})}
+function liveAge(){const A=LV_();if(!LV||!LV.t)return A.sim;const s=Math.max(0,Math.round((Date.now()-LV.t)/1000));return s<120?fill(A.upd,{s}):fill(A.upm,{m:Math.round(s/60)})}
+function mixDraw(){const A=LV_(),lv=mkt=='live',m=mktM(),t=tickNow(),fx=FXU[S.cur]||1;let pts=[],v,ch,hi,lo,vt,fmtV;
+  if(lv){if(!STK[livePick])livePick='BTC';const id=livePick,q=LV&&LV.q&&LV.q[id];v=price(id);ch=q?q.ch:0;
+    pts=q&&q.spark&&q.spark.length>1?q.spark.map(x=>x*fx):[v,v];hi=q?Math.max(q.hi*fx,v):v;lo=q?Math.min(q.lo*fx,v):v;fmtV=money;
+    $('#ixN').textContent=stName(id)+' · '+A.unit[LUNIT[id]||'coin'];$('#ixS').textContent=A.real+' · '+A.pick;$('#ixT').textContent=liveAge();
+    $('#ixL').textContent=LV&&LV.t&&Date.now()-LV.t<600000?A.live:'…'}
+  else{const idx=tt=>m.list.reduce((a,x)=>a+priceAt(x[0],tt)/x[3],0)/m.list.length*1000;v=idx(t);ch=(v/idx(t-4320)-1)*100;
+    for(let j=0;j<=90;j++)pts.push(idx(t-540+j*6));hi=-1e99;lo=1e99;for(let j=0;j<=48;j++){const x=idx(t-4320+j*90);hi=Math.max(hi,x);lo=Math.min(lo,x)}
+    pts.forEach(x=>{hi=Math.max(hi,x);lo=Math.min(lo,x)});fmtV=x=>x.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+    $('#ixN').textContent=fill(A.idx,{m:S.lang=='ar'?m.ar:m.en});$('#ixS').textContent=EL().ch;
+    $('#ixT').textContent=new Date().toLocaleTimeString(S.lang=='ar'?'ar-EG':'en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});$('#ixL').textContent=A.live}
+  $('#ixV').textContent=lv?money(v):fmtV(v);const up=ch>=0;
+  $('#ixC').textContent=(up?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'% '+(lv?A.d24:A.day);$('#ixC').className=up?'up1':'dn1';
+  $('#ixHi').textContent=fill(A.hi,{v:fmtV(hi)});$('#ixLo').textContent=fill(A.lo,{v:fmtV(lo)});
+  let a=1e99,b=-1e99;pts.forEach(x=>{a=Math.min(a,x);b=Math.max(b,x)});const r=b-a||1,n=pts.length-1;
+  const xy=pts.map((x,j)=>[(j/n*300).toFixed(1),(84-(x-a)/r*76).toFixed(1)]),line=xy.map(p=>p.join(',')).join(' '),col=up?'#34d399':'#fb7185';
+  $('#ixG').innerHTML=`<defs><linearGradient id="ixF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`+
+    `<path d="M0,90 L${line.replace(/ /g,' L')} L300,90Z" fill="url(#ixF)"/><polyline points="${line}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/>`+
+    `<circle cx="${xy[n][0]}" cy="${xy[n][1]}" r="3.5" fill="${col}"><animate attributeName="r" values="3;6;3" dur="1.4s" repeatCount="indefinite"/></circle>`;
+  $('#mIdx').classList.toggle('dn',!up);
+  document.querySelectorAll('#stkList [data-pick]').forEach(c=>c.classList.toggle('pk',lv&&c.dataset.pick==livePick))}
+function tapeDraw(){const t=tickNow(),ids=[...MKT.live.list,...MKT[localKey()].list,...MKT.world.list].map(x=>x[0]);
+  const h=ids.map(id=>{const p=price(id),q=isLive(id)&&LV&&LV.q&&LV.q[id],ch=isLive(id)?(q?q.ch:0):(p/priceAt(id,t-180)-1)*100;
+    return `<span><b>${stName(id)}</b> ${money(p)} <i class="${ch>=0?'up1':'dn1'}">${ch>=0?'▲':'▼'}${Math.abs(ch).toFixed(2)}%</i></span>`}).join('');
+  $('#tapeT').innerHTML=h+h}
+setInterval(()=>{if(!document.hidden&&vis('mkt'))tapeDraw()},4000);
+setInterval(()=>{if(!document.hidden)liveLoad()},30000);
+document.querySelector('nav [data-t="mkt"]').addEventListener('click',()=>{tapeDraw();liveLoad()});
+liveLoad();
 }
 </script>
 </body>
