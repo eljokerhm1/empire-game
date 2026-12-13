@@ -1,3 +1,5 @@
+import { shopSetup, shopRoute } from './shop.js';
+
 // Leaderboard API for the game (called from src/worker.js for /api/* requests).
 // Needs a D1 database bound as DB, and an ADMIN_KEY secret for the admin panel.
 //
@@ -90,7 +92,8 @@ async function top(db, url) {
   const where = region === 'all' ? 'banned = 0' : 'banned = 0 AND region = ?1';
   const bind = region === 'all' ? [] : [region];
   const { results } = await db.prepare(
-    `SELECT id, name, wealth, cur FROM players WHERE ${where} ORDER BY wealth DESC, updated ASC LIMIT 100`
+    `SELECT id, name, wealth, cur, frame, CASE WHEN vip = 'royal' OR vip_until > ${Date.now()} THEN vip ELSE '' END AS vip
+     FROM players WHERE ${where} ORDER BY wealth DESC, updated ASC LIMIT 100`
   ).bind(...bind).all();
   const total = await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE ${where}`).bind(...bind).first('n');
 
@@ -147,9 +150,14 @@ export async function handleApi(request, env, path) {
   if (!env.DB) return json({ error: 'no_database' }, 503);
   const db = env.DB;
   await setup(db);
+  await shopSetup(db);
   const url = new URL(request.url);
 
   try {
+    if (request.method === 'GET') {
+      const r = await shopRoute({ db, path, method: 'GET', url, json });
+      if (r) return r;
+    }
     if (request.method === 'GET' && path === 'top') return await top(db, url);
     if (request.method === 'GET' && path === 'market/list') return await marketList(db, url);
     if (request.method !== 'POST') return json({ error: 'not_found' }, 404);
@@ -160,6 +168,11 @@ export async function handleApi(request, env, path) {
     try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
     if (!body || typeof body !== 'object') return json({ error: 'bad_json' }, 400);
 
+    {
+      const r = await shopRoute({ db, path, method: 'POST', url, body, json,
+        player: b => player(db, b), isAdmin: key => isAdmin(env, key) });
+      if (r) return r;
+    }
     if (path === 'score') return await score(db, body);
     if (path === 'market/sell') return await marketSell(db, body);
     if (path === 'market/cancel') return await marketCancel(db, body);

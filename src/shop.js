@@ -1,0 +1,261 @@
+// Gems, VIP, chests, name frames, announcements, payment requests and redeem codes.
+// Gems are bought with real money, so every balance and every spend lives here on the server.
+//
+//   GET  /api/shop/config                          catalog, packs, payment methods
+//   GET  /api/announcements                        active announcements
+//   POST /api/shop/me        {id, token}           gems, VIP, frames, boost, your payment requests
+//   POST /api/shop/pay       {id, token, pack, method, ref}   ask for gems after paying
+//   POST /api/shop/redeem    {id, token, code}
+//   POST /api/shop/vip       {id, token, tier}
+//   POST /api/shop/chest     {id, token, kind}
+//   POST /api/shop/frame     {id, token, frame}    buy (first time) or wear a frame; '' takes it off
+//   POST /api/shop/announce  {id, token, text}
+// Admin (key):
+//   POST /api/admin/pay/list      pending + recent requests
+//   POST /api/admin/pay/decide    {id, ok}
+//   POST /api/admin/methods/set   {methods: [{name, details}]}
+//   POST /api/admin/codes/create  {gems, uses, count}
+//   POST /api/admin/announce/remove {id}
+
+// Real-money packs (USD; shown converted for each currency).
+export const PACKS = [
+  { id: 'p100', gems: 100, usd: 0.99 },
+  { id: 'p550', gems: 550, usd: 4.99 },
+  { id: 'p1200', gems: 1200, usd: 9.99 },
+  { id: 'p2600', gems: 2600, usd: 19.99 },
+  { id: 'p7000', gems: 7000, usd: 49.99 },
+];
+const DAY = 86400000;
+export const VIP = {
+  silver: { gems: 300, days: 30, bonus: 25, offlineH: 8 },
+  gold: { gems: 800, days: 30, bonus: 50, offlineH: 24 },
+  royal: { gems: 5000, days: 0, bonus: 100, offlineH: 24 },   // days 0 = forever
+};
+const VIP_RANK = { '': 0, silver: 1, gold: 2, royal: 3 };
+// Each chest: list of [chance %, reward]. Rewards: cash = hours of the player's income,
+// boost = income ×x for hours, lux = a luxury item index, gems = gems back.
+export const CHESTS = {
+  bronze: { gems: 50, odds: [[60, { cash: 0.5 }], [25, { cash: 2 }], [10, { boost: 2, hours: 1 }], [5, { gems: 80 }]] },
+  silver: { gems: 150, odds: [[45, { cash: 3 }], [20, { cash: 8 }], [25, { boost: 2, hours: 3 }], [8, { lux: [1, 5, 9, 19] }], [2, { gems: 400 }]] },
+  gold: { gems: 400, odds: [[35, { cash: 12 }], [20, { cash: 24 }], [25, { boost: 2, hours: 12 }], [15, { lux: [3, 7, 10, 14, 20] }], [5, { gems: 1200 }]] },
+};
+export const FRAMES = { fire: 150, neon: 200, diamond: 300, royal: 600 };
+const ANNOUNCE_GEMS = 100, ANNOUNCE_HOURS = 24, ANNOUNCE_GAP_MS = 30 * 60000;
+
+let ready = false;
+export async function shopSetup(db) {
+  if (ready) return;
+  for (const col of ["gems INTEGER NOT NULL DEFAULT 0", "vip TEXT NOT NULL DEFAULT ''", 'vip_until INTEGER NOT NULL DEFAULT 0',
+    "frame TEXT NOT NULL DEFAULT ''", "frames TEXT NOT NULL DEFAULT '[]'", 'boost_until INTEGER NOT NULL DEFAULT 0', 'boost_x REAL NOT NULL DEFAULT 1']) {
+    try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* exists */ }
+  }
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS payments (id TEXT PRIMARY KEY, player TEXT NOT NULL, player_name TEXT NOT NULL,
+      pack TEXT NOT NULL, gems INTEGER NOT NULL, usd REAL NOT NULL, cur TEXT NOT NULL, method TEXT NOT NULL, ref TEXT NOT NULL,
+      status TEXT NOT NULL, created INTEGER NOT NULL, decided INTEGER)`),
+    db.prepare('CREATE INDEX IF NOT EXISTS payments_status ON payments (status, created)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS payments_player ON payments (player, created)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS codes (code TEXT PRIMARY KEY, gems INTEGER NOT NULL, uses_left INTEGER NOT NULL, created INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS code_uses (code TEXT NOT NULL, player TEXT NOT NULL, used INTEGER NOT NULL, PRIMARY KEY (code, player))'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS announcements (id TEXT PRIMARY KEY, player TEXT NOT NULL, name TEXT NOT NULL, frame TEXT NOT NULL,
+      text TEXT NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL, removed INTEGER NOT NULL DEFAULT 0)`),
+    db.prepare('CREATE TABLE IF NOT EXISTS gemlog (id TEXT PRIMARY KEY, player TEXT NOT NULL, delta INTEGER NOT NULL, reason TEXT NOT NULL, created INTEGER NOT NULL)'),
+  ]);
+  ready = true;
+}
+
+const uid = () => crypto.randomUUID();
+const log = (db, player, delta, reason) =>
+  db.prepare('INSERT INTO gemlog (id, player, delta, reason, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(uid(), player, delta, reason, Date.now());
+
+// Take gems only if the player has enough; true when it worked.
+async function spend(db, player, gems, reason) {
+  const r = await db.prepare('UPDATE players SET gems = gems - ?2 WHERE id = ?1 AND gems >= ?2').bind(player, gems).run();
+  if (!r.meta.changes) return false;
+  await log(db, player, -gems, reason).run();
+  return true;
+}
+
+function randInt(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+function roll(odds) {
+  let x = randInt(10000) / 100;
+  for (const [p, reward] of odds) { if (x < p) return reward; x -= p; }
+  return odds[odds.length - 1][1];
+}
+
+async function methods(db) {
+  const v = await db.prepare("SELECT value FROM settings WHERE name = 'pay_methods'").first('value');
+  try { const m = JSON.parse(v || '[]'); return Array.isArray(m) ? m : []; } catch { return []; }
+}
+
+async function me(db, p) {
+  const row = await db.prepare('SELECT gems, vip, vip_until, frame, frames, boost_until, boost_x FROM players WHERE id = ?1').bind(p.id).first();
+  const { results } = await db.prepare('SELECT id, pack, gems, usd, cur, method, status, created FROM payments WHERE player = ?1 ORDER BY created DESC LIMIT 10').bind(p.id).all();
+  const now = Date.now();
+  const vipOn = row.vip && (row.vip === 'royal' || row.vip_until > now);
+  return {
+    gems: row.gems, vip: vipOn ? row.vip : '', vip_until: vipOn ? row.vip_until : 0,
+    frame: row.frame, frames: JSON.parse(row.frames || '[]'),
+    boost_until: row.boost_until > now ? row.boost_until : 0, boost_x: row.boost_until > now ? row.boost_x : 1,
+    payments: results,
+  };
+}
+
+const CODE_RE = /^EMP-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+function newCode() {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', part = () => Array.from({ length: 4 }, () => abc[randInt(abc.length)]).join('');
+  return `EMP-${part()}-${part()}`;
+}
+function cleanText(raw, max) {
+  if (typeof raw !== 'string') return '';
+  return raw.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+export async function shopRoute({ db, path, method, url, body, player, isAdmin, json }) {
+  if (method === 'GET' && path === 'shop/config') {
+    return json({ packs: PACKS, vip: VIP, chests: CHESTS, frames: FRAMES, announce: ANNOUNCE_GEMS, methods: await methods(db) });
+  }
+  if (method === 'GET' && path === 'announcements') {
+    const { results } = await db.prepare(`SELECT a.id, a.name, a.frame, a.text, a.created FROM announcements a
+      JOIN players p ON p.id = a.player AND p.banned = 0
+      WHERE a.removed = 0 AND a.expires > ?1 ORDER BY a.created DESC LIMIT 10`).bind(Date.now()).all();
+    return json({ list: results });
+  }
+  if (method !== 'POST') return null;
+
+  /* ---------- admin ---------- */
+  if (path.startsWith('admin/')) {
+    const which = path.slice(6);
+    if (!['pay/list', 'pay/decide', 'methods/set', 'codes/create', 'announce/remove'].includes(which)) return null;
+    if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
+    if (which === 'pay/list') {
+      const { results } = await db.prepare(`SELECT id, player, player_name, pack, gems, usd, cur, method, ref, status, created, decided FROM payments
+        ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END, created DESC LIMIT 100`).all();
+      return json({ list: results, methods: await methods(db) });
+    }
+    if (which === 'pay/decide') {
+      const pay = await db.prepare("SELECT * FROM payments WHERE id = ?1 AND status = 'pending'").bind(String(body.id || '')).first();
+      if (!pay) return json({ error: 'gone' }, 409);
+      const ok = body.ok === true, now = Date.now();
+      const r = await db.prepare("UPDATE payments SET status = ?2, decided = ?3 WHERE id = ?1 AND status = 'pending'").bind(pay.id, ok ? 'approved' : 'rejected', now).run();
+      if (!r.meta.changes) return json({ error: 'gone' }, 409);
+      if (ok) await db.batch([
+        db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(pay.player, pay.gems),
+        log(db, pay.player, pay.gems, 'payment ' + pay.id),
+      ]);
+      return json({ ok: true });
+    }
+    if (which === 'methods/set') {
+      const list = Array.isArray(body.methods) ? body.methods.slice(0, 8).map(m => ({
+        name: cleanText(m && m.name, 40), details: String((m && m.details) || '').replace(/[<>]/g, '').slice(0, 600),
+      })).filter(m => m.name) : [];
+      await db.prepare("INSERT OR REPLACE INTO settings (name, value) VALUES ('pay_methods', ?1)").bind(JSON.stringify(list)).run();
+      return json({ ok: true, methods: list });
+    }
+    if (which === 'codes/create') {
+      const gems = Math.floor(Number(body.gems)), uses = Math.floor(Number(body.uses) || 1), count = Math.min(Math.floor(Number(body.count) || 1), 50);
+      if (!(gems > 0 && gems <= 1e6 && uses > 0 && uses <= 10000 && count > 0)) return json({ error: 'bad_input' }, 400);
+      const codes = Array.from({ length: count }, newCode), now = Date.now();
+      await db.batch(codes.map(c => db.prepare('INSERT INTO codes (code, gems, uses_left, created) VALUES (?1, ?2, ?3, ?4)').bind(c, gems, uses, now)));
+      return json({ ok: true, codes });
+    }
+    if (which === 'announce/remove') {
+      await db.prepare('UPDATE announcements SET removed = 1 WHERE id = ?1').bind(String(body.id || '')).run();
+      return json({ ok: true });
+    }
+  }
+
+  if (!path.startsWith('shop/')) return null;
+  const p = await player(body);
+  if (!p) return json({ error: 'not_yours' }, 403);
+  if (p.banned) return json({ error: 'banned' }, 403);
+  const what = path.slice(5);
+
+  if (what === 'me') return json(await me(db, p));
+
+  if (what === 'pay') {
+    const pack = PACKS.find(x => x.id === body.pack);
+    const list = await methods(db), m = list.find(x => x.name === body.method);
+    const ref = cleanText(body.ref, 120), cur = cleanText(body.cur, 3).toLowerCase() || 'usd';
+    if (!pack || !m || ref.length < 3) return json({ error: 'bad_input' }, 400);
+    const pending = await db.prepare("SELECT COUNT(*) AS n FROM payments WHERE player = ?1 AND status = 'pending'").bind(p.id).first('n');
+    if (pending >= 5) return json({ error: 'too_many' }, 429);
+    await db.prepare(`INSERT INTO payments (id, player, player_name, pack, gems, usd, cur, method, ref, status, created)
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)`).bind(uid(), p.id, p.name, pack.id, pack.gems, pack.usd, cur, m.name, ref, Date.now()).run();
+    return json({ ok: true, ...(await me(db, p)) });
+  }
+
+  if (what === 'redeem') {
+    const code = String(body.code || '').trim().toUpperCase();
+    if (!CODE_RE.test(code)) return json({ error: 'bad_code' }, 400);
+    const c = await db.prepare('SELECT gems, uses_left FROM codes WHERE code = ?1').bind(code).first();
+    if (!c || c.uses_left < 1) return json({ error: 'bad_code' }, 400);
+    try {
+      await db.prepare('INSERT INTO code_uses (code, player, used) VALUES (?1, ?2, ?3)').bind(code, p.id, Date.now()).run();
+    } catch { return json({ error: 'code_used' }, 409); }
+    const r = await db.prepare('UPDATE codes SET uses_left = uses_left - 1 WHERE code = ?1 AND uses_left > 0').bind(code).run();
+    if (!r.meta.changes) return json({ error: 'bad_code' }, 400);
+    await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(p.id, c.gems), log(db, p.id, c.gems, 'code ' + code)]);
+    return json({ ok: true, gems: c.gems, ...(await me(db, p)) });
+  }
+
+  if (what === 'vip') {
+    const tier = body.tier, v = VIP[tier];
+    if (!v) return json({ error: 'bad_input' }, 400);
+    const row = await db.prepare('SELECT vip, vip_until FROM players WHERE id = ?1').bind(p.id).first();
+    const now = Date.now(), active = row.vip && (row.vip === 'royal' || row.vip_until > now);
+    if (active && VIP_RANK[row.vip] > VIP_RANK[tier]) return json({ error: 'have_better' }, 409);
+    if (active && row.vip === 'royal') return json({ error: 'have_better' }, 409);
+    if (!(await spend(db, p.id, v.gems, 'vip ' + tier))) return json({ error: 'no_gems' }, 402);
+    const until = v.days ? (active && row.vip === tier ? row.vip_until : now) + v.days * DAY : 0;
+    await db.prepare('UPDATE players SET vip = ?2, vip_until = ?3 WHERE id = ?1').bind(p.id, tier, until).run();
+    return json({ ok: true, ...(await me(db, p)) });
+  }
+
+  if (what === 'chest') {
+    const c = CHESTS[body.kind];
+    if (!c) return json({ error: 'bad_input' }, 400);
+    if (!(await spend(db, p.id, c.gems, 'chest ' + body.kind))) return json({ error: 'no_gems' }, 402);
+    const r = roll(c.odds), reward = {};
+    if (r.cash) reward.cashHours = r.cash;
+    if (r.boost) {
+      const now = Date.now(), row = await db.prepare('SELECT boost_until, boost_x FROM players WHERE id = ?1').bind(p.id).first();
+      const until = Math.max(now, row.boost_until > now ? row.boost_until : now) + r.hours * 3600000;
+      await db.prepare('UPDATE players SET boost_until = ?2, boost_x = ?3 WHERE id = ?1').bind(p.id, until, Math.max(r.boost, row.boost_until > now ? row.boost_x : 1)).run();
+      reward.boost = r.boost; reward.hours = r.hours;
+    }
+    if (r.lux) reward.lux = r.lux[randInt(r.lux.length)];
+    if (r.gems) {
+      await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(p.id, r.gems), log(db, p.id, r.gems, 'chest prize')]);
+      reward.gems = r.gems;
+    }
+    return json({ ok: true, reward, ...(await me(db, p)) });
+  }
+
+  if (what === 'frame') {
+    const f = String(body.frame || '');
+    const row = await db.prepare('SELECT frames FROM players WHERE id = ?1').bind(p.id).first();
+    const owned = JSON.parse(row.frames || '[]');
+    if (f && !(f in FRAMES)) return json({ error: 'bad_input' }, 400);
+    if (f && !owned.includes(f)) {
+      if (!(await spend(db, p.id, FRAMES[f], 'frame ' + f))) return json({ error: 'no_gems' }, 402);
+      owned.push(f);
+    }
+    await db.prepare('UPDATE players SET frames = ?2, frame = ?3 WHERE id = ?1').bind(p.id, JSON.stringify(owned), f).run();
+    return json({ ok: true, ...(await me(db, p)) });
+  }
+
+  if (what === 'announce') {
+    const text = cleanText(body.text, 120);
+    if (text.length < 3) return json({ error: 'bad_input' }, 400);
+    const last = await db.prepare('SELECT MAX(created) AS t FROM announcements WHERE player = ?1').bind(p.id).first('t');
+    if (last && Date.now() - last < ANNOUNCE_GAP_MS) return json({ error: 'slow_down' }, 429);
+    if (!(await spend(db, p.id, ANNOUNCE_GEMS, 'announcement'))) return json({ error: 'no_gems' }, 402);
+    const row = await db.prepare('SELECT frame FROM players WHERE id = ?1').bind(p.id).first();
+    const now = Date.now();
+    await db.prepare('INSERT INTO announcements (id, player, name, frame, text, created, expires) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
+      .bind(uid(), p.id, p.name, row.frame || '', text, now, now + ANNOUNCE_HOURS * 3600000).run();
+    return json({ ok: true, ...(await me(db, p)) });
+  }
+  return null;
+}
