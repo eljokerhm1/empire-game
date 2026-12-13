@@ -587,6 +587,8 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .chx{background:none;border:0;padding:0 2px;min-height:0;font-size:11px;opacity:.45;cursor:pointer}.chx:hover{opacity:1}
 .chb{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.6}
 .chform{display:flex;gap:8px}.chform input{flex:1;min-width:0}.chform button{min-width:90px}
+#intro{position:fixed;inset:0;z-index:300;background:#03060c}#intro iframe{border:0;width:100%;height:100%;display:block}
+#introSkip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));right:18px;z-index:2;background:#000a;color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:0 22px;min-height:44px;font-weight:700;backdrop-filter:blur(6px)}
 </style>
 </head>
 <body>
@@ -1868,6 +1870,7 @@ renderBiz();applyLang();
 /* offline earnings, up to 8 hours */
 {const gone=(Date.now()-S.t)/1000;if(!firstRun&&gone>30)setTimeout(()=>offShow(gone),900)}
 if(firstRun)openSetup();
+{let seen='';try{seen=localStorage.getItem('empire-intro')||''}catch(e){}if(firstRun&&!seen&&!/[?&]nointro/.test(location.search))introShow()}
 
 /* admin: only the artifact's owner sees it; it plays on a separate test save */
 const A={ar:{login:'دخول',bad:'المفتاح غير صحيح',wrong_key:'المفتاح غير صحيح',no_key:'السيرفر لا يجد ADMIN_KEY. تأكد من إضافته في Cloudflare ثم انتظر دقيقة.',key_too_short:'ADMIN_KEY في Cloudflare أقصر من 12 حرفاً. غيّره لمفتاح أطول.',out:'خروج من الأدمن',title:'لوحة الأدمن',intro:'تظهر لك وحدك بعد إدخال مفتاح الأدمن. وضع الأدمن يلعب على حفظ تجريبي منفصل، فتقدّمك الحقيقي لا يتأثر.',on:'تشغيل وضع الأدمن (حفظ تجريبي منفصل)',free:'كل شيء مجاني (شراء بلا حدود)',money:'أضف فلوس',speed:'سرعة اللعب',skip:'قدّم الوقت',h1:'+ ساعة',d1:'+ يوم',w1:'+ أسبوع',unlock:'افتح كل شيء',biz10:'+10 من كل مشروع',biz100:'+100 من كل مشروع',ups:'كل الترقيات',cards:'كل البطاقات',rep:'+100 نفوذ',resetH:'إعادة',reset:'امسح الحفظ التجريبي',note:'إطفاء وضع الأدمن يرجّعك لحفظك العادي كما تركته.',onT:'وضع الأدمن شغّال',offT:'رجعت لحفظك العادي'},
@@ -3878,6 +3881,13 @@ setInterval(()=>{if(chOpen())chPoll()},4000);
 setInterval(async()=>{if(document.hidden||chOpen()||!me||!clanC)return;await chPoll('clan');
   if(chLast.clan>chSeenClan&&chMsgs.clan.some(m=>m.id>chSeenClan&&m.player!=me.id)){if(!navB('chat').classList.contains('dot'))toast(XL().chNew);navB('chat').classList.add('dot')}},60000);
 exText();gSync();lockSync();
+/* ================= first-run intro: Yassin's story ================= */
+function introShow(){const ar=(S.lang||((navigator.language||'').toLowerCase().startsWith('en')?'en':'ar'))!='en';
+  const box=document.createElement('div');box.id='intro';box.innerHTML=`<iframe src="/${ar?'story':'story_en'}.html?intro" title="intro" allow="autoplay"></iframe><button id="introSkip">${ar?'تخطي ⏭':'Skip ⏭'}</button>`;
+  document.body.appendChild(box);let closed=false;
+  const close=()=>{if(closed)return;closed=true;try{localStorage.setItem('empire-intro','1')}catch(e){}box.style.transition='opacity .5s';box.style.opacity=0;setTimeout(()=>box.remove(),520);removeEventListener('message',onMsg)};
+  const onMsg=e=>{if(e.origin==location.origin&&e.data=='intro-done')close()};
+  addEventListener('message',onMsg);$('#introSkip').addEventListener('click',close)}
 }
 </script>
 </body>

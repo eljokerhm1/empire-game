@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;background:#03060c;overflow:hidden}
 #play{position:absolute;inset:0;display:grid;place-items:center;background:#03060cd0;z-index:9;cursor:pointer}
 #play div{width:220px;height:220px;border-radius:50%;background:linear-gradient(135deg,#f9c440,#c27c05);display:grid;place-items:center}
 #play p{position:absolute;top:1180px;left:0;right:0;text-align:center;font:800 54px 'Cairo';color:#fff;margin:0}
-.cap #play{display:none}.cap #lgl{display:none}
+.cap #play{display:none}.cap #lgl{display:none}.intro #lgl,.intro #play{display:none!important}
 </style>
 </head>
 <body>
@@ -53,6 +53,7 @@ html,body{margin:0;height:100%;background:#03060c;overflow:hidden}
   <div id="scenes"></div>
   <div id="cap"><div id="c1"></div><div id="c2"></div></div>
   <a id="lgl" href="/story.html" style="position:absolute;top:40px;right:40px;z-index:10;font:700 38px 'Readex Pro',sans-serif;color:#f7bd2b;text-decoration:none;border:2px solid #f7bd2b66;border-radius:999px;padding:8px 30px">عربي</a>
+  <div id="snd" style="display:none;position:absolute;top:44px;left:40px;z-index:10;font:700 38px 'Readex Pro',sans-serif;color:#2a1a00;background:#f7bd2b;border-radius:999px;padding:10px 30px;cursor:pointer">🔊 Tap for sound</div>
   <div id="wm">Dirham Empire</div>
   <div id="play"><div><svg width="90" height="100" viewBox="0 0 90 100"><path d="M80 50L10 90V10z" fill="#3a2603"/></svg></div><p>Watch Yassin's story</p></div>
 </div></div>
@@ -351,11 +352,24 @@ function render(t){
 }
 window.renderAt=render;window.DUR=DUR;
 render(0);
+const INTRO=/[?&]intro/.test(location.search);
+if(INTRO)document.documentElement.classList.add('intro');
 if(!CAP){
   const au=new Audio('story.m4a');au.preload='auto';
   let t0=null,raf=0;
   function loop(now){const t=(au.currentTime&&!au.paused)?au.currentTime:(now-t0)/1000;render(Math.min(t,DUR));if(t<DUR)raf=requestAnimationFrame(loop);else $('play').style.display='grid'}
   $('play').onclick=()=>{$('play').style.display='none';$('play').querySelector('p').textContent='Watch again';au.currentTime=0;au.play().catch(()=>{});t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
+  if(INTRO){
+    // first-run intro inside the game: start at once, ask for sound only if the browser blocks it, tell the game when done
+    const done=()=>{try{parent.postMessage('intro-done','*')}catch(e){}};
+    const sb=$('snd');
+    let started=false;
+    function iloop(now){const t=(au.currentTime&&!au.paused)?au.currentTime:(now-t0)/1000;render(Math.min(t,DUR));if(t<DUR)raf=requestAnimationFrame(iloop);else setTimeout(done,900)}
+    $('play').style.display='none';t0=performance.now();raf=requestAnimationFrame(iloop);
+    au.play().then(()=>{started=true}).catch(()=>{sb.style.display='block'});
+    sb.onclick=e=>{e.stopPropagation();au.currentTime=(performance.now()-t0)/1000;au.play().then(()=>{started=true;sb.style.display='none'}).catch(()=>{})};
+    $('d4').style.cursor='pointer';$('d4').onclick=done;
+  }
 }
 }
 </script>
