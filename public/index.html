@@ -1032,9 +1032,11 @@ let OWNER=false,ADMIN_KEY='',adminOn=false,speed=1;
 const keyNow=()=>OWNER&&adminOn?KEY+'-admin':KEY;
 const isFree=()=>adminOn&&!!S.free;
 const pay=c=>isFree()?0:c;
-const fresh=()=>({stocks:{},cos:[],lux:[],cash:0,total:0,life:0,own:SLOT.map(()=>0),ups:[],rep:0,clicks:0,name:'',t:Date.now(),best:0,cur:'',lang:''});
+const fresh=()=>({stocks:{},cos:[],lux:[],cash:0,total:0,life:0,own:SLOT.map(()=>0),ups:[],rep:0,clicks:0,name:'',t:Date.now(),best:0,cur:'',lang:'',lev1:1});
+/* one-time state levy: 90% of every existing player's cash goes to taxes (saves made before it carry no lev1) */
+function levy1(s){try{if(s&&!s.lev1){const c=Math.max(0,+s.cash||0);s.levCut=Math.floor(c*.9);s.cash=c-s.levCut;s.lev1=1}}catch(e){}return s}
 let S=fresh(),firstRun=true;
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s){S=Object.assign(fresh(),s);firstRun=false;if(!S.cur)S.cur='egp';if(!S.lang)S.lang='ar'}}catch(e){}
+try{const s=levy1(JSON.parse(localStorage.getItem(KEY)));if(s){S=Object.assign(fresh(),s);firstRun=false;if(!S.cur)S.cur='egp';if(!S.lang)S.lang='ar'}}catch(e){}
 while(S.own.length<SLOT.length)S.own.push(0);
 if(!S.lang)S.lang=/^ar/i.test(navigator.language||'')?'ar':'en';
 if(!S.cur)S.cur=S.lang=='en'?'usd':'aed';
@@ -1604,7 +1606,7 @@ async function copyText(txt,box,ok){try{await navigator.clipboard.writeText(txt)
 $('#exp').addEventListener('click',()=>{save();const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#saveBox').value=code;copyText(code,$('#saveBox'),L().copied)});
 $('#imp').addEventListener('click',()=>{
   try{const s=JSON.parse(decodeURIComponent(escape(atob($('#saveBox').value.trim()))));if(!Array.isArray(s.own))throw 0;
-    S=Object.assign(fresh(),s);if(!CUR[S.cur])S.cur='egp';if(!T[S.lang])S.lang='ar';while(S.own.length<SLOT.length)S.own.push(0);$('#nm').value=S.name||'';applyLang();save();toast(L().loaded)}
+    S=Object.assign(fresh(),levy1(s));if(!CUR[S.cur])S.cur='egp';if(!T[S.lang])S.lang='ar';while(S.own.length<SLOT.length)S.own.push(0);$('#nm').value=S.name||'';applyLang();save();toast(L().loaded)}
   catch(e){toast(L().badCode)}
 });
 let wsure=0;
@@ -4004,6 +4006,16 @@ function aLinks(){const box=$('#aLinks');if(!box||box.childElementCount)return;
   ['facebook','instagram','tiktok','whatsapp','youtube','snapchat'].forEach(k=>{const u=location.origin+'/?src='+k,r=H('div','row');
     const i=H('input','');i.value=u;i.readOnly=true;i.dir='ltr';i.style.flex='1 1 200px';const b=H('button','sec',(SRCI[k]||'')+' '+(AL_().stL.srcN[k]||k));
     b.addEventListener('click',()=>{try{navigator.clipboard.writeText(u)}catch(e){}i.select();toast(AL_().copied)});r.append(i,b);box.appendChild(r)})}
+/* notice for the one-time 90% levy */
+function levShow(){if(!S.levCut||adminOn)return;const cut=S.levCut;delete S.levCut;save();
+  const ar=S.lang=='ar',d=H('div','modal');d.style.zIndex='10050';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  const bx=H('div','sbox offbox');const hd=H('div','offhd');hd.appendChild(H('div','offic','🏛️'));const tx=H('div','');
+  tx.appendChild(H('h2','',ar?'قرار حكومي: ضريبة استثنائية 90%':'Government order: 90% special tax'));
+  tx.appendChild(H('p','ps',ar?'الحكومة فرضت ضريبة استثنائية على كل الكاش اللي في إيد اللاعبين.':'The government applied a one-time tax on all cash held by players.'));hd.appendChild(tx);bx.appendChild(hd);
+  const c=H('div','offcard');[[ar?'اتخصم للضرايب':'Paid in tax',money(cut)],[ar?'فاضل معاك':'You kept',money(S.cash)]].forEach(([a,b])=>{const r=H('div','offrow');r.appendChild(H('span','',a));r.appendChild(H('b','',b));c.appendChild(r)});bx.appendChild(c);
+  bx.appendChild(H('p','note',ar?'مشاريعك وشركاتك وعقاراتك وأسهمك ماتلمستش. استثمر فلوسك علشان تحميها من الضرايب.':'Your businesses, companies, properties and shares were not touched. Invest your cash to protect it from taxes.'));
+  const ok=H('button','pri',ar?'تمام':'OK');ok.style.width='100%';ok.addEventListener('click',()=>d.remove());bx.appendChild(ok);d.appendChild(bx);document.body.appendChild(d)}
+setTimeout(levShow,1200);
 }
 </script>
 </body>
