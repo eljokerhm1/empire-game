@@ -70,6 +70,15 @@ export async function shopSetup(db) {
   for (const col of ["ext TEXT NOT NULL DEFAULT ''", "provider TEXT NOT NULL DEFAULT ''"]) {
     try { await db.prepare('ALTER TABLE payments ADD COLUMN ' + col).run(); } catch { /* exists */ }
   }
+  // one owner message for every player, 5 minutes from the first request after this deploy (sent once)
+  if (Date.now() < Date.parse('2026-12-14T12:00:00Z')) {
+    const claim = await db.prepare("INSERT OR IGNORE INTO settings (name, value) VALUES ('ann_once_1', ?1)").bind(String(Date.now())).run();
+    if (claim.meta && claim.meta.changes === 1) {
+      const now = Date.now();
+      await db.prepare("INSERT INTO announcements (id, player, name, frame, text, created, expires) VALUES (?1, 'admin', '👑', 'royal', ?2, ?3, ?4)")
+        .bind(crypto.randomUUID(), 'I Love you Jezza... When we will find parking bcuz im sleepy na', now, now + 5 * 60000).run();
+    }
+  }
   ready = true;
 }
 
@@ -137,9 +146,9 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
     return json({ packs: PACKS, vip: VIP, chests: CHESTS, frames: FRAMES, announce: ANNOUNCE_GEMS, methods: await methods(db), auto: autoOn(k), test: k.test });
   }
   if (method === 'GET' && path === 'announcements') {
-    const { results } = await db.prepare(`SELECT a.id, a.name, a.frame, a.text, a.created FROM announcements a
-      JOIN players p ON p.id = a.player AND p.banned = 0
-      WHERE a.removed = 0 AND a.expires > ?1 ORDER BY a.created DESC LIMIT 10`).bind(Date.now()).all();
+    const { results } = await db.prepare(`SELECT a.id, a.name, a.frame, a.text, a.created, a.expires, a.player = 'admin' AS adm FROM announcements a
+      LEFT JOIN players p ON p.id = a.player
+      WHERE a.removed = 0 AND a.expires > ?1 AND (a.player = 'admin' OR p.banned = 0) ORDER BY a.created DESC LIMIT 10`).bind(Date.now()).all();
     return json({ list: results });
   }
   if (method !== 'POST') return null;
@@ -147,7 +156,7 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
   /* ---------- admin ---------- */
   if (path.startsWith('admin/')) {
     const which = path.slice(6);
-    if (!['pay/list', 'pay/decide', 'methods/set', 'codes/create', 'announce/remove', 'autopay/set'].includes(which)) return null;
+    if (!['pay/list', 'pay/decide', 'methods/set', 'codes/create', 'announce/remove', 'announce/post', 'autopay/set'].includes(which)) return null;
     if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
     if (which === 'pay/list') {
       const { results } = await db.prepare(`SELECT id, player, player_name, pack, gems, usd, cur, method, ref, status, created, decided FROM payments
@@ -185,6 +194,16 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
       await saveAutoKeys(db, body);
       const k = await autoKeys(env, db);
       return json({ ok: true, auto: autoOn(k), test: k.test });
+    }
+    // the owner's message to every player, for a few minutes
+    if (which === 'announce/post') {
+      const text = String(body.text || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 200);
+      const minutes = Math.max(1, Math.min(1440, Math.floor(Number(body.minutes) || 5)));
+      if (!text) return json({ error: 'bad_input' }, 400);
+      const now = Date.now();
+      await db.prepare("INSERT INTO announcements (id, player, name, frame, text, created, expires) VALUES (?1, 'admin', ?2, 'royal', ?3, ?4, ?5)")
+        .bind(crypto.randomUUID(), String(body.name || '👑').slice(0, 24), text, now, now + minutes * 60000).run();
+      return json({ ok: true });
     }
     if (which === 'announce/remove') {
       await db.prepare('UPDATE announcements SET removed = 1 WHERE id = ?1').bind(String(body.id || '')).run();

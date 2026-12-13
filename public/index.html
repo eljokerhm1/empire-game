@@ -895,6 +895,9 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
       <div id="aPays"></div>
       <h2 data-ac="gid"></h2>
       <div class="row"><input id="gid" placeholder="xxxx.apps.googleusercontent.com" style="flex:1 1 240px"><button class="sec" id="gidGo" data-ac="gSave"></button></div>
+      <h2 data-ac="bcH"></h2>
+      <div class="row"><textarea id="bcIn" rows="2" maxlength="200" dir="auto" style="flex:1 1 260px"></textarea></div>
+      <div class="row"><input id="bcMin" type="number" min="1" max="1440" value="5" style="width:90px"><span data-ac="bcMinL"></span><button class="pri" id="bcGo" data-ac="bcGo"></button></div>
       <h2 data-ac="cfb"></h2>
       <p class="note" data-ac="cfbNote"></p>
       <div class="row"><input id="cfbIn" placeholder="token" dir="ltr" style="flex:1 1 240px"><button class="sec" id="cfbGo" data-ac="gSave"></button></div>
@@ -1074,6 +1077,8 @@ var CO_K=.7;
 var RE_K=.7;
 /* tax on stock trading profit, taken when selling (losses pay nothing) */
 var CG_K=.3;
+/* extra tuning for the income bonus of luxury items */
+var LUX_K=.7;
 function cgTax(h,q,gross){if(!h||!h.q)return 0;const gain=gross-h.c*q/h.q;return gain>0?gain*CG_K:0}
 const allMult=()=>INC_K*UPS.reduce((m,u,i)=>u[1]=='all'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02)*(1+luxBonus()/100)*(1+vipBonus()/100)*boostX()*(1+luxPerk().inc);
 const MS=[25,50,100,200,300,400];
@@ -1821,7 +1826,7 @@ const LUX=[
  [3,'طائرة مروحية','Helicopter',2e8],[3,'طائرة خاصة صغيرة','Light private jet',1e9],[3,'طائرة رجال أعمال','Business jet',8e9],[3,'طائرة ركاب خاصة','Private airliner',6e10],[3,'مكوك فضاء خاص','Private space shuttle',5e14],
  [4,'شقة على البحر','Seaside apartment',5e5],[4,'فيلا بمسبح','Villa with a pool',5e6],[4,'قصر','Palace',2e8],[4,'جزيرة خاصة','Private island',5e11],[4,'قصر على القمر','Palace on the Moon',1e17]
 ];
-const luxB=i=>Math.round(Math.log10(LUX[i][3]))*.5;
+const luxB=i=>Math.round(Math.log10(LUX[i][3]))*.5*LUX_K;
 const LUX_SELL=.95;
 const SO={ar:{coEmp:'موظفين',coBr:'فروع',coLv:'المستوى',coUp:'⬆️ طوّر الشركة بـ {c}',coBrB:'🏢 افتح فرع بـ {c}',coBrMax:'وصلت لأقصى عدد فروع',coHire:'👥 وظّف {n} بـ {c}',coFull:'افتح فرع علشان توظف أكتر',coHired:'وظّفت {n} في {c}',coOpened:'افتتحت الفرع رقم {b} لـ {n}',coNext:'التالي: {t}',coMaxT:'وصلت للقمة!',coTierUp:'🎉 {n} بقت {t}!',coT:['مشروع صغير','شركة ناشئة','شركة متوسطة','شركة كبرى','مجموعة إقليمية','شركة عالمية','تكتّل عملاق','إمبراطورية','أسطورة خرافية'],upsNote:'الترقيات دائمة: بتشتريها مرة واحدة وتفضل معاك ومش بتتباع. الزرار بيتفعّل لما يبقى معاك تمنها.',cardsNote:'البطاقات دي مش للبيع: بتتفتح لوحدها كل ما ثروتك توصل للرقم المكتوب عليها، وبتغيّر لقبك في اللعبة.',moodL:'📊 طلب السوق',moodH:'خلال ساعة',bizTr:'خلال ساعة',tab:'التفاعلات',more:'المزيد',cheap:'لقطة!',profit:'ربح ',
   perkTap:'+{v}% على كل نقرة',perkDef:'حماية من السرقة {v}%',perkInc:'+{v}% دخل إضافي',perkTax:'خصم ضرائب {v}%',perkEst:'حماية {a}% وخصم ضرائب {b}%',
@@ -2305,8 +2310,8 @@ async function vRender(){
 }
 /* announcements banner */
 let ANN=[],annI=0;
-async function loadAnn(){try{ANN=(await api('announcements')).list||[];annI=0;showAnn();if(vt=='ann'&&!$('#t-vip').hidden)drawAnnList()}catch(e){}}
-function showAnn(){const a=ANN[annI%Math.max(ANN.length,1)];$('#ann').hidden=!a;if(!a)return;
+async function loadAnn(){try{ANN=(await api('announcements')).list||[];{const ad=ANN.filter(a=>a.adm);if(ad.length)ANN=ad}annI=0;showAnn();if(vt=='ann'&&!$('#t-vip').hidden)drawAnnList()}catch(e){}}
+function showAnn(){ANN=ANN.filter(a=>!a.expires||a.expires>Date.now());const a=ANN[annI%Math.max(ANN.length,1)];$('#ann').hidden=!a;if(!a)return;
   const w=$('#annWho');w.textContent=String(a.name)+':';w.className='who'+(/^(fire|neon|diamond|royal)$/.test(a.frame)?' fr-'+a.frame:'');$('#annTxt').textContent=String(a.text)}
 function drawAnnList(){const box=$('#annList');if(!box)return;box.textContent='';if(!ANN.length){box.textContent=VL().annNone;return}
   ANN.forEach(a=>{const d=document.createElement('div');d.className='preq';const t=document.createElement('span');t.textContent=String(a.name)+': '+String(a.text);d.appendChild(t);
@@ -2365,7 +2370,7 @@ const AC_={ar:{
   wheelH:'عجلة الحظ',spinFree:'لف مجاناً 🎡',spinPaid:'لفة كمان بـ {g} 💎',spinning:'بتلف…',nextFree:'اللفة المجانية الجاية بعد {t}',
   misH:'مهام النهارده',bonus:'خلّص الـ 3 مهام وخد {g} جوهرة زيادة',take:'استلم',done:'تم ✓',resetIn:'المهام بتتجدد بعد {t}',
   m:{taps:'دوس على العملة {n} مرة',biz:'اشتري {n} مشروع',ups:'اشتري ترقية',stock:'اشتري أسهم {n} مرات',lux:'اشتري حاجة من المتجر',earn:'اكسب دخل {n} دقيقة',play:'العب {n} دقايق',spin:'لف عجلة الحظ',chest:'افتح خزنة'},
-  won:'كسبت {r}!',ready:'🎁 مكافأتك اليومية جاهزة!',needAcct:'اعمل حساب الأول علشان المكافآت اليومية',gid:'Google Client ID (لتسجيل Gmail)',gSave:'احفظ',cfb:'📈 Cloudflare Web Analytics',cfbNote:'الصق الـ token من Cloudflare ← Web Analytics ← Add a site ← كود JS (قيمة "token"). سيبه فاضي واحفظ علشان تقفله.',stH:'📊 إحصائيات اللعبة',stRef:'تحديث',stL:{online:'أونلاين دلوقتي',players:'كل اللاعبين',new1:'جداد النهارده',act1:'نشطين 24 ساعة',ret:'رجعوا تاني يوم',paid:'إجمالي الإيرادات',new7:'جداد · 7 أيام',act7:'نشطين · 7 أيام',accounts:'الحسابات',chat1:'رسائل الشات · 24 ساعة',refs:'الدعوات',pend:'مدفوعات محتاجة مراجعة',vsY:'امبارح {n}',p1:'النهارده {v}',ofP:'{p}% من اللاعبين',cNew:'لاعبين جداد كل يوم',cRev:'الإيرادات كل يوم ($)',reg:'اللاعبين حسب المنطقة',top:'أغنى اللاعبين',rec:'آخر اللاعبين',at:'آخر تحديث {t}',none:'لسه مفيش بيانات',rg:{gulf:'الخليج',egypt:'مصر',west:'الغرب'},srcH:'🎯 اللاعبين جايين منين',srcC:['المصدر','اللاعبين','جداد 7 أيام','نشطين 7 أيام','رجعوا تاني يوم','دفعوا','الإيرادات'],srcN:{facebook:'فيسبوك',instagram:'إنستجرام',tiktok:'تيك توك',google:'جوجل',youtube:'يوتيوب',whatsapp:'واتساب',snapchat:'سناب شات',x:'إكس',invite:'دعوة صاحب',direct:'مباشر',other:'مواقع تانية'}},pxH:'🎯 بيكسلات الإعلانات (Meta و TikTok)',pxNote:'الصق رقم الـ Pixel ID بس (أرقام لـ Meta، وحروف وأرقام لـ TikTok). الأحداث اللي بتتبعت: فتح الصفحة، أول لعب (Lead / SubmitForm)، عمل حساب (CompleteRegistration)، بداية الدفع (InitiateCheckout). سيبهم فاضيين واحفظ علشان تقفلهم.',lnkH:'🔗 روابط الإعلانات',lnkNote:'استخدم الروابط دي في الإعلانات والبوستات علشان الداشبورد يعرف كل لاعب جه منين.',copied:'اتنسخ ✓'},
+  won:'كسبت {r}!',ready:'🎁 مكافأتك اليومية جاهزة!',needAcct:'اعمل حساب الأول علشان المكافآت اليومية',gid:'Google Client ID (لتسجيل Gmail)',gSave:'احفظ',cfb:'📈 Cloudflare Web Analytics',cfbNote:'الصق الـ token من Cloudflare ← Web Analytics ← Add a site ← كود JS (قيمة "token"). سيبه فاضي واحفظ علشان تقفله.',stH:'📊 إحصائيات اللعبة',stRef:'تحديث',stL:{online:'أونلاين دلوقتي',players:'كل اللاعبين',new1:'جداد النهارده',act1:'نشطين 24 ساعة',ret:'رجعوا تاني يوم',paid:'إجمالي الإيرادات',new7:'جداد · 7 أيام',act7:'نشطين · 7 أيام',accounts:'الحسابات',chat1:'رسائل الشات · 24 ساعة',refs:'الدعوات',pend:'مدفوعات محتاجة مراجعة',vsY:'امبارح {n}',p1:'النهارده {v}',ofP:'{p}% من اللاعبين',cNew:'لاعبين جداد كل يوم',cRev:'الإيرادات كل يوم ($)',reg:'اللاعبين حسب المنطقة',top:'أغنى اللاعبين',rec:'آخر اللاعبين',at:'آخر تحديث {t}',none:'لسه مفيش بيانات',rg:{gulf:'الخليج',egypt:'مصر',west:'الغرب'},srcH:'🎯 اللاعبين جايين منين',srcC:['المصدر','اللاعبين','جداد 7 أيام','نشطين 7 أيام','رجعوا تاني يوم','دفعوا','الإيرادات'],srcN:{facebook:'فيسبوك',instagram:'إنستجرام',tiktok:'تيك توك',google:'جوجل',youtube:'يوتيوب',whatsapp:'واتساب',snapchat:'سناب شات',x:'إكس',invite:'دعوة صاحب',direct:'مباشر',other:'مواقع تانية'}},bcH:'📢 رسالة لكل اللاعبين',bcMinL:'دقيقة',bcGo:'ابعت',bcOk:'اتبعتت ✓',pxH:'🎯 بيكسلات الإعلانات (Meta و TikTok)',pxNote:'الصق رقم الـ Pixel ID بس (أرقام لـ Meta، وحروف وأرقام لـ TikTok). الأحداث اللي بتتبعت: فتح الصفحة، أول لعب (Lead / SubmitForm)، عمل حساب (CompleteRegistration)، بداية الدفع (InitiateCheckout). سيبهم فاضيين واحفظ علشان تقفلهم.',lnkH:'🔗 روابط الإعلانات',lnkNote:'استخدم الروابط دي في الإعلانات والبوستات علشان الداشبورد يعرف كل لاعب جه منين.',copied:'اتنسخ ✓'},
  en:{
   authT:'Welcome to the Empire 👑',authS:'Create an account so your progress is saved and you can play on any device.',signup:'New account',login:'Log in',
   user:'Username',userPh:'3–20 letters or numbers',pass:'Password',passPh:'At least 8 characters',go1:'Create account',go2:'Log in',or:'or',
@@ -2379,7 +2384,7 @@ const AC_={ar:{
   wheelH:'Lucky wheel',spinFree:'Free spin 🎡',spinPaid:'Another spin for {g} 💎',spinning:'Spinning…',nextFree:'Next free spin in {t}',
   misH:'Today\'s missions',bonus:'Finish all 3 for {g} extra gems',take:'Claim',done:'Done ✓',resetIn:'New missions in {t}',
   m:{taps:'Tap the coin {n} times',biz:'Buy {n} businesses',ups:'Buy an upgrade',stock:'Buy shares {n} times',lux:'Buy something in the shop',earn:'Earn {n} minutes of income',play:'Play for {n} minutes',spin:'Spin the lucky wheel',chest:'Open a chest'},
-  won:'You won {r}!',ready:'🎁 Your daily reward is ready!',needAcct:'Create an account first to get daily rewards',gid:'Google Client ID (for Gmail sign-in)',gSave:'Save',cfb:'📈 Cloudflare Web Analytics',cfbNote:'Paste the token from Cloudflare → Web Analytics → Add a site → JS snippet (the value of "token"). Leave empty and save to turn it off.',stH:'📊 Game stats',stRef:'Refresh',stL:{online:'Online now',players:'Total players',new1:'New today',act1:'Active 24h',ret:'Came back next day',paid:'Total revenue',new7:'New · 7 days',act7:'Active · 7 days',accounts:'Accounts',chat1:'Chat msgs · 24h',refs:'Referrals',pend:'Payments to review',vsY:'yesterday {n}',p1:'today {v}',ofP:'{p}% of players',cNew:'New players per day',cRev:'Revenue per day ($)',reg:'Players by region',top:'Richest players',rec:'Latest players',at:'Updated {t}',none:'No data yet',rg:{gulf:'Gulf',egypt:'Egypt',west:'West'},srcH:'🎯 Where players come from',srcC:['Source','Players','New 7d','Active 7d','Came back','Payers','Revenue'],srcN:{facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',google:'Google',youtube:'YouTube',whatsapp:'WhatsApp',snapchat:'Snapchat',x:'X',invite:'Friend invite',direct:'Direct',other:'Other sites'}},pxH:'🎯 Ad pixels (Meta & TikTok)',pxNote:'Paste the Pixel ID only (numbers for Meta, letters+numbers for TikTok). Events sent: page view, first play (Lead / SubmitForm), sign-up (CompleteRegistration), checkout (InitiateCheckout). Leave empty and save to turn off.',lnkH:'🔗 Ad links',lnkNote:'Use these links in your ads and posts so the dashboard knows where each player came from.',copied:'Copied ✓'}};
+  won:'You won {r}!',ready:'🎁 Your daily reward is ready!',needAcct:'Create an account first to get daily rewards',gid:'Google Client ID (for Gmail sign-in)',gSave:'Save',cfb:'📈 Cloudflare Web Analytics',cfbNote:'Paste the token from Cloudflare → Web Analytics → Add a site → JS snippet (the value of "token"). Leave empty and save to turn it off.',stH:'📊 Game stats',stRef:'Refresh',stL:{online:'Online now',players:'Total players',new1:'New today',act1:'Active 24h',ret:'Came back next day',paid:'Total revenue',new7:'New · 7 days',act7:'Active · 7 days',accounts:'Accounts',chat1:'Chat msgs · 24h',refs:'Referrals',pend:'Payments to review',vsY:'yesterday {n}',p1:'today {v}',ofP:'{p}% of players',cNew:'New players per day',cRev:'Revenue per day ($)',reg:'Players by region',top:'Richest players',rec:'Latest players',at:'Updated {t}',none:'No data yet',rg:{gulf:'Gulf',egypt:'Egypt',west:'West'},srcH:'🎯 Where players come from',srcC:['Source','Players','New 7d','Active 7d','Came back','Payers','Revenue'],srcN:{facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',google:'Google',youtube:'YouTube',whatsapp:'WhatsApp',snapchat:'Snapchat',x:'X',invite:'Friend invite',direct:'Direct',other:'Other sites'}},bcH:'📢 Message to all players',bcMinL:'minutes',bcGo:'Send',bcOk:'Sent ✓',pxH:'🎯 Ad pixels (Meta & TikTok)',pxNote:'Paste the Pixel ID only (numbers for Meta, letters+numbers for TikTok). Events sent: page view, first play (Lead / SubmitForm), sign-up (CompleteRegistration), checkout (InitiateCheckout). Leave empty and save to turn off.',lnkH:'🔗 Ad links',lnkNote:'Use these links in your ads and posts so the dashboard knows where each player came from.',copied:'Copied ✓'}};
 const AL_=()=>AC_[S.lang];
 let ACCT=null,DS=null,authMode='signup',GCID='',gLoaded=false,lastPush='',wheelRot=0,spinBusy=false,readyShown=false;
 const isAdminDevice=()=>{try{return location.hash=='#admin'||!!localStorage.getItem(KEY+'-akey')}catch(e){return false}};
@@ -2661,7 +2666,7 @@ setInterval(()=>{if(Date.now()-cbLast>700&&cb>0)cb=Math.max(0,cb-2.5);comboDraw(
 /* luxury: moving prices and category perks */
 function luxPrice(i){const x=LUX[i];if(!x)return 0;const t=tickNow(),sd=i*977+31,l=.17*vnoise(sd,0,t/45)+.07*vnoise(sd,1,t/6)+.02*vnoise(sd,2,t/.15);return x[3]*Math.exp(Math.max(-.3,Math.min(.3,l)))*crashF(t)}
 function luxRank(i){return LUX.slice(0,i+1).filter(y=>y[0]==LUX[i][0]).length}
-function luxPerkOf(i){const r=luxRank(i);return [{tap:.2*r},{def:.03*r},{inc:.03*r},{tax:.04*r},{def:.02*r,tax:.02*r}][LUX[i][0]]}
+function luxPerkOf(i){const r=luxRank(i);return [{tap:.2*r},{def:.03*r},{inc:.03*r*LUX_K},{tax:.04*r},{def:.02*r,tax:.02*r}][LUX[i][0]]}
 function luxPerk(){const z={tap:0,def:0,inc:0,tax:0};let k;try{k=(S.lux||[]).join()+'|'+LUX.length}catch(e){return z}
   if(luxPerk.k===k)return luxPerk.v;
   for(const i of S.lux){if(!LUX[i])continue;const p=luxPerkOf(i);for(const q in p)z[q]+=p[q]}
@@ -4025,6 +4030,7 @@ function levShow(){if(!S.levCut||adminOn)return;const cut=S.levCut;delete S.levC
   bx.appendChild(H('p','note',ar?'مشاريعك وشركاتك وعقاراتك وأسهمك ماتلمستش. استثمر فلوسك علشان تحميها من الضرايب.':'Your businesses, companies, properties and shares were not touched. Invest your cash to protect it from taxes.'));
   const ok=H('button','pri',ar?'تمام':'OK');ok.style.width='100%';ok.addEventListener('click',()=>d.remove());bx.appendChild(ok);d.appendChild(bx);document.body.appendChild(d)}
 setTimeout(levShow,1200);
+$('#bcGo').addEventListener('click',async()=>{const text=$('#bcIn').value.trim();if(!text)return;try{await adminPost('announce/post',{text,minutes:+$('#bcMin').value||5});$('#bcIn').value='';toast(AL_().bcOk);loadAnn()}catch(e){toast(VL().e.bad_input)}});
 }
 </script>
 </body>
