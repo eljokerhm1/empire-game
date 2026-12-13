@@ -1,19 +1,35 @@
 {
-  "name": "إمبراطورية الثروة · Wealth Empire",
-  "short_name": "الإمبراطورية",
-  "description": "ابني إمبراطوريتك من الصفر: مشاريع، شركات، بورصة، واستثمار حول العالم.",
+  "name": "Wealth Empire",
+  "short_name": "Wealth Empire",
+  "description": "Build your empire from zero: businesses, companies, stocks and investments around the world.",
   "start_url": "/?src=app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#070b14",
   "theme_color": "#070b14",
-  "lang": "ar",
-  "dir": "rtl",
-  "categories": ["games", "entertainment"],
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
