@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>قصة ياسين — من الصفر للقمة</title>
+<meta name="description" content="ياسين بدأ بـ50 درهم وموتوسيكل دليفري… وبقى أغنى واحد في العالم. قصة إمبراطورية الدرهم.">
+<meta name="theme-color" content="#070b14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#03060c;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#st{width:1080px;height:1920px;position:relative;overflow:hidden;background:#070b14;font-family:'Cairo','Readex Pro',sans-serif;color:#eef1f7;flex:none;transform-origin:center center}
+#sky{position:absolute;inset:0}
+.ab{position:absolute}
+#hud{position:absolute;top:110px;left:0;right:0;text-align:center}
+#chap{display:inline-block;font:700 34px 'Readex Pro',sans-serif;color:#f7bd2b;background:#f7bd2b14;border:2px solid #f7bd2b40;border-radius:999px;padding:8px 34px;letter-spacing:.5px}
+#nwl{margin-top:26px;font:600 34px 'Readex Pro',sans-serif;color:#8d96ab}
+#nw{font:900 112px 'Cairo',sans-serif;line-height:1.15;background:linear-gradient(135deg,#ffe7a8,#f5c451 45%,#c27c05);-webkit-background-clip:text;background-clip:text;color:transparent;direction:rtl}
+#nw.red{background:linear-gradient(135deg,#ff8a8f,#ef3340);-webkit-background-clip:text;background-clip:text}
+.sc{position:absolute;left:0;right:0;top:420px;height:860px;opacity:0}
+#cap{position:absolute;left:70px;right:70px;top:1300px;text-align:center}
+#c1{font:800 60px/1.4 'Cairo',sans-serif;color:#fff}
+#c2{margin-top:14px;font:600 46px/1.45 'Cairo',sans-serif;color:#b8c0d4}
+#city{position:absolute;left:0;bottom:0;width:1080px;height:330px}
+#wm{position:absolute;bottom:34px;left:0;right:0;text-align:center;font:600 28px 'Readex Pro',sans-serif;color:#ffffff70}
+/* cards */
+.cd{position:absolute;width:300px;height:250px;border-radius:30px;background:#111827;border:2px solid #ffffff1c;box-sizing:border-box;padding:26px;text-align:center}
+.cd b{display:block;font:800 36px 'Cairo';margin-top:10px}
+.cd i{display:block;font:700 32px 'Readex Pro';font-style:normal;color:#10b981;margin-top:6px}
+.ico{width:86px;height:86px;border-radius:24px;margin:0 auto;display:grid;place-items:center}
+.row{position:absolute;left:90px;right:90px;height:118px;border-radius:28px;background:#111827;border:2px solid #ffffff18;display:flex;align-items:center;padding:0 34px;box-sizing:border-box;gap:28px;font:700 40px 'Cairo'}
+.row .rk{width:120px;font:800 44px 'Readex Pro';color:#8d96ab}
+.row .nm{flex:1}
+.row .vl{font:700 36px 'Readex Pro';color:#f7bd2b}
+.row.me{background:linear-gradient(135deg,#3a2a06,#1c1505);border-color:#f7bd2b}
+.row.me .rk{color:#f7bd2b}
+.btn{position:absolute;border-radius:999px;font:800 44px 'Cairo';display:grid;place-items:center}
+#play{position:absolute;inset:0;display:grid;place-items:center;background:#03060cd0;z-index:9;cursor:pointer}
+#play div{width:220px;height:220px;border-radius:50%;background:linear-gradient(135deg,#f9c440,#c27c05);display:grid;place-items:center}
+#play p{position:absolute;top:1180px;left:0;right:0;text-align:center;font:800 54px 'Cairo';color:#fff;margin:0}
+.cap #play{display:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="st">
+  <svg id="sky" viewBox="0 0 1080 1920" preserveAspectRatio="none"><defs>
+    <linearGradient id="skg" x1="0" y1="0" x2="0" y2="1"><stop id="sk0" offset="0" stop-color="#070b14"/><stop id="sk1" offset="1" stop-color="#0c1220"/></linearGradient>
+  </defs><rect width="1080" height="1920" fill="url(#skg)"/><g id="stars"></g></svg>
+  <svg id="city" viewBox="0 0 1080 330"></svg>
+  <div id="hud"><div id="chap"></div><div id="nwl">ثروة ياسين</div><div id="nw">50 درهم</div></div>
+  <div id="scenes"></div>
+  <div id="cap"><div id="c1"></div><div id="c2"></div></div>
+  <div id="wm">إمبراطورية الدرهم</div>
+  <div id="play"><div><svg width="90" height="100" viewBox="0 0 90 100"><path d="M80 50L10 90V10z" fill="#3a2603"/></svg></div><p>شوف قصة ياسين</p></div>
+</div></div>
+<script>
+{
+const CAP=/[?&]cap/.test(location.search);
+if(CAP)document.documentElement.className='cap';
+const st=document.getElementById('st'),$=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>x<a?a:x>b?b:x, sg=(p,a,b)=>cl((p-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eb=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+function rnd(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+const NS='http://www.w3.org/2000/svg';
+function fit(){if(CAP){st.style.transform='none';return}const k=Math.min(innerWidth/1080,innerHeight/1920);st.style.transform='scale('+k+')'}
+addEventListener('resize',fit);fit();
+
+/* ---------- money ---------- */
+function fmt(v){
+  const u=[[1e12,'تريليون'],[1e9,'مليار'],[1e6,'مليون'],[1e3,'ألف']];
+  for(const [d,n] of u)if(v>=d){const x=v/d;return String(x>=100?Math.round(x):x>=10?x.toFixed(1):x.toFixed(2)).replace(/\.0+$/,'').replace(/(\.\d)0$/,'$1')+' '+n+' درهم'}
+  return Math.round(v)+' درهم';
+}
+const NWK=[[0,50],[13,50],[19.5,4500],[26.5,380e3],[33.5,6.2e6],[36.2,6.4e6],[38,3.6e6],[41.5,9e6],[48.5,140e6],[55.5,4.8e9],[62.5,62e9],[68.5,310e9],[76,1.2e12],[99,1.2e12]];
+function nwAt(t){for(let i=1;i<NWK.length;i++){const [t1,v1]=NWK[i],[t0,v0]=NWK[i-1];if(t<=t1){const k=eio(cl((t-t0)/(t1-t0)));return Math.exp(lerp(Math.log(v0),Math.log(v1),k))}}return NWK[NWK.length-1][1]}
+
+/* ---------- city skyline (grows with the story) ---------- */
+const city=$('city'),R=rnd(7),B=[];
+(function(){
+  let x=0;const order=[];
+  while(x<1080){const w=50+R()*70;order.push({x,w});x+=w+6}
+  // reveal order: from the centre outward
+  order.sort((a,b)=>Math.abs(a.x+a.w/2-540)-Math.abs(b.x+b.w/2-540));
+  order.forEach((b,i)=>{
+    const g=document.createElementNS(NS,'g'),h=90+R()*200*(1-i/order.length*.4)+(i<4?60:0);
+    const r=document.createElementNS(NS,'rect');r.setAttribute('x',b.x);r.setAttribute('width',b.w);r.setAttribute('fill',i%3?'#141c2e':'#18223a');g.appendChild(r);
+    const wins=[];for(let yy=18;yy<h-14;yy+=26)for(let xx=10;xx<b.w-12;xx+=20){const w=document.createElementNS(NS,'rect');w.setAttribute('x',b.x+xx);w.setAttribute('width',9);w.setAttribute('height',12);w.setAttribute('rx',2);w._y=yy;w._on=R();g.appendChild(w);wins.push(w)}
+    city.appendChild(g);B.push({r,h,wins,th:i/order.length});
+  });
+})();
+function drawCity(t,red){
+  const prog=cl((t-5)/70);
+  for(const b of B){
+    const k=eo(sg(prog,b.th*.92,b.th*.92+.08)),h=b.h*k;
+    b.r.setAttribute('y',330-h);b.r.setAttribute('height',h);
+    for(const w of b.wins){const vis=w._y<h-10;w.setAttribute('y',330-h+w._y);w.setAttribute('fill',!vis?'none':w._on<.35+prog*.5?(red?'#ef334088':'#f7bd2baa'):'#ffffff10')}
+  }
+}
+/* stars */
+(function(){const g=$('stars'),r=rnd(3);for(let i=0;i<60;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('cx',r()*1080);c.setAttribute('cy',r()*1200);c.setAttribute('r',1+r()*2.2);c.setAttribute('fill','#fff');c.setAttribute('opacity',.15+r()*.4);g.appendChild(c)}})();
+
+/* ---------- scenes ---------- */
+const SC=[];const host=$('scenes');
+function scene(t0,t1,chap,c1,c2,html,up){const el=document.createElement('div');el.className='sc';el.innerHTML=html;host.appendChild(el);const o={t0,t1,chap,c1,c2,el,up,q:s=>el.querySelector(s),qa:s=>el.querySelectorAll(s)};SC.push(o);return o}
+const svg=(inner,vb='0 0 1080 860')=>`<svg viewBox="${vb}" width="1080" height="860" style="position:absolute;inset:0">${inner}</svg>`;
+const coin=(id)=>`<g id="${id}"><circle r="34" fill="#eeaa12"/><circle r="25" fill="none" stroke="#8a5a06" stroke-opacity=".55" stroke-width="4"/><text y="12" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="34" fill="#6d4704">د</text></g>`;
+
+/* 0 intro */
+scene(0,6,'','','',`
+ <div class="ab" style="left:0;right:0;top:80px;text-align:center">
+  <svg id="lg" width="260" height="260" viewBox="0 0 48 48"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".5" stop-color="#f5c451"/><stop offset="1" stop-color="#b9810f"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="url(#lgg)"/><circle cx="24" cy="24" r="16.5" fill="none" stroke="#8a5a06" stroke-opacity=".5" stroke-width="1.5"/><path d="M14 30l2-11 5 5 3-7 3 7 5-5 2 11z" fill="#6d4704"/><rect x="14" y="31.5" width="20" height="3" rx="1.5" fill="#6d4704"/></svg>
+  <div id="t1" style="font:900 150px/1.2 Cairo;color:#fff;margin-top:40px">من الصفر</div>
+  <div id="t2" style="font:900 150px/1.2 Cairo;background:linear-gradient(135deg,#ffe7a8,#f5c451 45%,#c27c05);-webkit-background-clip:text;background-clip:text;color:transparent">… للقمة</div>
+  <div id="t3" style="font:600 52px Readex Pro;color:#8d96ab;margin-top:40px">قصة ياسين</div>
+ </div>`,function(p,lt){
+  const a=eb(sg(lt,.2,1.2));this.q('#lg').style.transform=`scale(${a}) rotate(${(1-a)*-40}deg)`;
+  [['#t1',1],['#t2',1.8],['#t3',2.8]].forEach(([s,d])=>{const k=eo(sg(lt,d,d+.8));const e=this.q(s);e.style.opacity=k;e.style.transform=`translateY(${(1-k)*60}px)`});
+ });
+
+/* 1 scooter */
+scene(6,13,'الفصل 1 · البداية','ياسين، 19 سنة. كل اللي معاه:','50 درهم وموتوسيكل دليفري قديم.',svg(`
+ <g id="bgb" fill="#141c2e">${Array.from({length:14},(_,i)=>`<rect x="${i*170}" y="${380-((i*53)%140)}" width="130" height="${((i*53)%140)+180}" rx="6"/>`).join('')}</g>
+ <rect x="0" y="560" width="1080" height="300" fill="#0e1424"/>
+ <line id="rd" x1="0" y1="690" x2="1080" y2="690" stroke="#f7bd2b" stroke-width="10" stroke-dasharray="70 60"/>
+ <g id="scoot">
+  <g id="w1"><circle cx="0" cy="0" r="58" fill="#0a0f1a" stroke="#3b4660" stroke-width="16"/><circle r="12" fill="#8d96ab"/></g>
+  <g id="w2"><circle cx="0" cy="0" r="58" fill="#0a0f1a" stroke="#3b4660" stroke-width="16"/><circle r="12" fill="#8d96ab"/></g>
+  <path d="M-170 -40 Q-150 -120 -60 -120 L60 -120 L120 -40 Z" fill="#10b981"/>
+  <rect x="40" y="-250" width="150" height="130" rx="14" fill="#ef3340"/><rect x="40" y="-200" width="150" height="18" fill="#fff" opacity=".85"/>
+  <path d="M-150 -120 L-120 -250" stroke="#8d96ab" stroke-width="14" stroke-linecap="round"/><path d="M-140 -250 L-95 -250" stroke="#8d96ab" stroke-width="14" stroke-linecap="round"/>
+  <path d="M-30 -120 Q-40 -230 0 -260 L40 -250 Q20 -200 30 -120 Z" fill="#2b3a5c"/>
+  <circle cx="0" cy="-300" r="44" fill="#f2c79b"/><path d="M-48 -305 Q-46 -360 0 -360 Q46 -360 48 -305 Z" fill="#f7bd2b"/><rect x="-52" y="-312" width="62" height="14" rx="7" fill="#c27c05"/>
+  <path d="M-20 -230 L-110 -245" stroke="#2b3a5c" stroke-width="26" stroke-linecap="round"/>
+ </g>
+ <g id="c50" transform="translate(760 190)"><rect x="-120" y="-50" width="240" height="100" rx="50" fill="#111827" stroke="#f7bd2b" stroke-width="4"/><text y="16" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="48" fill="#f7bd2b">50 درهم</text></g>
+`),function(p,lt){
+  this.q('#rd').setAttribute('stroke-dashoffset',-lt*520);
+  this.q('#bgb').setAttribute('transform',`translate(${(lt*160)%340} 0)`);
+  const x=lerp(1300,560,eo(sg(lt,0,1.6))),y=560+Math.sin(lt*14)*4;
+  this.q('#scoot').setAttribute('transform',`translate(${x} ${y})`);
+  this.q('#w1').setAttribute('transform',`translate(-170 70) rotate(${-lt*700})`);
+  this.q('#w2').setAttribute('transform',`translate(170 70) rotate(${-lt*700})`);
+  const k=eb(sg(lt,1.4,2.2));this.q('#c50').setAttribute('transform',`translate(780 ${200-Math.sin(lt*3)*10}) scale(${k})`);
+ });
+
+/* 2 kiosk */
+scene(13,20,'الفصل 2 · أول مشروع','حوّش من كل توصيلة… وفتح أول كشك عصير.','كل زبون = درهم. وكل درهم = خطوة.',svg(`
+ <rect x="0" y="700" width="1080" height="160" fill="#0e1424"/>
+ <g id="ks">
+  <rect x="300" y="360" width="480" height="340" rx="10" fill="#1a2335"/>
+  <rect x="330" y="420" width="420" height="160" rx="8" fill="#0a0f1a"/>
+  <g>${Array.from({length:8},(_,i)=>`<path d="M${270+i*67.5} 300 h67.5 v70 a33.75 33.75 0 0 1 -67.5 0z" fill="${i%2?'#fff':'#f7bd2b'}"/>`).join('')}</g>
+  <rect x="270" y="280" width="540" height="30" rx="8" fill="#c27c05"/>
+  <rect x="290" y="580" width="500" height="40" rx="8" fill="#10b981"/>
+  <text x="540" y="545" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="64" fill="#f7bd2b">عصير ياسين</text>
+  <g fill="#f7bd2b"><rect x="380" y="440" width="44" height="64" rx="10" opacity=".9"/><rect x="656" y="440" width="44" height="64" rx="10" fill="#ef3340"/></g>
+ </g>
+ <g id="cs"></g>
+ <g id="pops">${Array.from({length:7},(_,i)=>`<g class="pp"><text text-anchor="middle" font-family="Readex Pro" font-weight="700" font-size="54" fill="#10b981">+${[5,5,10,5,20,10,50][i]}</text></g>`).join('')}</g>
+`),function(p,lt){
+  const k=eb(sg(lt,.1,1));this.q('#ks').setAttribute('transform',`translate(540 700) scale(${k}) translate(-540 -700)`);
+  this.qa('.pp').forEach((g,i)=>{const s=1.2+i*.75,f=sg(lt,s,s+1.3);g.setAttribute('transform',`translate(${320+((i*173)%460)} ${300-f*200})`);g.setAttribute('opacity',f>0&&f<1?Math.sin(f*Math.PI):0)});
+ });
+
+/* 3 projects */
+const PJ=[['كشك عصير','+12/ث','#f7bd2b'],['كشك عصير 2','+12/ث','#f7bd2b'],['كشك عصير 3','+12/ث','#f7bd2b'],['مطعم شاورما','+180/ث','#ef3340'],['ورشة سيارات','+950/ث','#3b82f6'],['مخبز حديث','+2.4 ألف/ث','#10b981']];
+scene(20,27,'الفصل 3 · التوسّع','الكشك بقى 3… وبعدين مطعم، وبعدين ورشة.','الفلوس بقت تشتغل لوحدها — حتى وهو نايم.',
+ PJ.map((c,i)=>`<div class="cd" style="right:${80+(i%3)*320}px;top:${130+Math.floor(i/3)*290}px"><div class="ico" style="background:${c[2]}26"><svg width="50" height="50" viewBox="0 0 50 50"><rect x="6" y="18" width="38" height="28" rx="5" fill="${c[2]}"/><path d="M4 20 L25 4 L46 20Z" fill="${c[2]}" opacity=".7"/></svg></div><b>${c[0]}</b><i>${c[1]}</i></div>`).join('')
+ +`<div class="ab" id="zz" style="left:0;right:0;top:730px;text-align:center;font:700 44px Readex Pro;color:#8d96ab">💤 دخل تلقائي <span style="color:#10b981" id="ips">0</span> درهم/ث</div>`,function(p,lt){
+  this.qa('.cd').forEach((e,i)=>{const s=.2+i*.55,k=eb(sg(lt,s,s+.6));e.style.opacity=cl(k);e.style.transform=`scale(${.6+.4*k})`});
+  this.q('#ips').textContent=Math.round(lerp(12,3600,eio(sg(lt,.5,5)))).toLocaleString('en');
+  this.q('#zz').style.opacity=sg(lt,1.5,2.2);
+ });
+
+/* chart helper */
+function chartPts(n,fn){const a=[];for(let i=0;i<=n;i++){const x=i/n;a.push([110+x*860,fn(x,i)])}return a}
+const path=(a)=>'M'+a.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+const RC=rnd(11),UP=chartPts(60,(x)=>640-x*x*380-Math.sin(x*22)*18-(RC()-.5)*26);
+
+/* 4 bourse */
+scene(27,34,'الفصل 4 · البورصة','دخل البورصة بحذر. أول سهم: نوفا تك.','اشترى بـ25٪ بس من فلوسه… وصبر.',svg(`
+ <rect x="80" y="40" width="920" height="760" rx="36" fill="#0c1220" stroke="#ffffff18" stroke-width="2"/>
+ <text x="940" y="130" text-anchor="start" direction="rtl" font-family="Cairo" font-weight="900" font-size="52" fill="#fff">نوفا تك</text>
+ <text x="140" y="130" font-family="Readex Pro" font-weight="700" font-size="44" fill="#10b981" id="pc" direction="ltr">+0.0%</text>
+ ${[0,1,2,3].map(i=>`<line x1="110" x2="970" y1="${260+i*120}" y2="${260+i*120}" stroke="#ffffff0c" stroke-width="2"/>`).join('')}
+ <path id="ar" fill="#10b98122"/><path id="ln" fill="none" stroke="#10b981" stroke-width="8" stroke-linejoin="round"/>
+ <circle id="dt" r="14" fill="#10b981"/>
+ <g id="bb"><rect x="-200" y="-50" width="400" height="100" rx="50" fill="#10b981"/><text y="17" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="46" fill="#04261a">شراء 25٪</text></g>
+`),function(p,lt){
+  const f=eio(sg(lt,1.4,6.2)),n=Math.max(2,Math.round(f*UP.length));const a=UP.slice(0,n);
+  this.q('#ln').setAttribute('d',path(a));this.q('#ar').setAttribute('d',path(a)+` L${a[a.length-1][0]} 760 L110 760Z`);
+  const L=a[a.length-1];this.q('#dt').setAttribute('cx',L[0]);this.q('#dt').setAttribute('cy',L[1]);
+  this.q('#pc').textContent='+'+(f*184).toFixed(1)+'%';
+  const pr=sg(lt,.8,1.1),k=lt<.8?eb(sg(lt,.2,.8)):1-.12*Math.sin(pr*Math.PI);
+  const bb=this.q('#bb');bb.setAttribute('transform',`translate(540 ${700}) scale(${k})`);bb.setAttribute('opacity',1-sg(lt,1.6,2.1));
+ });
+
+/* 5 crash */
+const RD=rnd(5),CR=chartPts(80,(x)=>x<.35?300-x*200-(RD()-.5)*20:x<.6?230+eo((x-.35)/.25)*430+(RD()-.5)*30:660-eo((x-.6)/.4)*520+(RD()-.5)*24);
+scene(34,42,'الفصل 5 · الانهيار','وفي ليلة… السوق كله انهار.','الكل باع وهرب. ياسين عمل العكس: اشترى.',svg(`
+ <rect id="rb" x="80" y="40" width="920" height="760" rx="36" fill="#0c1220" stroke="#ffffff18" stroke-width="2"/>
+ ${[0,1,2,3].map(i=>`<line x1="110" x2="970" y1="${260+i*120}" y2="${260+i*120}" stroke="#ffffff0c" stroke-width="2"/>`).join('')}
+ <path id="ln" fill="none" stroke-width="8" stroke-linejoin="round"/><circle id="dt" r="14"/>
+ <text id="cp" x="540" y="200" text-anchor="middle" font-family="Readex Pro" font-weight="700" font-size="120" fill="#ef3340" direction="ltr">−42%</text>
+ <g id="bb"><rect x="-230" y="-56" width="460" height="112" rx="56" fill="#10b981"/><text y="19" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="50" fill="#04261a">اشتري الكل</text></g>
+`),function(p,lt){
+  const f=sg(lt,0,7.2),n=Math.max(2,Math.round(f*CR.length));const a=CR.slice(0,n),L=a[a.length-1],x=f;
+  const col=x<.35?'#10b981':x<.62?'#ef3340':'#10b981';
+  const ln=this.q('#ln');ln.setAttribute('d',path(a));ln.setAttribute('stroke',col);
+  this.q('#dt').setAttribute('cx',L[0]);this.q('#dt').setAttribute('cy',L[1]);this.q('#dt').setAttribute('fill',col);
+  const rr=sg(x,.35,.45)*(1-sg(x,.62,.75));this.q('#rb').setAttribute('fill',`rgb(${12+rr*50},${18-rr*6},${32-rr*14})`);
+  const cp=this.q('#cp');cp.setAttribute('opacity',sg(x,.42,.48)*(1-sg(x,.6,.64)));
+  const bk=eb(sg(x,.56,.62)),pr=sg(x,.62,.66);const bb=this.q('#bb');bb.setAttribute('transform',`translate(540 700) scale(${bk*(1-.12*Math.sin(pr*Math.PI))})`);bb.setAttribute('opacity',bk>0?1-sg(x,.72,.78):0);
+ });
+
+/* 6 real estate */
+scene(42,49,'الفصل 6 · العقارات','أخد قرض، واشترى أراضي على أطراف المدينة.','بنى مول… والإيجار بقى يدخل كل ثانية.',svg(`
+ <rect x="0" y="690" width="1080" height="170" fill="#0e1424"/>
+ <g id="loan" transform="translate(540 90)"><rect x="-230" y="-52" width="460" height="104" rx="52" fill="#111827" stroke="#a78bfa" stroke-width="4"/><text y="17" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="44" fill="#a78bfa">قرض 5 مليون ✓</text></g>
+ ${[0,1,2,3,4].map(i=>`<rect class="pl" x="${70+i*192}" y="690" width="172" height="22" rx="6" fill="#10b98155"/>`).join('')}
+ ${[0,1,3,4].map((i,j)=>`<g class="bd" data-i="${i}"><rect x="${88+i*192}" width="136" fill="${['#1e2a44','#22304d','#1e2a44','#22304d'][j]}" rx="6"/></g>`).join('')}
+ <g id="mall"><rect x="-150" y="-330" width="300" height="330" rx="10" fill="#2a3758"/><rect x="-170" y="-360" width="340" height="50" rx="10" fill="#f7bd2b"/><text y="-322" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="38" fill="#3a2603">مول ياسين</text>${[0,1,2].map(r=>[0,1,2,3].map(c=>`<rect x="${-120+c*64}" y="${-280+r*80}" width="44" height="54" rx="6" fill="#f7bd2bbb"/>`).join('')).join('')}</g>
+ <g id="rents">${[0,1,2,3,4].map(i=>`<text class="rt" text-anchor="middle" font-family="Readex Pro" font-weight="700" font-size="46" fill="#10b981">+إيجار</text>`).join('')}</g>
+`),function(p,lt){
+  const lk=eb(sg(lt,.1,.8));this.q('#loan').setAttribute('transform',`translate(540 90) scale(${lk})`);
+  this.qa('.pl').forEach((e,i)=>e.setAttribute('opacity',sg(lt,.6+i*.25,.9+i*.25)));
+  this.qa('.bd rect').forEach((e,j)=>{const h=[260,330,300,240][j]*eo(sg(lt,1.8+j*.4,2.8+j*.4));e.setAttribute('y',690-h);e.setAttribute('height',h)});
+  const mk=eo(sg(lt,3.2,4.4));this.q('#mall').setAttribute('transform',`translate(540 690) scale(1 ${mk||0.001})`);
+  this.qa('.rt').forEach((e,i)=>{const s=4.4+i*.45,f=sg(lt,s,s+1.2);e.setAttribute('x',156+[0,1,2,3,4][i]*192);e.setAttribute('y',330-f*120);e.setAttribute('opacity',f>0&&f<1?Math.sin(f*Math.PI):0)});
+ });
+
+/* 7 company + IPO */
+scene(49,56,'الفصل 7 · الشركة','أسس «ياسين القابضة»: موظفين، فروع، ومديرين.','وطرحها في البورصة… والجرس رن.',svg(`
+ <g id="tw"><rect x="-130" y="-520" width="260" height="520" rx="12" fill="#1f2b47"/><rect x="-100" y="-560" width="200" height="60" rx="10" fill="#2a3758"/>
+  <circle cy="-430" r="58" fill="#f7bd2b"/><text y="-410" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="64" fill="#3a2603">ي</text>
+  ${[0,1,2,3,4].map(r=>[0,1,2].map(c=>`<rect x="${-90+c*66}" y="${-330+r*62}" width="46" height="40" rx="5" fill="#f7bd2b99"/>`).join('')).join('')}</g>
+ <g id="ppl">${Array.from({length:24},(_,i)=>`<g class="pe" transform="translate(${i%2?720+((i>>1)%4)*80:120+((i>>1)%4)*80} ${380+Math.floor(i/8)*130})"><circle cy="-36" r="20" fill="${['#10b981','#3b82f6','#a78bfa','#f7bd2b'][i%4]}"/><path d="M-30 20 Q-30 -12 0 -12 Q30 -12 30 20Z" fill="${['#10b981','#3b82f6','#a78bfa','#f7bd2b'][i%4]}"/></g>`).join('')}</g>
+ <text id="stf" x="540" y="790" text-anchor="middle" font-family="Readex Pro" font-weight="700" font-size="44" fill="#8d96ab">0 موظف</text>
+ <g id="bell"><path d="M-70 40 Q-70 -70 0 -70 Q70 -70 70 40 L90 60 L-90 60Z" fill="#f7bd2b"/><circle cy="78" r="18" fill="#c27c05"/><rect x="-8" y="-92" width="16" height="26" rx="6" fill="#c27c05"/></g>
+ <g id="tk"><rect x="-260" y="-46" width="520" height="92" rx="46" fill="#10b981"/><text y="16" text-anchor="middle" font-family="Readex Pro" font-weight="800" font-size="44" fill="#04261a" direction="ltr">IPO  YQH ▲ 31%</text></g>
+`),function(p,lt){
+  const tk=eo(sg(lt,.1,1.2));this.q('#tw').setAttribute('transform',`translate(540 ${700}) scale(${.4+.6*tk}) `);this.q('#tw').setAttribute('opacity',tk*(1-sg(lt,3.6,4)*.75));
+  const pe=this.qa('.pe');pe.forEach((e,i)=>e.setAttribute('opacity',sg(lt,.8+i*.09,1.1+i*.09)*(1-sg(lt,3.6,4))));
+  this.q('#stf').textContent=Math.round(lerp(0,1200,eio(sg(lt,.8,3.4))))+' موظف · '+Math.round(lerp(0,38,eio(sg(lt,.8,3.4))))+' فرع';
+  this.q('#stf').setAttribute('opacity',1-sg(lt,3.6,4));
+  const bk=eb(sg(lt,4,4.6));this.q('#bell').setAttribute('transform',`translate(540 380) rotate(${Math.sin(lt*14)*18*sg(lt,4.4,4.6)*(1-sg(lt,6,6.6))}) scale(${bk*1.6})`);
+  const kk=eb(sg(lt,4.8,5.4));this.q('#tk').setAttribute('transform',`translate(540 660) scale(${kk})`);
+ });
+
+/* 8 takeover */
+scene(56,63,'الفصل 8 · حرب الاستحواذ','منافس حاول يستحوذ على شركته.','دافع مع تحالفه… واستحوذ هو على شركة المنافس.',svg(`
+ <g transform="translate(790 170)"><circle r="96" fill="#f7bd2b"/><text y="24" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="80" fill="#3a2603">ي</text><text y="160" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="40" fill="#fff">ياسين القابضة</text></g>
+ <text x="540" y="200" text-anchor="middle" font-family="Readex Pro" font-weight="800" font-size="60" fill="#8d96ab">VS</text>
+ <g transform="translate(290 170)"><circle r="96" fill="#ef3340"/><text y="24" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="80" fill="#fff">ص</text><text y="160" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="40" fill="#fff">مجموعة الصقر</text></g>
+ <text id="lb" x="540" y="450" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="42" fill="#ef3340">الصقر بيشتري حصص في شركتك</text>
+ <rect x="120" y="490" width="840" height="64" rx="32" fill="#1a2335"/>
+ <rect id="br" x="120" y="490" height="64" rx="32" fill="#ef3340"/>
+ <line x1="${120+840*.6}" x2="${120+840*.6}" y1="470" y2="574" stroke="#fff" stroke-width="5" stroke-dasharray="10 8"/>
+ <text x="${120+840*.6}" y="610" text-anchor="middle" font-family="Readex Pro" font-weight="700" font-size="34" fill="#8d96ab">60%</text>
+ <text id="pv" x="540" y="535" text-anchor="middle" font-family="Readex Pro" font-weight="800" font-size="40" fill="#fff" direction="ltr">0%</text>
+ <g id="sh" transform="translate(540 720)"><path d="M0 -80 L70 -55 Q70 40 0 80 Q-70 40 -70 -55Z" fill="#a78bfa"/><text y="16" text-anchor="middle" font-family="Readex Pro" font-weight="800" font-size="40" fill="#1c1240">GOLD</text></g>
+ <g id="ok" transform="translate(540 720)"><rect x="-260" y="-56" width="520" height="112" rx="56" fill="#10b981"/><text y="19" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="50" fill="#04261a">تم الاستحواذ ✓</text></g>
+`),function(p,lt){
+  let v,col,lab;
+  if(lt<3){v=eo(sg(lt,.4,2.4))*.45;col='#ef3340';lab='الصقر بيشتري حصص في شركتك'}
+  else if(lt<3.6){v=.45*(1-eo(sg(lt,3,3.6)));col='#ef3340';lab='التحالف دافع! 🛡'}
+  else{v=eo(sg(lt,3.8,5.6))*.6;col='#10b981';lab='ياسين بيرد الهجوم'}
+  const br=this.q('#br');br.setAttribute('width',Math.max(64,840*v));br.setAttribute('fill',col);br.setAttribute('opacity',v>.01?1:0);
+  this.q('#pv').textContent=Math.round(v*100)+'%';const lb=this.q('#lb');lb.textContent=lab;lb.setAttribute('fill',lt<3?'#ef3340':lt<3.6?'#a78bfa':'#10b981');
+  const sk=eb(sg(lt,2.6,3.1))*(1-sg(lt,3.7,4));this.q('#sh').setAttribute('transform',`translate(540 720) scale(${sk*1.3})`);
+  const ok=eb(sg(lt,5.6,6.1));this.q('#ok').setAttribute('transform',`translate(540 720) scale(${ok})`);
+ });
+
+/* 9 auction */
+scene(63,69,'الفصل 9 · المزاد','في المزاد الأسبوعي كسب «تاج الصحراء»','قطعة واحدة بس… في العالم كله.',svg(`
+ <g id="it" transform="translate(540 300)"><path d="M-150 60 L-130 -70 L-65 -5 L0 -110 L65 -5 L130 -70 L150 60Z" fill="#f7bd2b"/><rect x="-150" y="60" width="300" height="40" rx="12" fill="#c27c05"/>
+  <circle cx="0" cy="20" r="22" fill="#10b981"/><circle cx="-80" cy="30" r="15" fill="#ef3340"/><circle cx="80" cy="30" r="15" fill="#3b82f6"/></g>
+ <rect x="340" y="430" width="400" height="40" rx="10" fill="#2a3758"/><rect x="380" y="470" width="320" height="200" fill="#1f2b47"/>
+ <g id="bids" font-family="Readex Pro" font-weight="700" font-size="40">${[['ريم','2.1 مليار'],['عمر','3.4 مليار'],['ياسين','5 مليار']].map((b,i)=>`<g class="bi" transform="translate(540 ${560+i*0})"><rect x="-300" y="-46" width="600" height="80" rx="40" fill="${i==2?'#3a2a06':'#111827'}" stroke="${i==2?'#f7bd2b':'#ffffff20'}" stroke-width="3"/><text x="260" y="8" text-anchor="start" direction="rtl" fill="#fff" font-family="Cairo" font-weight="800">${b[0]}</text><text x="-260" y="8" fill="#f7bd2b" direction="rtl" text-anchor="end">${b[1]}</text></g>`).join('')}</g>
+ <g id="gv"><rect x="-26" y="-20" width="52" height="170" rx="14" fill="#8a5a06" transform="rotate(-35)"/><rect x="-90" y="-60" width="180" height="76" rx="20" fill="#c27c05" transform="rotate(-35)"/></g>
+ <g id="sold" transform="translate(540 800)"><rect x="-220" y="-50" width="440" height="100" rx="50" fill="#f7bd2b"/><text y="18" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="48" fill="#3a2603">تم البيع لياسين</text></g>
+`),function(p,lt){
+  const ik=eb(sg(lt,.1,.9));this.q('#it').setAttribute('transform',`translate(540 ${300+Math.sin(lt*2)*8}) scale(${ik})`);
+  this.qa('.bi').forEach((e,i)=>{const s=1+i*.9,k=eo(sg(lt,s,s+.5)),out=i<2?sg(lt,s+.9,s+1.3):0;e.setAttribute('transform',`translate(540 ${770})`);e.setAttribute('opacity',k*(1-out))});
+  this.q('#bids').setAttribute('opacity',1-sg(lt,4,4.3));
+  const hit=sg(lt,4,4.25),back=sg(lt,4.3,4.8);this.q('#gv').setAttribute('transform',`translate(800 ${560}) rotate(${-40*(1-hit)+40*back*0})`);this.q('#gv').setAttribute('opacity',sg(lt,3.6,3.9)*(1-sg(lt,4.8,5)));
+  const sk=eb(sg(lt,4.3,4.9));this.q('#sold').setAttribute('transform',`translate(540 800) scale(${sk})`);
+ });
+
+/* 10 leaderboard */
+const LB=[['ليلى','980 مليار'],['ماجد','840 مليار'],['سارة','610 مليار'],['كريم','420 مليار']];
+scene(69,77,'الفصل 10 · القمة','من رقم 87… لرقم 1.','ياسين اللي بدأ بـ50 درهم، بقى أغنى واحد في العالم.',
+ LB.map((r,i)=>`<div class="row lr" data-i="${i}"><span class="rk">#${i+1}</span><span class="nm">${r[0]}</span><span class="vl">${r[1]}</span></div>`).join('')
+ +`<div class="row me" id="me"><span class="rk" id="mr">#87</span><span class="nm">ياسين 👑</span><span class="vl" id="mv"></span></div>`
+ +`<svg id="cr" width="200" height="160" viewBox="0 0 48 38" style="position:absolute;left:440px;top:-20px"><path d="M4 30l3-22 9 10 8-14 8 14 9-10 3 22z" fill="#f7bd2b"/><rect x="4" y="31" width="40" height="6" rx="3" fill="#c27c05"/></svg>`,function(p,lt){
+  const f=eio(sg(lt,.6,5));const rank=Math.max(1,Math.round(lerp(87,1,f)));const slot=lerp(4,0,eio(sg(lt,2.4,5)));
+  this.q('#mr').textContent='#'+rank;this.q('#mv').textContent=fmt(nwAt(69+lt)).replace(' درهم','');
+  const me=this.q('#me');me.style.top=(180+slot*140)+'px';me.style.zIndex=2;
+  this.qa('.lr').forEach((e,i)=>{const o=cl(i+1-slot);e.style.top=(180+(i+o)*140)+'px';e.style.opacity=.85;e.querySelector('.rk').textContent='#'+(i+1+(o>.5?1:0))});
+  const ck=eb(sg(lt,5.2,5.9));const cr=this.q('#cr');cr.style.transform=`scale(${ck}) rotate(${(1-ck)*30}deg)`;cr.style.opacity=cl(ck);
+ });
+
+/* 11 CTA */
+scene(77,85,'','','',`
+ <div class="ab" style="left:0;right:0;top:20px;text-align:center">
+  <div id="d1" style="font:900 120px/1.2 Cairo;color:#fff">دلوقتي دورك.</div>
+  <div id="d2" style="font:700 54px/1.5 Cairo;color:#b8c0d4;margin-top:30px">ابدأ من الصفر…<br>وابني إمبراطوريتك.</div>
+  <svg id="lg2" width="220" height="220" viewBox="0 0 48 48" style="margin-top:50px"><circle cx="24" cy="24" r="21" fill="url(#lgg)"/><circle cx="24" cy="24" r="16.5" fill="none" stroke="#8a5a06" stroke-opacity=".5" stroke-width="1.5"/><path d="M14 30l2-11 5 5 3-7 3 7 5-5 2 11z" fill="#6d4704"/><rect x="14" y="31.5" width="20" height="3" rx="1.5" fill="#6d4704"/></svg>
+  <div id="d3" style="font:900 86px Cairo;background:linear-gradient(135deg,#ffe7a8,#f5c451 45%,#c27c05);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:10px">إمبراطورية الدرهم</div>
+  <div id="d4" style="display:inline-block;margin-top:40px;padding:26px 80px;border-radius:999px;background:linear-gradient(135deg,#f9c440,#eeaa12 50%,#c27c05);font:900 56px Cairo;color:#3a2603">العب ببلاش</div>
+  <div id="d5" style="font:600 36px Readex Pro;color:#8d96ab;margin-top:30px;direction:ltr">empire-game.uniteduae.workers.dev</div>
+ </div>`,function(p,lt){
+  [['#d1',.2],['#d2',1],['#lg2',1.8],['#d3',2.3],['#d4',2.9],['#d5',3.4]].forEach(([s,d])=>{const k=eb(sg(lt,d,d+.7));const e=this.q(s);e.style.opacity=cl(k);e.style.transform=`translateY(${(1-cl(k))*50}px) scale(${s=='#d4'?(.9+.1*k)*(1+.03*Math.sin(lt*4)*sg(lt,3.6,4)):1})`});
+ });
+
+const DUR=85;
+/* ---------- render ---------- */
+const nwEl=$('nw'),chEl=$('chap'),c1=$('c1'),c2=$('c2'),hud=$('hud'),sk0=$('sk0'),sk1=$('sk1');
+let lastCap=-1;
+function render(t){
+  // sky tint: night → crash red → dawn gold at the top
+  const crash=sg(t,37,38)*(1-sg(t,40.5,42)),dawn=sg(t,66,77);
+  const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+  let top=mix([7,11,20],[60,14,22],crash);top=mix(top,[40,30,12],dawn);
+  let bot=mix([12,18,32],[30,10,16],crash);bot=mix(bot,[58,40,10],dawn);
+  sk0.setAttribute('stop-color',`rgb(${top})`);sk1.setAttribute('stop-color',`rgb(${bot})`);
+  drawCity(t,crash>.5);
+  const v=nwAt(t);nwEl.textContent=fmt(v);nwEl.className=crash>.3?'red':'';
+  const hk=sg(t,5.6,6.4)*(1-sg(t,76.6,77.2));hud.style.opacity=hk;
+  let cur=null;
+  for(const s of SC){
+    const lt=t-s.t0,inn=sg(t,s.t0-.01,s.t0+.45),out=1-sg(t,s.t1-.45,s.t1);
+    const o=s===SC[0]?out:s===SC[SC.length-1]?inn:Math.min(inn,out);
+    if(t<s.t0-.5||t>s.t1+.1){s.el.style.opacity=0;s.el.style.display='none';continue}
+    s.el.style.display='';s.el.style.opacity=o;s.el.style.transform=`translateY(${(1-inn)*40}px)`;
+    s.up.call(s,(t-s.t0)/(s.t1-s.t0),lt);
+    if(t>=s.t0&&t<s.t1)cur=s;
+  }
+  if(cur){
+    if(cur.chap)chEl.textContent=cur.chap;
+    c1.textContent=cur.c1;c2.textContent=cur.c2;
+    const lt=t-cur.t0,a=eo(sg(lt,.35,1)),b=eo(sg(lt,1.6,2.3)),o=1-sg(t,cur.t1-.4,cur.t1);
+    c1.style.opacity=a*o;c1.style.transform=`translateY(${(1-a)*30}px)`;
+    c2.style.opacity=b*o;c2.style.transform=`translateY(${(1-b)*30}px)`;
+    const ck=eb(sg(lt,0,.5));chEl.style.transform=`scale(${cur.chap?ck:0})`;
+  }
+}
+window.renderAt=render;window.DUR=DUR;
+render(0);
+if(!CAP){
+  const au=new Audio('story.m4a');au.preload='auto';
+  let t0=null,raf=0;
+  function loop(now){const t=(au.currentTime&&!au.paused)?au.currentTime:(now-t0)/1000;render(Math.min(t,DUR));if(t<DUR)raf=requestAnimationFrame(loop);else $('play').style.display='grid'}
+  $('play').onclick=()=>{$('play').style.display='none';$('play').querySelector('p').textContent='شوفها تاني';au.currentTime=0;au.play().catch(()=>{});t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
+}
+}
+</script>
+</body>
+</html>

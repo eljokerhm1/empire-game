@@ -693,6 +693,11 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     </div>
   </section>
   <section id="t-share" hidden>
+    <div class="panel" style="margin-bottom:16px">
+      <h2 data-x="stH"></h2>
+      <p class="note" data-x="stP"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="pri" href="/story.html" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;display:block;border-radius:12px;line-height:44px;padding:0 16px" data-x="stBtn"></a><a class="sec" href="/story.mp4" download="empire-story.mp4" style="flex:1;text-align:center;text-decoration:none;display:block;border-radius:12px;line-height:42px;padding:0 16px" data-x="stDl"></a></div>
+    </div>
     <div class="panel">
       <h2 data-k="tShare"></h2>
       <label for="nm" data-k="nameLbl"></label>
@@ -2469,7 +2474,7 @@ setInterval(()=>{if(!document.hidden&&vis('mkt'))tapeDraw()},2000);
 document.querySelector('nav [data-t="mkt"]').addEventListener('click',()=>tapeDraw());
 /* ================= v3: decisions, investor, seasons, crash, loans, real estate, managers, alliances, leagues,
    auction, takeovers, IPOs, living city, achievements & titles, quick challenges, battle pass, skins ================= */
-const X={ar:{tEvt:'التحديات',gDaily:'المكافآت والتحديات',gLux:'المتجر والسوق',gTax:'الاستراتيجية',gLb:'الترتيب والتحالفات',gSoc:'الأصدقاء',tBank:'البنك والعقارات',tClan:'التحالفات',
+const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصفر للقمة',stP:'ياسين بدأ بـ50 درهم وموتوسيكل دليفري… وبقى أغنى واحد في العالم. شوف القصة وابعتها لصحابك.',stBtn:'شوف القصة',stDl:'نزّل الفيديو',gDaily:'المكافآت والتحديات',gLux:'المتجر والسوق',gTax:'الاستراتيجية',gLb:'الترتيب والتحالفات',gSoc:'الأصدقاء',tBank:'البنك والعقارات',tClan:'التحالفات',
   sub:{chal:'⚡ تحديات سريعة',ach:'🏅 الإنجازات',pass:'🎫 Pass الشهر',skin:'🎨 الأشكال',loan:'🏦 القروض',re:'🏙️ العقارات',mgr:'🧑‍💼 المديرين',mine:'🛡️ تحالفي',list:'🏆 التحالفات',lg:'🥇 الدوري',auc:'🔨 المزاد',war:'⚔️ الاستحواذ'},
   decH:'قرار تنفيذي',decS:'اختار بسرعة، كل اختيار ليه مكسب ومخاطرة',invH:'مستثمر غامض',invS:'العرض ده هيختفي خلال {t}',
   invTxt:'هيدفعلك {v} دلوقتي حالاً، مقابل {p}% من دخلك لمدة {h} ساعة.',invYes:'🤝 اقبل الصفقة',invNo:'❌ ارفض',invOk:'استلمت {v} من المستثمر الغامض',
@@ -2533,7 +2538,7 @@ const X={ar:{tEvt:'التحديات',gDaily:'المكافآت والتحديات
    ['الزباين زحمة النهارده!','🔥 اعمل عرض خاص على النقر','🏷️ خصم على كل حاجة'],
    ['منافس بيعرض يشتري مشروع صغير منك','💵 بيع واكسب كاش','🛡️ لا، ده مستقبل'],
    ['إشاعة إن البورصة هتنزل','📉 بيع وارتاح','💎 اثبت ومتبعش']]},
- en:{tEvt:'Challenges',gDaily:'Rewards & challenges',gLux:'Shop & market',gTax:'Strategy',gLb:'Ranks & alliances',gSoc:'Friends',tBank:'Bank & Property',tClan:'Alliances',
+ en:{tEvt:'Challenges',stH:'🎬 Yassin\'s story: from zero to the top',stP:'He started with 50 and a delivery scooter… and became the richest person in the world. Watch it and share it.',stBtn:'Watch the story',stDl:'Download video',gDaily:'Rewards & challenges',gLux:'Shop & market',gTax:'Strategy',gLb:'Ranks & alliances',gSoc:'Friends',tBank:'Bank & Property',tClan:'Alliances',
   sub:{chal:'⚡ Quick challenges',ach:'🏅 Achievements',pass:'🎫 Monthly Pass',skin:'🎨 Skins',loan:'🏦 Loans',re:'🏙️ Real estate',mgr:'🧑‍💼 Managers',mine:'🛡️ My alliance',list:'🏆 Alliances',lg:'🥇 League',auc:'🔨 Auction',war:'⚔️ Takeovers'},
   decH:'Executive decision',decS:'Choose fast: every option has a gain and a risk',invH:'Mystery investor',invS:'This offer disappears in {t}',
   invTxt:'They pay you {v} right now, in return for {p}% of your income for {h} hours.',invYes:'🤝 Take the deal',invNo:'❌ Refuse',invOk:'You got {v} from the mystery investor',
