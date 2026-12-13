@@ -1070,6 +1070,8 @@ const offH=()=>(['gold','royal'].includes(vipOn())?24:8)+mgrOffH();
 var INC_K=.7;
 /* extra tuning for companies (local and abroad) on top of INC_K */
 var CO_K=.7;
+/* extra tuning for property rent on top of INC_K */
+var RE_K=.7;
 const allMult=()=>INC_K*UPS.reduce((m,u,i)=>u[1]=='all'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02)*(1+luxBonus()/100)*(1+vipBonus()/100)*boostX()*(1+luxPerk().inc);
 const MS=[25,50,100,200,300,400];
 const msCount=o=>MS.filter(m=>o>=m).length;
@@ -3062,7 +3064,7 @@ const reCount=d=>(S.re||[]).filter(p=>p.d==d).length;
 const landPrice=d=>RED[d][2]*reF(d)*1.12**reCount(d);
 const buildCost=(d,b)=>RED[d][2]*REB[b][0]*(.5+.5*crashF(Date.now()/20000));
 function reVal(p){let v=RED[p.d][2]*reF(p.d);for(let b=1;b<=p.b;b++)v+=RED[p.d][2]*REB[b][0]*.8;return v}
-function reRent(p){return RED[p.d][2]*REB[p.b][1]*rentF(p.d)*INC_K}
+function reRent(p){return RED[p.d][2]*REB[p.b][1]*rentF(p.d)*INC_K*RE_K}
 function reRate(){try{return (S.re||[]).reduce((a,p)=>a+reRent(p),0)}catch(e){return 0}}
 function reValue(){try{return (S.re||[]).reduce((a,p)=>a+reVal(p),0)}catch(e){return 0}}
 
