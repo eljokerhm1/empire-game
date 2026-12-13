@@ -517,7 +517,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 #call.ringing .callav{animation:cwob 2.2s ease-in-out infinite}
 @keyframes cwob{0%,60%,100%{transform:none}8%,24%{transform:rotate(-6deg)}16%,32%{transform:rotate(6deg)}}
 #call h2{margin:14px 0 2px;font-size:1.35rem}
-#call #callT{margin:0;color:var(--mute);font-size:.88rem}
+#call #callT{white-space:pre-line;line-height:1.6;margin:0;color:var(--mute);font-size:.88rem}
 .callst{margin:8px 0 0;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums}
 .callbt{display:flex;justify-content:space-around;margin:34px 0 8px}
 .callbt button{background:none;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;padding:0}
@@ -3142,7 +3142,45 @@ const CALLC=[
   hi:{ar:['بونجور! سيلين من جنيف.','أهلاً، متابعاك من بعيد وعجبني شغلك.'],en:['Bonjour! Céline from Geneva.','Hello, I\'ve been watching your work from afar.']}},
  {id:'rashed',c:'#dc2626',sk:'#b98560',hr:'ghutra',su:'#f4f1ea',w:{gift:1,support:0,advice:2,rival:4,taunt:4},
   n:{ar:'راشد الفاخر',en:'Rashed Al-Fakher'},t:{ar:'ملك العقارات',en:'The real-estate king'},
-  hi:{ar:['اسمعني كويس يا صغير…','أنا راشد. أكيد سمعت عني.'],en:['Listen to me carefully, kid…','It\'s Rashed. You\'ve surely heard of me.']}}
+  hi:{ar:['اسمعني كويس يا صغير…','أنا راشد. أكيد سمعت عني.'],en:['Listen to me carefully, kid…','It\'s Rashed. You\'ve surely heard of me.']}},
+ {id:'rex',g:1,c:'#0ea5e9',sk:'#f1c7a5',hr:'short',hc:'#4a3426',su:'#0b0f19',w:{gift:1,support:1,advice:2,rival:3,taunt:4},
+  n:{ar:'ريكس فولتون',en:'Rex Fulton'},t:{ar:'ملك الصواريخ والسيارات الكهربائية · أمريكا',en:'Rocket & EV king · USA'},
+  hi:{ar:['أنا لسه نازل من الصاروخ 🚀 عندي دقيقة.','هاي! بكلمك من المصنع، الضوضا عالية!'],en:['Just got off the rocket 🚀 I have a minute.','Hey! Calling from the factory, it\'s loud!']},
+  x:{ar:{tau:[['إمبراطوريتك دي على الأرض بس؟ 😂','أنا بفكر أشتري كوكب. انت لسه بتشتري أكشاك!'],['أنا بكتب تويتة واحدة السهم يطلع 20٪.','انت بتكتب إيه؟ قايمة مشتريات؟']],
+   riv:[['بص، أنا مش متعود حد يقرب مني.','ثروتك {y} وأنا {v}. هبني صاروخ أكبر بس عشان أهرب منك!']],
+   tip:['اللي مايخاطرش عمره ما هيوصل للمريخ. بس خاطر بفلوس تقدر تخسرها.','ابني مصنع مش مشروع. المصانع بتكبر لوحدها.']},
+   en:{tau:[['Your empire is only on Earth? 😂','I\'m thinking of buying a planet. You\'re still buying kiosks!'],['One post from me and the stock jumps 20%.','What do you post? Grocery lists?']],
+   riv:[['Look, I\'m not used to anyone getting close.','You\'re at {y}, I\'m at {v}. I\'ll build a bigger rocket just to escape you!']],
+   tip:['No risk, no Mars. But only risk what you can afford to lose.','Build a factory, not a project. Factories grow on their own.']}}},
+ {id:'jordan',g:1,c:'#f59e0b',sk:'#e9bf98',hr:'bald',su:'#1f2a44',w:{gift:2,support:3,advice:3,rival:3,taunt:1},
+  n:{ar:'جوردن بلايك',en:'Jordan Blake'},t:{ar:'مؤسس أكبر متجر أونلاين · أمريكا',en:'Founder of the biggest online store · USA'},
+  hi:{ar:['أهلاً! بكلمك وأنا على اليخت ⛵','هاي، جوردن هنا. طلبك وصل؟ بهزر 📦'],en:['Hi! Calling from the yacht ⛵','Hey, Jordan here. Did your order arrive? Kidding 📦']},
+  x:{ar:{gift:[['بدأت أبيع كتب من جراج بيتي.','عشان كده بحب أساعد اللي بيبدأ: {v} لك 📦']],
+   tip:['ركّز على الزبون مش على المنافس. الزبون هو اللي بيدفع.','افضل كأنه اليوم الأول. اليوم التاني يعني بداية النهاية.']},
+   en:{gift:[['I started selling books from my garage.','So I love helping beginners: {v} for you 📦']],
+   tip:['Obsess over customers, not competitors. Customers pay.','Always act like it\'s Day 1. Day 2 is the start of the end.']}}},
+ {id:'leo',g:1,c:'#6366f1',sk:'#f3d0b4',hr:'short',hc:'#6b4a2e',su:'#4b5563',w:{gift:1,support:1,advice:2,rival:4,taunt:3},
+  n:{ar:'ليو هارت',en:'Leo Hart'},t:{ar:'مؤسس أكبر منصة تواصل · أمريكا',en:'Founder of the biggest social network · USA'},
+  hi:{ar:['هاي! شفت بروفايلك على المنصة بتاعتي 👀','ألو، ليو. لابس الهودي ومركز.'],en:['Hi! Saw your profile on my platform 👀','Hello, Leo here. Hoodie on, focused.']},
+  x:{ar:{tau:[['أنا عارف عنك كل حاجة… من المنصة 😏','وعارف إن ثروتك أقل من متابعيني!']],tip:['اتحرك بسرعة. الغلطة الصغيرة أرخص من الفرصة اللي بتضيع.']},
+   en:{tau:[['I know everything about you… from my platform 😏','Including that your net worth is smaller than my follower count!']],tip:['Move fast. A small mistake is cheaper than a missed chance.']}}},
+ {id:'oliver',g:1,c:'#84cc16',sk:'#efcfb4',hr:'short',hc:'#e5e7eb',gl:1,su:'#374151',w:{gift:1,support:3,advice:6,rival:0,taunt:0},
+  n:{ar:'أوليفر كرين',en:'Oliver Crane'},t:{ar:'حكيم الاستثمار، 93 سنة · أمريكا',en:'The investing sage, 93 · USA'},
+  hi:{ar:['ازيك يا شاب؟ أنا بشرب الكولا وبقرا تقارير.','مساء الخير. عندي 93 سنة ولسه بستثمر.'],en:['How are you, young man? Having a cola and reading reports.','Good evening. I\'m 93 and still investing.']},
+  x:{ar:{tip:['القاعدة الأولى: ماتخسرش فلوس. القاعدة التانية: ماتنساش القاعدة الأولى.','كن خايف لما الناس طماعة، وطماع لما الناس خايفة.','اشتري حاجة تفهمها، واحتفظ بيها سنين.']},
+   en:{tip:['Rule one: don\'t lose money. Rule two: don\'t forget rule one.','Be fearful when others are greedy, and greedy when others are fearful.','Buy what you understand and hold it for years.']}}},
+ {id:'victor',g:1,c:'#be185d',sk:'#f0cdb0',hr:'short',hc:'#cbd5e1',su:'#111',w:{gift:3,support:1,advice:1,rival:4,taunt:2},
+  n:{ar:'فيكتور لاروش',en:'Victor Laroche'},t:{ar:'ملك الماركات الفاخرة · فرنسا',en:'King of luxury brands · France'},
+  hi:{ar:['بونسوار! بكلمك من باريس 🥂','ألو، فيكتور. لسه خارج من عرض أزياء.'],en:['Bonsoir! Calling from Paris 🥂','Hello, Victor. Just left a fashion show.']},
+  x:{ar:{gift:[['الذوق ميتشراش… بس الفلوس تساعد.','دي {v} هدية. اشتري حاجة فخمة تليق بيك 👜']]},en:{gift:[['Taste can\'t be bought… but money helps.','Here\'s {v}. Buy something worthy of you 👜']]}}},
+ {id:'arthur',g:1,c:'#22c55e',sk:'#f2cfb2',hr:'short',hc:'#a3a3a3',gl:1,su:'#1e3a5f',w:{gift:4,support:4,advice:2,rival:0,taunt:0},
+  n:{ar:'آرثر بنينجتون',en:'Arthur Bennington'},t:{ar:'ملك البرمجيات والأعمال الخيرية · أمريكا',en:'Software & charity king · USA'},
+  hi:{ar:['أهلاً، مؤسستي الخيرية اختارتك النهارده 🌍','هاي، آرثر هنا. عندي خبر حلو.'],en:['Hi, my foundation picked you today 🌍','Hi, Arthur here. I have good news.']},
+  x:{ar:{sup:[['بديت كل ثروتي تقريباً للخير.','وانت محتاج دفعة: {v}. وعدني تساعد غيرك 🌍']]},en:{sup:[['I gave almost all my fortune away.','And you need a push: {v}. Promise to help others 🌍']]}}},
+ {id:'sonia',g:1,c:'#ea580c',sk:'#c68b5e',hr:'long',hc:'#111',su:'#7c2d12',w:{gift:3,support:2,advice:2,rival:3,taunt:1},
+  n:{ar:'سونيا ميهتا',en:'Sonia Mehta'},t:{ar:'ملكة الاتصالات والطاقة · الهند',en:'Telecom & energy queen · India'},
+  hi:{ar:['نمستي! سونيا من مومباي 🙏','ألو، عندي اجتماع بعد دقيقة، هقولك بسرعة.'],en:['Namaste! Sonia from Mumbai 🙏','Hello, I have a meeting in a minute, quickly.']},
+  x:{ar:{tip:['ادخل السوق اللي فيه ناس كتير. الكمية بتعمل الثروة.']},en:{tip:['Go where the crowds are. Volume builds fortunes.']}}}
 ];
 const CALLT={
  ar:{inc:'مكالمة واردة…',ans:'رد',dec:'رفض',end:'إنهاء المكالمة',missed:'📵 مكالمة فائتة من {n}',worth:'ثروته: {v}',
@@ -3197,9 +3235,9 @@ function callOpen(){return !!callCur}
 function callRing(){if(!AU.sfx||!auInit())return;if(ac.state!='running')ac.resume();const t=ac.currentTime+.02;
   for(let i=0;i<2;i++){osc('sine',1046,t+i*.42,.32,sfxBus,.07);osc('sine',1318,t+i*.42+.02,.3,sfxBus,.05)}
   try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
-let callForce=null;
+let callForce=null,callForceId=null;
 function callPick(){const nw=netWorth(),n=Date.now();X0();const rv=S.callRv||{};
-  if(callForce){const f=callForce;callForce=null;const cs=CALLC.filter(x=>f=='beat'||x.w[f]),c=cs[Math.floor(Math.random()*cs.length)];if(f=='beat')S.callRv={[c.id]:nw*.5};return {c,k:f}}
+  if(callForce){const f=callForce;callForce=null;const cs=CALLC.filter(x=>(f=='beat'||x.w[f])&&(!callForceId||x.id==callForceId)),c=cs[Math.floor(Math.random()*cs.length)]||CALLC[0];callForceId=null;if(f=='beat')S.callRv={[c.id]:nw*.5};return {c,k:f}}
   const won=CALLC.find(c=>rv[c.id]&&nw>rv[c.id]);if(won)return {c:won,k:'beat'};
   const c=CALLC[Math.floor(Math.random()*CALLC.length)];const ks=Object.keys(c.w);let tot=ks.reduce((a,k)=>a+c.w[k],0),r=Math.random()*tot,k=ks[0];
   for(const x of ks){r-=c.w[x];if(r<=0){k=x;break}}
@@ -3220,7 +3258,7 @@ function callBuild(){
 function callShow(){callBuild();const L=callL(),p=callPick(),c=p.c,nw=netWorth();
   const worth=p.k=='rival'?nw*(1.04+Math.random()*.14):p.k=='beat'?(S.callRv[c.id]):Math.max(nw*(4+Math.random()*30),5e10*(1+Math.random()*4));
   callCur={...p,worth,t0:0,step:0};const m=$('#call');m.style.setProperty('--cc',c.c);
-  $('#callAv').innerHTML=callAv(c,120);$('#callN').textContent=callNm(c);$('#callT').textContent=(c.t[S.lang]||c.t.ar)+' · '+xf(L.worth,{v:money(worth)});$('#callS').textContent=L.inc;
+  $('#callAv').innerHTML=callAv(c,120);$('#callN').textContent=callNm(c);$('#callT').textContent=(c.t[S.lang]||c.t.ar)+'\n'+xf(L.worth,{v:money(worth)});$('#callS').textContent=L.inc;
   $('#callAns span').textContent=L.ans;$('#callDec span').textContent=L.dec;$('#callRingB').hidden=false;$('#callChat').hidden=true;$('#callChat').textContent='';$('#callRep').hidden=true;
   m.classList.add('ringing');m.hidden=false;callRing();clearInterval(callRingT);let k=0;
   callRingT=setInterval(()=>{k++;if(k>=12){callClose(true);return}callRing()},2200)}
@@ -3233,17 +3271,17 @@ function callSay(lines,then){let i=0;const nx=()=>{if(!callCur)return;if(i>=line
 function callAnswer(){const L=callL(),cc=callCur;if(!cc)return;clearInterval(callRingT);cc.t0=Date.now();
   $('#call').classList.remove('ringing');$('#callRingB').hidden=true;$('#callChat').hidden=false;
   callClk=setInterval(()=>{const s=Math.floor((Date.now()-cc.t0)/1000);$('#callS').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500);$('#callS').textContent='00:00';
-  const c=cc.c,hi=(c.hi[S.lang]||c.hi.ar),R=a=>a[Math.floor(Math.random()*a.length)];let lines=[R(hi)],reps=[];X0();
-  if(cc.k=='gift'||cc.k=='support'){const v=rMoney(cc.k=='gift'?1+Math.random()*2:2+Math.random()*2.5);cc.v=v;lines=lines.concat(R(cc.k=='gift'?L.gift:L.sup).map(s=>xf(s,{v:money(v)})));
+  const c=cc.c,hi=(c.hi[S.lang]||c.hi.ar),R=a=>a[Math.floor(Math.random()*a.length)];const P=(k,d)=>{const o=c.x&&(c.x[S.lang]||c.x.ar)[k];return o&&Math.random()<.7?o:d};let lines=[R(hi)],reps=[];X0();
+  if(cc.k=='gift'||cc.k=='support'){const v=rMoney(cc.k=='gift'?1+Math.random()*2:2+Math.random()*2.5);cc.v=v;lines=lines.concat(R(cc.k=='gift'?P('gift',L.gift):P('sup',L.sup)).map(s=>xf(s,{v:money(v)})));
     reps=(cc.k=='gift'?L.giftR:L.supR).map((r,j)=>[r,()=>{earn(v);S.st.callGot=(S.st.callGot||0)+v;callEnd((cc.k=='gift'?L.giftE:L.supE)[j],xf(L.res.cash,{v:money(v)}),1)}])}
-  else if(cc.k=='taunt'){const v=Math.min(S.cash,Math.max(S.cash*.03,rMoney(.4)));cc.v=v;lines=lines.concat(R(L.tau));
+  else if(cc.k=='taunt'){const v=Math.min(S.cash,Math.max(S.cash*.03,rMoney(.4)));cc.v=v;lines=lines.concat(R(P('tau',L.tau)));
     reps=[[xf(L.tauR[0],{v:money(v)}),()=>{S.cash=Math.max(0,S.cash-v);callEnd(xf(L.tauPay,{v:money(v)}),xf(L.res.loss,{v:money(v)}),-1)}],
       [L.tauR[1],()=>{if(Math.random()<.5){const g=v*1.6;earn(g);callEnd(xf(L.tauWin,{v:money(g)}),xf(L.res.cash,{v:money(g)}),1)}else{const l=Math.min(S.cash,v*1.6);S.cash=Math.max(0,S.cash-l);callEnd(xf(L.tauLose,{v:money(l)}),xf(L.res.loss,{v:money(l)}),-1)}}]]}
-  else if(cc.k=='rival'){lines=lines.concat(R(L.riv).map(s=>xf(s,{v:money(cc.worth),y:money(netWorth())})));
+  else if(cc.k=='rival'){lines=lines.concat(R(P('riv',L.riv)).map(s=>xf(s,{v:money(cc.worth),y:money(netWorth())})));
     reps=L.rivR.map(r=>[r,()=>{S.callRv={...(S.callRv||{}),[c.id]:cc.worth};addMod('inc',1.25,15);callEnd(L.rivE,xf(L.res.boost,{p:25,m:15}),1)}])}
   else if(cc.k=='beat'){const v=rMoney(3+Math.random()*3);lines=lines.concat(L.beat.map(s=>xf(s,{v:money(v)})));
     reps=[[L.beatR[0],()=>{earn(v);const r={...(S.callRv||{})};delete r[c.id];S.callRv=r;S.st.callBeat=(S.st.callBeat||0)+1;callEnd(L.beatE,xf(L.res.cash,{v:money(v)}),1,true)}]]}
-  else{lines=lines.concat([L.adv,callTip()]);reps=L.advR.map(r=>[r,()=>{addMod('inc',1.1,10);callEnd(L.advE,xf(L.res.boost,{p:10,m:10}),1)}])}
+  else{lines=lines.concat([L.adv,(c.x&&(c.x[S.lang]||c.x.ar).tip&&Math.random()<.5)?R((c.x[S.lang]||c.x.ar).tip):callTip()]);reps=L.advR.map(r=>[r,()=>{addMod('inc',1.1,10);callEnd(L.advE,xf(L.res.boost,{p:10,m:10}),1)}])}
   callSay(lines,()=>{const box=$('#callRep');box.textContent='';reps.forEach(([t,f],j)=>{const b=H('button',j?'sec':'pri',t);b.onclick=()=>{box.hidden=true;callMsg(t,true);f()};box.appendChild(b)});box.hidden=false})}
 function callEnd(txt,res,good,party){const cc=callCur;if(!cc)return;S.st.calls=(S.st.calls||0)+1;xp(25);update();save();
   callSay([txt],()=>{const r=H('div','cres '+(good>0?'up':'dn'),res);$('#callChat').appendChild(r);callScr();if(good>0){sfx('cash');if(party)try{celebrate()}catch(e){}}else sfx('err');
@@ -3254,7 +3292,7 @@ function callTick(){try{if(adminOn||!ACCT||document.hidden||callCur)return;X0();
   if([...document.querySelectorAll('.modal,#setup')].some(m=>!m.hidden)){S.callAt=n+60000;return}
   callShow()}catch(e){}}
 setInterval(callTick,3000);
-window.__callTest=k=>{callForce=k||null;callShow()};
+window.__callTest=(k,id)=>{callForce=k||null;callForceId=id||null;callShow()};
 }
 </script>
 </body>
