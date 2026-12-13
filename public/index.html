@@ -654,6 +654,21 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .adhd{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.adhd div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px}.adhd small{display:block;opacity:.65;font-size:11px}
 .adbt{display:flex;gap:8px}.adbt button{flex:1;padding:12px;border-radius:12px;border:0;font:inherit;font-weight:700;cursor:pointer}.adbt .b{background:#10b981;color:#04140d}.adbt .s{background:#ef3340;color:#fff}.adbt button:disabled{opacity:.4;cursor:default}
 .stk[data-pick]{cursor:pointer}
+.mgb{width:100%;min-height:44px;border-radius:12px;border:1px solid rgba(96,165,250,.5);background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;font:inherit;font-weight:700;cursor:pointer;position:relative}
+.mgb.dot::after{content:'';position:absolute;top:6px;inset-inline-end:8px;width:10px;height:10px;border-radius:50%;background:#ef3340;box-shadow:0 0 0 2px #0b1020}
+.cmb{font-size:12px;color:#93c5fd;background:rgba(37,99,235,.12);border-radius:8px;padding:4px 8px}
+.cmg .adc h4{margin:12px 0 2px;font-size:14px;color:var(--gold2)}
+.mgtabs{display:flex;gap:6px;margin:10px 0}.mgtabs button{flex:1;padding:8px 4px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:13px;cursor:pointer}.mgtabs button.on{background:var(--gold2);color:#1a1300;font-weight:700}
+.mgi{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mgi div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px}.mgi small{display:block;opacity:.65;font-size:11px}
+.mgr{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px;margin-bottom:8px}.mgr.on{border-color:#10b981}
+.mgr>div{flex:1}.mgr small{display:block;opacity:.75;font-size:12px;margin-top:2px}
+.mgr button,.mgk button{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:700;font-size:13px;background:var(--gg);color:#2a1a00;cursor:pointer;white-space:nowrap}
+.mgr button:disabled,.mgk button:disabled{opacity:.4;cursor:default}
+.mgok{color:#34d399;font-weight:700;font-size:13px;white-space:nowrap}
+.mgk{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:6px}.mgk.on{border-color:#60a5fa;background:rgba(37,99,235,.1)}
+.mgrow{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;opacity:.9}
+.mgk .mgc{background:linear-gradient(135deg,#10b981,#059669);color:#04140d}
+.mgn{opacity:.65;font-size:12px}
 </style>
 </head>
 <body>
@@ -1023,6 +1038,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 </div>
 <div class="fside" id="fside"><button class="fr" id="fsRank" type="button"><span class="fi">🏆</span><b id="fsRk">—</b></button><button class="fc" id="fsChat" type="button"><span class="fi">🌍</span><span id="fsCl"></span></button></div>
 <div class="adet" id="adet" hidden><div class="adc" role="dialog" aria-modal="true"><div class="adh"><div style="flex:1"><h3 id="adN"></h3><span class="tk" id="adT"></span></div><button class="adx" id="adX" aria-label="close">×</button></div><div class="adp"><b id="adP" dir="ltr"></b><span id="adC" dir="ltr"></span></div><div class="adtags" id="adTg"></div><div class="adrg" id="adRg"></div><svg id="adG" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true"></svg><div class="adst" id="adSt"></div><p class="adds" id="adD"></p><div class="adhd" id="adH"></div><div class="adbt"><button class="s" id="adSl"></button><button class="b" id="adBy"></button></div></div></div>
+<div class="adet cmg" id="cmg" hidden><div class="adc" role="dialog" aria-modal="true"><div class="adh"><div style="flex:1"><h3 id="cmgN"></h3><span class="tk" id="cmgS"></span></div><button class="adx" id="cmgX" aria-label="close">×</button></div><div class="mgi" id="cmgI"></div><div class="mgtabs" id="cmgT"></div><div id="cmgB"></div></div></div>
 <div id="bbar" role="toolbar"><button data-bb="biz"><i class="ti"></i><span data-k="tBiz"></span></button><button data-bb="mkt"><i class="ti"></i><span data-bbl="mkt"></span></button><button data-bb="co"><i class="ti"></i><span data-bbl="co"></span></button><button data-bb="lux"><i class="ti"></i><span data-e="tLux"></span></button><button data-bb="soc"><i class="ti"></i><span data-bbl="soc"></span></button><button data-bb="more"><i class="ti"></i><span data-so="more"></span></button></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -1814,6 +1830,24 @@ $('#stkList').addEventListener('click',e=>{
 });
 
 /* ---- own companies ---- */
+const CMX=[['cfo',.15,15],['cto',.10,25],['cmo',.05,20]];
+const CMK=[['mkt',2,.30,10],['prd',5,.25,30],['exp',10,.20,60]];
+const CKN=[['عقد توريد محلي','Local supply deal'],['مشروع حكومي','Government project'],['شراكة إقليمية','Regional partnership'],['مناقصة كبرى','Major tender'],['عقد تصدير','Export contract'],['صفقة استحواذ صغيرة','Small acquisition'],['تجهيز مؤتمر دولي','International expo'],['عقد صيانة سنوي','Annual service deal']];
+const CML={ar:{mg:'⚙️ إدارة',tabs:['مجلس الإدارة','العقود','الحملات'],
+ x:{cfo:['المدير المالي (CFO)','+15% على دخل الشركة'],cto:['المدير التقني (CTO)','+10% دخل و+10% فرصة نجاح العقود'],cmo:['مدير التسويق (CMO)','+5% دخل والحملات أقوى 50%']},
+ hire:'تعيين · {c}',hired:'✓ معيّن',xH:'عيّنت {n} في {c}',board:'مجلس الإدارة {n}/3',
+ kOf:'عروض العقود (بتتجدد كل نص ساعة)',kRef:'عروض جديدة بعد {t}',fund:'تمويل',win:'العائد لو نجح',ch:'فرصة النجاح',dur:'المدة',take:'تمويل العقد',kOne:'عندك عقد شغال، استنى لما يخلص',
+ kAct:'عقد شغال: {n}',kLeft:'باقي {t}',kClaim:'📦 استلم نتيجة العقد',kWin:'🎉 العقد نجح! كسبت {v}',kLose:'💥 العقد فشل وخسرت التمويل ({v})',kDone:'العروض خلصت، استنى التجديد',noK:'مفيش عقد شغال',
+ c:{mkt:['حملة تسويق فيروسية','📣'],prd:['أبحاث وتطوير منتج','🧪'],exp:['توسع إقليمي','🌍']},cGo:'إطلاق · {c}',cOn:'شغالة · باقي {t}',cOne:'فيه حملة شغالة بالفعل',cBoost:'+{p}% دخل لمدة {m} دقيقة',cH:'أطلقت {n} لـ {c}',
+ inc:'الدخل الحالي',bonus:'المكافآت الحالية',none:'—'},
+ en:{mg:'⚙️ Manage',tabs:['Board','Contracts','Campaigns'],
+ x:{cfo:['Chief Financial Officer','+15% company income'],cto:['Chief Technology Officer','+10% income and +10% contract success'],cmo:['Chief Marketing Officer','+5% income, campaigns 50% stronger']},
+ hire:'Hire · {c}',hired:'✓ Hired',xH:'{n} joined {c}',board:'Board {n}/3',
+ kOf:'Contract offers (refresh every 30 min)',kRef:'New offers in {t}',fund:'Funding',win:'Payout if it succeeds',ch:'Success chance',dur:'Duration',take:'Fund contract',kOne:'A contract is already running',
+ kAct:'Running: {n}',kLeft:'{t} left',kClaim:'📦 Collect contract result',kWin:'🎉 The contract succeeded! You earned {v}',kLose:'💥 The contract failed and you lost the funding ({v})',kDone:'No offers left, wait for the refresh',noK:'No running contract',
+ c:{mkt:['Viral marketing campaign','📣'],prd:['Product R&D','🧪'],exp:['Regional expansion','🌍']},cGo:'Launch · {c}',cOn:'Running · {t} left',cOne:'A campaign is already running',cBoost:'+{p}% income for {m} min',cH:'Launched {n} for {c}',
+ inc:'Current income',bonus:'Active bonuses',none:'—'}};
+const CMT=()=>CML[S.lang]||CML.ar;
 const SEC=[['مطعم','Restaurant',5e3],['متجر إلكتروني','Online store',8e4],['شركة برمجيات','Software company',1.5e6],['مصنع أغذية','Food factory',3e7],['شركة عقارات','Real estate company',6e8],['شركة شحن','Shipping company',1.2e10],['بنك','Bank',2.5e11],['شركة طاقة','Energy company',5e12],['شركة اتصالات','Telecom company',1e14],['شركة فضاء','Space company',2e15]];
 const secRev=i=>{const c=SEC[i][2];return c*.04*c**-.27};
 const CTIER=[0,8,20,40,70,110,170,250,360];
@@ -1822,7 +1856,7 @@ const coTier=co=>{let k=0;CTIER.forEach((t,i)=>{if(coPow(co)>=t)k=i});return k};
 const coEmpMax=co=>25*((co.B||0)+1);
 const coHireCost=(co,n=1)=>SEC[co.s][2]*.3*1.08**(co.E||0)*(1.08**n-1)/.08;
 const coBrCost=co=>SEC[co.s][2]*8*2.5**(co.B||0);
-const coInc=co=>secRev(co.s)*co.L*1.08**(co.L-1)*(1+.04*(co.E||0))*(1+.4*(co.B||0))*(1+.25*coTier(co))*(co.ipo?.7:1)*CO_K;
+const coInc=co=>secRev(co.s)*co.L*1.08**(co.L-1)*(1+.04*(co.E||0))*(1+.4*(co.B||0))*(1+.25*coTier(co))*(co.ipo?.7:1)*CO_K*coMgM(co);
 function coRate(){if(!S.cos||!S.cos.length)return 0;return S.cos.reduce((a,co)=>a+coInc(co)*incF(50+co.s)*wkSecM(co.s),0)*allMult()*mood()}
 const coCost=co=>SEC[co.s][2]*1.35**co.L;
 const coVal=co=>{const t=tickNow(),sd=[...String(co.n)].reduce((a,c)=>a*31+c.charCodeAt(0),co.s+7)%99991;return co.inv*.7*Math.exp(.12*vnoise(sd,0,t/40)+.03*vnoise(sd,1,t/2)+.006*vnoise(sd,2,t/.1))*crashF(t)*(co.ipo?.7:1)};
@@ -1835,11 +1869,11 @@ function renderCo(){
   if(!S.cos.length){L2.innerHTML=`<p class="note">${EL().noCos}</p>`;}
   else L2.innerHTML=S.cos.map((co,i)=>`<div class="co cox"><div class="coh"><b id="cn${i}"></b><span class="ctier" id="ct${i}"></span></div><span id="cl${i}"></span>
     <div class="cost3"><div><small>👥 ${SL().coEmp}</small><b id="ce${i}" dir="ltr"></b></div><div><small>🏢 ${SL().coBr}</small><b id="cb${i}"></b></div><div><small>⭐ ${SL().coLv}</small><b id="cL${i}"></b></div></div>
-    <span class="coinc" id="ci${i}"></span><div class="ctp"><div class="prog"><div id="cp${i}"></div></div><small id="cpt${i}"></small></div><span class="ps" id="cv${i}"></span>
+    <span class="coinc" id="ci${i}"></span><div class="ctp"><div class="prog"><div id="cp${i}"></div></div><small id="cpt${i}"></small></div><span class="ps" id="cv${i}"></span><span class="cmb" id="cm${i}" hidden></span>
     <div class="cobtn"><button data-ex="${i}" id="cx${i}"></button><button data-br="${i}" id="cbb${i}"></button><button data-hire="${i}" data-n="1" id="ch1${i}"></button><button data-hire="${i}" data-n="10" id="ch10${i}"></button></div>
-    <div class="row"><button class="sellb" data-cs="${i}">${EL().sellCo}</button><button class="sellb" data-lco="${i}">${EL().listIt}</button>${co.ipo?`<span class="ctier t4">${XL().ipoListed||''}</span>`:coPow(co)>=40?`<button class="sec" data-ipo="${i}">${XL().ipoGo||''}</button>`:''}</div></div>`).join('');
+    <button class="mgb" data-mg="${i}">${CMT().mg}</button><div class="row"><button class="sellb" data-cs="${i}">${EL().sellCo}</button><button class="sellb" data-lco="${i}">${EL().listIt}</button>${co.ipo?`<span class="ctier t4">${XL().ipoListed||''}</span>`:coPow(co)>=40?`<button class="sec" data-ipo="${i}">${XL().ipoGo||''}</button>`:''}</div></div>`).join('');
   S.cos.forEach((co,i)=>{$('#cn'+i).textContent=co.n});
-  updCo();
+  updCo();try{mgBadges();if(mgI>=S.cos.length)mgClose()}catch(e){}
 }
 function updCo(){
   const f=$('#found');
@@ -4267,6 +4301,69 @@ $('#adBy').addEventListener('click',()=>{const b=adId&&document.querySelector(`#
 $('#adSl').addEventListener('click',()=>{const b=adId&&document.querySelector(`#stkList [data-ss="${adId}"]`);if(b)b.click();adDraw()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#adet').hidden)adClose()});
 setInterval(adDraw,1000);
+
+/* ---- company management: executives, contracts, campaigns ---- */
+function coMgM(co){const X=co.X||{};let m=1+(X.cfo?.15:0)+(X.cto?.1:0)+(X.cmo?.05:0);const c=co.C;if(c&&c.e>Date.now())m+=c.m;return m}
+const coPS=co=>coInc(co)*incF(50+co.s)*allMult()*mood();
+const coSlot=()=>Math.floor(Date.now()/18e5);
+function coOffers(co,i){const sl=coSlot(),sd=[...String(co.n)].reduce((a,c)=>a*31+c.charCodeAt(0),i+3)%99991;
+  return [0,1,2].map(k=>{const h=j=>hsh(sd*131+sl*977+k*31+j);
+    const ni=Math.floor(h(1)*CKN.length),fm=6+Math.floor(h(2)*10),dm=5+Math.floor(h(3)*16),p=.5+Math.round(h(4)*30)/100,r=1.4+Math.round(h(5)*8)/10;
+    return {k,ni,fm,dm,p,r}})}
+function coKFund(co,o){return coPS(co)*60*o.fm}
+function mgTime(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):m+':'+String(s%60).padStart(2,'0')}
+let mgI=-1,mgTab=0;
+function mgOpen(i){if(!S.cos[i])return;mgI=i;$('#cmg').hidden=false;mgDraw()}
+function mgClose(){$('#cmg').hidden=true;mgI=-1}
+function mgDraw(){if(mgI<0||$('#cmg').hidden)return;const co=S.cos[mgI];if(!co){mgClose();return}
+  const A=CMT(),now=Date.now(),X=co.X||{};
+  $('#cmgN').textContent=co.n;$('#cmgS').textContent=secName(co.s)+' · '+A.board.replace('{n}',CMX.filter(x=>X[x[0]]).length);
+  $('#cmgI').innerHTML=`<div><small>${A.inc}</small><b class="up1">${pmoney(coPS(co))} / ${S.lang=='ar'?'ث':'s'}</b></div><div><small>${A.bonus}</small><b>+${Math.round((coMgM(co)-1)*100)}%</b></div>`;
+  $('#cmgT').innerHTML=A.tabs.map((n,k)=>`<button data-t="${k}" class="${k==mgTab?'on':''}">${n}</button>`).join('');
+  let h='';
+  if(mgTab==0){h=CMX.map(([k,b,cm])=>{const c=SEC[co.s][2]*cm,[nm,d]=A.x[k];
+    return `<div class="mgr"><div><b>${nm}</b><small>${d}</small></div>${X[k]?`<span class="mgok">${A.hired}</span>`:`<button data-x="${k}" ${S.cash<pay(c)?'disabled':''}>${fill(A.hire,{c:money(c)})}</button>`}</div>`}).join('')}
+  else if(mgTab==1){const K=co.K;
+    if(K){const left=K.e-now,nm=CKN[K.ni][S.lang=='ar'?0:1];
+      h+=`<div class="mgk on"><b>${fill(A.kAct,{n:nm})}</b><div class="prog"><div style="width:${Math.min(100,(1-left/(K.e-K.s))*100)}%"></div></div><div class="mgrow"><span>${A.fund}: ${money(K.f)}</span><span>${A.ch}: ${Math.round(K.p*100)}%</span><span>${A.win}: <b class="up1">${money(K.f*K.r)}</b></span></div>${left>0?`<small>${fill(A.kLeft,{t:mgTime(left)})}</small>`:`<button class="mgc" data-kc="1">${A.kClaim}</button>`}</div>`}
+    h+=`<h4>${A.kOf}</h4><small class="mgn">${fill(A.kRef,{t:mgTime((coSlot()+1)*18e5-now)})}</small>`;
+    const used=(co.Ku&&co.Ku.s==coSlot())?co.Ku.u:[],of=coOffers(co,mgI).filter(o=>!used.includes(o.k));
+    if(!of.length)h+=`<p class="mgn">${A.kDone}</p>`;
+    of.forEach(o=>{const f=coKFund(co,o),p=Math.min(.95,o.p+(X.cto?.1:0));
+      h+=`<div class="mgk"><b>${CKN[o.ni][S.lang=='ar'?0:1]}</b><div class="mgrow"><span>${A.fund}: <b>${money(f)}</b></span><span>${A.dur}: ${o.dm} ${S.lang=='ar'?'دقيقة':'min'}</span><span>${A.ch}: <b class="${p>=.7?'up1':p<.6?'dn1':''}">${Math.round(p*100)}%</b></span><span>${A.win}: <b class="up1">${money(f*o.r)}</b> (×${o.r.toFixed(1)})</span></div><button data-k="${o.k}" ${K||S.cash<pay(f)?'disabled':''}>${A.take}</button></div>`})}
+  else{const C=co.C&&co.C.e>now?co.C:null;
+    h=CMK.map(([k,cm,b,mn])=>{const boost=b*(X.cmo?1.5:1),c=coPS(co)/coMgM(co)*60*cm,[nm,ic]=A.c[k],on=C&&C.k==k;
+      return `<div class="mgr${on?' on':''}"><div><b>${ic} ${nm}</b><small>${fill(A.cBoost,{p:Math.round(boost*100),m:mn})}</small></div>${on?`<span class="mgok">${fill(A.cOn,{t:mgTime(C.e-now)})}</span>`:`<button data-c="${k}" ${C||S.cash<pay(c)?'disabled':''}>${fill(A.cGo,{c:money(c)})}</button>`}</div>`}).join('')}
+  const b=$('#cmgB');if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}
+}
+$('#cmgT').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;mgTab=+b.dataset.t;mgDraw()});
+$('#cmgX').addEventListener('click',mgClose);
+$('#cmg').addEventListener('click',e=>{if(e.target.id=='cmg')mgClose()});
+$('#cmgB').addEventListener('click',e=>{const co=S.cos[mgI];if(!co)return;const A=CMT(),now=Date.now();
+  const x=e.target.closest('[data-x]');
+  if(x){const k=x.dataset.x,d=CMX.find(z=>z[0]==k),c=pay(SEC[co.s][2]*d[2]);co.X=co.X||{};if(co.X[k]||S.cash<c)return;
+    S.cash-=c;co.inv+=SEC[co.s][2]*d[2];co.X[k]=1;toast(fill(A.xH,{n:A.x[k][0],c:co.n}));try{sfx('buy')}catch(e){}}
+  const kb=e.target.closest('[data-k]');
+  if(kb){if(co.K){toast(A.kOne);return}const o=coOffers(co,mgI).find(z=>z.k==+kb.dataset.k);if(!o)return;
+    const sl=coSlot();if(co.Ku&&co.Ku.s==sl&&co.Ku.u.includes(o.k))return;const f=coKFund(co,o),c=pay(f);if(S.cash<c)return;
+    S.cash-=c;co.Ku=co.Ku&&co.Ku.s==sl?co.Ku:{s:sl,u:[]};co.Ku.u.push(o.k);
+    co.K={ni:o.ni,f,p:Math.min(.95,o.p+((co.X||{}).cto?.1:0)),r:o.r,s:now,e:now+o.dm*6e4};try{sfx('buy')}catch(e){}}
+  if(e.target.closest('[data-kc]')){const K=co.K;if(!K||K.e>now)return;co.K=null;
+    if(Math.random()<K.p){const v=K.f*K.r;earn(v);toast(fill(A.kWin,{v:money(v)}));try{celebrate()}catch(e){}}
+    else{toast(fill(A.kLose,{v:money(K.f)}));try{sfx('err')}catch(e){}}}
+  const cb=e.target.closest('[data-c]');
+  if(cb){if(co.C&&co.C.e>now){toast(A.cOne);return}const d=CMK.find(z=>z[0]==cb.dataset.c),c=pay(coPS(co)/coMgM(co)*60*d[1]);if(S.cash<c)return;
+    S.cash-=c;co.C={k:d[0],m:d[2]*((co.X||{}).cmo?1.5:1),e:now+d[3]*6e4};toast(fill(A.cH,{n:A.c[d[0]][0],c:co.n}));try{sfx('buy')}catch(e){}}
+  mgDraw();try{updCo()}catch(e){}update();save()});
+$('#coList').addEventListener('click',e=>{const b=e.target.closest('[data-mg]');if(b)mgOpen(+b.dataset.mg)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#cmg').hidden)mgClose()});
+function mgBadges(){const now=Date.now();(S.cos||[]).forEach((co,i)=>{const el=$('#cm'+i);if(!el)return;const A=CMT(),t=[];
+  const n=CMX.filter(x=>(co.X||{})[x[0]]).length;if(n)t.push('👔 '+n+'/3');
+  if(co.K)t.push(co.K.e>now?'📄 '+mgTime(co.K.e-now):'📦 '+(S.lang=='ar'?'العقد جاهز':'Contract ready'));
+  if(co.C&&co.C.e>now)t.push(A.c[co.C.k][1]+' +'+Math.round(co.C.m*100)+'% · '+mgTime(co.C.e-now));
+  const s=t.join('  ·  ');if(el.textContent!=s)el.textContent=s;el.hidden=!s;
+  const b=document.querySelector(`[data-mg="${i}"]`);if(b)b.classList.toggle('dot',!!(co.K&&co.K.e<=now))})}
+setInterval(()=>{mgDraw();mgBadges()},1000);
 }
 </script>
 </body>
