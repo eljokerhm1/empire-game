@@ -800,7 +800,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     <div class="panel" style="margin-bottom:16px">
       <h2 data-x="stH"></h2>
       <p class="note" data-x="stP"></p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="pri" href="/story.html" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;display:block;border-radius:12px;line-height:44px;padding:0 16px" data-x="stBtn"></a><a class="sec" href="/story.mp4" download="empire-story.mp4" style="flex:1;text-align:center;text-decoration:none;display:block;border-radius:12px;line-height:42px;padding:0 16px" data-x="stDl"></a></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="pri" id="stLink" href="/story.html" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;display:block;border-radius:12px;line-height:44px;padding:0 16px" data-x="stBtn"></a><a class="sec" id="stVid" href="/story.mp4" download="empire-story.mp4" style="flex:1;text-align:center;text-decoration:none;display:block;border-radius:12px;line-height:42px;padding:0 16px" data-x="stDl"></a></div>
     </div>
     <div class="panel">
       <h2 data-k="tShare"></h2>
@@ -3132,7 +3132,8 @@ const TAB3={evt:['chal','ach','pass','skin'],bank:['loan','re','mgr'],clan:['min
 const sub3={evt:'chal',bank:'loan',clan:'mine'};
 const ICO3={evt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',bank:'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/>',clan:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'};
 function exDot(t,on){const b=document.querySelector('nav [data-t="'+t+'"]');if(b)b.classList.toggle('dot',on)}
-function exText(){const A=XL();document.querySelectorAll('[data-x]').forEach(el=>el.textContent=A[el.dataset.x]);
+function stLinks(){const en=S.lang=='en',a=document.getElementById('stLink'),v=document.getElementById('stVid');if(a)a.href=en?'/story_en.html':'/story.html';if(v){v.href=en?'/story_en.mp4':'/story.mp4';v.download=en?'empire-story-en.mp4':'empire-story.mp4'}}
+function exText(){stLinks();const A=XL();document.querySelectorAll('[data-x]').forEach(el=>el.textContent=A[el.dataset.x]);
   Object.entries(TAB3).forEach(([t,subs])=>{const box=$('#s3-'+t);if(!box)return;box.innerHTML=subs.map(k=>`<button data-s3="${k}" class="${sub3[t]==k?'on':''}">${A.sub[k]}</button>`).join('')})}
 function exRender(t){X0();const k=sub3[t],box=$('#b3-'+t);if(!box)return;box.dataset.k=k;
   try{({chal:rChal,ach:rAch,pass:rPass,skin:rSkin,loan:rLoan,re:rRe,mgr:rMgr,mine:rMine,list:rList,lg:rLg,auc:rAuc,war:rWar})[k](box)}catch(e){console.error(e);box.textContent='…'}}
