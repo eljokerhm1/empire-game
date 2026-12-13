@@ -30,6 +30,7 @@ const CLAN_MAX = 20, CLAN_PRIZE = 20;
 const LG_MAX = 4, LG_UP = 10;
 const AUCTION_MIN = 1e6, AUCTION_STEP = 1.1, AUCTION_ITEMS = 8;
 const TO_STEP = 15, TO_WIN = 60, TO_COST = 0.15, TO_GAP = 10 * 60000, TO_EXPIRE = 2 * DAY;
+const IPO_HOLD_SINCE = 1797186319000;   // when the server started recording who holds which shares
 const IPO_SHARES = 300000, IPO_MAX = 3, IPO_TIER = 40, IPO_FEE = 0.02;
 export const ACH = {
   tap1k: 2, tap10k: 5, tap100k: 10, biz100: 3, biz1000: 8, co1: 2, coLegend: 15, emp1000: 10, lux10: 5,
@@ -68,7 +69,11 @@ export async function extraSetup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS ipos (id TEXT PRIMARY KEY, owner TEXT NOT NULL, owner_name TEXT NOT NULL, name TEXT NOT NULL,
       s INTEGER NOT NULL, base REAL NOT NULL, sold REAL NOT NULL DEFAULT 0, created INTEGER NOT NULL)`),
     db.prepare('CREATE TABLE IF NOT EXISTS claims (player TEXT NOT NULL, key TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (player, key))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS ipo_hold (player TEXT NOT NULL, ipo TEXT NOT NULL, qty REAL NOT NULL DEFAULT 0, PRIMARY KEY (player, ipo))'),
   ]);
+  for (const col of ['dep_d INTEGER NOT NULL DEFAULT 0', 'dep_a REAL NOT NULL DEFAULT 0']) {
+    try { await db.prepare('ALTER TABLE clan_members ADD COLUMN ' + col).run(); } catch { /* exists */ }
+  }
   ready = true;
 }
 
@@ -192,7 +197,8 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
 
   /* ---- sync & me ---- */
   if (path === 'ex/sync') {
-    const cos = (Array.isArray(body.cos) ? body.cos : []).slice(0, 40).map(readCo).filter(Boolean);
+    const coCap = Math.max(me.wealth, 1e4) * 2;
+    const cos = (Array.isArray(body.cos) ? body.cos : []).slice(0, 40).map(readCo).filter(c => c && coInvested(c.s, c.L, c.E, c.B) * 0.7 <= coCap);
     const own = (Array.isArray(body.own) ? body.own : []).slice(0, 16).map(v => Math.floor(num(v, 0, 1e6)));
     const re = (Array.isArray(body.re) ? body.re : []).slice(0, 60).map(v => Math.floor(num(v, 0, 3)));
     const title = clean(String(body.title || ''), 16);
@@ -383,8 +389,16 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
       const r = await db.prepare('UPDATE ipos SET sold = sold + ?2 WHERE id = ?1 AND sold + ?2 <= ?3').bind(i.id, qty, IPO_SHARES).run();
       if (!r.meta.changes) return json({ error: 'sold_out' }, 409);
       const fee = amount * IPO_FEE;
-      await db.batch([deliver(db, i.owner, 'ipo', { amount: fee, from: me.name, n: i.name }), grant(db, i.owner, fee)]);
+      await db.batch([deliver(db, i.owner, 'ipo', { amount: fee, from: me.name, n: i.name }), grant(db, i.owner, fee),
+        db.prepare('INSERT INTO ipo_hold (player, ipo, qty) VALUES (?1, ?2, ?3) ON CONFLICT (player, ipo) DO UPDATE SET qty = qty + ?3').bind(me.id, i.id, qty)]);
     } else {
+      // you can only sell shares you bought
+      const r = await db.prepare('UPDATE ipo_hold SET qty = qty + ?3 WHERE player = ?1 AND ipo = ?2 AND qty + ?3 >= 0').bind(me.id, i.id, qty).run();
+      // shares bought before holdings were recorded (older listings) can still be sold once
+      const legacy = !r.meta.changes && i.created < IPO_HOLD_SINCE
+        && !(await db.prepare('SELECT 1 AS a FROM ipo_hold WHERE player = ?1 AND ipo = ?2').bind(me.id, i.id).first('a'));
+      if (!r.meta.changes && !legacy) return json({ error: 'no_shares' }, 409);
+      if (legacy) await db.prepare('INSERT OR IGNORE INTO ipo_hold (player, ipo, qty) VALUES (?1, ?2, 0)').bind(me.id, i.id).run();
       await db.prepare('UPDATE ipos SET sold = MAX(0, sold + ?2) WHERE id = ?1').bind(i.id, qty).run();
     }
     const sold = await db.prepare('SELECT sold FROM ipos WHERE id = ?1').bind(i.id).first('sold');
@@ -438,12 +452,13 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     return json({ ok: true });
   }
   if (path === 'clan/deposit') {
-    const amount = Math.floor(Number(body.amount));
-    if (!(amount >= 1) || amount > Math.max(me.wealth, 1e4) * 0.5) return json({ error: 'too_much' }, 400);
-    await db.batch([
-      db.prepare('UPDATE clans SET bank = bank + ?2 WHERE id = ?1').bind(mine.clan, amount),
-      db.prepare('UPDATE clan_members SET given = given + ?2 WHERE player = ?1').bind(me.id, amount),
-    ]);
+    const amount = Math.floor(Number(body.amount)), d = dayOf(now), cap = Math.max(me.wealth, 1e4) * 0.5;
+    if (!(amount >= 1) || amount > cap) return json({ error: 'too_much' }, 400);
+    // at most half your wealth per day in total, so the bank can't be filled from nothing
+    const r = await db.prepare(`UPDATE clan_members SET given = given + ?2, dep_a = CASE WHEN dep_d = ?3 THEN dep_a ELSE 0 END + ?2, dep_d = ?3
+      WHERE player = ?1 AND (CASE WHEN dep_d = ?3 THEN dep_a ELSE 0 END) + ?2 <= ?4`).bind(me.id, amount, d, cap).run();
+    if (!r.meta.changes) return json({ error: 'too_much' }, 400);
+    await db.prepare('UPDATE clans SET bank = bank + ?2 WHERE id = ?1').bind(mine.clan, amount).run();
     return json({ ok: true });
   }
   if (path === 'clan/give' || path === 'clan/kick') {
@@ -451,6 +466,7 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     const to = String(body.to || '');
     const m = await db.prepare('SELECT player FROM clan_members WHERE player = ?1 AND clan = ?2').bind(to, mine.clan).first();
     if (!m) return json({ error: 'not_found' }, 404);
+    if (path === 'clan/give' && to === me.id) return json({ error: 'bad_input' }, 400);
     if (path === 'clan/kick') {
       if (to === me.id) return json({ error: 'bad_input' }, 400);
       await db.prepare('DELETE FROM clan_members WHERE player = ?1').bind(to).run();
