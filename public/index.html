@@ -638,6 +638,22 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .fside .fi{font-size:19px;line-height:1}.fside .fr{border-color:#f5c45188}.fside .fr b{color:var(--gold2);font-size:10px}.fside .fc{border-color:#38bdf888}
 .fside .fc.dot::after{content:"";position:absolute;top:6px;inset-inline-start:8px;width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px var(--bg)}
 @media(min-width:861px){.fside{top:50%}}
+.adet{position:fixed;inset:0;z-index:9000;background:rgba(3,6,14,.78);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.adet[hidden]{display:none}
+.adc{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#141b2d,#0b1020);border:1px solid rgba(212,175,55,.35);border-radius:22px 22px 0 0;padding:16px 16px 22px;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+@media(min-width:700px){.adet{align-items:center}.adc{border-radius:22px}}
+.adh{display:flex;align-items:center;gap:10px}.adh h3{margin:0;font-size:20px}.adh .tk{opacity:.7;font-size:12px}
+.adx{background:none;border:0;color:#cbd5e1;font-size:28px;cursor:pointer;line-height:1}
+.adp{display:flex;align-items:baseline;gap:10px;margin:8px 0 4px}.adp b{font-size:26px;color:var(--gold2)}
+.adtags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.adtags span{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.adtags .r1{color:#34d399}.adtags .r2{color:#fbbf24}.adtags .r3{color:#fb923c}.adtags .r4{color:#f87171}
+.adrg{display:flex;gap:6px;margin:10px 0 6px}.adrg button{flex:1;padding:6px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:13px;cursor:pointer}.adrg button.on{background:var(--gold2);color:#1a1300;font-weight:700}
+#adG{width:100%;height:150px;display:block}
+.adst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px;text-align:center}.adst div{background:rgba(255,255,255,.04);border-radius:10px;padding:6px 4px}.adst small{display:block;opacity:.65;font-size:11px}.adst b{font-size:13px}
+.adds{font-size:13px;line-height:1.7;opacity:.85;margin:6px 0 10px}
+.adhd{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.adhd div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px}.adhd small{display:block;opacity:.65;font-size:11px}
+.adbt{display:flex;gap:8px}.adbt button{flex:1;padding:12px;border-radius:12px;border:0;font:inherit;font-weight:700;cursor:pointer}.adbt .b{background:#10b981;color:#04140d}.adbt .s{background:#ef3340;color:#fff}.adbt button:disabled{opacity:.4;cursor:default}
+.stk[data-pick]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -1006,6 +1022,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
   </div>
 </div>
 <div class="fside" id="fside"><button class="fr" id="fsRank" type="button"><span class="fi">🏆</span><b id="fsRk">—</b></button><button class="fc" id="fsChat" type="button"><span class="fi">🌍</span><span id="fsCl"></span></button></div>
+<div class="adet" id="adet" hidden><div class="adc" role="dialog" aria-modal="true"><div class="adh"><div style="flex:1"><h3 id="adN"></h3><span class="tk" id="adT"></span></div><button class="adx" id="adX" aria-label="close">×</button></div><div class="adp"><b id="adP" dir="ltr"></b><span id="adC" dir="ltr"></span></div><div class="adtags" id="adTg"></div><div class="adrg" id="adRg"></div><svg id="adG" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true"></svg><div class="adst" id="adSt"></div><p class="adds" id="adD"></p><div class="adhd" id="adH"></div><div class="adbt"><button class="s" id="adSl"></button><button class="b" id="adBy"></button></div></div></div>
 <div id="bbar" role="toolbar"><button data-bb="biz"><i class="ti"></i><span data-k="tBiz"></span></button><button data-bb="mkt"><i class="ti"></i><span data-bbl="mkt"></span></button><button data-bb="co"><i class="ti"></i><span data-bbl="co"></span></button><button data-bb="lux"><i class="ti"></i><span data-e="tLux"></span></button><button data-bb="soc"><i class="ti"></i><span data-bbl="soc"></span></button><button data-bb="more"><i class="ti"></i><span data-so="more"></span></button></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -4208,6 +4225,48 @@ async function fsRankLoad(){if(adminOn||document.hidden)return;try{const r=await
   $('#fsRk').textContent=d.me?'#'+d.me.rank.toLocaleString('en'):'—'}catch(e){}}
 function fsSync(){const f=$('#fside');if(!f)return;f.hidden=adminOn||!$('#setup').hidden||!!document.querySelector('#auth:not([hidden])');const c=navB('chat');if(c&&c.classList.contains('dot'))$('#fsChat').classList.add('dot')}
 setTimeout(()=>{bbText();fsSync();fsRankLoad()},1200);setInterval(fsSync,1000);setInterval(fsRankLoad,120000);setInterval(bbText,3000);
+
+/* ---- asset detail sheet ---- */
+const ADL={ar:{risk:'المخاطرة',r:['منخفضة','متوسطة','عالية','عالية جداً'],tr:'الاتجاه',tu:'صاعد 📈',td:'هابط 📉',tf:'مستقر ➖',rg:[['1h','ساعة'],['1d','يوم'],['1w','أسبوع']],hi:'الأعلى',lo:'الأقل',av:'المتوسط',q:'الكمية',ac:'متوسط الشراء',v:'القيمة الحالية',pl:'الربح / الخسارة',no:'مش معاك أي وحدة من الأصل ده لسه.',buy:'شراء',sell:'بيع',
+ d:{gulf:'شركة مدرجة في سوق الخليج',egypt:'شركة مدرجة في سوق النيل',west:'شركة مدرجة في سوق الأطلسي',world:'شركة عالمية متعددة الجنسيات',live:'سلعة / عملة رقمية بتتحرك كل ثانية',fant:'أصل من خيال اللعبة'},
+ rd:['سعرها هادي ومناسب للاستثمار الطويل.','حركتها معتدلة: مكسب معقول ومخاطرة معقولة.','بتتحرك بعنف: فرص مكسب كبيرة بس الخسارة واردة.','مقامرة حقيقية: ممكن تضاعف فلوسك أو تخسرها بسرعة.']},
+ en:{risk:'Risk',r:['Low','Medium','High','Very high'],tr:'Trend',tu:'Up 📈',td:'Down 📉',tf:'Flat ➖',rg:[['1h','1H'],['1d','1D'],['1w','1W']],hi:'High',lo:'Low',av:'Average',q:'Quantity',ac:'Avg. cost',v:'Current value',pl:'Profit / loss',no:"You don't own any of this asset yet.",buy:'Buy',sell:'Sell',
+ d:{gulf:'Listed on the Gulf Exchange',egypt:'Listed on the Nile Exchange',west:'Listed on the Atlantic Exchange',world:'A global multinational',live:'A commodity / crypto that moves every second',fant:"An asset from the game's imagination"},
+ rd:['Calm price, good for the long run.','Moderate moves: fair gains, fair risk.','Swings hard: big upside, real downside.','A real gamble: can multiply or wipe out your money fast.']}};
+const ADT=()=>ADL[S.lang]||ADL.ar;
+let adId=null,adR='1d';
+const ADR={'1h':180,'1d':4320,'1w':30240};
+function adRisk(id){const s=STK[id];const v=s.vol*(s.mk=='fant'?1.4:s.mk=='live'?1.1:1);return v<=.85?0:v<=1.15?1:v<=1.6?2:3}
+function adOpen(id){if(!STK[id])return;adId=id;$('#adet').hidden=false;adDraw()}
+function adClose(){$('#adet').hidden=true;adId=null}
+function adDraw(){const id=adId;if(!id||$('#adet').hidden)return;const A=ADT(),st=STK[id],t=tickNow(),p=priceAt(id,t),span=ADR[adR],N=72;
+  let pts=[],lo=1e99,hi=0,sum=0;for(let j=0;j<=N;j++){const v=j==N?p:priceAt(id,t-span+j*span/N);pts.push(v);lo=Math.min(lo,v);hi=Math.max(hi,v);sum+=v}
+  const av=sum/pts.length,ch=(p/pts[0]-1)*100,up=ch>=0,col=up?'#10b981':'#ef3340';
+  $('#adN').textContent=stName(id);$('#adT').textContent=id+' · '+(S.lang=='ar'?MKT[st.mk].ar:MKT[st.mk].en);
+  $('#adP').textContent=pmoney(p);const c=$('#adC');c.textContent=(up?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'%';c.className=up?'up1':'dn1';
+  const r=adRisk(id),ch1=(p/priceAt(id,t-4320)-1)*100;
+  $('#adTg').innerHTML=`<span class="r${r+1}">⚠️ ${A.risk}: ${A.r[r]}</span><span class="${ch1>.5?'up1':ch1<-.5?'dn1':''}">${A.tr}: ${ch1>.5?A.tu:ch1<-.5?A.td:A.tf}</span>`;
+  $('#adRg').innerHTML=A.rg.map(([k,n])=>`<button data-r="${k}" class="${k==adR?'on':''}">${n}</button>`).join('');
+  const Y=v=>(140-(v-lo)/(hi-lo||1)*130).toFixed(1),xy=pts.map((v,j)=>(j*300/N).toFixed(1)+','+Y(v)).join(' ');
+  $('#adG').innerHTML=`<defs><linearGradient id="adF" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><line x1="0" x2="300" y1="${Y(av)}" y2="${Y(av)}" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1" opacity=".6"/><polygon fill="url(#adF)" points="0,150 ${xy} 300,150"/><polyline fill="none" stroke="${col}" stroke-width="2.2" points="${xy}"/>`;
+  $('#adSt').innerHTML=`<div><small>${A.hi}</small><b class="up1">${pmoney(hi)}</b></div><div><small>${A.av}</small><b>${pmoney(av)}</b></div><div><small>${A.lo}</small><b class="dn1">${pmoney(lo)}</b></div>`;
+  $('#adD').textContent=A.d[st.mk]+'. '+A.rd[r];
+  const h=S.stocks[id];
+  if(h&&h.q){const val=h.q*p,pl=val-h.c,pp=h.c?pl/h.c*100:0;
+    $('#adH').innerHTML=`<div><small>${A.q}</small><b>${qfmt(h.q)}</b></div><div><small>${A.ac}</small><b>${pmoney(h.c/h.q)}</b></div><div><small>${A.v}</small><b>${money(val)}</b></div><div><small>${A.pl}</small><b class="${pl>=0?'up1':'dn1'}">${pl>=0?'+':'-'}${money(Math.abs(pl))} <bdi dir="ltr">(${pp>=0?'+':''}${pp.toFixed(1)}%)</bdi></b></div>`}
+  else $('#adH').innerHTML=`<div style="grid-column:1/-1;text-align:center;opacity:.75">${A.no}</div>`;
+  const sb=document.querySelector(`#stkList [data-sb="${id}"]`);
+  $('#adBy').textContent=A.buy+' ×'+qfmt(sqN(id));$('#adBy').disabled=!sb||sb.disabled;
+  $('#adSl').textContent=A.sell+(h&&h.q?' ×'+qfmt(sqN(id,true)):'');$('#adSl').disabled=!(h&&h.q)||!document.querySelector(`#stkList [data-ss="${id}"]`);
+}
+$('#stkList').addEventListener('click',e=>{if(e.target.closest('button'))return;const k=e.target.closest('[data-pick]');if(k)adOpen(k.dataset.pick)});
+$('#adX').addEventListener('click',adClose);
+$('#adet').addEventListener('click',e=>{if(e.target.id=='adet')adClose()});
+$('#adRg').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;adR=b.dataset.r;adDraw()});
+$('#adBy').addEventListener('click',()=>{const b=adId&&document.querySelector(`#stkList [data-sb="${adId}"]`);if(b)b.click();adDraw()});
+$('#adSl').addEventListener('click',()=>{const b=adId&&document.querySelector(`#stkList [data-ss="${adId}"]`);if(b)b.click();adDraw()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#adet').hidden)adClose()});
+setInterval(adDraw,1000);
 }
 </script>
 </body>
