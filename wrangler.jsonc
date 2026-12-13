@@ -7,5 +7,7 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "empire", "database_id": "b7efaa08-0519-4ca3-9703-d5cbc34baabb" }
   ],
+  // Keep variables added in the dashboard (like ADMIN_KEY) when a new version deploys.
+  "keep_vars": true,
   "observability": { "enabled": true }
 }
