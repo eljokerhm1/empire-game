@@ -438,6 +438,15 @@ button.red{background:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;font-we
 #clickv.cu{animation:tu .7s}#clickv.cd{animation:td .7s}
 #mktTabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#mktTabs::-webkit-scrollbar{display:none}#mktTabs button{flex:none;white-space:nowrap}
 @media(max-width:760px){.idxs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:150px;overflow-x:auto;scrollbar-width:none}.idxs::-webkit-scrollbar{display:none}}
+
+.co.cox{gap:8px}.coh{display:flex;justify-content:space-between;align-items:center;gap:8px}.coh b{font-size:18px}
+.ctier{font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap;background:#ffffff12;color:var(--mute)}
+.ctier.t1,.ctier.t2{background:#34d39922;color:var(--g2)}.ctier.t3,.ctier.t4{background:#60a5fa22;color:#93c5fd}.ctier.t5,.ctier.t6{background:#a78bfa22;color:#c4b5fd}
+.ctier.t7{background:var(--gg);color:#2a1a00}.ctier.t8{background:linear-gradient(135deg,#f472b6,#a78bfa,#f5c451);color:#fff;box-shadow:0 0 16px #f472b688}
+.cost3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cost3 div{background:#0b111d;border:1px solid var(--line2);border-radius:12px;padding:7px 9px}
+.cost3 small{display:block;color:var(--mute);font-size:11.5px}.cost3 b{font-variant-numeric:tabular-nums}
+.coinc{color:var(--g2);font-weight:700}.ctp small{color:var(--mute);font-size:12px}
+.cobtn{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cobtn button{background:var(--gg);color:#2a1a00;font-weight:700;font-size:13px;min-height:42px;padding:4px 8px}
 </style>
 </head>
 <body>
@@ -754,8 +763,8 @@ const UPN={ar:['حساب على السوشيال ميديا','لافتة نيو�
 const TIERS=[[0,'#5b6b63','#2f3a35'],[1e4,'#b87333','#6b3f17'],[1e6,'#b8c0c8','#5e6870'],[1e8,'#d4a72c','#7a5a08'],[1e9,'#1b6b50','#0b3d2e'],[1e11,'#3a6ea5','#132f4c'],[1e12,'#9d4edd','#3c096c'],[1e14,'#e63946','#6a040f'],[1e16,'#3b3b3b','#050505'],[1e19,'#ff9f1c','#1d1d6b']];
 const TN={ar:['على قد الحال','تاجر شاطر','مليونير','رجل أعمال','ملياردير','حوت السوق','تريليونير','إمبراطور','أسطورة الكوكب','سيد المجرّة'],
  en:['Just getting by','Sharp trader','Millionaire','Tycoon','Billionaire','Market whale','Trillionaire','Emperor','Planet legend','Lord of the galaxy']};
-const UNITS={ar:[[1e21,'سكستليون'],[1e18,'كوينتليون'],[1e15,'كوادريليون'],[1e12,'تريليون'],[1e9,'مليار'],[1e6,'مليون'],[1e3,'ألف']],
- en:[[1e21,'Sx'],[1e18,'Qi'],[1e15,'Qa'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']]};
+const UNITS={ar:[[1e63,'فيجينتيليون'],[1e60,'نوفمديسيليون'],[1e57,'أوكتوديسيليون'],[1e54,'سبتنديسيليون'],[1e51,'سكسديسيليون'],[1e48,'كوينديسيليون'],[1e45,'كواتورديسيليون'],[1e42,'تريديسيليون'],[1e39,'دوديسيليون'],[1e36,'أنديسيليون'],[1e33,'ديسيليون'],[1e30,'نونيليون'],[1e27,'أوكتيليون'],[1e24,'سبتيليون'],[1e21,'سكستليون'],[1e18,'كوينتليون'],[1e15,'كوادريليون'],[1e12,'تريليون'],[1e9,'مليار'],[1e6,'مليون'],[1e3,'ألف']],
+ en:[[1e63,'Vg'],[1e60,'Nod'],[1e57,'Ocd'],[1e54,'Spd'],[1e51,'Sxd'],[1e48,'Qid'],[1e45,'Qad'],[1e42,'Td'],[1e39,'Dd'],[1e36,'Ud'],[1e33,'Dc'],[1e30,'No'],[1e27,'Oc'],[1e24,'Sp'],[1e21,'Sx'],[1e18,'Qi'],[1e15,'Qa'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']]};
 const T={
  ar:{setupTitle:'اختر عملتك ولغتك',langLbl:'اللغة',curLbl:'العملة',setupNote:'المشاريع وشكل المدينة تتغيّر حسب منطقتك. يمكنك تغيير اختيارك لاحقاً.',start:'ابدأ اللعب',accept:'اقبل التحدّي',
   wealth:'ثروتك',perSec:' / ثانية',perTap:'كل نقرة: ',tBiz:'المشاريع',tUps:'الترقيات',tCards:'البطاقات',tPres:'النفوذ',tShare:'تحدَّ أصدقاءك',buyLbl:'شراء:',max:'الأقصى',
@@ -1275,7 +1284,13 @@ $('#stkList').addEventListener('click',e=>{
 /* ---- own companies ---- */
 const SEC=[['مطعم','Restaurant',5e3],['متجر إلكتروني','Online store',8e4],['شركة برمجيات','Software company',1.5e6],['مصنع أغذية','Food factory',3e7],['شركة عقارات','Real estate company',6e8],['شركة شحن','Shipping company',1.2e10],['بنك','Bank',2.5e11],['شركة طاقة','Energy company',5e12],['شركة اتصالات','Telecom company',1e14],['شركة فضاء','Space company',2e15]];
 const secRev=i=>{const c=SEC[i][2];return c*.04*c**-.27};
-const coInc=co=>secRev(co.s)*co.L*1.08**(co.L-1);
+const CTIER=[0,8,20,40,70,110,170,250,360];
+const coPow=co=>co.L+(co.E||0)/4+(co.B||0)*4;
+const coTier=co=>{let k=0;CTIER.forEach((t,i)=>{if(coPow(co)>=t)k=i});return k};
+const coEmpMax=co=>25*((co.B||0)+1);
+const coHireCost=(co,n=1)=>SEC[co.s][2]*.3*1.08**(co.E||0)*(1.08**n-1)/.08;
+const coBrCost=co=>SEC[co.s][2]*8*2.5**(co.B||0);
+const coInc=co=>secRev(co.s)*co.L*1.08**(co.L-1)*(1+.04*(co.E||0))*(1+.4*(co.B||0))*(1+.25*coTier(co));
 function coRate(){if(!S.cos||!S.cos.length)return 0;return S.cos.reduce((a,co)=>a+coInc(co)*incF(50+co.s),0)*allMult()*mood()}
 const coCost=co=>SEC[co.s][2]*1.35**co.L;
 const coVal=co=>{const t=tickNow(),sd=[...String(co.n)].reduce((a,c)=>a*31+c.charCodeAt(0),co.s+7)%99991;return co.inv*.7*Math.exp(.12*vnoise(sd,0,t/40)+.03*vnoise(sd,1,t/2)+.006*vnoise(sd,2,t/.1))};
@@ -1286,7 +1301,11 @@ function renderCo(){
   $('#secs').innerHTML=SEC.map((x,i)=>`<button data-sec="${i}" class="${i==pickSec?'on':''}"><b>${secName(i)}</b><small>${money(x[2])}</small><small>${fill(EL().inc,{x:money(secRev(i)*allMult())})}</small></button>`).join('');
   const L2=$('#coList');
   if(!S.cos.length){L2.innerHTML=`<p class="note">${EL().noCos}</p>`;}
-  else L2.innerHTML=S.cos.map((co,i)=>`<div class="co"><b id="cn${i}"></b><span id="cl${i}"></span><span id="ci${i}"></span><span class="ps" id="cv${i}"></span><div class="row"><button class="sec" data-ex="${i}" id="cx${i}"></button><button class="sellb" data-cs="${i}">${EL().sellCo}</button></div><button class="sellb" data-lco="${i}">${EL().listIt}</button></div>`).join('');
+  else L2.innerHTML=S.cos.map((co,i)=>`<div class="co cox"><div class="coh"><b id="cn${i}"></b><span class="ctier" id="ct${i}"></span></div><span id="cl${i}"></span>
+    <div class="cost3"><div><small>👥 ${SL().coEmp}</small><b id="ce${i}" dir="ltr"></b></div><div><small>🏢 ${SL().coBr}</small><b id="cb${i}"></b></div><div><small>⭐ ${SL().coLv}</small><b id="cL${i}"></b></div></div>
+    <span class="coinc" id="ci${i}"></span><div class="ctp"><div class="prog"><div id="cp${i}"></div></div><small id="cpt${i}"></small></div><span class="ps" id="cv${i}"></span>
+    <div class="cobtn"><button data-ex="${i}" id="cx${i}"></button><button data-br="${i}" id="cbb${i}"></button><button data-hire="${i}" data-n="1" id="ch1${i}"></button><button data-hire="${i}" data-n="10" id="ch10${i}"></button></div>
+    <div class="row"><button class="sellb" data-cs="${i}">${EL().sellCo}</button><button class="sellb" data-lco="${i}">${EL().listIt}</button></div></div>`).join('');
   S.cos.forEach((co,i)=>{$('#cn'+i).textContent=co.n});
   updCo();
 }
@@ -1296,22 +1315,35 @@ function updCo(){
   else if(pickSec<0){f.textContent=EL().pick;f.disabled=true}
   else{const c=SEC[pickSec][2];f.textContent=fill(EL().found,{c:money(c)});f.disabled=S.cash<pay(c)}
   S.cos.forEach((co,i)=>{const cl=$('#cl'+i);if(!cl)return;
-    cl.textContent=fill(EL().lvl,{l:co.L,s:secName(co.s)});
-    $('#ci'+i).textContent=fill(EL().inc,{x:money(coInc(co)*allMult())});
+    const A=SL(),tr=coTier(co),E=co.E||0,B=co.B||0;cl.textContent=secName(co.s);
+    const te=$('#ct'+i);te.textContent=A.coT[tr];te.className='ctier t'+tr;
+    $('#ce'+i).textContent=E+' / '+coEmpMax(co);$('#cb'+i).textContent=B;$('#cL'+i).textContent=co.L;
+    $('#ci'+i).textContent=fill(EL().inc,{x:pmoney(coInc(co)*incF(50+co.s)*allMult()*mood())});
+    const nx=CTIER[tr+1];$('#cp'+i).style.width=(nx?Math.min(100,(coPow(co)-CTIER[tr])/(nx-CTIER[tr])*100):100)+'%';
+    $('#cpt'+i).textContent=nx?fill(A.coNext,{t:A.coT[tr+1]}):A.coMaxT;
     $('#cv'+i).textContent=fill(EL().val,{v:money(coVal(co))});
-    const x=$('#cx'+i),c=coCost(co);x.textContent=fill(EL().expand,{c:money(c)});x.disabled=S.cash<pay(c)});
+    const x=$('#cx'+i),c=coCost(co);x.textContent=fill(A.coUp,{c:money(c)});x.disabled=S.cash<pay(c);
+    const bb=$('#cbb'+i),bc=coBrCost(co);bb.textContent=B>=30?A.coBrMax:fill(A.coBrB,{c:money(bc)});bb.disabled=B>=30||S.cash<pay(bc);
+    [1,10].forEach(n=>{const h=$('#ch'+n+i),room=coEmpMax(co)-E,k=Math.min(n,room),hc=coHireCost(co,Math.max(1,k));
+      h.textContent=room<=0?A.coFull:fill(A.coHire,{n:k,c:money(hc)});h.disabled=room<=0||S.cash<pay(hc)})});
 }
 $('#secs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;pickSec=+b.dataset.sec;document.querySelectorAll('#secs button').forEach(x=>x.classList.toggle('on',x==b));updCo()});
 $('#found').addEventListener('click',()=>{
   if(pickSec<0||S.cos.length>=5)return;const c=pay(SEC[pickSec][2]);if(S.cash<c)return;
   const n=($('#coName').value||'').replace(/\s+/g,' ').trim().slice(0,28)||EL().coDefault+' '+(S.cos.length+1);
-  S.cash-=c;S.cos.push({n,s:pickSec,L:1,inv:SEC[pickSec][2],t:Date.now()});$('#coName').value='';
+  S.cash-=c;S.cos.push({n,s:pickSec,L:1,E:0,B:0,inv:SEC[pickSec][2],t:Date.now()});$('#coName').value='';
   toast(fill(EL().founded,{n}));renderCo();update();save();
 });
 let coSure=-1,coSureT;
 $('#coList').addEventListener('click',e=>{
   const x=e.target.closest('[data-ex]');
-  if(x){const co=S.cos[+x.dataset.ex],c=coCost(co);if(S.cash<pay(c))return;S.cash-=pay(c);co.inv+=c;co.L++;toast(fill(EL().expanded,{n:co.n,l:co.L}));updCo();update();save();return}
+  const coAct=(co,c,f,msg)=>{if(S.cash<pay(c))return;const t0=coTier(co);S.cash-=pay(c);co.inv+=c;f();toast(msg());
+    const t1=coTier(co);if(t1>t0){setTimeout(()=>{toast(fill(SL().coTierUp,{n:co.n,t:SL().coT[t1]}));try{celebrate()}catch(e){}},700)}updCo();update();save()};
+  if(x){const co=S.cos[+x.dataset.ex];coAct(co,coCost(co),()=>co.L++,()=>fill(EL().expanded,{n:co.n,l:co.L}));return}
+  const hb=e.target.closest('[data-hire]');if(hb){const co=S.cos[+hb.dataset.hire],k=Math.min(+hb.dataset.n,coEmpMax(co)-(co.E||0));if(k<1)return;
+    coAct(co,coHireCost(co,k),()=>{co.E=(co.E||0)+k},()=>fill(SL().coHired,{n:k,c:co.n}));return}
+  const bb=e.target.closest('[data-br]');if(bb){const co=S.cos[+bb.dataset.br];if((co.B||0)>=30)return;
+    coAct(co,coBrCost(co),()=>{co.B=(co.B||0)+1},()=>fill(SL().coOpened,{n:co.n,b:co.B}));return}
   const s2=e.target.closest('[data-cs]');if(!s2)return;const i=+s2.dataset.cs;
   if(coSure!=i){coSure=i;s2.textContent=EL().sure;clearTimeout(coSureT);coSureT=setTimeout(()=>{coSure=-1;s2.textContent=EL().sellCo},4000);return}
   coSure=-1;const co=S.cos[i],v=coVal(co);S.cash+=v;S.cos.splice(i,1);toast(fill(EL().soldCo,{n:co.n,v:money(v)}));renderCo();update();save();
@@ -1327,7 +1359,7 @@ const LUX=[
 ];
 const luxB=i=>Math.round(Math.log10(LUX[i][3]))*.5;
 const LUX_SELL=.95;
-const SO={ar:{upsNote:'الترقيات دائمة: بتشتريها مرة واحدة وتفضل معاك ومش بتتباع. الزرار بيتفعّل لما يبقى معاك تمنها.',cardsNote:'البطاقات دي مش للبيع: بتتفتح لوحدها كل ما ثروتك توصل للرقم المكتوب عليها، وبتغيّر لقبك في اللعبة.',moodL:'📊 طلب السوق',moodH:'خلال ساعة',bizTr:'خلال ساعة',tab:'التفاعلات',more:'المزيد',cheap:'لقطة!',profit:'ربح ',
+const SO={ar:{coEmp:'موظفين',coBr:'فروع',coLv:'المستوى',coUp:'⬆️ طوّر الشركة بـ {c}',coBrB:'🏢 افتح فرع بـ {c}',coBrMax:'وصلت لأقصى عدد فروع',coHire:'👥 وظّف {n} بـ {c}',coFull:'افتح فرع علشان توظف أكتر',coHired:'وظّفت {n} في {c}',coOpened:'افتتحت الفرع رقم {b} لـ {n}',coNext:'التالي: {t}',coMaxT:'وصلت للقمة!',coTierUp:'🎉 {n} بقت {t}!',coT:['مشروع صغير','شركة ناشئة','شركة متوسطة','شركة كبرى','مجموعة إقليمية','شركة عالمية','تكتّل عملاق','إمبراطورية','أسطورة خرافية'],upsNote:'الترقيات دائمة: بتشتريها مرة واحدة وتفضل معاك ومش بتتباع. الزرار بيتفعّل لما يبقى معاك تمنها.',cardsNote:'البطاقات دي مش للبيع: بتتفتح لوحدها كل ما ثروتك توصل للرقم المكتوب عليها، وبتغيّر لقبك في اللعبة.',moodL:'📊 طلب السوق',moodH:'خلال ساعة',bizTr:'خلال ساعة',tab:'التفاعلات',more:'المزيد',cheap:'لقطة!',profit:'ربح ',
   perkTap:'+{v}% على كل نقرة',perkDef:'حماية من السرقة {v}%',perkInc:'+{v}% دخل إضافي',perkTax:'خصم ضرائب {v}%',perkEst:'حماية {a}% وخصم ضرائب {b}%',
   pTap:'⌚ النقرة',pDef:'🛡️ الحماية',pInc:'🛥️ دخل إضافي',pTax:'✈️ خصم الضرائب',
   crash:'انهيار مفاجئ في {m}!',rally:'صعود جنوني في {m}!',crashD:'الأسعار نازلة لحد {p}% — فرصة شراء قبل ما ترجع',rallyD:'الأسعار طالعة لحد {p}% — وقت البيع بأعلى سعر',flashGo:'⚡ حدث في السوق الآن!',
@@ -1346,7 +1378,7 @@ const SO={ar:{upsNote:'الترقيات دائمة: بتشتريها مرة وا
    cooldown:'استنى {w} دقيقة قبل محاولة سرقة جديدة',same_target:'حاولت تسرق اللاعب ده النهارده خلاص',target_guarded:'اللاعب ده عليه حراسة مشددة النهارده',not_found:'اللاعب مش موجود',bad_input:'بيانات غير صحيحة',not_yours:'سجّل دخول تاني',banned:'حسابك موقوف'},
   cardH:'بطاقة الثروة',cardTxt:'صورة جاهزة بثروتك وترتيبك — ابعتها لصحابك وتحداهم.',cardShare:'شارك البطاقة',cardDl:'حمّل الصورة',cardT:'بطاقة الثروة',cardInc:'الدخل في الثانية',cardItems:'المقتنيات',cardStage:'المرحلة',cardRank:'الترتيب',cardCta:'تقدر تعدّيني؟ العب هنا:',
   race:'أنت',beat:'🏆 عدّيت {n}! كسبت التحدي',back:'كاش باك {v}%',classic:'CLASSIC'},
- en:{upsNote:'Upgrades are permanent: you buy each once, it stays and can\'t be sold. The button turns on once you can afford it.',cardsNote:'These cards are not for sale: each unlocks by itself when your wealth reaches its amount, and changes your title.',moodL:'📊 Market demand',moodH:'last hour',bizTr:'last hour',tab:'Social',more:'More',cheap:'Bargain!',profit:'profit ',
+ en:{coEmp:'Staff',coBr:'Branches',coLv:'Level',coUp:'⬆️ Upgrade for {c}',coBrB:'🏢 Open a branch for {c}',coBrMax:'Branch limit reached',coHire:'👥 Hire {n} for {c}',coFull:'Open a branch to hire more',coHired:'Hired {n} at {c}',coOpened:'Opened branch #{b} of {n}',coNext:'Next: {t}',coMaxT:'You reached the top!',coTierUp:'🎉 {n} is now a {t}!',coT:['Tiny venture','Startup','Mid-size company','Large company','Regional group','Global company','Mega conglomerate','Empire','Legendary'],upsNote:'Upgrades are permanent: you buy each once, it stays and can\'t be sold. The button turns on once you can afford it.',cardsNote:'These cards are not for sale: each unlocks by itself when your wealth reaches its amount, and changes your title.',moodL:'📊 Market demand',moodH:'last hour',bizTr:'last hour',tab:'Social',more:'More',cheap:'Bargain!',profit:'profit ',
   perkTap:'+{v}% per tap',perkDef:'{v}% theft protection',perkInc:'+{v}% extra income',perkTax:'{v}% tax cut',perkEst:'{a}% protection, {b}% tax cut',
   pTap:'⌚ Taps',pDef:'🛡️ Protection',pInc:'🛥️ Extra income',pTax:'✈️ Tax cut',
   crash:'Flash crash on {m}!',rally:'Wild rally on {m}!',crashD:'Prices down up to {p}% — buy before they bounce back',rallyD:'Prices up to {p}% — time to sell high',flashGo:'⚡ Market event now!',
@@ -1559,7 +1591,7 @@ const PM={ar:{sellT:'اعرض للبيع',val:'القيمة: {v}',pr:'السعر
   count:'{n} listings',adminNo:'Admin mode does not take part in the player market.',haveIt:'You already own this item',fullCo:'You have 5 companies, sell one first',noCash:'Not enough money',
   e:{too_poor:'Your leaderboard wealth must have reached this price',gone:'Sorry, it was sold or cancelled',too_valuable:'This is worth more than your recorded wealth, play a bit and try again',too_many:'You already have 10 listings',bad_price:'That price is not allowed',not_yours:'Your account is not registered yet, play a minute and try again',banned:'Your account is suspended',own_listing:'That is your own listing'}}};
 const PL=()=>PM[S.lang];
-const coInvested=(s,L)=>SEC[s][2]*(1.35**L-1)/.35;
+const coInvested=(s,L,E=0,B=0)=>SEC[s][2]*((1.35**L-1)/.35+.3*(1.08**E-1)/.08+8*(2.5**B-1)/1.5);
 const itemName=(kind,it)=>kind=='co'?String(it.n):(S.lang=='ar'?LUX[it.i]?.[1]:LUX[it.i]?.[2])||'';
 async function api(path,body){
   const r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify({id:me.id,token:me.token,...body}):undefined,cache:'no-store'});
@@ -1572,7 +1604,7 @@ const errText=e=>PL().e[e]||PL().off;
 let selling=null;
 function openSell(kind,item,ref){
   if(adminOn){toast(PL().adminNo);return}
-  const value=kind=='co'?coInvested(item.s,item.L):LUX[item.i][3];
+  const value=kind=='co'?coInvested(item.s,item.L,item.E||0,item.B||0):LUX[item.i][3];
   selling={kind,item,ref,value};
   $('#sdT').textContent=PL().sellT;$('#sdItem').textContent=itemName(kind,item);
   $('#sdVal').textContent=fill(PL().val,{v:money(value)});$('#sdR').value=100;
@@ -1594,7 +1626,7 @@ $('#sdOk').addEventListener('click',async()=>{
   }catch(e){toast(errText(e))}
   btn.disabled=false;
 });
-$('#coList').addEventListener('click',e=>{const b=e.target.closest('[data-lco]');if(!b)return;const co=S.cos[+b.dataset.lco];if(co)openSell('co',{n:co.n,s:co.s,L:co.L},co)});
+$('#coList').addEventListener('click',e=>{const b=e.target.closest('[data-lco]');if(!b)return;const co=S.cos[+b.dataset.lco];if(co)openSell('co',{n:co.n,s:co.s,L:co.L,E:co.E||0,B:co.B||0},co)});
 $('#luxList').addEventListener('click',e=>{const b=e.target.closest('[data-llx]');if(!b)return;const i=+b.dataset.llx;if(S.lux.includes(i))openSell('lux',{i})});
 
 /* market list */
@@ -1635,7 +1667,7 @@ async function pmBuy(l,btn){
   btn.disabled=true;
   try{const d=await api('market/buy',{listing:l.id});
     S.cash-=d.price;
-    if(d.kind=='co')S.cos.push({n:d.item.n,s:d.item.s,L:d.item.L,inv:coInvested(d.item.s,d.item.L),t:Date.now()});else S.lux.push(d.item.i);
+    if(d.kind=='co')S.cos.push({n:d.item.n,s:d.item.s,L:d.item.L,E:d.item.E||0,B:d.item.B||0,inv:coInvested(d.item.s,d.item.L,d.item.E||0,d.item.B||0),t:Date.now()});else S.lux.push(d.item.i);
     toast(fill(PL().bought,{n:itemName(d.kind,d.item)}));renderCo();renderLux();update();save();
   }catch(e){toast(errText(e))}
   pmLoad();
@@ -1647,7 +1679,7 @@ async function pmCancel(l,btn){
   pmLoad();
 }
 function giveItem(kind,it){
-  if(kind=='co')S.cos.push({n:it.n,s:it.s,L:it.L,inv:coInvested(it.s,it.L),t:Date.now()});
+  if(kind=='co')S.cos.push({n:it.n,s:it.s,L:it.L,E:it.E||0,B:it.B||0,inv:coInvested(it.s,it.L,it.E||0,it.B||0),t:Date.now()});
   else if(kind=='lux'){if(S.lux.includes(it.i))S.cash+=LUX[it.i][3]*.7;else S.lux.push(it.i)}
   earn(0);renderCo();renderLux();update();
 }
@@ -2014,7 +2046,7 @@ const TX={ar:{tab:'الضرائب والاستراتيجية',now:'وضعك ال
   br:['إعفاء رواد البداية','الشريحة الأولى','الشريحة التانية','الشريحة التالتة','الشريحة الرابعة','الشريحة الخامسة','الشريحة السادسة','الشريحة السابعة','شريحة النخبة','الشريحة السيادية العليا'],
   offT:'أرباح إمبراطوريتك وانت غايب 💰',offS:'مشاريعك وشركاتك فضلت شغالة وانت مش هنا',gone:'مدة الغياب: {t}',cap:'سقف التجميع: {h} ساعة',bizP:'أرباح المشاريع',coP:'أرباح الشركات',
   totalP:'الإجمالي الجاهز للتحصيل',collect:'حصّل الأرباح 💰',x2:'حصّل ×2 بـ {g} 💎',vipUp:'👑 مع VIP الذهبي السقف بيبقى 24 ساعة',capHit:'وصلت للسقف! ارجع أبدر علشان متضيعش أرباح',
-  h:'س',m:'د',s:'ث',stage:'المرحلة {n}/35',stH:'مراحل الإمبراطورية',stNow:'انت في المرحلة {n}: {x}',stNext:'المرحلة الجاية عند {w}',stDone:'وصلت آخر مرحلة! 👑',
+  h:'س',m:'د',s:'ث',stage:'المرحلة {n}/100',stH:'مراحل الإمبراطورية',stNow:'انت في المرحلة {n}: {x}',stNext:'المرحلة الجاية عند {w}',stDone:'وصلت آخر مرحلة! 👑',
   stClaim:'استلم',stGot:'تم ✓',stLocked:'🔒',stNew:'🎉 مرحلة جديدة: {x}!',stWait:'بنحدّث ثروتك على السيرفر… جرّب تاني بعد دقيقة',stAcct:'اعمل حساب علشان تستلم جوايز المراحل',
   newsH:'أخبار السوق',rumor:'إشاعات — مش دايماً صح',
   up:['توقعات بصعود قوي لسهم {n} خلال الدقايق الجاية 📈','شائعات عن صفقة ضخمة لـ {n}، والمستثمرين متحمسين 🚀','محللون: {n} قرّب يكسر مقاومة مهمة 📊'],
@@ -2030,17 +2062,19 @@ const TX={ar:{tab:'الضرائب والاستراتيجية',now:'وضعك ال
   br:['Start-up exemption','Bracket 1','Bracket 2','Bracket 3','Bracket 4','Bracket 5','Bracket 6','Bracket 7','Elite bracket','Top sovereign bracket'],
   offT:'Your empire earned while you were away 💰',offS:'Your businesses and companies kept working',gone:'Away for: {t}',cap:'Collection cap: {h} hours',bizP:'Business profits',coP:'Company profits',
   totalP:'Ready to collect',collect:'Collect 💰',x2:'Collect ×2 for {g} 💎',vipUp:'👑 Gold VIP raises the cap to 24 hours',capHit:'You hit the cap! Come back sooner so nothing is lost',
-  h:'h',m:'m',s:'s',stage:'Stage {n}/35',stH:'Empire stages',stNow:'You are at stage {n}: {x}',stNext:'Next stage at {w}',stDone:'You reached the last stage! 👑',
+  h:'h',m:'m',s:'s',stage:'Stage {n}/100',stH:'Empire stages',stNow:'You are at stage {n}: {x}',stNext:'Next stage at {w}',stDone:'You reached the last stage! 👑',
   stClaim:'Claim',stGot:'Done ✓',stLocked:'🔒',stNew:'🎉 New stage: {x}!',stWait:'Updating your wealth on the server… try again in a minute',stAcct:'Create an account to claim stage rewards',
   newsH:'Market news',rumor:'Rumors — not always right',
   up:['Strong rise expected for {n} in the next minutes 📈','Rumors of a huge deal for {n}, investors excited 🚀','Analysts: {n} is close to breaking resistance 📊'],
   dn:['Selling pressure expected on {n} (risk of a drop) 📉','Reports of profit trouble at {n} ⚠️','Big investors are trimming {n} 🔻'],
   tips:['💡 Idle cash is taxed, invest the excess','🎁 Don\'t miss your daily reward and lucky wheel','👑 VIP adds up to +100% income','🏆 Every new stage pays gems']}};
 const TL=()=>TX[S.lang];
-const STN={ar:['البداية','أول ربح','البسطة','تاجر صغير','صاحب محل','رائد أعمال','مستثمر ناشئ','المليونير','صاحب السلسلة','قطب السوق','نجم البورصة','رجل الصفقات','عرّاب العقارات','الملياردير','صاحب الأبراج','إمبراطور التجارة','سيد الموانئ','نادي الـ100 مليار','حوت الأسواق','التريليونير','صانع الاقتصاد','ملك الطاقة','سيد البنوك','حاكم الأسواق العالمية','أسطورة الاستثمار','صاحب الجزر','إمبراطور القارات','مالك الأقمار الصناعية','بارون الفضاء','سيد المدارات','مستعمر القمر','إمبراطور المريخ','حاكم المجرّة','خالد الثروة','أسطورة الإمبراطورية'],
- en:['The start','First profit','Street stall','Small trader','Shop owner','Entrepreneur','Rising investor','Millionaire','Chain owner','Market mover','Stock star','Dealmaker','Property godfather','Billionaire','Tower owner','Trade emperor','Lord of ports','100 Billion Club','Market whale','Trillionaire','Economy maker','Energy king','Master of banks','Global markets ruler','Investment legend','Island owner','Continental emperor','Satellite owner','Space baron','Lord of orbits','Moon settler','Mars emperor','Galaxy ruler','Eternal fortune','Empire legend']};
-const STAGE_AT=Array.from({length:35},(_,s)=>s?(s%2?1:3)*10**(3+Math.floor((s-1)/2)):0);
-const stageReward=s=>s%5==0?{gems:5+2*s,boost:2,hours:2}:{gems:5+2*s};
+const STT={ar:['المبتدئ','صاحب البسطة','التاجر الصغير','صاحب المحل','رائد الأعمال','المستثمر الناشئ','المليونير','صاحب السلسلة','قطب السوق','نجم البورصة','الملياردير','عرّاب العقارات','إمبراطور التجارة','حوت الأسواق','التريليونير','ملك الطاقة','سيد البنوك','حاكم الأسواق العالمية','صاحب الجزر','إمبراطور القارات','بارون الفضاء','مستعمر القمر','إمبراطور المريخ','حاكم المجرّة','أسطورة الإمبراطورية'],
+ en:['Beginner','Stall owner','Small trader','Shop owner','Entrepreneur','Rising investor','Millionaire','Chain owner','Market mover','Stock star','Billionaire','Property godfather','Trade emperor','Market whale','Trillionaire','Energy king','Master of banks','Global markets ruler','Island owner','Continental emperor','Space baron','Moon settler','Mars emperor','Galaxy ruler','Empire legend']};
+// 100 stages: 25 titles, each in 4 grades
+const STN={ar:Array.from({length:100},(_,s)=>STT.ar[s>>2]+' '+'★'.repeat(s%4+1)),en:Array.from({length:100},(_,s)=>STT.en[s>>2]+' '+'★'.repeat(s%4+1))};
+const STAGE_AT=Array.from({length:100},(_,s)=>s?Number((10**(3+.5*(s-1)+.0015*(s-1)**2)).toPrecision(2)):0);
+const stageReward=s=>s%10==0?{gems:11+Math.floor(s/5),boost:2,hours:2}:{gems:1+Math.floor(s/5)};
 const stageOf=w=>{let k=0;STAGE_AT.forEach((t,i)=>{if(w>=t)k=i});return k};
 const dur=sec=>{sec=Math.floor(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60,A=TL();return (h?h+' '+A.h+' ':'')+(h||m?m+' '+A.m+' ':'')+(h?'':s+' '+A.s)};
 /* taxes tab */

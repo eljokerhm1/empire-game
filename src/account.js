@@ -23,22 +23,23 @@ const PBKDF2_ITER = 20000;                     // kept modest: Workers have a sm
 const SAVE_MAX = 200_000;
 
 export const STREAK = [
-  { cash: 1 }, { cash: 2 }, { gems: 10 }, { cash: 4 }, { gems: 20 }, { cash: 8 }, { gems: 50, boost: 2, hours: 2 },
+  { cash: 1 }, { cash: 2 }, { gems: 4 }, { cash: 4 }, { gems: 8 }, { cash: 8 }, { gems: 20, boost: 2, hours: 2 },
 ];
 // kind, target, gems. Targets of kind 'earn' and 'play' are minutes of income / of play.
 const MISSIONS = [
-  ['taps', 150, 10], ['taps', 400, 15], ['biz', 25, 10], ['biz', 60, 15], ['ups', 1, 10], ['stock', 3, 10],
-  ['lux', 1, 15], ['earn', 30, 10], ['earn', 90, 15], ['play', 10, 10], ['spin', 1, 5], ['chest', 1, 15],
+  ['taps', 150, 3], ['taps', 400, 5], ['biz', 25, 3], ['biz', 60, 5], ['ups', 1, 3], ['stock', 3, 3],
+  ['lux', 1, 5], ['earn', 30, 3], ['earn', 90, 5], ['play', 10, 3], ['spin', 1, 2], ['chest', 1, 5],
 ];
-const MISSION_BONUS = 20;
+const MISSION_BONUS = 8;
 export const WHEEL = [
-  [22, { cash: 1 }], [20, { gems: 5 }], [16, { cash: 3 }], [14, { gems: 15 }],
-  [12, { boost: 2, hours: 1 }], [9, { cash: 6 }], [5, { gems: 30 }], [2, { gems: 100 }],
+  [24, { cash: 1 }], [20, { gems: 2 }], [18, { cash: 3 }], [12, { gems: 5 }],
+  [12, { boost: 2, hours: 1 }], [9, { cash: 6 }], [4, { gems: 12 }], [1, { gems: 40 }],
 ];
 const SPIN_GEMS = 25;
-// 35 stages by best wealth: 0, 1K, 3K, 10K, 30K ... 3e19. Stage s pays 5+2s gems, every 5th also a 2-hour ×2 boost.
-export const STAGE_AT = Array.from({ length: 35 }, (_, s) => s === 0 ? 0 : (s % 2 ? 1 : 3) * 10 ** (3 + Math.floor((s - 1) / 2)));
-const stageReward = s => (s % 5 === 0 ? { gems: 5 + 2 * s, boost: 2, hours: 2 } : { gems: 5 + 2 * s });
+// 100 stages by best wealth, each target further than the last: 1K, ~3K, ~10K ... ~1e66.
+// Stage s pays 1 + s/5 gems; every 10th also 10 more gems and a 2-hour ×2 boost.
+export const STAGE_AT = Array.from({ length: 100 }, (_, s) => s === 0 ? 0 : Number((10 ** (3 + 0.5 * (s - 1) + 0.0015 * (s - 1) ** 2)).toPrecision(2)));
+const stageReward = s => (s % 10 === 0 ? { gems: 11 + Math.floor(s / 5), boost: 2, hours: 2 } : { gems: 1 + Math.floor(s / 5) });
 
 let ready = false;
 export async function accountSetup(db) {

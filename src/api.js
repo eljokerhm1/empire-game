@@ -220,15 +220,18 @@ const PRICE_MIN = 0.25, PRICE_MAX = 4;   // price must stay within this multiple
 const uid = () => crypto.randomUUID();
 
 // Money spent on a company of this sector and level (same formula as the game).
-const coInvested = (s, L) => SECTOR_COST[s] * (Math.pow(1.35, L) - 1) / 0.35;
+// level upgrades, plus employees and branches when given
+const coInvested = (s, L, E = 0, B = 0) => SECTOR_COST[s] * ((Math.pow(1.35, L) - 1) / 0.35 + 0.3 * (Math.pow(1.08, E) - 1) / 0.08 + 8 * (Math.pow(2.5, B) - 1) / 1.5);
 
 function readItem(kind, raw) {
   if (!raw || typeof raw !== 'object') return null;
   if (kind === 'co') {
     const s = Number(raw.s), L = Number(raw.L), n = cleanName(String(raw.n || '')).slice(0, 28);
     if (!Number.isInteger(s) || s < 0 || s >= SECTOR_COST.length) return null;
+    const E = Number(raw.E || 0), B = Number(raw.B || 0);
     if (!Number.isInteger(L) || L < 1 || L > 400 || !n) return null;
-    return { item: { n, s, L }, value: coInvested(s, L) };
+    if (!Number.isInteger(B) || B < 0 || B > 30 || !Number.isInteger(E) || E < 0 || E > 25 * (B + 1)) return null;
+    return { item: { n, s, L, E, B }, value: coInvested(s, L, E, B) };
   }
   if (kind === 'lux') {
     const i = Number(raw.i);
@@ -332,7 +335,7 @@ async function marketInbox(db, body) {
   const items = results.map(r => ({ kind: r.kind, ...JSON.parse(r.data) }));
   // Credit the value received, so the leaderboard's growth check lets it through.
   const credit = items.reduce((a, it) => a + (it.kind === 'cash' ? it.amount
-    : it.kind === 'co' ? coInvested(it.item.s, it.item.L) : it.kind === 'lux' ? LUX_PRICE[it.item.i] : 0), 0);
+    : it.kind === 'co' ? coInvested(it.item.s, it.item.L, it.item.E, it.item.B) : it.kind === 'lux' ? LUX_PRICE[it.item.i] : 0), 0);
   await db.prepare('UPDATE players SET grants = grants + ?2 WHERE id = ?1').bind(p.id, credit).run();
   return json({ items });
 }
