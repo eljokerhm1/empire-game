@@ -5,6 +5,14 @@
 //   POST /api/score        {id, token, name, wealth, cur}   save your best wealth
 //   POST /api/admin/check  {key}                            is this the admin key?
 //   POST /api/admin/ban    {key, id, ban}                   hide / restore a player
+//
+// Player market (companies and luxury items traded between players):
+//   GET  /api/market/list?kind=all|co|lux                   open listings
+//   POST /api/market/sell    {id, token, kind, item, price} list an item (it leaves the seller's game)
+//   POST /api/market/cancel  {id, token, listing}           take it back
+//   POST /api/market/buy     {id, token, listing}           buy it (the seller is paid through the inbox)
+//   POST /api/market/inbox   {id, token}                    collect money and returned items
+//   POST /api/admin/market/remove {key, listing}            remove a listing, return the item
 
 const CURS = { aed: 'gulf', sar: 'gulf', kwd: 'gulf', qar: 'gulf', bhd: 'gulf', omr: 'gulf', usd: 'west', eur: 'west', egp: 'egypt' };
 const REGIONS = ['all', 'gulf', 'egypt', 'west'];
@@ -24,7 +32,17 @@ async function setup(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS players_wealth ON players (banned, wealth DESC)'),
     db.prepare('CREATE INDEX IF NOT EXISTS players_region ON players (banned, region, wealth DESC)'),
     db.prepare('CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS listings (
+      id TEXT PRIMARY KEY, seller TEXT NOT NULL, seller_name TEXT NOT NULL, kind TEXT NOT NULL, item TEXT NOT NULL,
+      value REAL NOT NULL, price REAL NOT NULL, status TEXT NOT NULL, buyer TEXT, created INTEGER NOT NULL, updated INTEGER NOT NULL)`),
+    db.prepare('CREATE INDEX IF NOT EXISTS listings_open ON listings (status, created DESC)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS inbox (
+      id TEXT PRIMARY KEY, player TEXT NOT NULL, kind TEXT NOT NULL, data TEXT NOT NULL,
+      created INTEGER NOT NULL, claimed INTEGER NOT NULL DEFAULT 0)`),
+    db.prepare('CREATE INDEX IF NOT EXISTS inbox_player ON inbox (player, claimed)'),
   ]);
+  // Money received from sales may raise a player's wealth faster than the growth check allows.
+  try { await db.prepare('ALTER TABLE players ADD COLUMN grants REAL NOT NULL DEFAULT 0').run(); } catch { /* already there */ }
   ready = true;
 }
 
@@ -102,7 +120,7 @@ async function score(db, body) {
 
   const now = Date.now();
   const tok = await sha256(token);
-  const row = await db.prepare('SELECT tok, wealth, updated, banned FROM players WHERE id = ?1').bind(id).first();
+  const row = await db.prepare('SELECT tok, wealth, updated, banned, grants FROM players WHERE id = ?1').bind(id).first();
 
   if (!row) {
     // New players start from (almost) nothing.
@@ -116,11 +134,11 @@ async function score(db, body) {
   if (now - row.updated < MIN_GAP_MS) return json({ error: 'slow_down' }, 429);
 
   const minutes = Math.min((now - row.updated) / 60000, 600);
-  const allowed = Math.max(row.wealth, GROWTH_FLOOR) * Math.pow(GROWTH_PER_MIN, minutes);
+  const allowed = Math.max(row.wealth, GROWTH_FLOOR) * Math.pow(GROWTH_PER_MIN, minutes) + (row.grants || 0) * 1.5;
   if (wealth > allowed) return json({ error: 'too_fast' }, 422);
 
   // Best wealth never goes down; name and currency follow the player's latest choice.
-  await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6
+  await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0
     WHERE id = ?1`).bind(id, name, wealth, cur, CURS[cur], now).run();
   return json({ ok: true });
 }
@@ -133,15 +151,24 @@ export async function handleApi(request, env, path) {
 
   try {
     if (request.method === 'GET' && path === 'top') return await top(db, url);
+    if (request.method === 'GET' && path === 'market/list') return await marketList(db, url);
     if (request.method !== 'POST') return json({ error: 'not_found' }, 404);
 
     const len = Number(request.headers.get('content-length') || 0);
-    if (len > 2048) return json({ error: 'too_big' }, 413);
+    if (len > 4096) return json({ error: 'too_big' }, 413);
     let body;
     try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
     if (!body || typeof body !== 'object') return json({ error: 'bad_json' }, 400);
 
     if (path === 'score') return await score(db, body);
+    if (path === 'market/sell') return await marketSell(db, body);
+    if (path === 'market/cancel') return await marketCancel(db, body);
+    if (path === 'market/buy') return await marketBuy(db, body);
+    if (path === 'market/inbox') return await marketInbox(db, body);
+    if (path === 'admin/market/remove') {
+      if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
+      return await marketRemove(db, body);
+    }
     if (path === 'admin/check') return (await isAdmin(env, body.key)) ? json({ ok: true }) : json({ ok: false, error: await adminProblem(env) }, 403);
     if (path === 'admin/ban') {
       if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
@@ -153,4 +180,146 @@ export async function handleApi(request, env, path) {
   } catch (e) {
     return json({ error: 'server_error' }, 500);
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Player market                                                       */
+/* ------------------------------------------------------------------ */
+// Must match the game (public/index.html): sector opening costs and luxury item prices.
+const SECTOR_COST = [5e3, 8e4, 1.5e6, 3e7, 6e8, 1.2e10, 2.5e11, 5e12, 1e14, 2e15];
+const LUX_PRICE = [2e3, 5e4, 2e6, 5e7, 3e4, 3e5, 2e6, 3e7, 4e8, 5e5, 5e8, 2e10, 8e11, 2e8, 1e9, 8e9, 6e10, 5e14, 5e5, 5e6, 2e8, 5e11, 1e17];
+const MARKET_FEE = 0.05;           // the seller receives 95%
+const MAX_OPEN = 10;               // open listings per seller
+const LISTING_DAYS = 7;            // unsold items come back after this
+const PRICE_MIN = 0.25, PRICE_MAX = 4;   // price must stay within this multiple of the item's value
+const uid = () => crypto.randomUUID();
+
+// Money spent on a company of this sector and level (same formula as the game).
+const coInvested = (s, L) => SECTOR_COST[s] * (Math.pow(1.35, L) - 1) / 0.35;
+
+function readItem(kind, raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  if (kind === 'co') {
+    const s = Number(raw.s), L = Number(raw.L), n = cleanName(String(raw.n || '')).slice(0, 28);
+    if (!Number.isInteger(s) || s < 0 || s >= SECTOR_COST.length) return null;
+    if (!Number.isInteger(L) || L < 1 || L > 400 || !n) return null;
+    return { item: { n, s, L }, value: coInvested(s, L) };
+  }
+  if (kind === 'lux') {
+    const i = Number(raw.i);
+    if (!Number.isInteger(i) || i < 0 || i >= LUX_PRICE.length) return null;
+    return { item: { i }, value: LUX_PRICE[i] };
+  }
+  return null;
+}
+
+async function player(db, body) {
+  const { id, token } = body;
+  if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/.test(id)) return null;
+  if (typeof token !== 'string' || !/^[0-9a-f]{32,64}$/.test(token)) return null;
+  const row = await db.prepare('SELECT id, tok, name, wealth, banned FROM players WHERE id = ?1').bind(id).first();
+  if (!row || !same(row.tok, await sha256(token))) return null;
+  return row;
+}
+
+// Unsold listings older than LISTING_DAYS go back to their sellers.
+async function expireOld(db) {
+  const cutoff = Date.now() - LISTING_DAYS * 86400000;
+  const { results } = await db.prepare("SELECT id, seller, kind, item FROM listings WHERE status = 'open' AND created < ?1 LIMIT 50").bind(cutoff).all();
+  if (!results.length) return;
+  const now = Date.now(), stmts = [];
+  for (const l of results) {
+    stmts.push(db.prepare("UPDATE listings SET status = 'expired', updated = ?2 WHERE id = ?1 AND status = 'open'").bind(l.id, now));
+    stmts.push(db.prepare('INSERT INTO inbox (id, player, kind, data, created) VALUES (?1, ?2, ?3, ?4, ?5)')
+      .bind(uid(), l.seller, l.kind, JSON.stringify({ item: JSON.parse(l.item), why: 'expired' }), now));
+  }
+  await db.batch(stmts);
+}
+
+async function marketList(db, url) {
+  await expireOld(db);
+  const kind = ['co', 'lux'].includes(url.searchParams.get('kind')) ? url.searchParams.get('kind') : 'all';
+  const where = kind === 'all' ? "l.status = 'open'" : "l.status = 'open' AND l.kind = ?1";
+  const { results } = await db.prepare(
+    `SELECT l.id, l.seller, l.seller_name, l.kind, l.item, l.value, l.price, l.created FROM listings l
+     JOIN players p ON p.id = l.seller AND p.banned = 0
+     WHERE ${where} ORDER BY l.created DESC LIMIT 150`
+  ).bind(...(kind === 'all' ? [] : [kind])).all();
+  return json({ listings: results.map(l => ({ ...l, item: JSON.parse(l.item) })) });
+}
+
+async function marketSell(db, body) {
+  const p = await player(db, body);
+  if (!p) return json({ error: 'not_yours' }, 403);
+  if (p.banned) return json({ error: 'banned' }, 403);
+  const got = readItem(body.kind, body.item);
+  if (!got) return json({ error: 'bad_item' }, 400);
+  const price = Number(body.price);
+  if (!Number.isFinite(price) || price < got.value * PRICE_MIN || price > got.value * PRICE_MAX) return json({ error: 'bad_price' }, 400);
+  // Nobody can list something worth more than twice the wealth the server has seen them reach.
+  if (got.value > Math.max(p.wealth, 1e4) * 2) return json({ error: 'too_valuable' }, 422);
+  const open = await db.prepare("SELECT COUNT(*) AS n FROM listings WHERE seller = ?1 AND status = 'open'").bind(p.id).first('n');
+  if (open >= MAX_OPEN) return json({ error: 'too_many' }, 429);
+  const id = uid(), now = Date.now();
+  await db.prepare(`INSERT INTO listings (id, seller, seller_name, kind, item, value, price, status, created, updated)
+    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'open', ?8, ?8)`).bind(id, p.id, p.name, body.kind, JSON.stringify(got.item), got.value, price, now).run();
+  return json({ ok: true, listing: id });
+}
+
+async function marketCancel(db, body) {
+  const p = await player(db, body);
+  if (!p) return json({ error: 'not_yours' }, 403);
+  const l = await db.prepare('SELECT id, kind, item FROM listings WHERE id = ?1 AND seller = ?2').bind(String(body.listing || ''), p.id).first();
+  if (!l) return json({ error: 'not_found' }, 404);
+  const r = await db.prepare("UPDATE listings SET status = 'cancelled', updated = ?2 WHERE id = ?1 AND status = 'open'").bind(l.id, Date.now()).run();
+  if (!r.meta.changes) return json({ error: 'gone' }, 409);
+  return json({ ok: true, kind: l.kind, item: JSON.parse(l.item) });
+}
+
+async function marketBuy(db, body) {
+  const p = await player(db, body);
+  if (!p) return json({ error: 'not_yours' }, 403);
+  if (p.banned) return json({ error: 'banned' }, 403);
+  const l = await db.prepare("SELECT * FROM listings WHERE id = ?1 AND status = 'open'").bind(String(body.listing || '')).first();
+  if (!l) return json({ error: 'gone' }, 409);
+  if (l.seller === p.id) return json({ error: 'own_listing' }, 400);
+  // The buyer must have reached at least this much wealth on the leaderboard.
+  if (l.price > p.wealth) return json({ error: 'too_poor' }, 422);
+  const now = Date.now(), pay = l.price * (1 - MARKET_FEE);
+  const [upd] = await db.batch([
+    db.prepare("UPDATE listings SET status = 'sold', buyer = ?2, updated = ?3 WHERE id = ?1 AND status = 'open'").bind(l.id, p.id, now),
+    db.prepare(`INSERT INTO inbox (id, player, kind, data, created)
+      SELECT ?1, seller, 'cash', ?2, ?3 FROM listings WHERE id = ?4 AND status = 'sold' AND buyer = ?5 AND updated = ?3`)
+      .bind(uid(), JSON.stringify({ amount: pay, what: l.kind, item: JSON.parse(l.item), buyer: p.name }), now, l.id, p.id),
+  ]);
+  if (!upd.meta.changes) return json({ error: 'gone' }, 409);
+  return json({ ok: true, kind: l.kind, item: JSON.parse(l.item), price: l.price });
+}
+
+async function marketInbox(db, body) {
+  const p = await player(db, body);
+  if (!p) return json({ error: 'not_yours' }, 403);
+  // Claim first with a one-off mark, then read what this call claimed: two calls at once never get the same item.
+  const mark = Date.now() * 1000 + Math.floor(Math.random() * 1000) + 1;
+  await db.prepare('UPDATE inbox SET claimed = ?2 WHERE player = ?1 AND claimed = 0').bind(p.id, mark).run();
+  const { results } = await db.prepare('SELECT kind, data FROM inbox WHERE player = ?1 AND claimed = ?2').bind(p.id, mark).all();
+  if (!results.length) return json({ items: [] });
+  const items = results.map(r => ({ kind: r.kind, ...JSON.parse(r.data) }));
+  // Credit the value received, so the leaderboard's growth check lets it through.
+  const credit = items.reduce((a, it) => a + (it.kind === 'cash' ? it.amount
+    : it.kind === 'co' ? coInvested(it.item.s, it.item.L) : it.kind === 'lux' ? LUX_PRICE[it.item.i] : 0), 0);
+  await db.prepare('UPDATE players SET grants = grants + ?2 WHERE id = ?1').bind(p.id, credit).run();
+  return json({ items });
+}
+
+async function marketRemove(db, body) {
+  const l = await db.prepare("SELECT id, seller, kind, item FROM listings WHERE id = ?1 AND status = 'open'").bind(String(body.listing || '')).first();
+  if (!l) return json({ error: 'gone' }, 409);
+  const now = Date.now();
+  await db.batch([
+    db.prepare("UPDATE listings SET status = 'removed', updated = ?2 WHERE id = ?1 AND status = 'open'").bind(l.id, now),
+    db.prepare('INSERT INTO inbox (id, player, kind, data, created) VALUES (?1, ?2, ?3, ?4, ?5)')
+      .bind(uid(), l.seller, l.kind, JSON.stringify({ item: JSON.parse(l.item), why: 'removed' }), now),
+  ]);
+  return json({ ok: true });
 }

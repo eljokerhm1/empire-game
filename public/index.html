@@ -148,6 +148,19 @@ section{padding-block:16px 40px}
 .lux button{grid-column:1/-1;background:var(--g);color:#f6efdc;font-weight:700}
 .lux.have button{background:transparent;color:var(--ink);border:2px solid var(--line)}
 #nw{font-weight:700;color:var(--mute)}
+.modal{position:fixed;inset:0;z-index:30;background:#0b3d2eee;display:grid;place-items:center;padding:16px;overflow:auto}
+.modal[hidden]{display:none}
+.modal input[type=range]{padding:0;border:0;background:none;accent-color:var(--g2);height:44px}
+.pmc{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center}
+.pmc.mine{border-color:var(--gold)}
+.pmc .ico{width:56px;height:56px}
+.pmc .ico svg{width:44px;height:44px}
+.pmc small{display:block;color:var(--mute)}
+.pmc .pz{font:24px Lalezar;color:var(--g2)}
+.pmc .row{grid-column:1/-1}
+.pmc .row button{flex:1;background:var(--g);color:#f6efdc;font-weight:700}
+.pmc .row button.x{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.pmc .row button.del{background:var(--red);color:#fff;flex:0 0 auto}
 #luxB,#repBonus{unicode-bidi:plaintext}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -189,6 +202,7 @@ section{padding-block:16px 40px}
   <button role="tab" data-t="mkt" aria-selected="false" data-e="tMkt"></button>
   <button role="tab" data-t="co" aria-selected="false" data-e="tCo"></button>
   <button role="tab" data-t="lux" aria-selected="false" data-e="tLux"></button>
+  <button role="tab" data-t="pm" aria-selected="false" data-e="tPm"></button>
   <button role="tab" data-t="ups" aria-selected="false" data-k="tUps"></button>
   <button role="tab" data-t="cards" aria-selected="false" data-k="tCards"></button>
   <button role="tab" data-t="pres" aria-selected="false" data-k="tPres"></button>
@@ -226,6 +240,13 @@ section{padding-block:16px 40px}
     <div class="subt" id="luxTabs"></div>
     <div class="grid" id="luxList"></div>
     <p class="note" data-e="luxNote"></p>
+  </section>
+  <section id="t-pm" hidden>
+    <p data-e="pmIntro" style="max-width:820px"></p>
+    <div class="subt" id="pmf"><button data-pk="all" class="on" data-e="pmAll"></button><button data-pk="co" data-e="pmCo"></button><button data-pk="lux" data-e="pmLux"></button><button data-pk="mine" data-e="pmMine"></button></div>
+    <p class="ps" id="pmState"></p>
+    <div class="grid" id="pmList"></div>
+    <p class="note" data-e="pmNote"></p>
   </section>
   <section id="t-ups" hidden><div class="grid" id="upList"></div></section>
   <section id="t-cards" hidden><div class="cards" id="cardList"></div></section>
@@ -291,6 +312,18 @@ section{padding-block:16px 40px}
     </div>
   </section>
 </main>
+<div id="sellDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="sdT">
+  <div class="sbox">
+    <h2 id="sdT"></h2>
+    <b id="sdItem"></b>
+    <span class="ps" id="sdVal"></span>
+    <label for="sdR" id="sdL"></label>
+    <input type="range" id="sdR" min="25" max="400" step="5" value="100">
+    <div class="big" id="sdP"></div>
+    <p class="note" id="sdN"></p>
+    <div class="row"><button class="pri" id="sdOk"></button><button class="sec" id="sdNo"></button></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 {
@@ -632,7 +665,7 @@ const E={
   myCos:'شركاتك',noCos:'لم تفتح أي شركة بعد. اختر مجالاً بالأعلى وابدأ.',lvl:'المستوى {l} · {s}',inc:'الدخل: {x} / ثانية',val:'قيمة البيع: {v}',expand:'توسعة بـ {c}',sellCo:'بيع الشركة',sure:'متأكد؟ انقر مرة أخرى',
   founded:'مبروك! افتتحت {n}',soldCo:'بعت {n} بـ {v}',expanded:'{n} وصلت للمستوى {l}',
   luxH:'عدد مقتنياتك',luxB:'زيادة الدخل من المقتنيات',luxNote:'كل قطعة تملكها تزيد كل دخلك للأبد، ويمكنك بيعها بـ 70% من سعرها.',bonus:'يزيد كل الدخل {b}%',sellL:'بيع بـ {v}',luxBought:'مبروك! اشتريت {n}',luxSold:'بعت {n} بـ {v}',
-  nw:'صافي الثروة: ',sellBiz:'بيع',bizSold:'بعت {q} من {n} بـ {v}',coDefault:'شركتي',cats:['ساعات','سيارات','يخوت','طائرات','عقارات']},
+  nw:'صافي الثروة: ',sellBiz:'بيع',tPm:'سوق اللاعبين',listIt:'اعرض في سوق اللاعبين',bizSold:'بعت {q} من {n} بـ {v}',pmIntro:'اشترِ شركات ومقتنيات من لاعبين آخرين، أو اعرض ما تملكه بالسعر الذي تختاره. عندما يشتري أحد ما عرضته تصلك الفلوس حتى لو لم تكن تلعب.',pmAll:'الكل',pmCo:'شركات',pmLux:'مقتنيات',pmMine:'معروضاتي',pmNote:'البائع يحصل على 95% من السعر (عمولة السوق 5%). ما لا يُباع خلال 7 أيام يرجع لصاحبه. حد أقصى 10 معروضات لكل لاعب.',coDefault:'شركتي',cats:['ساعات','سيارات','يخوت','طائرات','عقارات']},
  en:{tMkt:'Stocks',tCo:'My company',tLux:'Shop',local:'Local market: ',world:'Global market',pv:'Portfolio value',pl:'Profit / loss',
   fee:'0.5% fee on every buy and sell. Prices move every second and are the same for every player at the same moment. Companies are fictional.',
   own:'You own {q} · {v}',none:'No shares yet',ch:'last hour',buyS:'Buy',sellS:'Sell',bought:'Bought {q} shares of {n}',sold:'Sold {q} shares of {n} for {v}',
@@ -640,7 +673,7 @@ const E={
   myCos:'Your companies',noCos:'No companies yet. Pick a sector above and start.',lvl:'Level {l} · {s}',inc:'Income: {x} / sec',val:'Sale value: {v}',expand:'Expand for {c}',sellCo:'Sell company',sure:'Sure? Tap again',
   founded:'Congratulations! You opened {n}',soldCo:'Sold {n} for {v}',expanded:'{n} reached level {l}',
   luxH:'Items owned',luxB:'Income bonus from items',luxNote:'Every item you own adds to all your income forever. You can sell it back for 70% of its price.',bonus:'+{b}% to all income',sellL:'Sell for {v}',luxBought:'Congratulations! You bought {n}',luxSold:'Sold {n} for {v}',
-  nw:'Net worth: ',sellBiz:'Sell',bizSold:'Sold {q} {n} for {v}',coDefault:'My company',cats:['Watches','Cars','Yachts','Planes','Property']}
+  nw:'Net worth: ',sellBiz:'Sell',tPm:'Player market',listIt:'List on player market',bizSold:'Sold {q} {n} for {v}',pmIntro:'Buy companies and items from other players, or list what you own at the price you choose. When someone buys your listing, the money reaches you even if you are not playing.',pmAll:'All',pmCo:'Companies',pmLux:'Items',pmMine:'My listings',pmNote:'The seller gets 95% of the price (5% market fee). Anything unsold after 7 days returns to its owner. Up to 10 listings per player.',coDefault:'My company',cats:['Watches','Cars','Yachts','Planes','Property']}
 };
 const EL=()=>E[S.lang];
 
@@ -710,7 +743,7 @@ function renderCo(){
   $('#secs').innerHTML=SEC.map((x,i)=>`<button data-sec="${i}" class="${i==pickSec?'on':''}"><b>${secName(i)}</b><small>${money(x[2])}</small><small>${fill(EL().inc,{x:money(secRev(i)*allMult())})}</small></button>`).join('');
   const L2=$('#coList');
   if(!S.cos.length){L2.innerHTML=`<p class="note">${EL().noCos}</p>`;}
-  else L2.innerHTML=S.cos.map((co,i)=>`<div class="co"><b id="cn${i}"></b><span id="cl${i}"></span><span id="ci${i}"></span><span class="ps" id="cv${i}"></span><div class="row"><button class="sec" data-ex="${i}" id="cx${i}"></button><button class="sellb" data-cs="${i}">${EL().sellCo}</button></div></div>`).join('');
+  else L2.innerHTML=S.cos.map((co,i)=>`<div class="co"><b id="cn${i}"></b><span id="cl${i}"></span><span id="ci${i}"></span><span class="ps" id="cv${i}"></span><div class="row"><button class="sec" data-ex="${i}" id="cx${i}"></button><button class="sellb" data-cs="${i}">${EL().sellCo}</button></div><button class="sellb" data-lco="${i}">${EL().listIt}</button></div>`).join('');
   S.cos.forEach((co,i)=>{$('#cn'+i).textContent=co.n});
   updCo();
 }
@@ -762,12 +795,13 @@ function luxIcon(c){const p=[
 let luxCat=0;
 function renderLux(){
   $('#luxTabs').innerHTML=EL().cats.map((c,i)=>`<button data-lc="${i}" class="${i==luxCat?'on':''}">${c}</button>`).join('');
-  $('#luxList').innerHTML=LUX.map((x,i)=>[x,i]).filter(([x])=>x[0]==luxCat).map(([x,i])=>`<div class="lux" id="lx${i}"><div class="ico">${luxIcon(x[0])}</div><div><b>${S.lang=='ar'?x[1]:x[2]}</b><small>${money(x[3])}</small><small>${fill(EL().bonus,{b:luxB(i)})}</small></div><button data-lx="${i}" id="lb${i}"></button></div>`).join('');
+  $('#luxList').innerHTML=LUX.map((x,i)=>[x,i]).filter(([x])=>x[0]==luxCat).map(([x,i])=>`<div class="lux" id="lx${i}"><div class="ico">${luxIcon(x[0])}</div><div><b>${S.lang=='ar'?x[1]:x[2]}</b><small>${money(x[3])}</small><small>${fill(EL().bonus,{b:luxB(i)})}</small></div><button data-lx="${i}" id="lb${i}"></button><button class="sellb" data-llx="${i}" id="ll${i}" hidden>${EL().listIt}</button></div>`).join('');
   updLux();
 }
 function updLux(){
   $('#luxN').textContent=(S.lux||[]).length;$('#luxB').textContent='+'+luxBonus()+'%';
   LUX.forEach((x,i)=>{const b=$('#lb'+i);if(!b)return;const have=S.lux.includes(i);$('#lx'+i).classList.toggle('have',have);
+    const ll=$('#ll'+i);if(ll)ll.hidden=!have;
     if(have){b.textContent=fill(EL().sellL,{v:money(x[3]*.7)});b.disabled=false}
     else{b.textContent=L().buyFor+money(x[3]);b.disabled=S.cash<pay(x[3])}});
 }
@@ -923,6 +957,128 @@ bText();
 setTimeout(()=>submit(true),3000);
 setInterval(()=>{if(!document.hidden){submit();if(lbOpen())loadLb()}},60000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)submit()});
+
+/* ---------- player market ---------- */
+const PM={ar:{sellT:'اعرض للبيع',val:'القيمة: {v}',pr:'السعر: {p}% من القيمة',fee:'ستحصل على {v} بعد عمولة 5%. الشيء يخرج من لعبتك حتى يُباع أو تلغي العرض.',ok:'اعرض الآن',no:'إلغاء',
+  listed:'عرضت {n} في السوق',buy:'اشترِ بـ {p}',cancel:'إلغاء العرض',del:'حذف',by:'البائع: {s}',lvl:'المستوى {l} · {s}',worth:'القيمة: {v}',you:'أنت',
+  bought:'مبروك! اشتريت {n}',sold:'{b} اشترى {n} منك! وصلك {v}',back:'رجع لك {n}',canceled:'ألغيت العرض ورجع لك {n}',loading:'جارِ التحميل…',empty:'لا توجد معروضات هنا الآن.',off:'السوق غير متاح الآن. حاول بعد قليل.',
+  count:'{n} معروض',adminNo:'وضع الأدمن لا يشارك في سوق اللاعبين.',haveIt:'تملك هذه القطعة بالفعل',fullCo:'عندك 5 شركات، بِع واحدة أولاً',noCash:'فلوسك لا تكفي',
+  e:{too_poor:'لازم ثروتك في الترتيب العام تكون وصلت لهذا السعر',gone:'للأسف، اتباع أو اتلغى',too_valuable:'قيمة الشيء أكبر من ثروتك المسجّلة في الترتيب، العب شوية وجرّب',too_many:'عندك 10 معروضات بالفعل',bad_price:'السعر غير مقبول',not_yours:'حسابك لم يتسجّل بعد، العب دقيقة وجرّب',banned:'حسابك موقوف',own_listing:'هذا عرضك'}},
+ en:{sellT:'List for sale',val:'Value: {v}',pr:'Price: {p}% of value',fee:'You will receive {v} after the 5% fee. The item leaves your game until it sells or you cancel.',ok:'List it now',no:'Cancel',
+  listed:'Listed {n} on the market',buy:'Buy for {p}',cancel:'Cancel listing',del:'Remove',by:'Seller: {s}',lvl:'Level {l} · {s}',worth:'Value: {v}',you:'You',
+  bought:'Congratulations! You bought {n}',sold:'{b} bought your {n}! You received {v}',back:'{n} came back to you',canceled:'Listing cancelled, {n} is back',loading:'Loading…',empty:'Nothing listed here right now.',off:'The market is unavailable right now. Try again shortly.',
+  count:'{n} listings',adminNo:'Admin mode does not take part in the player market.',haveIt:'You already own this item',fullCo:'You have 5 companies, sell one first',noCash:'Not enough money',
+  e:{too_poor:'Your leaderboard wealth must have reached this price',gone:'Sorry, it was sold or cancelled',too_valuable:'This is worth more than your recorded wealth, play a bit and try again',too_many:'You already have 10 listings',bad_price:'That price is not allowed',not_yours:'Your account is not registered yet, play a minute and try again',banned:'Your account is suspended',own_listing:'That is your own listing'}}};
+const PL=()=>PM[S.lang];
+const coInvested=(s,L)=>SEC[s][2]*(1.35**L-1)/.35;
+const itemName=(kind,it)=>kind=='co'?String(it.n):(S.lang=='ar'?LUX[it.i]?.[1]:LUX[it.i]?.[2])||'';
+async function api(path,body){
+  const r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify({id:me.id,token:me.token,...body}):undefined,cache:'no-store'});
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok)throw d.error||'off';return d;
+}
+const errText=e=>PL().e[e]||PL().off;
+
+/* sell dialog */
+let selling=null;
+function openSell(kind,item,ref){
+  if(adminOn){toast(PL().adminNo);return}
+  const value=kind=='co'?coInvested(item.s,item.L):LUX[item.i][3];
+  selling={kind,item,ref,value};
+  $('#sdT').textContent=PL().sellT;$('#sdItem').textContent=itemName(kind,item);
+  $('#sdVal').textContent=fill(PL().val,{v:money(value)});$('#sdR').value=100;
+  $('#sdOk').textContent=PL().ok;$('#sdNo').textContent=PL().no;
+  sdUpd();$('#sellDlg').hidden=false;$('#sdR').focus();
+}
+function sdUpd(){if(!selling)return;const pct=+$('#sdR').value,p=selling.value*pct/100;
+  $('#sdL').textContent=fill(PL().pr,{p:pct});$('#sdP').textContent=money(p);$('#sdN').textContent=fill(PL().fee,{v:money(p*.95)})}
+$('#sdR').addEventListener('input',sdUpd);
+$('#sdNo').addEventListener('click',()=>{selling=null;$('#sellDlg').hidden=true});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#sellDlg').hidden){selling=null;$('#sellDlg').hidden=true}});
+$('#sdOk').addEventListener('click',async()=>{
+  if(!selling)return;const x=selling,btn=$('#sdOk');btn.disabled=true;
+  try{
+    await api('market/sell',{kind:x.kind,item:x.item,price:x.value*(+$('#sdR').value)/100});
+    if(x.kind=='co')S.cos=S.cos.filter(c=>c!==x.ref);else S.lux=S.lux.filter(i=>i!=x.item.i);
+    selling=null;$('#sellDlg').hidden=true;toast(fill(PL().listed,{n:itemName(x.kind,x.item)}));
+    renderCo();renderLux();update();save();pmLoad();
+  }catch(e){toast(errText(e))}
+  btn.disabled=false;
+});
+$('#coList').addEventListener('click',e=>{const b=e.target.closest('[data-lco]');if(!b)return;const co=S.cos[+b.dataset.lco];if(co)openSell('co',{n:co.n,s:co.s,L:co.L},co)});
+$('#luxList').addEventListener('click',e=>{const b=e.target.closest('[data-llx]');if(!b)return;const i=+b.dataset.llx;if(S.lux.includes(i))openSell('lux',{i})});
+
+/* market list */
+let pmKind='all',pmData=null;
+async function pmLoad(){
+  if(!pmData)$('#pmState').textContent=PL().loading;
+  try{pmData=(await api('market/list?kind='+(pmKind=='mine'?'all':pmKind))).listings;pmRender()}
+  catch(e){$('#pmState').textContent=PL().off}
+}
+function pmRender(){
+  if(!pmData)return;
+  const rows=pmData.filter(l=>pmKind!='mine'||l.seller==me.id);
+  $('#pmState').textContent=adminOn?PL().adminNo:rows.length?fill(PL().count,{n:rows.length}):PL().empty;
+  const box=$('#pmList');box.textContent='';
+  rows.forEach(l=>{
+    const it=l.item||{},mine=l.seller==me.id,card=document.createElement('div');card.className='pmc'+(mine?' mine':'');
+    const ico=document.createElement('div');ico.className='ico';ico.innerHTML=l.kind=='co'?icon(9):luxIcon(LUX[it.i]?.[0]??0);
+    const info=document.createElement('div');
+    const t=document.createElement('b');t.textContent=itemName(l.kind,it);
+    const s1=document.createElement('small');s1.textContent=l.kind=='co'?fill(PL().lvl,{l:it.L,s:secName(it.s)||''}):fill(PL().worth,{v:money(+l.value)});
+    const s2=document.createElement('small');s2.textContent=fill(PL().by,{s:mine?PL().you:String(l.seller_name)});
+    const pz=document.createElement('div');pz.className='pz';pz.textContent=money(+l.price);
+    info.append(t,s1,s2,pz);
+    const row=document.createElement('div');row.className='row';
+    const b=document.createElement('button');
+    if(mine){b.className='x';b.textContent=PL().cancel;b.addEventListener('click',()=>pmCancel(l,b))}
+    else{b.textContent=fill(PL().buy,{p:money(+l.price)});b.disabled=adminOn||S.cash<l.price;b.addEventListener('click',()=>pmBuy(l,b))}
+    row.appendChild(b);
+    if(OWNER){const d=document.createElement('button');d.className='del';d.textContent=PL().del;d.addEventListener('click',async()=>{try{await fetch('/api/admin/market/remove',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:ADMIN_KEY,listing:l.id})});pmLoad()}catch(e){}});row.appendChild(d)}
+    card.append(ico,info,row);box.appendChild(card);
+  });
+}
+async function pmBuy(l,btn){
+  if(adminOn)return;const it=l.item;
+  if(S.cash<l.price){toast(PL().noCash);return}
+  if(l.kind=='lux'&&S.lux.includes(it.i)){toast(PL().haveIt);return}
+  if(l.kind=='co'&&S.cos.length>=5){toast(PL().fullCo);return}
+  btn.disabled=true;
+  try{const d=await api('market/buy',{listing:l.id});
+    S.cash-=d.price;
+    if(d.kind=='co')S.cos.push({n:d.item.n,s:d.item.s,L:d.item.L,inv:coInvested(d.item.s,d.item.L),t:Date.now()});else S.lux.push(d.item.i);
+    toast(fill(PL().bought,{n:itemName(d.kind,d.item)}));renderCo();renderLux();update();save();
+  }catch(e){toast(errText(e))}
+  pmLoad();
+}
+async function pmCancel(l,btn){
+  btn.disabled=true;
+  try{const d=await api('market/cancel',{listing:l.id});giveItem(d.kind,d.item);toast(fill(PL().canceled,{n:itemName(d.kind,d.item)}));save()}
+  catch(e){toast(errText(e))}
+  pmLoad();
+}
+function giveItem(kind,it){
+  if(kind=='co')S.cos.push({n:it.n,s:it.s,L:it.L,inv:coInvested(it.s,it.L),t:Date.now()});
+  else if(kind=='lux'){if(S.lux.includes(it.i))S.cash+=LUX[it.i][3]*.7;else S.lux.push(it.i)}
+  earn(0);renderCo();renderLux();update();
+}
+/* money and returned items waiting on the server */
+let inboxBusy=false;
+async function inbox(){
+  if(adminOn||inboxBusy)return;inboxBusy=true;
+  try{const d=await api('market/inbox',{});
+    for(const it of d.items||[]){
+      if(it.kind=='cash'){S.cash+=+it.amount||0;earn(0);toast(fill(PL().sold,{b:String(it.buyer||''),n:itemName(it.what,it.item||{}),v:money(+it.amount||0)}))}
+      else{giveItem(it.kind,it.item||{});toast(fill(PL().back,{n:itemName(it.kind,it.item||{})}))}
+    }
+    if((d.items||[]).length){update();save()}
+  }catch(e){}
+  inboxBusy=false;
+}
+$('#pmf').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;pmKind=b.dataset.pk;document.querySelectorAll('#pmf button').forEach(x=>x.classList.toggle('on',x==b));pmData=null;$('#pmList').textContent='';pmLoad()});
+document.querySelector('nav [data-t="pm"]').addEventListener('click',()=>{inbox();pmLoad()});
+setTimeout(inbox,5000);
+setInterval(()=>{if(!document.hidden){inbox();if(!$('#t-pm').hidden)pmLoad()}},60000);
 }
 </script>
 </body>

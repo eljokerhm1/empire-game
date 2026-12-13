@@ -2,7 +2,8 @@
 
 An idle tycoon game (Arabic / English, nine currencies) with a global leaderboard, a stock market
 (local + global, fictional companies, prices shared by all players), player-founded companies
-in ten sectors, and a luxury shop (watches, cars, yachts, planes, property).
+in ten sectors, a luxury shop (watches, cars, yachts, planes, property), and a player market where players
+list companies and items for each other (the server holds listings and pays sellers through an inbox).
 It runs as a Cloudflare Worker: `src/worker.js` serves the game from `public/` and sends `/api/*`
 to the leaderboard API, which keeps scores in a D1 database.
 
