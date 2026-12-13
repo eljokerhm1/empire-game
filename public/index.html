@@ -1072,6 +1072,9 @@ var INC_K=.7;
 var CO_K=.7;
 /* extra tuning for property rent on top of INC_K */
 var RE_K=.7;
+/* tax on stock trading profit, taken when selling (losses pay nothing) */
+var CG_K=.3;
+function cgTax(h,q,gross){if(!h||!h.q)return 0;const gain=gross-h.c*q/h.q;return gain>0?gain*CG_K:0}
 const allMult=()=>INC_K*UPS.reduce((m,u,i)=>u[1]=='all'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02)*(1+luxBonus()/100)*(1+vipBonus()/100)*boostX()*(1+luxPerk().inc);
 const MS=[25,50,100,200,300,400];
 const msCount=o=>MS.filter(m=>o>=m).length;
@@ -1645,7 +1648,7 @@ addEventListener('pagehide',save);
 /* ================= economy: stock market, own companies, luxury ================= */
 const E={
  ar:{tMkt:'البورصة',tCo:'شركتي',tLux:'المتجر',local:'السوق المحلي: ',world:'السوق العالمي',pv:'قيمة محفظتك',pl:'الربح / الخسارة',
-  fee:'عمولة 0.5% على كل شراء وبيع. الأسعار تتحرك كل ثانية، وهي نفسها عند كل اللاعبين في نفس اللحظة. الشركات خيالية.',
+  cgT:'ضريبة أرباح {v}',fee:'عمولة 0.5% على كل شراء وبيع، و30% ضريبة على الربح بس لما تبيع بمكسب. الأسعار تتحرك كل ثانية، وهي نفسها عند كل اللاعبين في نفس اللحظة. الشركات خيالية.',
   own:'تملك {q} سهم · {v}',none:'لا تملك أسهماً',ch:'آخر ساعة',buyS:'شراء',sellS:'بيع',bought:'اشتريت {q} سهم في {n}',sold:'بعت {q} سهم في {n} بـ {v}',
   coH:'افتح شركتك من الصفر',coName:'اسم الشركة',coPh:'مثلاً: مجموعة النجوم',sector:'اختر المجال',found:'افتح الشركة بـ {c}',pick:'اختر مجالاً أولاً',coMax:'وصلت للحد الأقصى: 5 شركات',
   myCos:'شركاتك',noCos:'لم تفتح أي شركة بعد. اختر مجالاً بالأعلى وابدأ.',lvl:'المستوى {l} · {s}',inc:'الدخل: {x} / ثانية',val:'قيمة البيع: {v}',expand:'توسعة بـ {c}',sellCo:'بيع الشركة',sure:'متأكد؟ انقر مرة أخرى',
@@ -1653,7 +1656,7 @@ const E={
   luxH:'عدد مقتنياتك',luxB:'زيادة الدخل من المقتنيات',luxNote:'أسعار المقتنيات تتحرك كل ثانية: اشترِ وهي رخيصة وبِع وهي غالية (البيع بـ 95% من السعر الحالي). كل فئة لها ميزة خاصة فوق زيادة الدخل.',bonus:'يزيد كل الدخل {b}%',sellL:'بيع بـ {v}',luxBought:'مبروك! اشتريت {n}',luxSold:'بعت {n} بـ {v}',
   nw:'صافي الثروة: ',sellBiz:'بيع',tPm:'سوق اللاعبين',listIt:'اعرض في سوق اللاعبين',bizSold:'بعت {q} من {n} بـ {v}',pmIntro:'اشترِ شركات ومقتنيات من لاعبين آخرين، أو اعرض ما تملكه بالسعر الذي تختاره. عندما يشتري أحد ما عرضته تصلك الفلوس حتى لو لم تكن تلعب.',pmAll:'الكل',pmCo:'شركات',pmLux:'مقتنيات',pmMine:'معروضاتي',pmNote:'البائع يحصل على 95% من السعر (عمولة السوق 5%). ما لا يُباع خلال 7 أيام يرجع لصاحبه. حد أقصى 10 معروضات لكل لاعب.',coDefault:'شركتي',cats:['ساعات','سيارات','يخوت','طائرات','عقارات']},
  en:{tMkt:'Stocks',tCo:'My company',tLux:'Shop',local:'Local market: ',world:'Global market',pv:'Portfolio value',pl:'Profit / loss',
-  fee:'0.5% fee on every buy and sell. Prices move every second and are the same for every player at the same moment. Companies are fictional.',
+  cgT:'profit tax {v}',fee:'0.5% fee on every buy and sell, plus 30% tax on the profit only when you sell at a gain. Prices move every second and are the same for every player at the same moment. Companies are fictional.',
   own:'You own {q} · {v}',none:'No shares yet',ch:'last hour',buyS:'Buy',sellS:'Sell',bought:'Bought {q} shares of {n}',sold:'Sold {q} shares of {n} for {v}',
   coH:'Start your own company',coName:'Company name',coPh:'e.g. Star Group',sector:'Choose a sector',found:'Open the company for {c}',pick:'Choose a sector first',coMax:'Limit reached: 5 companies',
   myCos:'Your companies',noCos:'No companies yet. Pick a sector above and start.',lvl:'Level {l} · {s}',inc:'Income: {x} / sec',val:'Sale value: {v}',expand:'Expand for {c}',sellCo:'Sell company',sure:'Sure? Tap again',
@@ -1732,13 +1735,13 @@ $('#stkList').addEventListener('click',e=>{
     if(!(q>0)){toast(S.lang=='ar'?'الفلوس مش كفاية':'Not enough cash');return}const c=pay(p*q*1.005);if(S.cash<c)return;
     S.cash-=c;const h=S.stocks[id]||{q:0,c:0};h.q+=q;h.c+=p*q*1.005;S.stocks[id]=h;toast(uw(fill(EL().bought,{q:qfmt(q),n:stName(id)}),id));updMkt();update();save();return}
   const qs=e.target.closest('[data-sa]');
-  if(qs){const id=qs.dataset.sa,h=S.stocks[id];if(!h||!h.q)return;const q=h.q,p=price(id),v=p*q*.995;delete S.stocks[id];S.cash+=v;
-    toast(uw(fill(EL().sold,{q:qfmt(q),n:stName(id),v:money(v)}),id));updMkt();update();save();return}
+  if(qs){const id=qs.dataset.sa,h=S.stocks[id];if(!h||!h.q)return;const q=h.q,p=price(id),g=p*q*.995,tx=cgTax(h,q,g),v=g-tx;delete S.stocks[id];S.cash+=v;
+    toast(uw(fill(EL().sold,{q:qfmt(q),n:stName(id),v:money(v)}),id)+(tx>0?' · '+fill(EL().cgT,{v:money(tx)}):''));updMkt();update();save();return}
   const b=e.target.closest('[data-sb],[data-ss]');if(!b){const k=e.target.closest('[data-pick]');if(k&&PICKM.includes(mkt)){livePick=k.dataset.pick;mixDraw()}return}
   if(b.dataset.sb){const id=b.dataset.sb,p=price(id),q=sqN(id),c=pay(p*q*1.005);if(!(q>0)||S.cash<c)return;
     S.cash-=c;const h=S.stocks[id]||{q:0,c:0};h.q+=q;h.c+=p*q*1.005;S.stocks[id]=h;toast(uw(fill(EL().bought,{q:qfmt(q),n:stName(id)}),id))}
-  else{const id=b.dataset.ss,h=S.stocks[id];if(!h||!h.q)return;const q=sqN(id,true),p=price(id),v=p*q*.995;
-    h.c*=(h.q-q)/h.q;h.q-=q;if(h.q<1e-9)delete S.stocks[id];S.cash+=v;toast(uw(fill(EL().sold,{q:qfmt(q),n:stName(id),v:money(v)}),id))}
+  else{const id=b.dataset.ss,h=S.stocks[id];if(!h||!h.q)return;const q=sqN(id,true),p=price(id),g=p*q*.995,tx=cgTax(h,q,g),v=g-tx;
+    h.c*=(h.q-q)/h.q;h.q-=q;if(h.q<1e-9)delete S.stocks[id];S.cash+=v;toast(uw(fill(EL().sold,{q:qfmt(q),n:stName(id),v:money(v)}),id)+(tx>0?' · '+fill(EL().cgT,{v:money(tx)}):''))}
   updMkt();update();save();
 });
 
@@ -3079,7 +3082,7 @@ function mgrBiz(){const l=S.mgr.biz;if(!l||!S.mgr.bizOn||adminOn)return;let budg
   if(n){drawCity();update()}}
 function mgrTrd(){const g=S.mgr,l=g.trd;if(!l||!g.trdOn||adminOn)return;const A=XL(),t=tickNow(),mk=MKT[g.tm]?g.tm:'fant',ids=MKT[mk].list.map(x=>x[0]);
   for(const id of Object.keys(g.bot)){const b=g.bot[id],h=S.stocks[id];if(!h||!STK[id]){delete g.bot[id];continue}const p=price(id),q=Math.min(b.q,h.q),avg=b.c/b.q;
-    if(p>=avg*(1+g.tp/100)||p<=avg*(1-2*g.tp/100)){const v=p*q*.995;h.c*=(h.q-q)/h.q;h.q-=q;if(h.q<1e-9)delete S.stocks[id];S.cash+=v;delete g.bot[id];
+    if(p>=avg*(1+g.tp/100)||p<=avg*(1-2*g.tp/100)){const gs=p*q*.995,v=gs-cgTax(h,q,gs);h.c*=(h.q-q)/h.q;h.q-=q;if(h.q<1e-9)delete S.stocks[id];S.cash+=v;delete g.bot[id];
       if(v>b.c)toast(xf(A.botSell,{n:stName(id),v:money(v-b.c)}));S.st.botT=(S.st.botT||0)+1}}
   if(Object.keys(g.bot).length>=3)return;
   for(const id of ids){if(g.bot[id])continue;const p=price(id);let s=0;for(let k=1;k<=20;k++)s+=priceAt(id,t-k*9);const avg=s/20;
