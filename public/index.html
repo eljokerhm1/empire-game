@@ -602,6 +602,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .dtip{position:absolute;transform:translate(-50%,-100%);background:#111827;border:1px solid var(--line2);color:var(--ink);padding:5px 9px;border-radius:8px;font-size:12px;pointer-events:none;z-index:9999;white-space:nowrap;box-shadow:0 6px 20px #0008}
 .drg{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:8px;margin:7px 0;font-size:13px}.drg b{font-variant-numeric:tabular-nums;font-size:12px;color:var(--mute)}
 .dtr{height:10px;background:rgba(255,255,255,.06);border-radius:5px;overflow:hidden}.dtr>div{height:100%;background:var(--gold);border-radius:5px}
+.dsrc{margin:10px 0}.dscroll{overflow-x:auto}.dsrc table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.dsrc th{color:var(--mute);font-weight:600;font-size:12px;text-align:start;padding:6px;border-bottom:1px solid var(--line2);white-space:nowrap}.dsrc td{padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}.dsrc td:first-child{min-width:130px}.dsrc .dtr{height:5px;margin-top:5px}.dlinks .row{margin:6px 0}
 .dlist{margin:0 0 10px;padding:0 18px;font-size:13px}.dlist li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}.dlist li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlist small{color:var(--mute)}
 </style>
 </head>
@@ -897,6 +898,12 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
       <h2 data-ac="cfb"></h2>
       <p class="note" data-ac="cfbNote"></p>
       <div class="row"><input id="cfbIn" placeholder="token" dir="ltr" style="flex:1 1 240px"><button class="sec" id="cfbGo" data-ac="gSave"></button></div>
+      <h2 data-ac="pxH"></h2>
+      <p class="note" data-ac="pxNote"></p>
+      <div class="row"><input id="pxMeta" placeholder="Meta Pixel ID (123456789012345)" dir="ltr" inputmode="numeric" style="flex:1 1 200px"><input id="pxTt" placeholder="TikTok Pixel ID (C1AB2CD3EF4GH5IJ6KL7)" dir="ltr" style="flex:1 1 200px"><button class="sec" id="pxGo" data-ac="gSave"></button></div>
+      <h2 data-ac="lnkH"></h2>
+      <p class="note" data-ac="lnkNote"></p>
+      <div id="aLinks" class="dlinks"></div>
       <h2 data-v="aAutoH"></h2>
       <p class="note" data-v="aAutoNote"></p>
       <label><span data-v="aZiina"></span> · <b id="aZst"></b><input id="aZk" type="password" autocomplete="off"></label>
@@ -1981,7 +1988,7 @@ async function submit(force){
   const w=Math.floor(Math.max(real.best,real.cash)),sig=w+'|'+lbName()+'|'+S.cur;
   if(!force&&sig==lastSent)return;
   sending=true;
-  try{const r=await fetch('/api/score',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,name:lbName(),wealth:w,cur:S.cur})});
+  try{const r=await fetch('/api/score',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,name:lbName(),wealth:w,cur:S.cur,src:srcGet()})});
     if(r.ok){lastSent=sig;socSync()}else if(r.status==429)setTimeout(()=>submit(true),11000)}catch(e){}
   sending=false;
 }
@@ -2214,7 +2221,7 @@ async function vRender(){
       if(anyAuto){const box=$('#pauto'),h=document.createElement('p');h.textContent=VL().autoH+(cfg.test?' — '+VL().testMode:'');box.appendChild(h);
         [['ziina',VL().payZiina,(pk.usd*3.6725).toFixed(2)+(S.lang=='ar'?' درهم':' AED')],['paypal',VL().payPaypal,S.lang=='ar'?pk.usd.toFixed(2)+' دولار':'$'+pk.usd.toFixed(2)]].forEach(([pv,lbl,pr])=>{if(!au[pv])return;
           const b=document.createElement('button');b.className='pri';b.style.cssText='width:100%;margin-bottom:8px';b.textContent=fill(lbl,{p:pr});
-          b.addEventListener('click',async()=>{b.disabled=true;toast(VL().going);try{const d=await api('shop/checkout',{pack:pk.id,provider:pv});location.href=d.url}catch(e){toast(ve(e));b.disabled=false}});box.appendChild(b)})}
+          b.addEventListener('click',async()=>{b.disabled=true;toast(VL().going);try{pxEv('pay',pk);const d=await api('shop/checkout',{pack:pk.id,provider:pv});location.href=d.url}catch(e){toast(ve(e));b.disabled=false}});box.appendChild(b)})}
       const ms=cfg.methods||[];let pick=ms[0]?.name;
       const drawM=()=>{$('#pmeth').innerHTML='';ms.forEach(m=>{const b=document.createElement('button');b.textContent=m.name;b.className=m.name==pick?'on':'';b.addEventListener('click',()=>{pick=m.name;drawM()});$('#pmeth').appendChild(b)});
         $('#pdet').textContent=ms.length?(ms.find(m=>m.name==pick)?.details||''):VL().noMethods;
@@ -2224,7 +2231,7 @@ async function vRender(){
       body.querySelector('label').textContent=VL().payRef;$('#pref').placeholder=VL().payRefPh;
       $('#psend').textContent=VL().paySend;$('#psend').disabled=!ms.length;$('#pback').textContent=VL().payBack;
       $('#pback').addEventListener('click',()=>{payPack=null;vRender()});
-      $('#psend').addEventListener('click',async()=>{const ref=$('#pref').value.trim();if(ref.length<3){toast(VL().e.bad_input);return}
+      $('#psend').addEventListener('click',async()=>{const ref=$('#pref').value.trim();if(ref.length<3){toast(VL().e.bad_input);return}pxEv('pay',payPack);
         try{setShop(await api('shop/pay',{pack:pk.id,method:pick,ref,cur:S.cur}));payPack=null;toast(VL().payDone);vRender()}catch(e){toast(ve(e))}});
       return}
     body.innerHTML=`<div class="grid" id="packs"></div><p class="note"></p><div class="panel" style="margin-top:12px"><h2></h2><div class="row"><input id="rc" maxlength="13" style="flex:1 1 200px;text-transform:uppercase"><button class="sec" id="rcGo"></button></div></div><h2 style="margin:16px 0 8px;font-size:26px;color:var(--g2)"></h2><div id="reqs" class="lb"></div>`;
@@ -2345,7 +2352,7 @@ const AC_={ar:{
   wheelH:'عجلة الحظ',spinFree:'لف مجاناً 🎡',spinPaid:'لفة كمان بـ {g} 💎',spinning:'بتلف…',nextFree:'اللفة المجانية الجاية بعد {t}',
   misH:'مهام النهارده',bonus:'خلّص الـ 3 مهام وخد {g} جوهرة زيادة',take:'استلم',done:'تم ✓',resetIn:'المهام بتتجدد بعد {t}',
   m:{taps:'دوس على العملة {n} مرة',biz:'اشتري {n} مشروع',ups:'اشتري ترقية',stock:'اشتري أسهم {n} مرات',lux:'اشتري حاجة من المتجر',earn:'اكسب دخل {n} دقيقة',play:'العب {n} دقايق',spin:'لف عجلة الحظ',chest:'افتح خزنة'},
-  won:'كسبت {r}!',ready:'🎁 مكافأتك اليومية جاهزة!',needAcct:'اعمل حساب الأول علشان المكافآت اليومية',gid:'Google Client ID (لتسجيل Gmail)',gSave:'احفظ',cfb:'📈 Cloudflare Web Analytics',cfbNote:'الصق الـ token من Cloudflare ← Web Analytics ← Add a site ← كود JS (قيمة "token"). سيبه فاضي واحفظ علشان تقفله.',stH:'📊 إحصائيات اللعبة',stRef:'تحديث',stL:{online:'أونلاين دلوقتي',players:'كل اللاعبين',new1:'جداد النهارده',act1:'نشطين 24 ساعة',ret:'رجعوا تاني يوم',paid:'إجمالي الإيرادات',new7:'جداد · 7 أيام',act7:'نشطين · 7 أيام',accounts:'الحسابات',chat1:'رسائل الشات · 24 ساعة',refs:'الدعوات',pend:'مدفوعات محتاجة مراجعة',vsY:'امبارح {n}',p1:'النهارده {v}',ofP:'{p}% من اللاعبين',cNew:'لاعبين جداد كل يوم',cRev:'الإيرادات كل يوم ($)',reg:'اللاعبين حسب المنطقة',top:'أغنى اللاعبين',rec:'آخر اللاعبين',at:'آخر تحديث {t}',none:'لسه مفيش بيانات',rg:{gulf:'الخليج',egypt:'مصر',west:'الغرب'}}},
+  won:'كسبت {r}!',ready:'🎁 مكافأتك اليومية جاهزة!',needAcct:'اعمل حساب الأول علشان المكافآت اليومية',gid:'Google Client ID (لتسجيل Gmail)',gSave:'احفظ',cfb:'📈 Cloudflare Web Analytics',cfbNote:'الصق الـ token من Cloudflare ← Web Analytics ← Add a site ← كود JS (قيمة "token"). سيبه فاضي واحفظ علشان تقفله.',stH:'📊 إحصائيات اللعبة',stRef:'تحديث',stL:{online:'أونلاين دلوقتي',players:'كل اللاعبين',new1:'جداد النهارده',act1:'نشطين 24 ساعة',ret:'رجعوا تاني يوم',paid:'إجمالي الإيرادات',new7:'جداد · 7 أيام',act7:'نشطين · 7 أيام',accounts:'الحسابات',chat1:'رسائل الشات · 24 ساعة',refs:'الدعوات',pend:'مدفوعات محتاجة مراجعة',vsY:'امبارح {n}',p1:'النهارده {v}',ofP:'{p}% من اللاعبين',cNew:'لاعبين جداد كل يوم',cRev:'الإيرادات كل يوم ($)',reg:'اللاعبين حسب المنطقة',top:'أغنى اللاعبين',rec:'آخر اللاعبين',at:'آخر تحديث {t}',none:'لسه مفيش بيانات',rg:{gulf:'الخليج',egypt:'مصر',west:'الغرب'},srcH:'🎯 اللاعبين جايين منين',srcC:['المصدر','اللاعبين','جداد 7 أيام','نشطين 7 أيام','رجعوا تاني يوم','دفعوا','الإيرادات'],srcN:{facebook:'فيسبوك',instagram:'إنستجرام',tiktok:'تيك توك',google:'جوجل',youtube:'يوتيوب',whatsapp:'واتساب',snapchat:'سناب شات',x:'إكس',invite:'دعوة صاحب',direct:'مباشر',other:'مواقع تانية'}},pxH:'🎯 بيكسلات الإعلانات (Meta و TikTok)',pxNote:'الصق رقم الـ Pixel ID بس (أرقام لـ Meta، وحروف وأرقام لـ TikTok). الأحداث اللي بتتبعت: فتح الصفحة، أول لعب (Lead / SubmitForm)، عمل حساب (CompleteRegistration)، بداية الدفع (InitiateCheckout). سيبهم فاضيين واحفظ علشان تقفلهم.',lnkH:'🔗 روابط الإعلانات',lnkNote:'استخدم الروابط دي في الإعلانات والبوستات علشان الداشبورد يعرف كل لاعب جه منين.',copied:'اتنسخ ✓'},
  en:{
   authT:'Welcome to the Empire 👑',authS:'Create an account so your progress is saved and you can play on any device.',signup:'New account',login:'Log in',
   user:'Username',userPh:'3–20 letters or numbers',pass:'Password',passPh:'At least 8 characters',go1:'Create account',go2:'Log in',or:'or',
@@ -2359,7 +2366,7 @@ const AC_={ar:{
   wheelH:'Lucky wheel',spinFree:'Free spin 🎡',spinPaid:'Another spin for {g} 💎',spinning:'Spinning…',nextFree:'Next free spin in {t}',
   misH:'Today\'s missions',bonus:'Finish all 3 for {g} extra gems',take:'Claim',done:'Done ✓',resetIn:'New missions in {t}',
   m:{taps:'Tap the coin {n} times',biz:'Buy {n} businesses',ups:'Buy an upgrade',stock:'Buy shares {n} times',lux:'Buy something in the shop',earn:'Earn {n} minutes of income',play:'Play for {n} minutes',spin:'Spin the lucky wheel',chest:'Open a chest'},
-  won:'You won {r}!',ready:'🎁 Your daily reward is ready!',needAcct:'Create an account first to get daily rewards',gid:'Google Client ID (for Gmail sign-in)',gSave:'Save',cfb:'📈 Cloudflare Web Analytics',cfbNote:'Paste the token from Cloudflare → Web Analytics → Add a site → JS snippet (the value of "token"). Leave empty and save to turn it off.',stH:'📊 Game stats',stRef:'Refresh',stL:{online:'Online now',players:'Total players',new1:'New today',act1:'Active 24h',ret:'Came back next day',paid:'Total revenue',new7:'New · 7 days',act7:'Active · 7 days',accounts:'Accounts',chat1:'Chat msgs · 24h',refs:'Referrals',pend:'Payments to review',vsY:'yesterday {n}',p1:'today {v}',ofP:'{p}% of players',cNew:'New players per day',cRev:'Revenue per day ($)',reg:'Players by region',top:'Richest players',rec:'Latest players',at:'Updated {t}',none:'No data yet',rg:{gulf:'Gulf',egypt:'Egypt',west:'West'}}}};
+  won:'You won {r}!',ready:'🎁 Your daily reward is ready!',needAcct:'Create an account first to get daily rewards',gid:'Google Client ID (for Gmail sign-in)',gSave:'Save',cfb:'📈 Cloudflare Web Analytics',cfbNote:'Paste the token from Cloudflare → Web Analytics → Add a site → JS snippet (the value of "token"). Leave empty and save to turn it off.',stH:'📊 Game stats',stRef:'Refresh',stL:{online:'Online now',players:'Total players',new1:'New today',act1:'Active 24h',ret:'Came back next day',paid:'Total revenue',new7:'New · 7 days',act7:'Active · 7 days',accounts:'Accounts',chat1:'Chat msgs · 24h',refs:'Referrals',pend:'Payments to review',vsY:'yesterday {n}',p1:'today {v}',ofP:'{p}% of players',cNew:'New players per day',cRev:'Revenue per day ($)',reg:'Players by region',top:'Richest players',rec:'Latest players',at:'Updated {t}',none:'No data yet',rg:{gulf:'Gulf',egypt:'Egypt',west:'West'},srcH:'🎯 Where players come from',srcC:['Source','Players','New 7d','Active 7d','Came back','Payers','Revenue'],srcN:{facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',google:'Google',youtube:'YouTube',whatsapp:'WhatsApp',snapchat:'Snapchat',x:'X',invite:'Friend invite',direct:'Direct',other:'Other sites'}},pxH:'🎯 Ad pixels (Meta & TikTok)',pxNote:'Paste the Pixel ID only (numbers for Meta, letters+numbers for TikTok). Events sent: page view, first play (Lead / SubmitForm), sign-up (CompleteRegistration), checkout (InitiateCheckout). Leave empty and save to turn off.',lnkH:'🔗 Ad links',lnkNote:'Use these links in your ads and posts so the dashboard knows where each player came from.',copied:'Copied ✓'}};
 const AL_=()=>AC_[S.lang];
 let ACCT=null,DS=null,authMode='signup',GCID='',gLoaded=false,lastPush='',wheelRot=0,spinBusy=false,readyShown=false;
 const isAdminDevice=()=>{try{return location.hash=='#admin'||!!localStorage.getItem(KEY+'-akey')}catch(e){return false}};
@@ -2386,7 +2393,7 @@ function joined(d){ACCT={username:d.username,google:!!d.google};$('#auth').hidde
 $('#auTabs').addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;authMode=b.dataset.am;$('#auErr').textContent='';acText()});
 $('#auForm').addEventListener('submit',async e=>{e.preventDefault();const username=$('#auUser').value.trim(),password=$('#auPass').value,btn=$('#auGo');
   $('#auErr').textContent='';btn.disabled=true;
-  try{if(authMode=='signup'){const d=await post('auth/register',{id:me.id,token:me.token,username,password,name:S.name,cur:S.cur,wealth:S.best});joined(d)}
+  try{if(authMode=='signup'){const d=await post('auth/register',{id:me.id,token:me.token,username,password,name:S.name,cur:S.cur,wealth:S.best,src:srcGet()});pxEv('reg');joined(d)}
       else{const d=await post('auth/login',{username,password});$('#auErr').textContent=AL_().loading;await adopt(d)}}
   catch(err){$('#auErr').textContent=aErr(err);sfx('err')}btn.disabled=false});
 function gButton(sel){
@@ -2395,7 +2402,7 @@ function gButton(sel){
     google.accounts.id.renderButton(el,{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:S.lang,width:Math.min(320,el.clientWidth||320)})}catch(e){}};
   if(window.google&&google.accounts)return draw();
   if(!gLoaded){gLoaded=true;const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>{gButton('#gBtn');acctBox()};document.head.appendChild(s)}}
-async function gDone(r){try{const d=await post('auth/google',{credential:r.credential,id:me.id,token:me.token,cur:S.cur,wealth:S.best});
+async function gDone(r){try{const d=await post('auth/google',{credential:r.credential,id:me.id,token:me.token,cur:S.cur,wealth:S.best,src:srcGet()});if(d.created)pxEv('reg');
   if(d.login&&d.id!=me.id){$('#auErr').textContent=AL_().loading;return adopt(d)}
   if(d.linked){ACCT.google=true;acctBox();toast(AL_().linked);return}
   joined({...d,google:true})}catch(err){$('#auErr').textContent=aErr(err);toast(aErr(err))}}
@@ -2404,7 +2411,7 @@ $('#acOut').addEventListener('click',async()=>{await cloudPush(true);try{await p
   try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY);localStorage.removeItem(KEY+'-mode')}catch(e){}location.reload()});
 $('#acMake').addEventListener('click',()=>{$('#setup').hidden=true;showAuth()});
 async function authInit(){
-  try{const c=await (await fetch('/api/auth/config',{cache:'no-store'})).json();GCID=c.google||'';cfbLoad(c.cfb);if(OWNER)$('#cfbIn').value=c.cfb||''}catch(e){}
+  try{const c=await (await fetch('/api/auth/config',{cache:'no-store'})).json();GCID=c.google||'';cfbLoad(c.cfb);pxLoad(c.px)}catch(e){}
   let d;try{d=await post('auth/me',{id:me.id,token:me.token})}catch(e){acctBox();return}
   ACCT=d.account;acctBox();
   if(ACCT){dLoad();cloudPush()}else if(!isAdminDevice())showAuth();
@@ -3932,7 +3939,7 @@ function dBars(title,rows,today,fmt){const L=AL_().stL,box=H('div','dcard');box.
     if(k==0||k==7||k==13){const t=svgE('text',{x:k*bw+bw/2,y:Ht-4,class:'dax','text-anchor':'middle'});t.textContent=lab;sv.appendChild(t)}});
   sv.appendChild(svgE('line',{x1:0,x2:W,y1:Ht-pb,y2:Ht-pb,class:'dbase'}));box.appendChild(sv);return box}
 let aStT=0;
-async function aStats(){if(!OWNER)return;fetch('/api/auth/config',{cache:'no-store'}).then(r=>r.json()).then(c=>{$('#cfbIn').value=c.cfb||''}).catch(()=>{});
+async function aStats(){if(!OWNER)return;fetch('/api/auth/config',{cache:'no-store'}).then(r=>r.json()).then(c=>{$('#cfbIn').value=c.cfb||'';$('#pxMeta').value=c.px?.meta||'';$('#pxTt').value=c.px?.tt||''}).catch(()=>{});aLinks();
   let d;try{d=await adminPost('stats',{tz:-new Date().getTimezoneOffset()/60})}catch(e){return}
   const L=AL_().stL,t=d.st,box=$('#aStats');box.textContent='';const nf=n=>Number(n).toLocaleString(S.lang=='ar'?'ar-EG':'en-US');
   $('#aStAt').textContent=xf(L.at,{t:timeStr(Date.now())});
@@ -3958,8 +3965,40 @@ async function aStats(){if(!OWNER)return;fetch('/api/auth/config',{cache:'no-sto
   lists.appendChild(H('h3','',L.rec));const ul=H('ul','dlist');
   (d.recent||[]).forEach(p=>{const li=H('li','');li.appendChild(H('span','',String(p.name)));li.appendChild(H('small','',String(p.cur).toUpperCase()+' · '+dateStr(p.created)+' '+timeStr(p.created)));ul.appendChild(li)});lists.appendChild(ul);
   low.append(rg,lists);box.appendChild(low);
+  if(d.srcs&&d.srcs.length){const sc=H('div','dcard dsrc');sc.appendChild(H('h3','',L.srcH));const tb=H('table','');const hd=H('tr','');
+    L.srcC.forEach(x=>hd.appendChild(H('th','',x)));tb.appendChild(hd);const mx=Math.max(...d.srcs.map(r=>r.n));
+    d.srcs.forEach(r=>{const tr=H('tr','');const c0=H('td','');c0.appendChild(H('b','',(SRCI[r.s]||'🔗')+' '+(L.srcN[r.s]||r.s)));const br=H('div','dtr');const f=H('div','');f.style.width=Math.max(3,r.n/mx*100)+'%';br.appendChild(f);c0.appendChild(br);tr.appendChild(c0);
+      [nf(r.n),nf(r.n7||0),nf(r.a7||0),r.rb?Math.round(r.rk/r.rb*100)+'%':'—',nf(r.payers||0),'$'+nf(Math.round((r.usd||0)*100)/100)].forEach(v=>tr.appendChild(H('td','',v)));tb.appendChild(tr)});
+    const wr=H('div','dscroll');wr.appendChild(tb);sc.appendChild(wr);box.appendChild(sc)}
   clearTimeout(aStT);aStT=setTimeout(()=>{if(!$('#aDash').hidden&&document.visibilityState=='visible'&&$('#aDash').offsetParent)aStats()},60000)}
 $('#aStGo').addEventListener('click',aStats);
+/* ad source (first visit) + Meta / TikTok pixels */
+const SRCI={facebook:'📘',instagram:'📸',tiktok:'🎵',google:'🔎',youtube:'▶️',whatsapp:'💬',snapchat:'👻',x:'✖️',invite:'🤝',direct:'🏠'};
+function srcGet(){try{let v=localStorage.getItem('empire-src');if(v)return v;
+    const q=new URLSearchParams(location.search),al={fb:'facebook',ig:'instagram',tt:'tiktok',wa:'whatsapp',yt:'youtube',sc:'snapchat',twitter:'x'};
+    v=(q.get('src')||q.get('utm_source')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24);v=al[v]||v;
+    if(!v&&q.get('ref'))v='invite';
+    if(!v&&document.referrer){try{const h=new URL(document.referrer).hostname;if(h!=location.hostname){const m=h.match(/facebook|instagram|tiktok|google|youtube|whatsapp|snapchat|t\.co|twitter|x\.com/);v=m?({'t.co':'x',twitter:'x','x.com':'x'}[m[0]]||m[0]):'other'}}catch(e){}}
+    if(!v&&q.get('fbclid'))v='facebook';if(!v&&q.get('ttclid'))v='tiktok';
+    v=v||'direct';localStorage.setItem('empire-src',v);return v}catch(e){return null}}
+srcGet();
+let PXS={};
+function pxLoad(px){if(!px||OWNER||isAdminDevice())return;
+  if(px.meta&&/^\d{8,20}$/.test(px.meta)&&!window.fbq){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init',px.meta);fbq('track','PageView');PXS.meta=1}
+  if(px.tt&&/^[A-Z0-9]{10,32}$/.test(px.tt)&&!window.ttq){!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=r;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};var o=d.createElement("script");o.type="text/javascript";o.async=!0;o.src=r+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load(px.tt);ttq.page()}(window,document,'ttq');PXS.tt=1}
+  pxStart()}
+/* the first real play of a new player = the event the ads should optimise for */
+function pxStart(){try{if(localStorage.getItem('empire-pxs'))return;localStorage.setItem('empire-pxs','1')}catch(e){return}pxEv('start')}
+function pxEv(k,pk){try{
+  if(k=='reg'){if(PXS.meta)fbq('track','CompleteRegistration');if(PXS.tt)ttq.track('CompleteRegistration')}
+  else if(k=='start'){if(PXS.meta)fbq('track','Lead');if(PXS.tt)ttq.track('SubmitForm')}
+  else if(k=='pay'){const v=pk&&+pk.usd||0;if(PXS.meta)fbq('track','InitiateCheckout',{value:v,currency:'USD'});if(PXS.tt)ttq.track('InitiateCheckout',{value:v,currency:'USD'})}}catch(e){}}
+$('#pxGo').addEventListener('click',async()=>{try{const d=await adminPost('pixels/set',{meta:$('#pxMeta').value.trim(),tt:$('#pxTt').value.trim()});$('#pxMeta').value=d.px.meta;$('#pxTt').value=d.px.tt;toast(VL().saved)}catch(e){toast(VL().e.bad_input)}});
+function aLinks(){const box=$('#aLinks');if(!box||box.childElementCount)return;
+  ['facebook','instagram','tiktok','whatsapp','youtube','snapchat'].forEach(k=>{const u=location.origin+'/?src='+k,r=H('div','row');
+    const i=H('input','');i.value=u;i.readOnly=true;i.dir='ltr';i.style.flex='1 1 200px';const b=H('button','sec',(SRCI[k]||'')+' '+(AL_().stL.srcN[k]||k));
+    b.addEventListener('click',()=>{try{navigator.clipboard.writeText(u)}catch(e){}i.select();toast(AL_().copied)});r.append(i,b);box.appendChild(r)})}
 }
 </script>
 </body>

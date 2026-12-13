@@ -120,8 +120,9 @@ async function ensurePlayer(db, body, name) {
   const cur = CURS[body.cur] ? body.cur : 'usd', now = Date.now();
   // same rule as the leaderboard: a new player starts under 1M
   const w = Number(body.wealth), wealth = Number.isFinite(w) && w > 0 ? Math.min(w, 1e6) : 0;
-  await db.prepare(`INSERT INTO players (id, tok, name, wealth, cur, region, created, updated) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)`)
-    .bind(id, tok, name, wealth, cur, CURS[cur], now).run();
+  const src = typeof body.src === 'string' && /^[a-z0-9_-]{1,24}$/.test(body.src) ? body.src : null;
+  await db.prepare(`INSERT INTO players (id, tok, name, wealth, cur, region, created, updated, src) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?8)`)
+    .bind(id, tok, name, wealth, cur, CURS[cur], now, src).run();
   return { id, fresh: true };
 }
 
@@ -226,8 +227,9 @@ async function give(db, player, r, why) {
 /* ---------- routes ---------- */
 export async function accountRoute({ db, env, path, method, body, json, isAdmin }) {
   if (method === 'GET' && path === 'auth/config') {
-    const cfb = await db.prepare("SELECT value FROM settings WHERE name = 'cf_beacon'").first('value');
-    return json({ google: await googleClient(env, db), cfb: String(cfb || '') });
+    const rows = (await db.prepare("SELECT name, value FROM settings WHERE name IN ('cf_beacon', 'px_meta', 'px_tt')").all()).results || [];
+    const v = n => String((rows.find(r => r.name === n) || {}).value || '');
+    return json({ google: await googleClient(env, db), cfb: v('cf_beacon'), px: { meta: v('px_meta'), tt: v('px_tt') } });
   }
   if (method !== 'POST') return null;
 
@@ -248,6 +250,18 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     if (v) await db.prepare("INSERT OR REPLACE INTO settings (name, value) VALUES ('cf_beacon', ?1)").bind(v).run();
     else await db.prepare("DELETE FROM settings WHERE name = 'cf_beacon'").run();
     return json({ ok: true, cfb: v });
+  }
+
+  // Meta (Facebook/Instagram) and TikTok pixel ids: public, they are sent to every visitor's browser.
+  if (path === 'admin/pixels/set') {
+    if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
+    const meta = String(body.meta || '').trim(), tt = String(body.tt || '').trim().toUpperCase();
+    if ((meta && !/^\d{8,20}$/.test(meta)) || (tt && !/^[A-Z0-9]{10,32}$/.test(tt))) return json({ error: 'bad_input' }, 400);
+    for (const [n, val] of [['px_meta', meta], ['px_tt', tt]]) {
+      if (val) await db.prepare('INSERT OR REPLACE INTO settings (name, value) VALUES (?1, ?2)').bind(n, val).run();
+      else await db.prepare('DELETE FROM settings WHERE name = ?1').bind(n).run();
+    }
+    return json({ ok: true, px: { meta, tt } });
   }
 
   if (path === 'auth/register') {

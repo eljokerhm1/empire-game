@@ -48,6 +48,8 @@ async function setup(db) {
   ]);
   // Money received from sales may raise a player's wealth faster than the growth check allows.
   try { await db.prepare('ALTER TABLE players ADD COLUMN grants REAL NOT NULL DEFAULT 0').run(); } catch { /* already there */ }
+  // where a player first came from (?src= on the first visit), for the admin dashboard
+  try { await db.prepare('ALTER TABLE players ADD COLUMN src TEXT').run(); } catch { /* already there */ }
   ready = true;
 }
 
@@ -82,6 +84,11 @@ async function isAdmin(env, key) {
 async function adminProblem(env) {
   const k = await adminKey(env);
   return !k ? 'no_key' : k.length < 12 ? 'key_too_short' : 'wrong_key';
+}
+
+export function cleanSrc(raw) {
+  const v = typeof raw === 'string' ? raw.toLowerCase().trim() : '';
+  return /^[a-z0-9_-]{1,24}$/.test(v) ? v : null;
 }
 
 function cleanName(raw) {
@@ -131,8 +138,8 @@ async function score(db, body) {
   if (!row) {
     // New players start from (almost) nothing.
     if (wealth > 1e6) return json({ error: 'too_fast' }, 422);
-    await db.prepare(`INSERT INTO players (id, tok, name, wealth, cur, region, created, updated)
-      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)`).bind(id, tok, name, wealth, cur, CURS[cur], now).run();
+    await db.prepare(`INSERT INTO players (id, tok, name, wealth, cur, region, created, updated, src)
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?8)`).bind(id, tok, name, wealth, cur, CURS[cur], now, cleanSrc(body.src)).run();
     return json({ ok: true });
   }
   if (!(await tokOk(db, id, tok, row.tok))) return json({ error: 'not_yours' }, 403);
@@ -236,8 +243,15 @@ export async function handleApi(request, env, path) {
       const rev = await all("SELECT CAST((created + ?1) / 86400000 AS INTEGER) AS d, ROUND(SUM(usd), 2) AS n FROM payments WHERE status IN ('approved', 'paid') AND created > ?2 GROUP BY d", tz, from);
       const regions = await all('SELECT region, COUNT(*) AS n FROM players GROUP BY region ORDER BY n DESC');
       const top = await all('SELECT name, wealth, cur FROM players WHERE banned = 0 ORDER BY wealth DESC LIMIT 5');
+      // per source: players, new in 7 days, active in 7 days, came back the next day, paying players and revenue
+      const srcs = await all(`SELECT COALESCE(p.src, 'direct') AS s, COUNT(*) AS n,
+          SUM(p.created > ?1) AS n7, SUM(p.updated > ?1) AS a7,
+          SUM(p.created BETWEEN ?2 AND ?3) AS rb, SUM(p.created BETWEEN ?2 AND ?3 AND p.updated > p.created + ?4) AS rk,
+          SUM(COALESCE(m.usd, 0)) AS usd, SUM(m.usd IS NOT NULL) AS payers
+        FROM players p LEFT JOIN (SELECT player, SUM(usd) AS usd FROM payments WHERE status IN ('approved', 'paid') GROUP BY player) m ON m.player = p.id
+        GROUP BY s ORDER BY n DESC LIMIT 20`, now - 7 * D, now - 9 * D, now - 2 * D, D);
       const recent = await all('SELECT name, cur, created FROM players ORDER BY created DESC LIMIT 6');
-      return json({ ok: true, st, regions, days, rev, top, recent, today: Math.floor((now + tz) / D) });
+      return json({ ok: true, st, regions, days, rev, top, recent, srcs, today: Math.floor((now + tz) / D) });
     }
     if (path === 'admin/ban') {
       if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
