@@ -4,6 +4,8 @@
   "main": "src/worker.js",
   "compatibility_date": "2025-06-01",
   "assets": { "directory": "./public", "binding": "ASSETS" },
-  // D1 leaderboard database: added once its Database ID is known.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "empire", "database_id": "b7efaa08-0519-4ca3-9703-d5cbc34baabb" }
+  ],
   "observability": { "enabled": true }
 }
