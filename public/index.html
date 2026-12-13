@@ -619,6 +619,18 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .hmis .hmr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.hmis .hmr span{font-size:13px}.hmis .hmr small{color:var(--mute);font-size:12px}.hmis .hmr .prog{grid-column:1/-1;height:5px}
 .hmis .hmr.ok span{color:#34d399}.hmis .hmr.got{opacity:.55}.hmis .hmr button{padding:6px 12px;font-size:13px}
 .tvbox{text-align:center}.tvbox .tvi{font-size:64px;animation:tvpop .6s ease}.tvbox b{display:block;font-size:22px;color:var(--gold2);margin:8px 0}@keyframes tvpop{0%{transform:scale(.3) rotate(-20deg)}70%{transform:scale(1.15)}100%{transform:none}}
+.chests{margin:0 0 14px;padding:14px;border-radius:16px;border:1px solid #38bdf855;background:linear-gradient(160deg,#0e1a2b,var(--card))}
+.chests .chh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.chests .chh b{font-size:16px}.chests .chh small{color:var(--mute)}
+.chests .chg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.chs{border-radius:14px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--line2);background:#0b111d;min-height:150px;justify-content:space-between}
+.chs.empty{border-style:dashed;color:var(--mute);justify-content:center;font-size:12px}.chs .ci{font-size:38px;line-height:1}.chs b{font-size:13px}.chs small{font-size:11px;color:var(--mute)}
+.chs.s{border-color:#94a3b8}.chs.g{border-color:#f5c451}.chs.l{border-color:#c084fc;box-shadow:0 0 18px -6px #c084fc}.chs button{width:100%;padding:7px 4px;font-size:12px}
+.chs.ready .ci{animation:chb 1.2s ease-in-out infinite}@keyframes chb{50%{transform:translateY(-4px) scale(1.06)}}
+.crx{max-width:460px}.crx .crh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.crx .crh b{font-size:28px;color:#fca5a5;font-variant-numeric:tabular-nums}
+.crx .crt{margin:10px 0;padding:12px;border-radius:12px;background:#3a2a0b;border:1px solid #b45309;color:#fde68a;font-weight:600}
+.crx .prog div{background:linear-gradient(90deg,#ef4444,#f97316)}.crx .wires{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.wire{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid;background:#0b111d;cursor:pointer;font:inherit;color:var(--ink);font-weight:600}
+.wire i{display:block;width:54px;height:12px;border-radius:6px}.wire span{flex:1;text-align:start}.wire.cut{opacity:.35;text-decoration:line-through;pointer-events:none}
 </style>
 </head>
 <body>
@@ -734,6 +746,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 <main>
   <div class="subt gbar" id="gbar" hidden></div>
   <section id="t-biz">
+    <div id="chests" class="chests"></div>
     <div id="hmis" class="hmis" hidden></div>
     <div id="appBar" class="appbar" hidden><div class="abi">📲</div><div class="abt"><b id="abT"></b><small id="abS"></small></div><div class="abb"><button class="pri" id="abInst"></button><button class="sec" id="abNot"></button></div><button class="abx" id="abX" aria-label="Close">✕</button></div>
     <div class="bar"><span data-k="buyLbl"></span><div class="seg row" id="qty"><button data-q="1" class="on">×1</button><button data-q="10">×10</button><button data-q="100">×100</button><button data-q="max" data-k="max"></button></div></div>
@@ -4132,6 +4145,50 @@ function hmisDraw(){const box=$('#hmis');if(!box)return;if(!ACCT||!DS||!DS.missi
 setInterval(()=>{if(document.hidden)return;try{tapxDraw()}catch(e){}try{finDraw()}catch(e){}},500);
 setInterval(()=>{if(!document.hidden)try{hmisDraw()}catch(e){}},3000);
 setTimeout(()=>{try{tapxDraw();finDraw();hmisDraw()}catch(e){}},800);
+/* ================= waiting chests (3 slots) and crisis mini-game ================= */
+const CHT={s:{i:'🧰',min:15,a:20,b:40},g:{i:'💰',min:60,a:60,b:120},l:{i:'💎',min:240,a:180,b:360}};
+const CHL={ar:{h:'⏳ خزنات الانتظار',n:'{a} / 3',empty:'خانة فاضية\nتكسبها من اللعب',s:'فضية',g:'ذهبية',l:'أسطورية',start:'ابدأ · {t}',wait:'⏳ {t}',busy:'مستنية',open:'🎁 افتح',
+  got:'🎁 {n}: {r}',cash:'كاش {v}',inc:'دخلك ×2 لمدة 15 دقيقة',tap:'ضغطتك ×3 لمدة 10 دقايق',drop:'🎁 كسبت خزنة {n}! افتحها من «خزنات الانتظار»',full:'خزناتك مليانة، افتح واحدة علشان تكسب غيرها',
+  crH:'🚨 أزمة: فخ في الخزنة!',crP:'اقرا التعليمات واقطع الأسلاك بالترتيب. أي سلك غلط = خسارة 10% من الكاش.',crT:'اقطع السلك {a} الأول وبعدين {b}. متقطعش {c} ولا {d}!',
+  crWin:'✅ فكّيت الفخ! كسبت خزنة ذهبية',crWinC:'✅ فكّيت الفخ! كسبت {v}',crLose:'💥 الفخ اشتغل! خسرت {v}',crCut:'✂️ اقطع',
+  w:{red:'الأحمر',blue:'الأزرق',green:'الأخضر',yellow:'الأصفر'},wd:{red:'موجة الاختراق',blue:'خط السحب',green:'خزينة الكاش',yellow:'التبريد'}},
+ en:{h:'⏳ Waiting chests',n:'{a} / 3',empty:'Empty slot\nEarned by playing',s:'Silver',g:'Gold',l:'Legendary',start:'Start · {t}',wait:'⏳ {t}',busy:'Waiting',open:'🎁 Open',
+  got:'🎁 {n}: {r}',cash:'{v} cash',inc:'Income ×2 for 15 minutes',tap:'Taps ×3 for 10 minutes',drop:'🎁 You earned a {n} chest! Open it from «Waiting chests»',full:'Your chest slots are full, open one to earn more',
+  crH:'🚨 Crisis: a vault trap!',crP:'Read the instructions and cut the wires in order. Any wrong wire = lose 10% of your cash.',crT:'Cut the {a} wire first, then {b}. Do not cut {c} or {d}!',
+  crWin:'✅ Trap defused! You earned a gold chest',crWinC:'✅ Trap defused! You earned {v}',crLose:'💥 The trap went off! You lost {v}',crCut:'✂️ Cut',
+  w:{red:'red',blue:'blue',green:'green',yellow:'yellow'},wd:{red:'hack wave',blue:'withdraw line',green:'cash vault',yellow:'cooling'}}};
+const CL=()=>CHL[S.lang=='en'?'en':'ar'];
+function chList(){if(!Array.isArray(S.chs))S.chs=[];return S.chs}
+function chDrop(k){const A=CL(),l=chList();if(l.length>=3){toast(A.full);return false}l.push({k,u:0});save();toast(fill(A.drop,{n:A[k]}));try{sfx('level')}catch(e){}chDraw();return true}
+function chReward(k){const A=CL(),c=CHT[k],v=Math.max(rate(),.5)*60*(c.a+Math.floor(Math.random()*(c.b-c.a+1)));earn(v);const out=[fill(A.cash,{v:money(v)})];
+  if(k=='g'&&Math.random()<.5){addMod('inc',2,15);out.push(A.inc)}if(k=='l'){addMod('tap',3,10);out.push(A.tap)}return out.join(' + ')}
+function chDraw(){const box=$('#chests');if(!box)return;const A=CL(),l=chList(),n=Date.now(),busy=l.some(c=>c.u>n);box.textContent='';
+  const hd=H('div','chh');hd.appendChild(H('b','',A.h));hd.appendChild(H('small','',fill(A.n,{a:l.length})));box.appendChild(hd);const g=H('div','chg');box.appendChild(g);
+  for(let i=0;i<3;i++){const c=l[i];if(!c){const e=H('div','chs empty');e.style.whiteSpace='pre-line';e.textContent='🔒\n'+A.empty;g.appendChild(e);continue}
+    const t=CHT[c.k],ready=c.u&&c.u<=n,d=H('div','chs '+c.k+(ready?' ready':''));d.appendChild(H('div','ci',t.i));d.appendChild(H('b','',A[c.k]));
+    let b;if(ready){b=H('button','pri',A.open);b.addEventListener('click',()=>{l.splice(i,1);const r=chReward(c.k);save();try{celebrate()}catch(e){}toast(fill(A.got,{n:A[c.k],r}));chDraw();update()})}
+    else if(c.u){b=H('button','sec',fill(A.wait,{t:dur((c.u-n)/1000)}));b.disabled=true}
+    else{b=H('button',busy?'sec':'pri',busy?A.busy:fill(A.start,{t:dur(t.min*60)}));b.disabled=busy;b.addEventListener('click',()=>{if(chList().some(x=>x.u>Date.now()))return;c.u=Date.now()+t.min*60000;save();chDraw()})}
+    d.appendChild(b);g.appendChild(d)}}
+/* a chest for every 15 minutes of active play (every 4th is gold, a few are legendary) */
+setInterval(()=>{if(document.hidden||adminOn)return;S.chP=(S.chP||0)+5;if(S.chP>=900){S.chP=0;S.chN=(S.chN||0)+1;chDrop(Math.random()<.05?'l':S.chN%4==0?'g':'s')}},5000);
+setInterval(()=>{if(!document.hidden)try{chDraw()}catch(e){}},1000);
+/* crisis: every 25-45 minutes of active play, cut the right wires in time */
+let crOn=false;
+function crisis(){if(crOn||adminOn||!(S.cash>0))return;crOn=true;const A=CL(),cols=['red','blue','green','yellow'].sort(()=>Math.random()-.5),need=cols.slice(0,2),bad=cols.slice(2),HEX={red:'#ef4444',blue:'#38bdf8',green:'#10b981',yellow:'#f5c451'};
+  let step=0,left=25,done=false;const d=H('div','modal');d.style.zIndex='10045';const bx=H('div','sbox crx');
+  const hd=H('div','crh');hd.appendChild(H('h2','',A.crH));const tm=H('b','',left+'s');tm.dir='ltr';hd.appendChild(tm);bx.appendChild(hd);bx.appendChild(H('p','ps',A.crP));
+  const pg=H('div','prog');const pf=H('div','');pf.style.width='100%';pg.appendChild(pf);bx.appendChild(pg);
+  bx.appendChild(H('div','crt',fill(A.crT,{a:A.w[need[0]],b:A.w[need[1]],c:A.w[bad[0]],d:A.w[bad[1]]})));
+  const ws=H('div','wires');bx.appendChild(ws);d.appendChild(bx);document.body.appendChild(d);
+  const end=win=>{if(done)return;done=true;clearInterval(iv);crOn=false;d.remove();
+    if(win){if(chList().length<3){chList().push({k:'g',u:0});toast(A.crWin)}else{const v=Math.max(rate(),.5)*60*30;earn(v);toast(fill(A.crWinC,{v:money(v)}))}try{celebrate()}catch(e){}}
+    else{const v=Math.floor(S.cash*.1);S.cash-=v;toast(fill(A.crLose,{v:money(v)}));try{sfx('click')}catch(e){}}save();chDraw();update()};
+  [...cols].sort(()=>Math.random()-.5).forEach(c=>{const w=H('button','wire');w.style.borderColor=HEX[c]+'88';const i=H('i','');i.style.background=HEX[c];w.append(i,H('span','',(S.lang=='en'?'The ':'السلك ')+A.w[c]+' ('+A.wd[c]+')'),H('small','',A.crCut));
+    w.addEventListener('click',()=>{if(c!=need[step])return end(false);w.classList.add('cut');step++;try{sfx('click')}catch(e){}if(step>=2)end(true)});ws.appendChild(w)});
+  const iv=setInterval(()=>{left--;tm.textContent=Math.max(0,left)+'s';pf.style.width=left/25*100+'%';if(left<=0)end(false)},1000)}
+setInterval(()=>{if(document.hidden||adminOn||crOn)return;if(!S.crN)S.crN=1500+Math.floor(Math.random()*1200);S.crP=(S.crP||0)+5;if(S.crP>=S.crN){S.crP=0;S.crN=0;
+  if(!document.querySelector('.modal:not([hidden])'))crisis()}},5000);
 }
 </script>
 </body>
