@@ -206,6 +206,30 @@ export async function handleApi(request, env, path) {
       await db.prepare('DELETE FROM chat WHERE id = ?1').bind(Math.floor(Number(body.msg) || 0)).run();
       return json({ ok: true });
     }
+    if (path === 'admin/stats') {
+      if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
+      const now = Date.now(), D = 86400000;
+      const one = async (sql, ...a) => { try { return await db.prepare(sql).bind(...a).first('n') || 0; } catch { return 0; } };
+      const st = {
+        players: await one('SELECT COUNT(*) AS n FROM players'),
+        new1: await one('SELECT COUNT(*) AS n FROM players WHERE created > ?1', now - D),
+        new7: await one('SELECT COUNT(*) AS n FROM players WHERE created > ?1', now - 7 * D),
+        act1: await one('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', now - D),
+        act7: await one('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', now - 7 * D),
+        // players who joined 2-9 days ago and came back at least a day after joining
+        retB: await one('SELECT COUNT(*) AS n FROM players WHERE created BETWEEN ?1 AND ?2', now - 9 * D, now - 2 * D),
+        retK: await one('SELECT COUNT(*) AS n FROM players WHERE created BETWEEN ?1 AND ?2 AND updated > created + ?3', now - 9 * D, now - 2 * D, D),
+        accounts: await one('SELECT COUNT(*) AS n FROM accounts'),
+        chat1: await one('SELECT COUNT(*) AS n FROM chat WHERE created > ?1', now - D),
+        refs: await one('SELECT COUNT(*) AS n FROM refs'),
+        paid: await one("SELECT ROUND(COALESCE(SUM(usd), 0), 2) AS n FROM payments WHERE status IN ('approved', 'paid')"),
+        paidN: await one("SELECT COUNT(*) AS n FROM payments WHERE status IN ('approved', 'paid')"),
+        pend: await one("SELECT COUNT(*) AS n FROM payments WHERE status = 'pending'"),
+      };
+      let regions = [];
+      try { regions = (await db.prepare('SELECT region, COUNT(*) AS n FROM players GROUP BY region ORDER BY n DESC').all()).results; } catch { }
+      return json({ ok: true, st, regions });
+    }
     if (path === 'admin/ban') {
       if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
       if (typeof body.id !== 'string') return json({ error: 'bad_id' }, 400);

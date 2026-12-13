@@ -589,6 +589,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .chform{display:flex;gap:8px}.chform input{flex:1;min-width:0}.chform button{min-width:90px}
 #intro{position:fixed;inset:0;z-index:300;background:#03060c}#intro iframe{border:0;width:100%;height:100%;display:block}
 #introSkip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));right:18px;z-index:2;background:#000a;color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:0 22px;min-height:44px;font-weight:700;backdrop-filter:blur(6px)}
+.astats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}.astats>div{background:rgba(255,255,255,.05);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px}.astats b{font-size:1.15em}.astats span{opacity:.7;font-size:.85em}.astats .note{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -876,6 +877,12 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
       <div id="aPays"></div>
       <h2 data-ac="gid"></h2>
       <div class="row"><input id="gid" placeholder="xxxx.apps.googleusercontent.com" style="flex:1 1 240px"><button class="sec" id="gidGo" data-ac="gSave"></button></div>
+      <h2 data-ac="stH"></h2>
+      <div id="aStats" class="astats"></div>
+      <div class="row"><button class="sec" id="aStGo" data-ac="stRef"></button></div>
+      <h2 data-ac="cfb"></h2>
+      <p class="note" data-ac="cfbNote"></p>
+      <div class="row"><input id="cfbIn" placeholder="token" dir="ltr" style="flex:1 1 240px"><button class="sec" id="cfbGo" data-ac="gSave"></button></div>
       <h2 data-v="aAutoH"></h2>
       <p class="note" data-v="aAutoNote"></p>
       <label><span data-v="aZiina"></span> · <b id="aZst"></b><input id="aZk" type="password" autocomplete="off"></label>
@@ -2276,7 +2283,7 @@ setInterval(()=>{if(ANN.length>1){annI++;showAnn()}},8000);
 /* admin: payments, methods, codes */
 async function adminPost(path,body){const r=await fetch('/api/admin/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:ADMIN_KEY,...body})});const d=await r.json().catch(()=>({}));if(!r.ok)throw d.error||'off';return d}
 async function aShopLoad(){
-  if(!OWNER)return;vText();
+  if(!OWNER)return;vText();aStats();
   let d;try{d=await adminPost('pay/list',{})}catch(e){return}
   const box=$('#aPays');box.textContent='';if(!d.list.length)box.textContent=VL().aNoPay;
   d.list.forEach(r=>{const c=document.createElement('div');c.className='areq';
@@ -2325,7 +2332,7 @@ const AC_={ar:{
   wheelH:'عجلة الحظ',spinFree:'لف مجاناً 🎡',spinPaid:'لفة كمان بـ {g} 💎',spinning:'بتلف…',nextFree:'اللفة المجانية الجاية بعد {t}',
   misH:'مهام النهارده',bonus:'خلّص الـ 3 مهام وخد {g} جوهرة زيادة',take:'استلم',done:'تم ✓',resetIn:'المهام بتتجدد بعد {t}',
   m:{taps:'دوس على العملة {n} مرة',biz:'اشتري {n} مشروع',ups:'اشتري ترقية',stock:'اشتري أسهم {n} مرات',lux:'اشتري حاجة من المتجر',earn:'اكسب دخل {n} دقيقة',play:'العب {n} دقايق',spin:'لف عجلة الحظ',chest:'افتح خزنة'},
-  won:'كسبت {r}!',ready:'🎁 مكافأتك اليومية جاهزة!',needAcct:'اعمل حساب الأول علشان المكافآت اليومية',gid:'Google Client ID (لتسجيل Gmail)',gSave:'احفظ'},
+  won:'كسبت {r}!',ready:'🎁 مكافأتك اليومية جاهزة!',needAcct:'اعمل حساب الأول علشان المكافآت اليومية',gid:'Google Client ID (لتسجيل Gmail)',gSave:'احفظ',cfb:'📈 Cloudflare Web Analytics',cfbNote:'الصق الـ token من Cloudflare ← Web Analytics ← Add a site ← كود JS (قيمة "token"). سيبه فاضي واحفظ علشان تقفله.',stH:'📊 إحصائيات اللعبة',stRef:'تحديث',stL:{players:'اللاعبين',new1:'جداد النهارده',new7:'جداد 7 أيام',act1:'نشطين 24 ساعة',act7:'نشطين 7 أيام',ret:'رجعوا تاني يوم',accounts:'الحسابات',chat1:'رسائل الشات 24 ساعة',refs:'الدعوات',paid:'الإيرادات',pend:'مدفوعات مستنية'}},
  en:{
   authT:'Welcome to the Empire 👑',authS:'Create an account so your progress is saved and you can play on any device.',signup:'New account',login:'Log in',
   user:'Username',userPh:'3–20 letters or numbers',pass:'Password',passPh:'At least 8 characters',go1:'Create account',go2:'Log in',or:'or',
@@ -2339,7 +2346,7 @@ const AC_={ar:{
   wheelH:'Lucky wheel',spinFree:'Free spin 🎡',spinPaid:'Another spin for {g} 💎',spinning:'Spinning…',nextFree:'Next free spin in {t}',
   misH:'Today\'s missions',bonus:'Finish all 3 for {g} extra gems',take:'Claim',done:'Done ✓',resetIn:'New missions in {t}',
   m:{taps:'Tap the coin {n} times',biz:'Buy {n} businesses',ups:'Buy an upgrade',stock:'Buy shares {n} times',lux:'Buy something in the shop',earn:'Earn {n} minutes of income',play:'Play for {n} minutes',spin:'Spin the lucky wheel',chest:'Open a chest'},
-  won:'You won {r}!',ready:'🎁 Your daily reward is ready!',needAcct:'Create an account first to get daily rewards',gid:'Google Client ID (for Gmail sign-in)',gSave:'Save'}};
+  won:'You won {r}!',ready:'🎁 Your daily reward is ready!',needAcct:'Create an account first to get daily rewards',gid:'Google Client ID (for Gmail sign-in)',gSave:'Save',cfb:'📈 Cloudflare Web Analytics',cfbNote:'Paste the token from Cloudflare → Web Analytics → Add a site → JS snippet (the value of "token"). Leave empty and save to turn it off.',stH:'📊 Game stats',stRef:'Refresh',stL:{players:'Players',new1:'New today',new7:'New 7 days',act1:'Active 24h',act7:'Active 7 days',ret:'Came back next day',accounts:'Accounts',chat1:'Chat msgs 24h',refs:'Referrals',paid:'Revenue',pend:'Pending payments'}}};
 const AL_=()=>AC_[S.lang];
 let ACCT=null,DS=null,authMode='signup',GCID='',gLoaded=false,lastPush='',wheelRot=0,spinBusy=false,readyShown=false;
 const isAdminDevice=()=>{try{return location.hash=='#admin'||!!localStorage.getItem(KEY+'-akey')}catch(e){return false}};
@@ -2384,7 +2391,7 @@ $('#acOut').addEventListener('click',async()=>{await cloudPush(true);try{await p
   try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY);localStorage.removeItem(KEY+'-mode')}catch(e){}location.reload()});
 $('#acMake').addEventListener('click',()=>{$('#setup').hidden=true;showAuth()});
 async function authInit(){
-  try{GCID=(await (await fetch('/api/auth/config',{cache:'no-store'})).json()).google||''}catch(e){}
+  try{const c=await (await fetch('/api/auth/config',{cache:'no-store'})).json();GCID=c.google||'';cfbLoad(c.cfb);if(OWNER)$('#cfbIn').value=c.cfb||''}catch(e){}
   let d;try{d=await post('auth/me',{id:me.id,token:me.token})}catch(e){acctBox();return}
   ACCT=d.account;acctBox();
   if(ACCT){dLoad();cloudPush()}else if(!isAdminDevice())showAuth();
@@ -3888,6 +3895,17 @@ function introShow(){const ar=(S.lang||((navigator.language||'').toLowerCase().s
   const close=()=>{if(closed)return;closed=true;try{localStorage.setItem('empire-intro','1')}catch(e){}box.style.transition='opacity .5s';box.style.opacity=0;setTimeout(()=>box.remove(),520);removeEventListener('message',onMsg)};
   const onMsg=e=>{if(e.origin==location.origin&&e.data=='intro-done')close()};
   addEventListener('message',onMsg);$('#introSkip').addEventListener('click',close)}
+/* Cloudflare Web Analytics + admin stats */
+function cfbLoad(t){if(!t||!/^[\w-]{16,64}$/.test(t)||document.getElementById('cfbS'))return;
+  const e=document.createElement('script');e.id='cfbS';e.defer=true;e.src='https://static.cloudflareinsights.com/beacon.min.js';e.setAttribute('data-cf-beacon',JSON.stringify({token:t}));document.head.appendChild(e)}
+$('#cfbGo').addEventListener('click',async()=>{try{const d=await adminPost('cfb/set',{token:$('#cfbIn').value.trim()});$('#cfbIn').value=d.cfb;cfbLoad(d.cfb);toast(VL().saved)}catch(e){toast(VL().e.bad_input)}});
+async function aStats(){if(!OWNER)return;fetch('/api/auth/config',{cache:'no-store'}).then(r=>r.json()).then(c=>{$('#cfbIn').value=c.cfb||''}).catch(()=>{});let d;try{d=await adminPost('stats',{})}catch(e){return}
+  const L=AL_().stL,t=d.st,box=$('#aStats');box.textContent='';
+  const ret=t.retB?Math.round(t.retK/t.retB*100)+'% ('+t.retK+'/'+t.retB+')':'—';
+  [['players',t.players],['new1',t.new1],['new7',t.new7],['act1',t.act1],['act7',t.act7],['ret',ret],['accounts',t.accounts],['chat1',t.chat1],['refs',t.refs],['paid','$'+t.paid+' ('+t.paidN+')'],['pend',t.pend]]
+    .forEach(([k,v])=>{const c=document.createElement('div');const b=document.createElement('b');b.textContent=String(v);const s=document.createElement('span');s.textContent=L[k];c.append(b,s);box.appendChild(c)});
+  if(d.regions&&d.regions.length){const c=document.createElement('p');c.className='note';c.textContent=d.regions.map(r=>r.region+': '+r.n).join(' · ');box.appendChild(c)}}
+$('#aStGo').addEventListener('click',aStats);
 }
 </script>
 </body>

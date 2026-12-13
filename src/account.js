@@ -225,7 +225,10 @@ async function give(db, player, r, why) {
 
 /* ---------- routes ---------- */
 export async function accountRoute({ db, env, path, method, body, json, isAdmin }) {
-  if (method === 'GET' && path === 'auth/config') return json({ google: await googleClient(env, db) });
+  if (method === 'GET' && path === 'auth/config') {
+    const cfb = await db.prepare("SELECT value FROM settings WHERE name = 'cf_beacon'").first('value');
+    return json({ google: await googleClient(env, db), cfb: String(cfb || '') });
+  }
   if (method !== 'POST') return null;
 
   if (path === 'admin/google/set') {
@@ -235,6 +238,16 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     if (v) await db.prepare("INSERT OR REPLACE INTO settings (name, value) VALUES ('google_client_id', ?1)").bind(v).run();
     else await db.prepare("DELETE FROM settings WHERE name = 'google_client_id'").run();
     return json({ ok: true, google: v });
+  }
+
+  // Cloudflare Web Analytics beacon token (public: it is sent to every visitor's browser).
+  if (path === 'admin/cfb/set') {
+    if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
+    const v = String(body.token || '').trim();
+    if (v && !/^[A-Za-z0-9_-]{16,64}$/.test(v)) return json({ error: 'bad_input' }, 400);
+    if (v) await db.prepare("INSERT OR REPLACE INTO settings (name, value) VALUES ('cf_beacon', ?1)").bind(v).run();
+    else await db.prepare("DELETE FROM settings WHERE name = 'cf_beacon'").run();
+    return json({ ok: true, cfb: v });
   }
 
   if (path === 'auth/register') {
