@@ -419,7 +419,8 @@ button.red{background:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;font-we
 .ixv{text-align:end}.ixv b{display:block;font:800 clamp(22px,5vw,30px) var(--disp);font-variant-numeric:tabular-nums}.ixv span{font-size:13px;font-weight:700}
 #ixG{width:100%;height:110px;display:block;margin-top:6px}
 .ixf{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
-.stk .pr b.tu{animation:tu .8s}.stk .pr b.td{animation:td .8s}
+.stk .pr b.tu,.buy em.tu,.lxp.tu{animation:tu .8s}.stk .pr b.td,.buy em.td,.lxp.td{animation:td .8s}
+.biz small.btr{font-size:11.5px;font-weight:600}
 @keyframes tu{0%{color:#34d399;text-shadow:0 0 12px #34d399}100%{color:inherit}}@keyframes td{0%{color:#fb7185;text-shadow:0 0 12px #fb7185}100%{color:inherit}}
 .stk.lv{cursor:pointer}.stk.pk{border-color:#f5c451aa;box-shadow:0 0 0 1px #f5c45155 inset}
 #mktTabs .lvtab{border-color:#f5c45166}
@@ -818,8 +819,10 @@ const exemptCash=()=>{let l=0;try{l=luxValue()}catch(e){}return Math.max(5e5,raw
 // cash above the tax-free amount is taxed at the bracket rate every 10 minutes, never more than 30% of income
 function idleTax(){if(adminOn)return 0;const p=BRK[brOf()][1];if(!p)return 0;const ex=S.cash-exemptCash();if(ex<=0)return 0;return Math.min(ex*p*pol().tax*(1-luxPerk().tax)/100/600,.2*rate())}
 const clickVal=()=>{let v=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02);if(has(5))v+=rate()*.05;return v*pol().tap*(1+luxPerk().tap)};
-const cost=(i,n)=>{const r=1.15;return SLOT[i][0]*r**S.own[i]*(r**n-1)/(r-1)};
-const maxN=i=>Math.max(0,Math.floor(Math.log(S.cash*.15/(SLOT[i][0]*1.15**S.own[i])+1)/Math.log(1.15)));
+// project prices float with the market, every second
+function bizF(i,t){if(t==null)t=Date.now()/20000;const sd=i*7919+13;return Math.exp(.1*vnoise(sd,0,t/40)+.03*vnoise(sd,1,t/2)+.007*vnoise(sd,2,t/.1))}
+const cost=(i,n)=>{const r=1.15;return SLOT[i][0]*bizF(i)*r**S.own[i]*(r**n-1)/(r-1)};
+const maxN=i=>Math.max(0,Math.floor(Math.log(S.cash*.15/(SLOT[i][0]*bizF(i)*1.15**S.own[i])+1)/Math.log(1.15)));
 const nFor=i=>qty=='max'?Math.max(1,maxN(i)):qty;
 const tierOf=w=>{let t=0;TIERS.forEach((x,i)=>{if(w>=x[0])t=i});return t};
 const repFor=life=>Math.floor(Math.sqrt(life/1e10));
@@ -879,7 +882,7 @@ function drawCity(){
 function renderBiz(){
   $('#bizList').innerHTML=SLOT.map((b,i)=>`<div class="biz" id="b${i}">
     <div class="ico">${icon(i)}</div>
-    <div><b id="bt${i}"></b><small id="br${i}"></small></div>
+    <div><b id="bt${i}"></b><small id="br${i}"></small><small class="btr" id="btr${i}" dir="auto"></small></div>
     <div class="own" id="bo${i}">0</div>
     <div class="prog"><div id="bp${i}"></div></div>
     <div class="acts"><button class="buy" id="bb${i}" data-i="${i}"><span id="bn${i}"></span><em id="bc${i}"></em></button><button class="sellb" id="bs${i}" data-sell="${i}"></button></div>
@@ -935,7 +938,8 @@ function update(){
     const next=MS.find(m=>o<m)||MS.at(-1),prev=[0,...MS].filter(m=>m<=o).at(-1);
     $('#bp'+i).style.width=(o>=MS.at(-1)?100:(o-prev)/(next-prev)*100)+'%';
     $('#bn'+i).textContent=L().buy+n;const sb=$('#bs'+i);sb.hidden=!o;sb.textContent=E[S.lang].sellBiz;
-    $('#bc'+i).textContent=money(c);
+    {const e=$('#bc'+i),t=pmoney(c);if(e.textContent!=t){const up=c>=(+e.dataset.p||c);e.textContent=t;if(e.dataset.p&&!o==!+e.dataset.o){e.classList.remove('tu','td');void e.offsetWidth;e.classList.add(up?'tu':'td')}e.dataset.p=c;e.dataset.o=o}
+     let bl='';try{bl=SL().bizTr}catch(e){}const ch=(bizF(i)/bizF(i,Date.now()/20000-180)-1)*100,tr=$('#btr'+i);tr.textContent=(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'% · '+bl;tr.className='btr '+(ch>=0?'up1':'dn1')}
     const btn=$('#bb'+i);btn.disabled=locked||S.cash<pay(c);if(isFree())$('#bc'+i).textContent='0';btn.classList.toggle('ok',!btn.disabled);
   });
   UPS.forEach((u,i)=>{const b=document.querySelector(`[data-u="${i}"]`);if(b&&!has(i))b.disabled=S.cash<pay(u[0])});
@@ -1096,7 +1100,7 @@ $('#coin').addEventListener('click',e=>{
 $('#bizList').addEventListener('click',e=>{
   const sb=e.target.closest('[data-sell]');
   if(sb){const i=+sb.dataset.sell,o=S.own[i];if(!o)return;const n=Math.min(qty=='max'?o:qty,o),r=1.15;
-    const v=.5*SLOT[i][0]*r**(o-n)*(r**n-1)/(r-1);S.own[i]-=n;S.cash+=v;
+    const v=.5*SLOT[i][0]*bizF(i)*r**(o-n)*(r**n-1)/(r-1);S.own[i]-=n;S.cash+=v;
     toast(fill(E[S.lang].bizSold,{q:n,n:bizName(i),v:money(v)}));drawCity();update();save();return}
   const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,n=nFor(i),c=cost(i,n);
   if(S.cash<pay(c))return;S.cash-=pay(c);const before=msCount(S.own[i]);S.own[i]+=n;dq('biz',n);
@@ -1298,7 +1302,7 @@ const LUX=[
 ];
 const luxB=i=>Math.round(Math.log10(LUX[i][3]))*.5;
 const LUX_SELL=.95;
-const SO={ar:{tab:'التفاعلات',more:'المزيد',cheap:'لقطة!',profit:'ربح ',
+const SO={ar:{bizTr:'خلال ساعة',tab:'التفاعلات',more:'المزيد',cheap:'لقطة!',profit:'ربح ',
   perkTap:'+{v}% على كل نقرة',perkDef:'حماية من السرقة {v}%',perkInc:'+{v}% دخل إضافي',perkTax:'خصم ضرائب {v}%',perkEst:'حماية {a}% وخصم ضرائب {b}%',
   pTap:'⌚ النقرة',pDef:'🛡️ الحماية',pInc:'🛥️ دخل إضافي',pTax:'✈️ خصم الضرائب',
   crash:'انهيار مفاجئ في {m}!',rally:'صعود جنوني في {m}!',crashD:'الأسعار نازلة لحد {p}% — فرصة شراء قبل ما ترجع',rallyD:'الأسعار طالعة لحد {p}% — وقت البيع بأعلى سعر',flashGo:'⚡ حدث في السوق الآن!',
@@ -1317,7 +1321,7 @@ const SO={ar:{tab:'التفاعلات',more:'المزيد',cheap:'لقطة!',pro
    cooldown:'استنى {w} دقيقة قبل محاولة سرقة جديدة',same_target:'حاولت تسرق اللاعب ده النهارده خلاص',target_guarded:'اللاعب ده عليه حراسة مشددة النهارده',not_found:'اللاعب مش موجود',bad_input:'بيانات غير صحيحة',not_yours:'سجّل دخول تاني',banned:'حسابك موقوف'},
   cardH:'بطاقة الثروة',cardTxt:'صورة جاهزة بثروتك وترتيبك — ابعتها لصحابك وتحداهم.',cardShare:'شارك البطاقة',cardDl:'حمّل الصورة',cardT:'بطاقة الثروة',cardInc:'الدخل في الثانية',cardItems:'المقتنيات',cardStage:'المرحلة',cardRank:'الترتيب',cardCta:'تقدر تعدّيني؟ العب هنا:',
   race:'أنت',beat:'🏆 عدّيت {n}! كسبت التحدي',back:'كاش باك {v}%',classic:'CLASSIC'},
- en:{tab:'Social',more:'More',cheap:'Bargain!',profit:'profit ',
+ en:{bizTr:'last hour',tab:'Social',more:'More',cheap:'Bargain!',profit:'profit ',
   perkTap:'+{v}% per tap',perkDef:'{v}% theft protection',perkInc:'+{v}% extra income',perkTax:'{v}% tax cut',perkEst:'{a}% protection, {b}% tax cut',
   pTap:'⌚ Taps',pDef:'🛡️ Protection',pInc:'🛥️ Extra income',pTax:'✈️ Tax cut',
   crash:'Flash crash on {m}!',rally:'Wild rally on {m}!',crashD:'Prices down up to {p}% — buy before they bounce back',rallyD:'Prices up to {p}% — time to sell high',flashGo:'⚡ Market event now!',
@@ -1357,7 +1361,7 @@ function updLux(){
   $('#luxN').textContent=(S.lux||[]).length;$('#luxB').textContent='+'+luxBonus()+'%';luxPerkBox();
   LUX.forEach((x,i)=>{const b=$('#lb'+i);if(!b)return;const have=S.lux.includes(i);$('#lx'+i).classList.toggle('have',have);
     const ll=$('#ll'+i);if(ll)ll.hidden=!have;
-    const lp=luxPrice(i),pe=$('#lp'+i);if(pe){const d=lp/x[3]-1;pe.innerHTML='';pe.append(pmoney(lp)+' ');const sp=document.createElement('span');sp.className=d<0?'lxd':'lxu';sp.textContent=(d<0?'▼ ':'▲ ')+Math.abs(d*100).toFixed(1)+'%';pe.append(sp);if(d<-.12&&!have){const c=document.createElement('em');c.className='cheap';c.textContent=SL().cheap;pe.append(c)}}
+    const lp=luxPrice(i),pe=$('#lp'+i);if(pe){const d=lp/x[3]-1,pu=lp>=(+pe.dataset.p||lp);if(pe.dataset.p&&Math.abs(lp-pe.dataset.p)>lp*1e-5){pe.classList.remove('tu','td');void pe.offsetWidth;pe.classList.add(pu?'tu':'td')}pe.dataset.p=lp;pe.innerHTML='';pe.append(pmoney(lp)+' ');const sp=document.createElement('span');sp.className=d<0?'lxd':'lxu';sp.textContent=(d<0?'▼ ':'▲ ')+Math.abs(d*100).toFixed(1)+'%';pe.append(sp);if(d<-.12&&!have){const c=document.createElement('em');c.className='cheap';c.textContent=SL().cheap;pe.append(c)}}
     if(have){b.textContent=fill(EL().sellL,{v:money(lp*LUX_SELL)});b.disabled=false}
     else{b.textContent=L().buyFor+money(lp);b.disabled=S.cash<pay(lp)}});
 }
@@ -2126,7 +2130,7 @@ function comboDraw(){const n=Date.now(),c=$('#combo'),f=$('#cbFill'),t=$('#cbTxt
 setInterval(()=>{if(Date.now()-cbLast>700&&cb>0)cb=Math.max(0,cb-2.5);comboDraw()},100);
 
 /* luxury: moving prices and category perks */
-function luxPrice(i){const x=LUX[i];if(!x)return 0;const t=tickNow(),sd=i*977+31,l=.17*vnoise(sd,0,t/45)+.07*vnoise(sd,1,t/6)+.012*vnoise(sd,2,t/.15);return x[3]*Math.exp(Math.max(-.3,Math.min(.3,l)))}
+function luxPrice(i){const x=LUX[i];if(!x)return 0;const t=tickNow(),sd=i*977+31,l=.17*vnoise(sd,0,t/45)+.07*vnoise(sd,1,t/6)+.02*vnoise(sd,2,t/.15);return x[3]*Math.exp(Math.max(-.3,Math.min(.3,l)))}
 function luxRank(i){return LUX.slice(0,i+1).filter(y=>y[0]==LUX[i][0]).length}
 function luxPerkOf(i){const r=luxRank(i);return [{tap:.2*r},{def:.03*r},{inc:.03*r},{tax:.04*r},{def:.02*r,tax:.02*r}][LUX[i][0]]}
 function luxPerk(){const z={tap:0,def:0,inc:0,tax:0};let k;try{k=(S.lux||[]).join()+'|'+LUX.length}catch(e){return z}
