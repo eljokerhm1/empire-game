@@ -1070,7 +1070,9 @@ const vipBonus=()=>VIPB[vipOn()]||0;
 const boostX=()=>{const v=S.vipc||{};return v.bu>Date.now()?(v.bx||1):1};
 const offH=()=>(['gold','royal'].includes(vipOn())?24:8)+mgrOffH();
 /* global income tuning: 1 = original balance */
-var INC_K=.7;
+var INC_K=.5;
+/* tap value tuning */
+var TAP_K=.7;
 /* extra tuning for companies (local and abroad) on top of INC_K */
 var CO_K=.7;
 /* extra tuning for property rent on top of INC_K */
@@ -1098,7 +1100,7 @@ const rate=()=>(rawRate()*pol().inc*(1-opPct()/100)*xMod('inc')+reRate())*wSprea
 const exemptCash=()=>{let l=0;try{l=luxValue()}catch(e){}return Math.max(5e5,rawRate()*14400)+l*.5};
 // cash above the tax-free amount is taxed at the bracket rate every 10 minutes, never more than 30% of income
 function idleTax(){if(adminOn)return 0;const p=BRK[brOf()][1];if(!p)return 0;const ex=S.cash-exemptCash();if(ex<=0)return 0;return Math.min(ex*p*pol().tax*(1-luxPerk().tax)/100/600,.2*rate())}
-const clickVal=()=>{let v=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02);if(has(5))v+=rate()*.05;return v*pol().tap*(1+luxPerk().tap)*incF(777)*mood()*xMod('tap')};
+const clickVal=()=>{let v=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02);if(has(5))v+=rate()*.05;return v*pol().tap*(1+luxPerk().tap)*incF(777)*mood()*xMod('tap')*TAP_K};
 // project prices float with the market, every second
 function bizF(i,t){if(t==null)t=Date.now()/20000;const sd=i*7919+13;return (.5+.5*crashF(t))*Math.exp(.1*vnoise(sd,0,t/40)+.03*vnoise(sd,1,t/2)+.007*vnoise(sd,2,t/.1))}
 const cost=(i,n)=>{const r=1.15;return SLOT[i][0]*bizF(i)*r**S.own[i]*(r**n-1)/(r-1)};
