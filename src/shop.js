@@ -45,6 +45,7 @@ export const CHESTS = {
   gold: { gems: 400, odds: [[35, { cash: 12 }], [20, { cash: 24 }], [25, { boost: 2, hours: 12 }], [15, { lux: [3, 7, 10, 14, 20] }], [5, { gems: 1200 }]] },
 };
 export const FRAMES = { fire: 150, neon: 200, diamond: 300, royal: 600 };
+const OFFLINE_X2_GEMS = 20;
 const ANNOUNCE_GEMS = 100, ANNOUNCE_HOURS = 24, ANNOUNCE_GAP_MS = 30 * 60000;
 
 let ready = false;
@@ -243,6 +244,12 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
       else if (st === 'failed') await db.prepare("UPDATE payments SET status = 'failed', decided = ?2 WHERE id = ?1 AND status = 'open'").bind(pay.id, Date.now()).run();
     }
     return json({ ok: true, added, ...(await me(db, p)) });
+  }
+
+  // Double the offline earnings: the money is added in the game, here we only take the gems.
+  if (what === 'double') {
+    if (!(await spend(db, p.id, OFFLINE_X2_GEMS, 'offline x2'))) return json({ error: 'no_gems' }, 402);
+    return json({ ok: true, ...(await me(db, p)) });
   }
 
   if (what === 'redeem') {

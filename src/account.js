@@ -36,6 +36,9 @@ export const WHEEL = [
   [12, { boost: 2, hours: 1 }], [9, { cash: 6 }], [5, { gems: 30 }], [2, { gems: 100 }],
 ];
 const SPIN_GEMS = 25;
+// 35 stages by best wealth: 0, 1K, 3K, 10K, 30K ... 3e19. Stage s pays 5+2s gems, every 5th also a 2-hour ×2 boost.
+export const STAGE_AT = Array.from({ length: 35 }, (_, s) => s === 0 ? 0 : (s % 2 ? 1 : 3) * 10 ** (3 + Math.floor((s - 1) / 2)));
+const stageReward = s => (s % 5 === 0 ? { gems: 5 + 2 * s, boost: 2, hours: 2 } : { gems: 5 + 2 * s });
 
 let ready = false;
 export async function accountSetup(db) {
@@ -49,6 +52,7 @@ export async function accountSetup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS daily (player TEXT PRIMARY KEY, streak INTEGER NOT NULL DEFAULT 0, claimed INTEGER NOT NULL DEFAULT 0,
       spun INTEGER NOT NULL DEFAULT 0, mday INTEGER NOT NULL DEFAULT 0, mdone TEXT NOT NULL DEFAULT '[]')`),
   ]);
+  try { await db.prepare("ALTER TABLE daily ADD COLUMN stages TEXT NOT NULL DEFAULT '[]'").run(); } catch { /* exists */ }
   ready = true;
 }
 
@@ -114,7 +118,7 @@ async function ensurePlayer(db, body, name) {
   if (row) return (await tokOk(db, id, tok, row.tok)) ? { id } : { error: 'not_yours' };
   const cur = CURS[body.cur] ? body.cur : 'usd', now = Date.now();
   // same rule as the leaderboard: a new player starts under 1M
-  const w = Number(body.wealth), wealth = Number.isFinite(w) && w > 0 && w <= 1e6 ? w : 0;
+  const w = Number(body.wealth), wealth = Number.isFinite(w) && w > 0 ? Math.min(w, 1e6) : 0;
   await db.prepare(`INSERT INTO players (id, tok, name, wealth, cur, region, created, updated) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)`)
     .bind(id, tok, name, wealth, cur, CURS[cur], now).run();
   return { id, fresh: true };
@@ -303,7 +307,7 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     return json({ ok: true, id: p.id, token: body.token, username: uname, created: true });
   }
 
-  if (!['auth/me', 'auth/logout', 'save/get', 'save/put', 'daily/state', 'daily/claim', 'daily/mission', 'daily/spin'].includes(path)) return null;
+  if (!['auth/me', 'auth/logout', 'save/get', 'save/put', 'daily/state', 'daily/claim', 'daily/mission', 'daily/spin', 'stage/state', 'stage/claim'].includes(path)) return null;
   const me = await who(db, body);
   if (path === 'auth/me' && !me) return json({ account: null, known: false });
   if (!me) return json({ error: 'not_yours' }, 403);
@@ -332,6 +336,24 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     return json({ ok: true });
   }
 
+  if (path === 'stage/state' || path === 'stage/claim') {
+    await dailyRow(db, me.id);
+    const row = await db.prepare('SELECT stages FROM daily WHERE player = ?1').bind(me.id).first();
+    const got = JSON.parse(row.stages || '[]');
+    if (path === 'stage/claim') {
+      const s = Math.floor(Number(body.stage));
+      if (!(s >= 1 && s < STAGE_AT.length)) return json({ error: 'bad_input' }, 400);
+      if (got.includes(s)) return json({ error: 'claimed' }, 409);
+      const w = await db.prepare('SELECT wealth FROM players WHERE id = ?1').bind(me.id).first('wealth');
+      if (!(w >= STAGE_AT[s])) return json({ error: 'not_yet' }, 409);
+      const r = await db.prepare('UPDATE daily SET stages = ?2 WHERE player = ?1 AND stages = ?3').bind(me.id, JSON.stringify([...got, s]), row.stages).run();
+      if (!r.meta.changes) return json({ error: 'claimed' }, 409);
+      const reward = stageReward(s);
+      await give(db, me.id, reward, 'stage ' + s);
+      return json({ ok: true, reward, got: [...got, s] });
+    }
+    return json({ got, at: STAGE_AT, rewards: STAGE_AT.map((_, s) => s ? stageReward(s) : null) });
+  }
   if (path === 'daily/state') return json(await dailyState(db, me.id));
   if (path === 'daily/claim') {
     const row = await dailyRow(db, me.id), d = today();
