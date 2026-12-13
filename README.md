@@ -21,6 +21,10 @@ wrangler.jsonc        Worker name, D1 database id
 3. **Admin key:** in the Worker, Settings → Variables and Secrets → Add → type *Secret*,
    name `ADMIN_KEY`, value: a long password only you know (at least 12 characters).
    Secrets survive deploys; bindings come from `wrangler.jsonc`.
+   *Or*, without touching Worker settings: Storage & Databases → D1 → `empire` → Console, and run
+   `CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);`
+   `INSERT OR REPLACE INTO settings (name, value) VALUES ('admin_key', 'YOUR-LONG-KEY');`
+   (the `ADMIN_KEY` secret wins if both are set).
 
 After that, every push to `main` goes live by itself.
 

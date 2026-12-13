@@ -23,6 +23,7 @@ async function setup(db) {
       banned INTEGER NOT NULL DEFAULT 0)`),
     db.prepare('CREATE INDEX IF NOT EXISTS players_wealth ON players (banned, wealth DESC)'),
     db.prepare('CREATE INDEX IF NOT EXISTS players_region ON players (banned, region, wealth DESC)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)'),
   ]);
   ready = true;
 }
@@ -43,10 +44,22 @@ function same(a, b) {
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-const adminKey = env => (typeof env.ADMIN_KEY === 'string' ? env.ADMIN_KEY.trim() : '');
-const isAdmin = (env, key) => adminKey(env).length >= 12 && same(typeof key === 'string' ? key.trim() : '', adminKey(env));
+// The admin key comes from the ADMIN_KEY secret, or else from the D1 table `settings`
+// (row name = 'admin_key'), which the owner can fill in from the D1 console.
+async function adminKey(env) {
+  if (typeof env.ADMIN_KEY === 'string' && env.ADMIN_KEY.trim()) return env.ADMIN_KEY.trim();
+  const v = await env.DB.prepare("SELECT value FROM settings WHERE name = 'admin_key'").first('value');
+  return typeof v === 'string' ? v.trim() : '';
+}
+async function isAdmin(env, key) {
+  const k = await adminKey(env);
+  return k.length >= 12 && same(typeof key === 'string' ? key.trim() : '', k);
+}
 // Why the admin login failed, without revealing anything about the key itself.
-const adminProblem = env => !adminKey(env) ? 'no_key' : adminKey(env).length < 12 ? 'key_too_short' : 'wrong_key';
+async function adminProblem(env) {
+  const k = await adminKey(env);
+  return !k ? 'no_key' : k.length < 12 ? 'key_too_short' : 'wrong_key';
+}
 
 function cleanName(raw) {
   if (typeof raw !== 'string') return '';
@@ -129,9 +142,9 @@ export async function handleApi(request, env, path) {
     if (!body || typeof body !== 'object') return json({ error: 'bad_json' }, 400);
 
     if (path === 'score') return await score(db, body);
-    if (path === 'admin/check') return isAdmin(env, body.key) ? json({ ok: true }) : json({ ok: false, error: adminProblem(env) }, 403);
+    if (path === 'admin/check') return (await isAdmin(env, body.key)) ? json({ ok: true }) : json({ ok: false, error: await adminProblem(env) }, 403);
     if (path === 'admin/ban') {
-      if (!isAdmin(env, body.key)) return json({ error: 'forbidden' }, 403);
+      if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
       if (typeof body.id !== 'string') return json({ error: 'bad_id' }, 400);
       await db.prepare('UPDATE players SET banned = ?2 WHERE id = ?1').bind(body.id, body.ban === false ? 0 : 1).run();
       return json({ ok: true });
