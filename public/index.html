@@ -1032,9 +1032,11 @@ let OWNER=false,ADMIN_KEY='',adminOn=false,speed=1;
 const keyNow=()=>OWNER&&adminOn?KEY+'-admin':KEY;
 const isFree=()=>adminOn&&!!S.free;
 const pay=c=>isFree()?0:c;
-const fresh=()=>({stocks:{},cos:[],lux:[],cash:0,total:0,life:0,own:SLOT.map(()=>0),ups:[],rep:0,clicks:0,name:'',t:Date.now(),best:0,cur:'',lang:'',lev1:1});
+const fresh=()=>({stocks:{},cos:[],lux:[],cash:0,total:0,life:0,own:SLOT.map(()=>0),ups:[],rep:0,clicks:0,name:'',t:Date.now(),best:0,cur:'',lang:'',lev1:1,lev2:1,lbBest:0});
 /* one-time state levy: 90% of every existing player's cash goes to taxes (saves made before it carry no lev1) */
-function levy1(s){try{if(s&&!s.lev1){const c=Math.max(0,+s.cash||0);s.levCut=Math.floor(c*.9);s.cash=c-s.levCut;s.lev1=1}}catch(e){}return s}
+function levy1(s){try{if(s&&!s.lev1){const c=Math.max(0,+s.cash||0);s.levCut=Math.floor(c*.9);s.cash=c-s.levCut;s.lev1=1}
+  /* leaderboard levy: the ranking record restarts at 10% of the old one (stages and unlocks keep S.best) */
+  if(s&&!s.lev2){s.lbBest=Math.floor((+s.best||0)*.1);s.lev2=1}}catch(e){}return s}
 let S=fresh(),firstRun=true;
 try{const s=levy1(JSON.parse(localStorage.getItem(KEY)));if(s){S=Object.assign(fresh(),s);firstRun=false;if(!S.cur)S.cur='egp';if(!S.lang)S.lang='ar'}}catch(e){}
 while(S.own.length<SLOT.length)S.own.push(0);
@@ -1094,7 +1096,7 @@ const maxN=i=>Math.max(0,Math.floor(Math.log(S.cash*.15/(SLOT[i][0]*bizF(i)*1.15
 const nFor=i=>qty=='max'?Math.max(1,maxN(i)):qty;
 const tierOf=w=>{let t=0;TIERS.forEach((x,i)=>{if(w>=x[0])t=i});return t};
 const repFor=life=>Math.floor(Math.sqrt(life/1e10));
-function earn(x){S.cash+=x;S.total+=x;S.life+=x;const w=netWorth();if(w>S.best)S.best=w}
+function earn(x){S.cash+=x;S.total+=x;S.life+=x;const w=netWorth();if(w>S.best)S.best=w;if(w>(S.lbBest||0))S.lbBest=w}
 
 /* ---- detailed art: luxury items, projects, portraits ---- */
 const A_ARTDEFS=`<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
@@ -1991,10 +1993,10 @@ function bText(){document.querySelectorAll('[data-b]').forEach(el=>el.textConten
 async function submit(force){
   if(adminOn||sending)return;
   let real=S;
-  const w=Math.floor(Math.max(real.best,real.cash)),sig=w+'|'+lbName()+'|'+S.cur;
+  const w=Math.floor(Math.max(real.lbBest||0,real.cash)),sig=w+'|'+lbName()+'|'+S.cur;
   if(!force&&sig==lastSent)return;
   sending=true;
-  try{const r=await fetch('/api/score',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,name:lbName(),wealth:w,cur:S.cur,src:srcGet()})});
+  try{const r=await fetch('/api/score',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,name:lbName(),wealth:w,cur:S.cur,src:srcGet(),lv:2})});
     if(r.ok){lastSent=sig;socSync()}else if(r.status==429)setTimeout(()=>submit(true),11000)}catch(e){}
   sending=false;
 }

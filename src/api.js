@@ -50,6 +50,10 @@ async function setup(db) {
   try { await db.prepare('ALTER TABLE players ADD COLUMN grants REAL NOT NULL DEFAULT 0').run(); } catch { /* already there */ }
   // where a player first came from (?src= on the first visit), for the admin dashboard
   try { await db.prepare('ALTER TABLE players ADD COLUMN src TEXT').run(); } catch { /* already there */ }
+  // one-time leaderboard levy: every stored wealth drops to 10%
+  // (claiming the settings row first means two servers starting together can never apply it twice)
+  const claim = await db.prepare("INSERT OR IGNORE INTO settings (name, value) VALUES ('lb_levy1', ?1)").bind(String(Date.now())).run();
+  if (claim.meta && claim.meta.changes === 1) await db.prepare('UPDATE players SET wealth = wealth * 0.1').run();
   ready = true;
 }
 
@@ -149,10 +153,12 @@ async function score(db, body) {
   const minutes = Math.min((now - row.updated) / 60000, 600);
   const allowed = Math.max(row.wealth, GROWTH_FLOOR) * Math.pow(GROWTH_PER_MIN, minutes) + (row.grants || 0) * 1.5;
   if (wealth > allowed) return json({ error: 'too_fast' }, 422);
+  // pages from before the leaderboard levy still send the old record: they may not raise the stored wealth
+  const w2 = body.lv === 2 ? wealth : Math.min(wealth, row.wealth);
 
   // Best wealth never goes down; name and currency follow the player's latest choice.
   await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0
-    WHERE id = ?1`).bind(id, name, wealth, cur, CURS[cur], now).run();
+    WHERE id = ?1`).bind(id, name, w2, cur, CURS[cur], now).run();
   return json({ ok: true });
 }
 
