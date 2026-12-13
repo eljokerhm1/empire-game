@@ -679,6 +679,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     <div><b data-k="curLbl"></b><div class="curs" id="curs" style="margin-top:6px"></div></div>
     <div><b data-au="snd"></b><div class="aud" style="margin-top:6px"><button class="sec" id="auMus" data-au="music"></button><button class="sec" id="auSfx" data-au="sfx"></button><label class="aud" style="flex:1 1 200px"><span data-au="vol"></span><input type="range" id="auVol" min="0" max="100"></label></div>
       <div class="aud" id="auSty" style="margin-top:8px"><span data-au="sty" style="flex:1 1 100%;color:var(--mute);font-size:13px"></span><button class="sec" data-sty="calm" data-au="calm"></button><button class="sec" data-sty="arabic" data-au="arabic"></button><button class="sec" data-sty="up" data-au="up"></button></div></div>
+    <div id="ntBox"><b id="ntH"></b><div class="aud" style="margin-top:6px;align-items:center"><span id="ntS" style="flex:1 1 100%;color:var(--mute);font-size:13px"></span><button class="sec" id="ntOn"></button><button class="sec" id="ntTest"></button></div></div>
     <div><b data-ac="acct"></b><div id="acBox" style="margin-top:6px"><div><b id="acName"></b> <span id="acG"></span></div><div class="row"><div id="gLink" hidden></div><button class="sec" id="acMake" data-ac="makeAcct" hidden></button><button class="sellb" id="acOut" data-ac="logout" hidden></button></div></div></div>
     <p class="note" data-k="setupNote"></p>
     <button class="pri" id="sGo" data-k="start"></button>
@@ -4145,7 +4146,7 @@ let abHelp='';
 function appBarSync(){const bar=$('#appBar');if(!bar)return;const A=abL();
   let hid=0;try{hid=+localStorage.getItem('empire-abx')||0}catch(e){}
   const needInst=!isStandalone(),needNot=pushable()&&Notification.permission=='default';
-  if(adminOn||OWNER||(!needInst&&!needNot)||Date.now()-hid<24*36e5){bar.hidden=true;return}
+  if(adminOn||(!needInst&&!needNot)||Date.now()-hid<24*36e5){bar.hidden=true;return}
   bar.hidden=false;$('#abT').textContent=needInst&&needNot?A.both:needInst?A.inst:A.not;
   $('#abS').textContent=abHelp||(needInst&&needNot?A.sBoth:needInst?A.sInst:A.sNot);
   $('#abInst').hidden=!needInst;$('#abInst').textContent=A.bInst;$('#abNot').hidden=!needNot;$('#abNot').textContent=A.bNot}
@@ -4364,6 +4365,31 @@ function mgBadges(){const now=Date.now();(S.cos||[]).forEach((co,i)=>{const el=$
   const s=t.join('  ·  ');if(el.textContent!=s)el.textContent=s;el.hidden=!s;
   const b=document.querySelector(`[data-mg="${i}"]`);if(b)b.classList.toggle('dot',!!(co.K&&co.K.e<=now))})}
 setInterval(()=>{mgDraw();mgBadges()},1000);
+
+/* ---- notifications: settings row, test button, and telling the server about the next game event ---- */
+const NTL={ar:{h:'🔔 الإشعارات',on:'شغّل الإشعارات',test:'ابعت إشعار تجربة',sOn:'✅ شغالة على الجهاز ده. هيوصلك تنبيه لما صندوق يجهز أو عقد يخلص أو الطاقة تتملى، ولما تغيب 8 ساعات.',sOff:'مقفولة. شغّلها عشان يوصلك تنبيه لما حاجة تجهز.',sNo:'متقفلة من إعدادات المتصفح. افتح إعدادات الموقع واسمح بالإشعارات.',sIos:'على الآيفون: ثبّت اللعبة على الشاشة الرئيسية الأول (مشاركة ← إضافة إلى الشاشة الرئيسية) وافتحها من هناك.',sNa:'المتصفح ده مش بيدعم الإشعارات.',sent:'اتبعت! لو ماظهرش خلال دقيقة، اتأكد إن إشعارات المتصفح مسموحة من إعدادات الموبايل.',wait:'استنى دقيقة قبل ما تجرب تاني',fail:'معرفناش نبعت. جرّب تقفل الإشعارات وتفتحها تاني.'},
+ en:{h:'🔔 Notifications',on:'Turn on notifications',test:'Send a test notification',sOn:'✅ On for this device. You will be told when a chest is ready, a contract ends, your energy is full, or after 8 hours away.',sOff:'Off. Turn them on to hear when something is ready.',sNo:'Blocked in your browser settings. Open the site settings and allow notifications.',sIos:'On iPhone: add the game to your Home Screen first (Share → Add to Home Screen) and open it from there.',sNa:"This browser doesn't support notifications.",sent:"Sent! If it doesn't show within a minute, check that notifications are allowed for your browser in the phone settings.",wait:'Wait a minute before trying again',fail:"Couldn't send. Try turning notifications off and on again."}};
+const NT=()=>NTL[S.lang=='en'?'en':'ar'];
+async function ntSub(){try{const reg=await navigator.serviceWorker.ready;return await reg.pushManager.getSubscription()}catch(e){return null}}
+async function ntSync(){const A=NT();if(!$('#ntBox'))return;$('#ntH').textContent=A.h;$('#ntOn').textContent=A.on;$('#ntTest').textContent=A.test;
+  let st='na';if(isIos()&&!isStandalone()&&!pushable())st='ios';else if(pushable()){const p=Notification.permission;st=p=='granted'?((await ntSub())?'on':'off'):p=='denied'?'no':'off'}
+  $('#ntS').textContent={on:A.sOn,off:A.sOff,no:A.sNo,ios:A.sIos,na:A.sNa}[st];$('#ntOn').hidden=st!='off';$('#ntTest').hidden=st!='on'}
+$('#ntOn').addEventListener('click',async()=>{const A=NT();let p='denied';try{p=await Notification.requestPermission()}catch(e){}
+  if(p=='granted'){await pushSub();toast(abL().notOk)}else toast(A.sNo);ntSync();appBarSync()});
+$('#ntTest').addEventListener('click',async()=>{const A=NT(),b=$('#ntTest');b.disabled=true;setTimeout(()=>b.disabled=false,5000);
+  await pushSub();const sub=await ntSub();if(!sub){ntSync();return}
+  try{const r=await fetch('/api/push/test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})});
+    toast(r.status==429?A.wait:r.ok?A.sent:A.fail)}catch(e){toast(A.fail)}ntSync()});
+new MutationObserver(()=>{if(!$('#setup').hidden)ntSync()}).observe($('#setup'),{attributes:true,attributeFilter:['hidden']});
+function ntNext(){const n=Date.now(),ev=[];
+  try{chList().forEach(c=>{if(c.u>n)ev.push([c.u,'chest'])})}catch(e){}
+  try{(S.cos||[]).forEach(co=>{if(co.K&&co.K.e>n)ev.push([co.K.e,'con'])})}catch(e){}
+  try{const en=enNow();if(en<EN_MAX-1)ev.push([n+(EN_MAX-en)/EN_REG*36e5,'en'])}catch(e){}
+  ev.sort((a,b)=>a[0]-b[0]);return ev.find(e=>e[0]-n>60000)||null}
+async function ntWhen(hidden){if(!pushable()||Notification.permission!='granted')return;const sub=await ntSub();if(!sub)return;
+  const e=hidden?ntNext():null;try{fetch('/api/push/when',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint,t:e?Math.round(e[0]):0,k:e?e[1]:''})})}catch(x){}}
+document.addEventListener('visibilitychange',()=>ntWhen(document.hidden));
+addEventListener('pagehide',()=>ntWhen(true));
 }
 </script>
 </body>
