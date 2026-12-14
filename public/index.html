@@ -238,6 +238,7 @@ section{padding-block:18px 48px;animation:sec .35s ease-out}
 .fr-diamond{background:linear-gradient(90deg,#7dd3fc,#c7d2fe,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .fr-royal{background:linear-gradient(90deg,#c084fc,#f5c451);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .vb{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:0 8px;margin-inline-start:6px;vertical-align:middle;color:#111}
+.biz .bpd{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}.biz .bpd[hidden]{display:none}
 .lvb{display:inline-block;font-size:10px;font-weight:800;border-radius:99px;padding:0 6px;margin-inline-start:5px;vertical-align:middle;background:#ffffff14;color:#f5c451;border:1px solid #f5c45155}
 .lvb.hi{background:linear-gradient(90deg,#f5c451,#f472b6);color:#2a1a00;border:0}.chn.lv5{color:#f5c451!important}
 .vday{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:860px;margin:0 auto 10px;padding:10px 14px;border-radius:var(--r);border:1px solid #f5c45166;background:linear-gradient(90deg,#2a1f08,#141a2a);color:#fff;font-weight:700;font-size:14px;cursor:pointer;animation:vdIn .5s ease}
@@ -1442,10 +1443,16 @@ const STARS=(()=>{let r=7,o='<g fill="#fff">';const rnd=()=>(r=(r*9301+49297)%23
 /* drawCity lives with the living-city code further down */
 
 function qkL(){return S.lang=='ar'?['الكل','بيع الكل']:['All','Sell all']}
+/* what the player paid for each project, and what it would sell for now */
+const BPX={ar:{line:'💰 اتدفع فيه: {p} · قيمته لو بعته: {v}',got:'✅ اشتريت {q} {n} بـ {v}'},en:{line:'💰 Paid: {p} · Sells for: {v}',got:'✅ Bought {q} {n} for {v}'}};
+const BPL=()=>BPX[S.lang]||BPX.ar;
+function bpGet(i){if(!S.bpaid)S.bpaid=[];if(S.bpaid[i]==null)S.bpaid[i]=S.own[i]?SLOT[i][0]*(1.15**S.own[i]-1)/.15:0;return S.bpaid[i]}
+function bpAdd(i,v){bpGet(i);S.bpaid[i]+=v}
+function bpCut(i,n){const o=S.own[i];if(!o)return;S.bpaid[i]=bpGet(i)*Math.max(0,o-n)/o}
 function renderBiz(){
   $('#bizList').innerHTML=SLOT.map((b,i)=>`<div class="biz" id="b${i}">
     <div class="ico">${bizArt(i)}</div>
-    <div><b id="bt${i}"></b><small id="br${i}"></small><small class="btr" id="btr${i}" dir="auto"></small></div>
+    <div><b id="bt${i}"></b><small id="br${i}"></small><small class="btr" id="btr${i}" dir="auto"></small><small class="bpd" id="bpd${i}" hidden></small></div>
     <div class="own" id="bo${i}">0</div>
     <div class="prog"><div id="bp${i}"></div></div>
     <div class="acts"><button class="buy" id="bb${i}" data-i="${i}"><span id="bn${i}"></span><em id="bc${i}"></em></button><button class="sellb" id="bs${i}" data-sell="${i}"></button></div>
@@ -1504,6 +1511,7 @@ function update(){
     setT($('#br'+i),o?pmoney(bizRate(i))+L().perSec:fill(L().each,{x:money(b[1]*allMult())}));
     const next=MS.find(m=>o<m)||MS.at(-1),prev=[0,...MS].filter(m=>m<=o).at(-1);
     {const w=(o>=MS.at(-1)?100:(o-prev)/(next-prev)*100).toFixed(1)+'%',bp=$('#bp'+i);if(bp.style.width!=w)bp.style.width=w}
+    {const d=$('#bpd'+i);if(d.hidden!=!o)d.hidden=!o;if(o)setT(d,fill(BPL().line,{p:money(bpGet(i)),v:money(.5*SLOT[i][0]*bizF(i)*(1.15**o-1)/.15)}))}
     setT($('#bn'+i),L().buy+n);const sb=$('#bs'+i);if(sb.hidden!=!o)sb.hidden=!o;setT(sb,E[S.lang].sellBiz);
     {const e=$('#bc'+i),t=pmoney(c);if(e.textContent!=t){const up=c>=(+e.dataset.p||c);e.textContent=t;if(e.dataset.p&&!o==!+e.dataset.o){reflash(e,up?'tu':'td',['tu','td'])}e.dataset.p=c;e.dataset.o=o}
      let bl='';try{bl=SL().bizTr}catch(e){}const ch=(bizF(i)/bizF(i,Date.now()/20000-180)-1)*100,tr=$('#btr'+i);setT(tr,(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'% · '+bl);const cn='btr '+(ch>=0?'up1':'dn1');if(tr.className!=cn)tr.className=cn}
@@ -1720,18 +1728,18 @@ $('#coin').addEventListener('click',e=>{
 $('#bizList').addEventListener('click',e=>{
   const fb=e.target.closest('[data-bf]');
   if(fb){const i=+fb.dataset.bf,r=1.15;if(i>0&&S.own[i-1]==0&&S.own[i]==0)return;const base=SLOT[i][0]*bizF(i)*r**S.own[i],n=Math.floor(Math.log(S.cash*(+fb.dataset.f)*(r-1)/base+1)/Math.log(r));
-    if(n<1){toast(S.lang=='ar'?'الفلوس مش كفاية':'Not enough cash');return}const c=cost(i,n);if(S.cash<pay(c))return;S.cash-=pay(c);const before=msCount(S.own[i]);S.own[i]+=n;dq('biz',n);
-    toast((S.lang=='ar'?'اشتريت ':'Bought ')+n+' · '+bizName(i));if(msCount(S.own[i])>before)setTimeout(()=>sfx('level'),150);drawCity();update();save();return}
+    if(n<1){toast(S.lang=='ar'?'الفلوس مش كفاية':'Not enough cash');return}const c=cost(i,n);if(S.cash<pay(c))return;bpAdd(i,pay(c));S.cash-=pay(c);const before=msCount(S.own[i]);S.own[i]+=n;dq('biz',n);
+    toast(fill(BPL().got,{q:n,n:bizName(i),v:money(pay(c))}));if(msCount(S.own[i])>before)setTimeout(()=>sfx('level'),150);drawCity();update();save();return}
   const sa=e.target.closest('[data-bsa]');
-  if(sa){const i=+sa.dataset.bsa,o=S.own[i];if(!o)return;const r=1.15,v=.5*SLOT[i][0]*bizF(i)*(r**o-1)/(r-1);S.own[i]=0;S.cash+=v;
+  if(sa){const i=+sa.dataset.bsa,o=S.own[i];if(!o)return;const r=1.15,v=.5*SLOT[i][0]*bizF(i)*(r**o-1)/(r-1);bpCut(i,o);S.own[i]=0;S.cash+=v;
     toast(fill(E[S.lang].bizSold,{q:o,n:bizName(i),v:money(v)}));drawCity();update();save();return}
   const sb=e.target.closest('[data-sell]');
   if(sb){const i=+sb.dataset.sell,o=S.own[i];if(!o)return;const n=Math.min(qty=='max'?o:qty,o),r=1.15;
-    const v=.5*SLOT[i][0]*bizF(i)*r**(o-n)*(r**n-1)/(r-1);S.own[i]-=n;S.cash+=v;
+    const v=.5*SLOT[i][0]*bizF(i)*r**(o-n)*(r**n-1)/(r-1);bpCut(i,n);S.own[i]-=n;S.cash+=v;
     toast(fill(E[S.lang].bizSold,{q:n,n:bizName(i),v:money(v)}));drawCity();update();save();return}
   const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,n=nFor(i),c=cost(i,n);
-  if(S.cash<pay(c))return;S.cash-=pay(c);const before=msCount(S.own[i]);S.own[i]+=n;dq('biz',n);
-  if(msCount(S.own[i])>before){toast(bizName(i)+L().doubled);setTimeout(()=>sfx('level'),150)}
+  if(S.cash<pay(c))return;bpAdd(i,pay(c));S.cash-=pay(c);const before=msCount(S.own[i]);S.own[i]+=n;dq('biz',n);
+  if(msCount(S.own[i])>before){toast(bizName(i)+L().doubled);setTimeout(()=>sfx('level'),150)}else toast(fill(BPL().got,{q:n,n:bizName(i),v:money(pay(c))}),1800)
   drawCity();update();save();
 });
 $('#upList').addEventListener('click',e=>{
