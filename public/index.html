@@ -625,6 +625,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .wsp{color:var(--mute);font-size:12px}
 .pwWarn{margin:6px 0;padding:8px 10px;border:1px solid #f59e0b;border-radius:10px;background:#f59e0b1a;color:#fbbf24;font-size:13px;line-height:1.5}
 .prog.amcap{height:8px;margin:6px 0 2px}
+.ctlb{display:inline-block;margin-inline-start:6px;padding:0 6px;border:1px solid #f5c451;border-radius:8px;background:#f5c45122;color:#f5c451;font-size:11px;font-weight:800;line-height:18px;vertical-align:middle;white-space:nowrap}
 .updb{position:relative}.updDot{position:absolute;top:4px;inset-inline-end:6px;width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #0d1424}
 .upc{border:1px solid var(--line2);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--glass);text-align:start}.upc b{display:block;font-size:15px;margin-bottom:4px}.upc p{margin:0 0 8px;color:var(--mute);font-size:13px;line-height:1.5}.upc.nu{border-color:#f5c451}.upc .nut{color:#f5c451;font-size:11px;font-weight:800;margin-inline-start:6px}
 .updFlash{animation:updF 1s ease 3}@keyframes updF{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 3px #f5c451,0 0 24px #f5c45188}}
@@ -2400,7 +2401,7 @@ async function submit(force){
 async function loadLb(){
   const st=$('#lbState');if(!lbData)st.textContent=BL().loading;
   if(!lbC)lbC=S.lbC||lbHome();const k0=lbKind,r0=lbC;
-  if(lbKind=='ctl'){try{const r=await fetch('/api/ctl/top?me='+me.id,{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(k0!=lbKind)return;lbData=d;renderLb()}catch(e){st.textContent=BL().off}return}
+  if(lbKind=='ctl'){try{const r=await fetch('/api/ctl/top?me='+me.id,{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(d.all){CTLM=d.all;CTLAt=Date.now()}if(k0!=lbKind)return;lbData=d;renderLb()}catch(e){st.textContent=BL().off}return}
   try{const r=await fetch('/api/top?c='+(lbC||lbHome())+(lbKind=='growth'?'&kind=growth':'')+'&me='+me.id,{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(k0!=lbKind||r0!=lbC)return;lbData=d;renderLb()}
   catch(e){st.textContent=BL().off}
 }
@@ -3846,7 +3847,7 @@ function evBanner(){const b=$('#evb');if(!b)return;const A=XL(),n=Date.now();let
   if(b.dataset.t!=t){b.dataset.t=t;$('#evbT').textContent=t}b.className=cls;b.hidden=false}
 
 /* ---- leaderboard decoration ---- */
-function exLbDecor(nm,p){const A=XL();if(p.clan){const c=H('span','ctag','['+String(p.clan)+']');nm.insertBefore(c,nm.firstChild)}if(p.title&&A.T[p.title]){const t=H('span','ttl',A.T[p.title][1]);nm.appendChild(t)}}
+function exLbDecor(nm,p){const A=XL();{const b=ctlBadge(p.id);if(b)nm.insertAdjacentHTML('beforeend',b)}if(p.clan){const c=H('span','ctag','['+String(p.clan)+']');nm.insertBefore(c,nm.firstChild)}if(p.title&&A.T[p.title]){const t=H('span','ttl',A.T[p.title][1]);nm.appendChild(t)}}
 
 /* ---- wiring ---- */
 X0();
@@ -4433,7 +4434,7 @@ function chDraw(){const A=XL(),box=$('#chList');if(!box)return;chRooms();
   const near=box.scrollHeight-box.scrollTop-box.clientHeight<80,list=chMsgs[chRoom].filter(m=>!chMute.includes(m.player));
   let h='';if(chErr[chRoom]=='no_clan')h=`<p class="note">${A.chNoClan}</p>`;else if(!list.length)h=`<p class="note">${A.chEmpty}</p>`;
   else h=list.map(m=>{const mine=me&&m.player==me.id,tt=m.title&&A.T&&A.T[m.title]?A.T[m.title][1]:'';
-    return `<div class="chm${mine?' me':''}"><div class="chh"><button class="chn${m.lvl>=5?' lv5':''}" data-pf="${m.player}" dir="auto">${m.vip?'👑 ':''}${wEsc(m.name)}</button>${m.lvl?`<span class="lvb${m.lvl>=5?' hi':''}">★${m.lvl}</span>`:''}${m.tag?`<span class="chtag">[${wEsc(m.tag)}]</span>`:''}${tt?`<span class="chtt">${wEsc(tt)}</span>`:''}<small>${chTime(m.created)}</small>${mine?'':`<button class="chx" data-mute="${m.player}" data-mn="${wEsc(m.name)}" title="🔇">🔇</button>`}${OWNER&&adminOn?`<button class="chx" data-chdel="${m.id}">🗑</button>`:''}</div><div class="chb" dir="auto">${wEsc(m.msg)}</div></div>`}).join('');
+    return `<div class="chm${mine?' me':''}"><div class="chh"><button class="chn${m.lvl>=5?' lv5':''}" data-pf="${m.player}" dir="auto">${m.vip?'👑 ':''}${wEsc(m.name)}</button>${m.lvl?`<span class="lvb${m.lvl>=5?' hi':''}">★${m.lvl}</span>`:''}${ctlBadge(m.player)}${m.tag?`<span class="chtag">[${wEsc(m.tag)}]</span>`:''}${tt?`<span class="chtt">${wEsc(tt)}</span>`:''}<small>${chTime(m.created)}</small>${mine?'':`<button class="chx" data-mute="${m.player}" data-mn="${wEsc(m.name)}" title="🔇">🔇</button>`}${OWNER&&adminOn?`<button class="chx" data-chdel="${m.id}">🗑</button>`:''}</div><div class="chb" dir="auto">${wEsc(m.msg)}</div></div>`}).join('');
   if(box.innerHTML!=h){box.innerHTML=h;if(near||box.dataset.r!=chRoom){box.scrollTop=box.scrollHeight;box.dataset.r=chRoom}}
   const can=!!(me&&ACCT),noClan=chRoom=='clan'&&chErr.clan=='no_clan';$('#chIn').disabled=!can||noClan;$('#chGo').disabled=!can||noClan;
   $('#chIn').placeholder=can?A.chPh:A.chNeed;$('#chGo').textContent=A.chSend;$('#chNote').textContent=A.chRules;$('#chUnm').hidden=!chMute.length;$('#chUnm').textContent=A.chUnmute}
@@ -5708,6 +5709,13 @@ function updAdmin(){const host=$('#aShop'),anchor=$('#bcGo');if(!host||!anchor||
     if(e.target.id!='uaSend')return;const v=i=>$(i).value.trim(),body={ar_t:v('#uaArT'),ar_b:v('#uaArB'),en_t:v('#uaEnT'),en_b:v('#uaEnB'),go:$('#uaGo').value,push:$('#uaPush').checked};
     if(!body.ar_t&&!body.en_t)return;e.target.disabled=true;try{await adminPost('upd/post',body);['#uaArT','#uaArB','#uaEnT','#uaEnB'].forEach(i=>$(i).value='');toast(A.aOk);await updLoad();draw()}catch(er){toast(VL().e.bad_input)}e.target.disabled=false})}
 setInterval(()=>{const a=$('#aShop');if(a&&!a.hidden)updAdmin()},1500);
+
+/* ================= 👑 badge next to controllers' names (leaderboard, chat) ================= */
+var CTLM={},CTLAt=0;
+function ctlBadge(id){const n=CTLM&&CTLM[id];if(!n)return '';const t=S.lang=='en'?`Controls ${n}`:`مسيطر على ${n}`;return `<span class="ctlb" dir="ltr" title="${t}">👑${n>1?' ×'+n:''}</span>`}
+async function ctlMapLoad(){if(Date.now()-CTLAt<150000)return;CTLAt=Date.now();try{const d=await (await fetch('/api/ctl/top',{cache:'no-store'})).json();const old=JSON.stringify(CTLM);CTLM=d.all||{};
+  if(JSON.stringify(CTLM)!=old){try{if(!$('#t-lb').hidden&&lbKind!='ctl')renderLb()}catch(e){}try{if(!$('#t-chat').hidden){const b=$('#chList');if(b)b.innerHTML='';chDraw()}}catch(e){}}}catch(e){CTLAt=0}}
+setTimeout(ctlMapLoad,2500);setInterval(ctlMapLoad,60000);
 }
 </script>
 </body>

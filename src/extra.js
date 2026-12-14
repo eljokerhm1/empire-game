@@ -324,7 +324,9 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
         .sort((a, b) => b.n - a.n || b.am.length - a.am.length || b.wealth - a.wealth);
       const meId = url.searchParams.get('me') || '';
       const mi = list.findIndex(p => p.id === meId);
-      return json({ players: list.slice(0, 50), total: list.length, me: mi >= 0 ? { rank: mi + 1, n: list[mi].n } : null });
+      const all = {};
+      for (const p of list.slice(0, 1000)) all[p.id] = p.n;
+      return json({ players: list.slice(0, 50), total: list.length, me: mi >= 0 ? { rank: mi + 1, n: list[mi].n } : null, all });
     }
     if (path === 'ipo/list') {
       const { results } = await db.prepare(`SELECT i.id, i.owner, i.owner_name, i.name, i.s, i.base, i.sold, i.created, i.rum, i.inc,
