@@ -143,10 +143,10 @@ async function score(db, body) {
   const row = await db.prepare('SELECT tok, wealth, updated, banned, grants FROM players WHERE id = ?1').bind(id).first();
 
   if (!row) {
-    // New players start from (almost) nothing.
-    if (wealth > 1e6) return json({ error: 'too_fast' }, 422);
+    // New players start from (almost) nothing. A device that first reaches the server later (it was offline,
+    // or its first call failed) is still registered, with the recorded wealth capped; it then grows within the usual limits.
     await db.prepare(`INSERT INTO players (id, tok, name, wealth, cur, region, created, updated, src)
-      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?8)`).bind(id, tok, name, wealth, cur, CURS[cur], now, cleanSrc(body.src)).run();
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?8)`).bind(id, tok, name, Math.min(wealth, 1e6), cur, CURS[cur], now, cleanSrc(body.src)).run();
     return json({ ok: true });
   }
   if (!(await tokOk(db, id, tok, row.tok))) return json({ error: 'not_yours' }, 403);
