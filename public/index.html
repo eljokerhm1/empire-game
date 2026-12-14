@@ -624,6 +624,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .wfx{font-size:12px;font-weight:700;white-space:nowrap}.wfx.wup{color:var(--g2)}.wfx.wdn{color:#ff7b84}
 .wsp{color:var(--mute);font-size:12px}
 .pwWarn{margin:6px 0;padding:8px 10px;border:1px solid #f59e0b;border-radius:10px;background:#f59e0b1a;color:#fbbf24;font-size:13px;line-height:1.5}
+.prog.amcap{height:8px;margin:6px 0 2px}
 .updb{position:relative}.updDot{position:absolute;top:4px;inset-inline-end:6px;width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #0d1424}
 .upc{border:1px solid var(--line2);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--glass);text-align:start}.upc b{display:block;font-size:15px;margin-bottom:4px}.upc p{margin:0 0 8px;color:var(--mute);font-size:13px;line-height:1.5}.upc.nu{border-color:#f5c451}.upc .nut{color:#f5c451;font-size:11px;font-weight:800;margin-inline-start:6px}
 .updFlash{animation:updF 1s ease 3}@keyframes updF{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 3px #f5c451,0 0 24px #f5c45188}}
@@ -5466,7 +5467,7 @@ try{if(new URLSearchParams(location.search).has('nointro')&&location.hostname=='
 /* ================= Arab mega projects (joint funding), listed-company control, dividends, AGM, rumours ================= */
 Object.assign(X.ar,{amH:'🏗️ مشاريع عربية عملاقة · تمويل جماعي',amP:'مشاريع كبيرة في مصر والوطن العربي بيموّلها كل اللاعبين مع بعض. كل واحد بياخد دخل على قد اللي حطه، واللي يوصل لـ51% من التمويل بيستحوذ على المشروع: دخله بيزيد 25% وبياخد 10% من أرباح باقي الشركا. كل مشروع ليه طاقة محدودة: كل ما حصتك تكبر، العائد على الفلوس الزيادة بيقل.',
  amTot:'التمويل: {v} · {n} مستثمر',amMine:'حصتك: {v} ({p}%) · دخلك {i}',amCtl:'👑 المسيطر: {n} ({p}%)',amNoCtl:'محدش مسيطر لسه',amYou:'👑 انت المسيطر على المشروع!',
- amInv:'استثمر {v}',amAcq:'👑 استحوذ (51%) بـ{v}',amSell:'اسحب حصتك (90%)',amGot:'🏗️ استثمرت {v} في {n}',amOut:'سحبت {v}',amAcqd:'👑 بقيت المسيطر على {n}!',amNeed:'سجّل حساب الأول عشان تموّل مع اللاعبين',amLoad:'…',
+ amInv:'استثمر {v}',amAcq:'👑 استحوذ (51%) بـ{v}',amSell:'اسحب حصتك (90%)',amCap:'⚡ طاقة المشروع لكل مستثمر: {c}',amCapM:'حصتك مالية {p}% من الطاقة · الفلوس الجاية بتكسب {e}% من العائد العادي',amCapW:'⚠️ حصتك عدّت طاقة المشروع: أي فلوس زيادة هنا عائدها ضعيف، جرّب مشروع تاني.',amCapQ:'متأكد؟ بعد المبلغ ده الفلوس الجاية في المشروع ده هتكسب {e}% بس من العائد العادي. المشاريع التانية عائدها أحسن.',amGot:'🏗️ استثمرت {v} في {n}',amOut:'سحبت {v}',amAcqd:'👑 بقيت المسيطر على {n}!',amNeed:'سجّل حساب الأول عشان تموّل مع اللاعبين',amLoad:'…',
  ipoAskH:'🔔 شركتك جاهزة للبورصة!',ipoAskP:'{n} وصلت لمستوى «شركة كبرى». تقدر تدرجها في البورصة: تاخد 30% من قيمتها كاش، واللاعبين يشتروا أسهمها وتاخد 2% من كل شراء. خلي بالك: لو لاعب جمع 51% من الأسهم هيسيطر عليها وياخد جزء من دخلها، وتقدر تشتري أسهمك تاني عشان تدافع.',
  ipoCash:'💵 ادرجها برسوم {v}',ipoGems:'💎 ادرجها بـ40 جوهرة (من غير رسوم)',ipoLater:'بعدين',
  ipoCtl:'👑 المسيطر: {n} ({p}%)',ipoCtlMe:'👑 انت المسيطر على الشركة دي · دخل سلبي {i}',ipoDiv:'💰 توزيعات أرباحك: {i}',ipoBack:'🛡️ اشتري أسهمك تاني',ipoCtlLost:'⚠️ {a} جمع 51% من أسهم {n} وبقى مسيطر عليها! اشتري أسهمك تاني عشان تدافع.',
@@ -5475,7 +5476,7 @@ Object.assign(X.ar,{amH:'🏗️ مشاريع عربية عملاقة · تمو�
  toM:{knight:'🤝 فارس أبيض ({c})',pill:'💊 حبة السم ({c})'},toKn:'🤝 مستثمر صديق اشترى معاك وصد الهجوم، بس هياخد 10% من دخل شركاتك 3 أيام.',toPill:'💊 فعّلت حبة السم: الهجوم وقف والشركة محمية 24 ساعة.'});
 Object.assign(X.en,{amH:'🏗️ Arab mega projects · joint funding',amP:'Giant projects in Egypt and the Arab world that all players fund together. Everyone earns in proportion to what they put in, and whoever reaches 51% of the funding takes control: +25% income plus 10% of the other partners\' profits. Each project has limited capacity: the bigger your stake, the less each extra coin earns.',
  amTot:'Funding: {v} · {n} investors',amMine:'Your stake: {v} ({p}%) · income {i}',amCtl:'👑 Controller: {n} ({p}%)',amNoCtl:'No one controls it yet',amYou:'👑 You control this project!',
- amInv:'Invest {v}',amAcq:'👑 Take control (51%) for {v}',amSell:'Withdraw (90%)',amGot:'🏗️ You invested {v} in {n}',amOut:'Withdrew {v}',amAcqd:'👑 You now control {n}!',amNeed:'Create an account first to fund with other players',amLoad:'…',
+ amInv:'Invest {v}',amAcq:'👑 Take control (51%) for {v}',amSell:'Withdraw (90%)',amCap:'⚡ Project capacity per investor: {c}',amCapM:'Your stake fills {p}% of it · new money earns {e}% of the normal return',amCapW:'⚠️ Your stake is past this project\'s capacity: extra money here earns little, try another project.',amCapQ:'Are you sure? After this, new money in this project earns only {e}% of the normal return. Other projects pay better.',amGot:'🏗️ You invested {v} in {n}',amOut:'Withdrew {v}',amAcqd:'👑 You now control {n}!',amNeed:'Create an account first to fund with other players',amLoad:'…',
  ipoAskH:'🔔 Your company is ready to go public!',ipoAskP:'{n} reached "Major company". You can list it: you get 30% of its value in cash, players buy its shares and you get 2% of every purchase. Careful: a player who gathers 51% of the shares takes control and a cut of its income, and you can buy your shares back to defend it.',
  ipoCash:'💵 List it for a {v} fee',ipoGems:'💎 List it for 40 gems (no fee)',ipoLater:'Later',
  ipoCtl:'👑 Controller: {n} ({p}%)',ipoCtlMe:'👑 You control this company · passive income {i}',ipoDiv:'💰 Your dividends: {i}',ipoBack:'🛡️ Buy your shares back',ipoCtlLost:'⚠️ {a} gathered 51% of {n} and now controls it! Buy your shares back to defend it.',
@@ -5492,6 +5493,9 @@ function amValue(){let v=0;for(const id in (S&&S.am)||{})v+=(S.am[id]||0)*.9;ret
 async function amLoad(force){if(!ACCT||(!force&&Date.now()-amAt<30000))return;amAt=Date.now();const {ok,d}=await xApi('amega/list');if(!ok)return;AMD=d.list;
   if(!S.am)S.am={};S.amC={};for(const id in AMD){const r=AMD[id];if(r.mine>0)S.am[id]=r.mine;else delete S.am[id];if(r.top==me.id&&r.total>0&&r.top_amt/r.total>=.51)S.amC[id]={o:r.total-r.mine}}
   save();wSet('#wAm',amHtml())}
+function amEff(id,a){return 1/(1+a/(AMCAP[id]||5e10))}
+function amCapHtml(id,m,A){const C=AMCAP[id]||5e10,f=m/C,e=amEff(id,m),col=e>.7?'#22c55e':e>.4?'#f59e0b':'#ef4444';
+  return `<small class="wsp">${fill(A.amCap,{c:money(C)})}</small>`+(m?`<div class="prog amcap"><div style="width:${Math.min(100,f*100).toFixed(1)}%;background:${col}"></div></div><small class="wsp">${fill(A.amCapM,{p:(f*100).toFixed(f<.1?1:0),e:Math.round(e*100)})}</small>`+(f>=1?`<p class="pwWarn">${A.amCapW}</p>`:''):'')}
 function amNeed(r){const t=r.total||0,m=r.mine||0;return Math.max(r.min,(.51*t-m)/.49+1)}
 function amE(x){return String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 function amHtml(){const A=XL(),sec=S.lang=='en'?'/s':'/ث';let h=`<h2>${A.amH}</h2><p class="note">${A.amP}</p>`;
@@ -5501,13 +5505,14 @@ function amHtml(){const A=XL(),sec=S.lang=='en'?'/s':'/ث';let h=`<h2>${A.amH}</
     const ctl=ctlMe?A.amYou:r.top&&t&&r.top_amt/t>=.51?fill(A.amCtl,{n:amE(r.top_name||'?'),p:(r.top_amt/t*100).toFixed(1)}):A.amNoCtl;
     h+=`<div class="wcard"><b>${AMFL[d[1]]||''} ${d[2]} ${amE(nm)}</b><small class="wsp">${fill(A.amTot,{v:money(t),n:r.n||0})}</small><small class="wsp">${ctl}</small>
       ${m?`<small class="wsp gold">${fill(A.amMine,{v:money(m),p:pc.toFixed(1),i:pmoney(amInc(id)*allMult())+sec})}</small>`:''}
+      ${amCapHtml(id,m,A)}
       <div class="row"><button class="pri" data-amb="${id}" data-v="${r.min}" ${S.cash<r.min?'disabled':''}>${fill(A.amInv,{v:money(r.min)})}</button><button class="sec" data-amb="${id}" data-v="${r.min*10}" ${S.cash<r.min*10?'disabled':''}>${fill(A.amInv,{v:money(r.min*10)})}</button></div>
       ${ctlMe?'':`<button class="sec" data-amb="${id}" data-v="${need}" ${S.cash<need?'disabled':''}>${fill(A.amAcq,{v:money(need)})}</button>`}
       ${m?`<button class="sellb" data-ams="${id}">${A.amSell}</button>`:''}</div>`});
   return h+'</div>'}
 $('#wAm').addEventListener('click',async e=>{const A=XL(),b=e.target.closest('[data-amb],[data-ams]');if(!b||!AMD)return;if(!ACCT){showAuth();return}
   const id=b.dataset.amb||b.dataset.ams,d=amDef(id),r=AMD[id],nm=S.lang=='en'?d[4]:d[3];b.disabled=true;
-  if(b.dataset.amb){const v=Math.ceil(+b.dataset.v);if(S.cash<v){toast(A.noCash||'…');b.disabled=false;return}const wasC=S.amC&&S.amC[id];
+  if(b.dataset.amb){const v=Math.ceil(+b.dataset.v);if(S.cash<v){toast(A.noCash||'…');b.disabled=false;return}{const e=amEff(id,(S.am[id]||0)+v);if(e<.5&&!confirm(fill(A.amCapQ,{e:Math.round(e*100)}))){b.disabled=false;return}}const wasC=S.amC&&S.amC[id];
     const {ok,d:x}=await xApi('amega/inv',{mega:id,amount:v});if(!ok){toast(xErr(x));b.disabled=false;return}S.cash-=v;S.am[id]=x.mine;toast(fill(A.amGot,{v:money(v),n:nm}));sfx('buy');
     await amLoad(true);if(!wasC&&S.amC[id]){toast(fill(A.amAcqd,{n:nm}),6000);try{celebrate();sfx('level')}catch(z){}}}
   else{const m=S.am[id]||r.mine||0;if(!m){b.disabled=false;return}const {ok,d:x}=await xApi('amega/inv',{mega:id,amount:-m});if(!ok){toast(xErr(x));b.disabled=false;return}const g=m*.9;S.cash+=g;delete S.am[id];toast(fill(A.amOut,{v:money(g)}));sfx('cash');await amLoad(true)}
