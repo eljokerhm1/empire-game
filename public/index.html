@@ -5665,7 +5665,7 @@ const UPX={ar:{btn:'الجديد',h:'🆕 الجديد في اللعبة',go:'�
  en:{btn:"What's new",h:"🆕 What's new in the game",go:'👉 Take me there',ok:'Got it',none:'No updates yet.',nu:'NEW',
   aH:'🆕 Announce an update (shown to all players + notification)',aArT:'Arabic title',aArB:'Arabic text',aEnT:'English title',aEnB:'English text: what is new and where',aGo:'"Take me there" opens:',aNoGo:'(no button)',aPush:'Send a notification to every device',aSend:'Publish update',aOk:'Published ✓',aList:'Published updates',aDel:'Remove'}};
 const UPGO={am:'#wAm',mega:'#wMega',ipo:'#ipoList',pauc:'#paucBox',fund:'#fundBox',ern:'#ernBox'};
-const UPGN={am:['🏗️ المشاريع العربية','🏗️ Arab mega projects'],mega:['🏙️ المشاريع العملاقة','🏙️ Mega projects'],ipo:['📈 البورصة للشركات','📈 Company listings'],pauc:['🏛️ مزاد المشاريع','🏛️ Project auction'],fund:['💼 الصناديق','💼 Funds'],ern:['📊 تقارير الأرباح','📊 Earnings'],
+const UPGN={am:['🏗️ المشاريع العربية','🏗️ Arab mega projects'],ctl:['👑 ترتيب المسيطرين','👑 Controllers ranking'],mega:['🏙️ المشاريع العملاقة','🏙️ Mega projects'],ipo:['📈 البورصة للشركات','📈 Company listings'],pauc:['🏛️ مزاد المشاريع','🏛️ Project auction'],fund:['💼 الصناديق','💼 Funds'],ern:['📊 تقارير الأرباح','📊 Earnings'],
   home:['🏠 الرئيسية','🏠 Home'],biz:['💼 البيزنس','💼 Business'],mkt:['📈 البورصة','📈 Market'],co:['🏢 الشركات','🏢 Companies'],world:['🌍 العالم','🌍 World'],lux:['💎 الرفاهية','💎 Luxury'],bank:['🏦 البنك','🏦 Bank'],pm:['📬 الرسايل','📬 Inbox'],cards:['🃏 الكروت','🃏 Cards'],clan:['🛡️ التحالفات','🛡️ Clans'],evt:['🎉 الأحداث','🎉 Events'],vip:['👑 VIP','👑 VIP'],daily:['🎁 اليومي','🎁 Daily'],lb:['🏆 الترتيب','🏆 Leaderboard']};
 const UL=()=>UPX[S.lang=='en'?'en':'ar'],UPK='empire-upd-seen';let UPD=null;
 function updSeen(){return +localStorage.getItem(UPK)||0}
@@ -5683,6 +5683,7 @@ function updShow(onlyNew){if($('#updM')||!UPD)return;const A=UL(),en=S.lang=='en
     if(u.go){const g=H('button','pri',A.go);g.style.width='100%';g.addEventListener('click',()=>{close();updGo(u.go)});c.appendChild(g)}bx.appendChild(c)});
   const ok=H('button','sec',A.ok);ok.style.width='100%';ok.addEventListener('click',close);bx.appendChild(ok);d.addEventListener('click',e=>{if(e.target===d)close()});d.appendChild(bx);document.body.appendChild(d)}
 function updGo(k){if(!k)return;if(k=='upd'){updShow(false);return}
+  if(k=='ctl'){const nav=document.querySelector('.shell>nav');if(nav)nav.classList.remove('sheet');const t=document.querySelector('nav [data-t="lb"]');if(t)t.click();setTimeout(()=>{const b=document.querySelector('#lbk [data-kd="ctl"]');if(b)b.click();document.querySelector('main').scrollIntoView({block:'start',behavior:'smooth'})},400);return}
   const nav=document.querySelector('.shell>nav');if(nav)nav.classList.remove('sheet');
   const tb=document.querySelector(`nav [data-t="${k}"]`);if(tb){tb.click();document.querySelector('main').scrollIntoView({block:'start',behavior:'smooth'});return}
   const el=UPGO[k]&&$(UPGO[k]);if(!el)return;const sec=el.closest('section');const b=sec&&document.querySelector(`nav [data-t="${sec.id.slice(2)}"]`);if(b)b.click();

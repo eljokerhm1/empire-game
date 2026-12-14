@@ -1,0 +1,10 @@
+# Notes for Claude
+
+- Every new player-facing feature or notable change gets an entry in `UPD_CODE` in `src/shop.js`
+  (new unique key, `go` place, Arabic + English title and text, each text under 200 characters,
+  saying what changed and where to find it). The deploy adds it to the in-game "What's new" list
+  by itself, and the cron sends one notification for the new entries (daytime in Cairo, at most
+  once every 20 hours). Valid `go` values: a tab name, or am, mega, ipo, pauc, fund, ern, ctl.
+- Use fictional brands and people only; real city and country names are fine.
+- Never put secrets (admin key, payment keys) in the code or the repo; they live in the admin panel
+  (D1) or Cloudflare secrets.

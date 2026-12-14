@@ -55,25 +55,69 @@ const GIFTS = { econ1: { gems: 50, before: Date.parse('2026-12-14T16:00:00Z') } 
 const OFFLINE_X2_GEMS = 20;
 
 /* ---------- "what's new": game updates shown in the game and sent as a notification ---------- */
-// go = where the "try it" button takes the player: a tab name or a key the game knows (am, ipo, pauc, fund, ern, mega)
-const UPD_SEED = [
-  ['am', '🏗️ مشاريع عربية عملاقة', 'موّل مع باقي اللاعبين مشاريع زي العاصمة الإدارية وقناة السويس، واللي يوصل لـ51% يستحوذ على المشروع. مكانها: العالم ← تحت.',
+// go = where the "try it" button takes the player: a tab name or a key the game knows (am, ipo, pauc, fund, ern, mega, ctl)
+//
+// UPD_CODE is published by itself: each deploy adds the entries the database does not have yet (by key),
+// and the cron sends ONE notification for the new ones (daytime in Cairo, at most once every 20 hours).
+// To announce a new feature, add an entry here with a new key. Keep each text under 200 characters.
+const UPD_CODE = [
+  ['am1', 'am', '🏗️ مشاريع عربية عملاقة', 'موّل مع باقي اللاعبين مشاريع زي العاصمة الإدارية وقناة السويس، واللي يوصل لـ51% يستحوذ على المشروع. مكانها: العالم ← تحت.',
     '🏗️ Arab mega projects', 'Fund giant projects with other players; whoever reaches 51% takes control. Where: World tab, at the bottom.'],
-  ['ipo', '📈 ادرج شركتك في البورصة', 'لما شركتك توصل «شركة كبرى» تقدر تطرحها، واللاعبين يشتروا أسهمها ويقبضوا أرباح. اللي يجمع 51% يسيطر. مكانها: الشركات.',
+  ['ipo1', 'ipo', '📈 ادرج شركتك في البورصة', 'لما شركتك توصل «شركة كبرى» تقدر تطرحها، واللاعبين يشتروا أسهمها ويقبضوا أرباح. اللي يجمع 51% يسيطر. مكانها: الشركات.',
     '📈 List your company', 'Once a company is "Major" you can list it; players buy shares and earn dividends, and 51% takes control. Where: Companies tab.'],
-  ['pauc', '🏛️ مزاد المشاريع الحكومية', 'كل أسبوع مشروع جديد في المزاد، وأعلى مزايدة تكسبه ويدّيها دخل على طول. مكانها: الشركات ← تحت.',
+  ['pauc1', 'pauc', '🏛️ مزاد المشاريع الحكومية', 'كل أسبوع مشروع جديد في المزاد، وأعلى مزايدة تكسبه ويدّيها دخل على طول. مكانها: الشركات ← تحت.',
     '🏛️ Government project auction', 'A new project is auctioned every week; the top bid wins it for good. Where: Companies tab, at the bottom.'],
-  ['fund', '💼 صناديق استثمار اللاعبين', 'استثمر في صندوق لاعب أغنى منك، وفلوسك تكبر مع ثروته لحد 3 أضعاف. مكانها: الشركات ← تحت.',
+  ['fund1', 'fund', '💼 صناديق استثمار اللاعبين', 'استثمر في صندوق لاعب أغنى منك، وفلوسك تكبر مع ثروته لحد 3 أضعاف. مكانها: الشركات ← تحت.',
     '💼 Player investment funds', 'Put money in a richer player\'s fund and it grows with their wealth, up to 3×. Where: Companies tab, at the bottom.'],
-  ['ern', '📊 تقارير الأرباح', 'كل يومين الشركات بتعلن أرباحها: راهن السهم هيطلع ولا ينزل. مكانها: البورصة.',
+  ['ern1', 'ern', '📊 تقارير الأرباح', 'كل يومين الشركات بتعلن أرباحها: راهن السهم هيطلع ولا ينزل. مكانها: البورصة.',
     '📊 Earnings reports', 'Every two days companies report earnings: bet whether the stock goes up or down. Where: Market tab.'],
+  ['amcap1', 'am', '⚡ طاقة المشاريع العربية', 'كل مشروع عربي ليه طاقة، والكارت بيوريك حصتك مالية قد إيه منها والفلوس الجاية بتكسب كام. وزّع فلوسك على أكتر من مشروع. مكانها: العالم ← تحت.',
+    '⚡ Arab mega project capacity', 'Each project has a capacity; its card shows how full your stake is and what new money earns. Spread your money. Where: World tab, at the bottom.'],
+  ['paucw1', 'pauc', '⏱️ المزاد بيقولك هترجع فلوسك إمتى', 'تحت كل زرار مزايدة هتلاقي المبلغ هيرجعلك في قد إيه، وتحذير لو المزايدة ضخمة وعائدها ضعيف. مكانها: الشركات ← تحت.',
+    '⏱️ Auction payback times', 'Each bid button now shows how long the bid takes to pay back, with a warning for huge low-return bids. Where: Companies tab, at the bottom.'],
+  ['div1', 'ipo', '💹 أرباح الأسهم من دخل الشركة', 'توزيعات الأسهم بقت من دخل الشركة الحقيقي، والمسيطر بياخد مرة ونص. كارت كل شركة بيوريك السهم بيرجّع تمنه في قد إيه. مكانها: الشركات.',
+    '💹 Dividends from real income', 'Dividends now come from each company\'s real income, and controllers get 1.5×. Each card shows how fast a share pays back. Where: Companies tab.'],
+  ['ctl1', 'ctl', '👑 ترتيب المسيطرين', 'ترتيب جديد للاعبين المسيطرين على مشاريع عربية وشركات لاعبين، وشارة 👑 جنب اسمهم في الترتيب والشات. مكانها: الترتيب العام ← المسيطرين.',
+    '👑 Controllers ranking', 'A new ranking of players who control Arab mega projects and other players\' companies, with a 👑 badge in the leaderboard and chat.'],
 ];
+const UPD_OLD = 5;                  // the first entries were published (without a notification) before keys existed
+let updSynced = false, updCronAt = 0;
 async function updSetup(db) {
+  if (updSynced) return;
   await db.prepare(`CREATE TABLE IF NOT EXISTS updates (id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER NOT NULL, go TEXT NOT NULL DEFAULT '',
     ar_t TEXT NOT NULL, ar_b TEXT NOT NULL, en_t TEXT NOT NULL, en_b TEXT NOT NULL, removed INTEGER NOT NULL DEFAULT 0)`).run();
-  if (await db.prepare('SELECT id FROM updates LIMIT 1').first()) return;
+  for (const col of ['ukey TEXT', 'pushed INTEGER NOT NULL DEFAULT 1']) {
+    try { await db.prepare('ALTER TABLE updates ADD COLUMN ' + col).run(); } catch { /* exists */ }
+  }
+  await db.prepare('CREATE UNIQUE INDEX IF NOT EXISTS updates_key ON updates (ukey)').run();
+  // entries seeded before keys existed get their key, so they are not added twice
+  await db.batch(UPD_CODE.slice(0, UPD_OLD).map(u => db.prepare('UPDATE updates SET ukey = ?1 WHERE ukey IS NULL AND ar_t = ?2').bind(u[0], u[2])));
   const now = Date.now();
-  await db.batch(UPD_SEED.map((u, i) => db.prepare('INSERT INTO updates (created, go, ar_t, ar_b, en_t, en_b) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(now + i, ...u)));
+  await db.batch(UPD_CODE.map((u, i) => db.prepare(`INSERT OR IGNORE INTO updates (created, ukey, go, ar_t, ar_b, en_t, en_b, pushed) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`)
+    .bind(now + i, u[0], u[1], u[2], u[3], u[4], u[5], i < UPD_OLD ? 1 : 0)));
+  updSynced = true;
+}
+// cron: one notification for the code updates that were not announced yet
+export async function updCron(db) {
+  const now = Date.now();
+  if (now - updCronAt < 10 * 60000) return;
+  updCronAt = now;
+  await updSetup(db);
+  const h = (new Date(now).getUTCHours() + 2) % 24;                     // Cairo time
+  if (h < 10 || h >= 22) return;
+  await db.prepare('UPDATE updates SET pushed = 1 WHERE pushed = 0 AND (removed = 1 OR created < ?1)').bind(now - 3 * 24 * 3600000).run();
+  const { results } = await db.prepare('SELECT id, go, ar_t, ar_b, en_t, en_b FROM updates WHERE pushed = 0 AND ukey IS NOT NULL ORDER BY id').all();
+  if (!results.length) return;
+  const last = Number(await db.prepare("SELECT value FROM settings WHERE name = 'upd_push_at'").first('value')) || 0;
+  if (now - last < 20 * 3600000) return;
+  const one = results.length === 1, u = results[0];
+  const msg = one ? u : {
+    go: '', ar_t: `${results.length} حاجات جديدة في اللعبة`, en_t: `${results.length} new things in the game`,
+    ar_b: results.map(r => r.ar_t).join(' · ').slice(0, 200), en_b: results.map(r => r.en_t).join(' · ').slice(0, 200),
+  };
+  await db.prepare("INSERT INTO settings (name, value) VALUES ('upd_push_at', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(String(now)).run();
+  await db.prepare(`UPDATE updates SET pushed = 1 WHERE id IN (${results.map(() => '?').join(',')})`).bind(...results.map(r => r.id)).run();
+  await pushUpdate(db, msg);
 }
 const updText = (v, n) => String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
 const ANNOUNCE_GEMS = 100, ANNOUNCE_HOURS = 24, ANNOUNCE_GAP_MS = 30 * 60000;
