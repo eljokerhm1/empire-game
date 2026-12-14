@@ -261,7 +261,7 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
       await settlePauc(db);
       const a = await paucNow(db);
       const { results } = await db.prepare('SELECT week, item, top, top_name FROM pauc WHERE week < ?1 AND top_player IS NOT NULL ORDER BY week DESC LIMIT 5').bind(cw).all();
-      return json({ ...a, ends: (cw + 1) * WEEK + 4 * DAY, min: Math.max(PAUC_MIN, a.top * PAUC_STEP), past: results });
+      return json({ ...a, ends: (cw + 1) * WEEK + 4 * DAY, min: Math.ceil(Math.max(PAUC_MIN, a.top * PAUC_STEP)), past: results });
     }
     if (path === 'fund/list') {
       const { results } = await db.prepare(`SELECT f.id, f.owner, f.owner_name, f.name, f.created, p.wealth,
@@ -492,7 +492,7 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     await settlePauc(db);
     const a = await paucNow(db);
     const amount = Math.floor(Number(body.amount));
-    const min = Math.max(PAUC_MIN, a.top * PAUC_STEP);
+    const min = Math.ceil(Math.max(PAUC_MIN, a.top * PAUC_STEP));
     if (!(amount >= min)) return json({ error: 'low_bid', min }, 409);
     if (amount > Math.max(me.wealth, 0)) return json({ error: 'too_poor' }, 422);
     const r = await db.prepare('UPDATE pauc SET top = ?2, top_player = ?3, top_name = ?4, bids = bids + 1 WHERE week = ?1 AND top = ?5')
