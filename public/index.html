@@ -2104,7 +2104,10 @@ setInterval(()=>{if(document.hidden)return;if(vis('mkt'))updMkt();if(vis('co'))u
 
 renderBiz();applyLang();
 /* offline earnings, up to 8 hours */
-{const gone=(Date.now()-S.t)/1000;if(!firstRun&&gone>30)setTimeout(()=>offShow(gone),900)}
+// an admin device in admin mode loads the player save first and switches a moment later: the player save
+// stops updating while admin mode is on, so its age is not time away (every refresh looked like a return)
+{let adm=false;try{adm=localStorage.getItem(KEY+'-mode')=='1'&&!!localStorage.getItem(KEY+'-akey')}catch(e){}
+ const gone=(Date.now()-S.t)/1000;if(!firstRun&&!adm&&gone>30)setTimeout(()=>{if(!adminOn)offShow(gone)},900)}
 if(firstRun)openSetup();
 {let seen='';try{seen=localStorage.getItem('empire-intro')||''}catch(e){}if(firstRun&&!seen&&!/[?&]nointro/.test(location.search))introShow()}
 
