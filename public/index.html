@@ -1224,7 +1224,7 @@ const POL={bal:{tap:1,inc:1,tax:1},agg:{tap:1.15,inc:1.12,tax:1.32},hedge:{tap:.
 const pol=()=>POL[S.pol]||POL.bal;
 // tax brackets by net worth: [from, tax %]; operating costs are half the bracket rate, as a share of income
 const BRK=[[0,0],[1e6,2],[1e7,4],[2e7,6],[5e7,8],[1e8,11],[2e8,14],[5e8,17],[1e9,21],[1e10,25]];
-function brOf(){let w=S.cash;try{w=netWorth()}catch(e){}let k=0;BRK.forEach((b,i)=>{if(w>=b[0])k=i});return k}
+function brOf(){let w=S.cash;try{w=netWorth()-bizValue()}catch(e){}let k=0;BRK.forEach((b,i)=>{if(w>=b[0])k=i});return k}
 const opPct=()=>adminOn?0:BRK[brOf()][1]*.3*pol().tax*(1-luxPerk().tax);
 const rawRate=()=>SLOT.reduce((s,b,i)=>s+bizRate(i),0)+coRate();
 const rate=()=>(rawRate()*pol().inc*(1-opPct()/100)*xMod('inc')+reRate())*wSpread()+wRate()*pol().inc;
@@ -2069,7 +2069,9 @@ $('#luxList').addEventListener('click',e=>{
   updLux();update();save();
 });
 
-function netWorth(){return S.cash+stocksValue()+(S.cos||[]).reduce((a,co)=>a+coVal(co),0)+luxValue()+reValue()+ipoHeld()+wValue()-(S.loan?S.loan.d:0)}
+// projects count at what they sell for now: half of what they cost
+function bizValue(){let v=0;for(let i=0;i<SLOT.length;i++){const o=S.own[i];if(o)v+=.5*SLOT[i][0]*bizF(i)*(1.15**o-1)/.15}return v}
+function netWorth(){return S.cash+bizValue()+stocksValue()+(S.cos||[]).reduce((a,co)=>a+coVal(co),0)+luxValue()+reValue()+ipoHeld()+wValue()-(S.loan?S.loan.d:0)}
 const vis=id=>!$('#t-'+id).hidden;
 function ecoLang(){
   document.querySelectorAll('[data-e]').forEach(el=>el.textContent=EL()[el.dataset.e]);
