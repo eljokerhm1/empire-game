@@ -302,6 +302,30 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
         WHERE banned = 0 AND CAST(json_extract(intl, '$.' || ?1) AS REAL) > 0 ORDER BY v DESC LIMIT 20`).bind(m).all();
       return json({ list: results });
     }
+    // controllers ranking: players who hold 51%+ of an Arab mega project or of another player's listed company
+    if (path === 'ctl/top') {
+      const { results: am } = await db.prepare(`SELECT h.mega, h.player FROM amega_hold h
+        JOIN (SELECT mega, SUM(amt) AS tot, MAX(amt) AS mx FROM amega_hold GROUP BY mega) t ON t.mega = h.mega AND h.amt = t.mx
+        WHERE t.tot > 0 AND h.amt >= 0.51 * t.tot`).all();
+      const { results: co } = await db.prepare(`SELECT h.player, i.name FROM ipo_hold h JOIN ipos i ON i.id = h.ipo
+        WHERE h.qty >= ?1 AND h.player != i.owner`).bind(IPO_CTL).all();
+      const by = {};
+      const at = id => by[id] || (by[id] = { id, am: [], co: [] });
+      for (const r of am) at(r.player).am.push(r.mega);
+      for (const r of co) at(r.player).co.push(r.name);
+      const ids = Object.keys(by);
+      const info = {};
+      for (let k = 0; k < ids.length; k += 90) {
+        const part = ids.slice(k, k + 90);
+        const { results } = await db.prepare(`SELECT id, name, cur, wealth, frame, vip FROM players WHERE banned = 0 AND id IN (${part.map(() => '?').join(',')})`).bind(...part).all();
+        for (const r of results) info[r.id] = r;
+      }
+      const list = ids.filter(id => info[id]).map(id => ({ ...info[id], am: by[id].am, co: by[id].co.slice(0, 12), n: by[id].am.length + by[id].co.length }))
+        .sort((a, b) => b.n - a.n || b.am.length - a.am.length || b.wealth - a.wealth);
+      const meId = url.searchParams.get('me') || '';
+      const mi = list.findIndex(p => p.id === meId);
+      return json({ players: list.slice(0, 50), total: list.length, me: mi >= 0 ? { rank: mi + 1, n: list[mi].n } : null });
+    }
     if (path === 'ipo/list') {
       const { results } = await db.prepare(`SELECT i.id, i.owner, i.owner_name, i.name, i.s, i.base, i.sold, i.created, i.rum, i.inc,
         (SELECT h.player FROM ipo_hold h WHERE h.ipo = i.id ORDER BY h.qty DESC LIMIT 1) AS top,
