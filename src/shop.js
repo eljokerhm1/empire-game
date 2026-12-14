@@ -77,6 +77,8 @@ const UPD_CODE = [
     '⏱️ Auction payback times', 'Each bid button now shows how long the bid takes to pay back, with a warning for huge low-return bids. Where: Companies tab, at the bottom.'],
   ['div1', 'ipo', '💹 أرباح الأسهم من دخل الشركة', 'توزيعات الأسهم بقت من دخل الشركة الحقيقي، والمسيطر بياخد مرة ونص. كارت كل شركة بيوريك السهم بيرجّع تمنه في قد إيه. مكانها: الشركات.',
     '💹 Dividends from real income', 'Dividends now come from each company\'s real income, and controllers get 1.5×. Each card shows how fast a share pays back. Where: Companies tab.'],
+  ['tow1', 'ipo', '🚨 إنذار قبل الاستحواذ على شركتك', 'لو لاعب جمع 35% أو 45% من أسهم شركتك المدرجة هيوصلك إشعار وتحذير في كارت الشركة، عشان تلحق تشتري أسهمك تاني قبل ما يوصل 51%.',
+    '🚨 Takeover warning', 'If a player gathers 35% or 45% of your listed company you get a notification and a warning on its card, so you can buy shares back before they hit 51%.'],
   ['ctl1', 'ctl', '👑 ترتيب المسيطرين', 'ترتيب جديد للاعبين المسيطرين على مشاريع عربية وشركات لاعبين، وشارة 👑 جنب اسمهم في الترتيب والشات. مكانها: الترتيب العام ← المسيطرين.',
     '👑 Controllers ranking', 'A new ranking of players who control Arab mega projects and other players\' companies, with a 👑 badge in the leaderboard and chat.'],
 ];

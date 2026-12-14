@@ -54,6 +54,7 @@ const TXT = {
     ev_ctl: '⚠️ {by} جمع 51% من أسهم {n} وبقى مسيطر عليها! اشتري أسهمك تاني عشان تدافع.',
     ev_amctl: '👑 {by} سحب منك السيطرة على {n}! زوّد حصتك عشان ترجعها.',
     ev_to: '⚔️ {by} بدأ استحواذ عدائي على شركتك {n}! ادخل دافع عنها.',
+    ev_tow: '🚨 {by} جمع {q}% من أسهم شركتك {n}! لو وصل 51% هيسيطر عليها. اشتري أسهمك تاني دلوقتي.',
     ev_rumor: '🗣️ في إشاعة بتنزّل سهم شركتك {n} في البورصة لمدة ساعتين.',
   },
   en: {
@@ -86,6 +87,7 @@ const TXT = {
     ev_ctl: '⚠️ {by} gathered 51% of {n} and now controls it! Buy your shares back to defend it.',
     ev_amctl: '👑 {by} took control of {n} from you! Add to your stake to win it back.',
     ev_to: '⚔️ {by} started a hostile takeover of your company {n}! Come and defend it.',
+    ev_tow: '🚨 {by} now holds {q}% of your company {n}! At 51% they take control. Buy your shares back now.',
     ev_rumor: '🗣️ A rumour is dragging your listed stock {n} down for 2 hours.',
   },
 };
@@ -101,7 +103,7 @@ const AMEGA_N = { ncap: ['العاصمة الإدارية الجديدة', 'the 
 function evText(t, lang, p) {
   const en = lang === 'en' ? 1 : 0;
   const n = p.p != null ? (PAUC_N[p.p] || PAUC_N[0])[en] : p.m ? (AMEGA_N[p.m] || ['', ''])[en] : String(p.n || '');
-  return String(t['ev_' + p.e] || t.off).replace('{n}', n.slice(0, 60)).replace('{by}', String(p.by || '?').slice(0, 30));
+  return String(t['ev_' + p.e] || t.off).replace('{n}', n.slice(0, 60)).replace('{by}', String(p.by || '?').slice(0, 30)).replace('{q}', String(Math.floor(Number(p.q) || 0)));
 }
 // game events for one player (outbid, takeover, ...): queued here, sent to every device of theirs by the cron
 export async function pushEvent(db, player, e, args) {
@@ -176,7 +178,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
         const p = JSON.parse(row.pending);
         if (p.k === 'b') msg = { title: t.title, body: String(p.t || ''), url: '/', tag: 'empire-b' };
         else if (p.k === 'u') { const x = (row.lang === 'en' ? p.en : p.ar) || ['', '']; msg = { title: '🆕 ' + String(x[0] || t.title).slice(0, 80), body: String(x[1] || '').slice(0, 200), url: '/?go=' + encodeURIComponent(/^[a-z]{1,12}$/.test(p.go || '') ? p.go : 'upd'), tag: 'empire-u' }; }
-        else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: '/', tag: 'empire-e-' + p.e };
+        else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : '/', tag: 'empire-e-' + p.e };
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };
         else if (typeof t[p.k] === 'string' && p.k !== 'title') msg = { title: t.title, body: t[p.k], url: '/', tag: 'empire-' + p.k };
         else msg = { title: t.title, body: t.off, url: '/', tag: 'empire-off' };

@@ -75,7 +75,8 @@ const IPO_GEMS = 40;
 const ERN_P = 8640;                  // earnings report period in game ticks (20 s): two days
 const PAUC_ITEMS = 8, PAUC_MIN = 1e9, PAUC_STEP = 1.1;   // weekly auction for the rights to a government project
 const FUND_MIN_W = 1e9, FUND_MIN = 1e6, FUND_FEE = 0.1, FUND_CAP = 3;   // investment funds run by players
-const IPO_CTL = Math.ceil(IPO_SHARES * 0.51);           // holding this many shares controls a listed company
+const IPO_CTL = Math.ceil(IPO_SHARES * 0.51);
+const IPO_WARN = [0.35, 0.45].map(f => Math.ceil(IPO_SHARES * f));   // the owner is warned when a buyer crosses these           // holding this many shares controls a listed company
 const RUMOR_H = 2 * 3600000, RUMOR_CATCH = 0.35;         // a rumour lasts 2 hours; the regulator catches 35%
 // Arab mega projects funded jointly by players: id → minimum ticket (game money)
 const AMEGA = { ncap: 5e9, suez: 2e10, alam: 3e9, benban: 1e10, gmetro: 8e9, horizon: 5e10, pearl: 3e10, doha: 2e10, duqm: 1.5e10, atlas: 6e9, aqaba: 4e9 };
@@ -732,6 +733,14 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
         if (ctl) ops.push(deliver(db, i.owner, 'ipoctl', { from: me.name, n: i.name }));
         await db.batch(ops);
         if (ctl) await pushEvent(db, i.owner, 'ctl', { n: i.name, by: me.name });
+        else {
+          const w = IPO_WARN.filter(t => before < t && before + qty >= t).pop();     // the highest level crossed by this buy
+          if (w) {
+            const q = Math.floor((before + qty) / IPO_SHARES * 100);
+            await deliver(db, i.owner, 'ipowarn', { from: me.name, n: i.name, q }).run();
+            await pushEvent(db, i.owner, 'tow', { n: i.name, by: me.name, q });
+          }
+        }
       }
     } else {
       // you can only sell shares you bought
