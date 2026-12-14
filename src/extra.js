@@ -59,6 +59,8 @@ const TO_STEP = 15, TO_WIN = 60, TO_COST = 0.15, TO_GAP = 10 * 60000, TO_EXPIRE 
 const IPO_HOLD_SINCE = 1797186319000;   // when the server started recording who holds which shares
 const IPO_SHARES = 300000, IPO_MAX = 3, IPO_TIER = 40, IPO_FEE = 0.02;
 const IPO_GEMS = 40;
+const PAUC_ITEMS = 8, PAUC_MIN = 1e9, PAUC_STEP = 1.1;   // weekly auction for the rights to a government project
+const FUND_MIN_W = 1e9, FUND_MIN = 1e6, FUND_FEE = 0.1, FUND_CAP = 3;   // investment funds run by players
 const IPO_CTL = Math.ceil(IPO_SHARES * 0.51);           // holding this many shares controls a listed company
 const RUMOR_H = 2 * 3600000, RUMOR_CATCH = 0.35;         // a rumour lasts 2 hours; the regulator catches 35%
 // Arab mega projects funded jointly by players: id → minimum ticket (game money)
@@ -112,6 +114,10 @@ export async function extraSetup(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS ipo_hold (player TEXT NOT NULL, ipo TEXT NOT NULL, qty REAL NOT NULL DEFAULT 0, PRIMARY KEY (player, ipo))'),
     db.prepare('CREATE TABLE IF NOT EXISTS amega_hold (player TEXT NOT NULL, mega TEXT NOT NULL, amt REAL NOT NULL DEFAULT 0, name TEXT NOT NULL DEFAULT \'\', PRIMARY KEY (player, mega))'),
     db.prepare('CREATE INDEX IF NOT EXISTS amega_hold_m ON amega_hold (mega, amt DESC)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS pauc (week INTEGER PRIMARY KEY, item INTEGER NOT NULL, top REAL NOT NULL DEFAULT 0,
+      top_player TEXT, top_name TEXT, bids INTEGER NOT NULL DEFAULT 0, settled INTEGER NOT NULL DEFAULT 0)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS funds (id TEXT PRIMARY KEY, owner TEXT NOT NULL UNIQUE, owner_name TEXT NOT NULL, name TEXT NOT NULL, created INTEGER NOT NULL)`),
+    db.prepare('CREATE TABLE IF NOT EXISTS fund_hold (player TEXT NOT NULL, fund TEXT NOT NULL, amt REAL NOT NULL, w_in REAL NOT NULL, PRIMARY KEY (player, fund))'),
   ]);
   for (const col of ['rum INTEGER NOT NULL DEFAULT 0', "rum_by TEXT NOT NULL DEFAULT ''"]) {
     try { await db.prepare('ALTER TABLE ipos ADD COLUMN ' + col).run(); } catch { /* exists */ }
@@ -190,6 +196,22 @@ async function auctionNow(db) {
   return db.prepare('SELECT week, item, top, top_player, top_name, bids FROM auctions WHERE week = ?1').bind(cw).first();
 }
 
+async function settlePauc(db) {
+  const cw = weekOf(Date.now());
+  const { results } = await db.prepare('SELECT week, item, top, top_player FROM pauc WHERE week < ?1 AND settled = 0 LIMIT 5').bind(cw).all();
+  for (const a of results) {
+    const r = await db.prepare('UPDATE pauc SET settled = 1 WHERE week = ?1 AND settled = 0').bind(a.week).run();
+    if (r.meta.changes && a.top_player) await db.batch([deliver(db, a.top_player, 'pwin', { p: a.item, w: a.week, amount: a.top }), grant(db, a.top_player, a.top)]);
+  }
+}
+async function paucNow(db) {
+  const cw = weekOf(Date.now());
+  await db.prepare('INSERT OR IGNORE INTO pauc (week, item) VALUES (?1, ?2)').bind(cw, ((cw * 3 % PAUC_ITEMS) + PAUC_ITEMS) % PAUC_ITEMS).run();
+  return db.prepare('SELECT week, item, top, top_player, top_name, bids FROM pauc WHERE week = ?1').bind(cw).first();
+}
+// a fund grows with its manager's wealth (square root, capped), so managers who grow fast pay their investors well
+const fundMult = (wNow, wIn) => Math.max(0.5, Math.min(FUND_CAP, Math.sqrt(Math.max(wNow, 1) / Math.max(wIn, 1))));
+
 /* ---------------- takeovers ---------------- */
 async function expireTakeovers(db) {
   const { results } = await db.prepare("SELECT id, attacker, paid FROM takeovers WHERE status = 'open' AND updated < ?1 LIMIT 20").bind(Date.now() - TO_EXPIRE).all();
@@ -235,6 +257,18 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
       const list = await clanRanking(db, cw);
       return json({ list: list.map(c => ({ ...c, level: clanLevel(c.bank) })) });
     }
+    if (path === 'pauc') {
+      await settlePauc(db);
+      const a = await paucNow(db);
+      const { results } = await db.prepare('SELECT week, item, top, top_name FROM pauc WHERE week < ?1 AND top_player IS NOT NULL ORDER BY week DESC LIMIT 5').bind(cw).all();
+      return json({ ...a, ends: (cw + 1) * WEEK + 4 * DAY, min: Math.max(PAUC_MIN, a.top * PAUC_STEP), past: results });
+    }
+    if (path === 'fund/list') {
+      const { results } = await db.prepare(`SELECT f.id, f.owner, f.owner_name, f.name, f.created, p.wealth,
+        (SELECT COUNT(*) FROM fund_hold h WHERE h.fund = f.id) AS n, (SELECT COALESCE(SUM(h.amt), 0) FROM fund_hold h WHERE h.fund = f.id) AS aum
+        FROM funds f JOIN players p ON p.id = f.owner AND p.banned = 0 ORDER BY aum DESC LIMIT 40`).all();
+      return json({ list: results, fee: FUND_FEE, cap: FUND_CAP, min_w: FUND_MIN_W });
+    }
     if (path === 'auction') {
       await settleAuctions(db);
       const a = await auctionNow(db);
@@ -259,7 +293,7 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     return null;
   }
 
-  const known = /^(ex|clan|league|auction|to|ipo|amega|gem|ref|acct|chat)\//.test(path);
+  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat)\//.test(path);
   if (!known) return null;
   const me = await player(body);
   if (!me) return json({ error: 'not_yours' }, 403);
@@ -366,7 +400,7 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     await db.batch([
       by('DELETE FROM clan_members WHERE player = ?1'), by('DELETE FROM accounts WHERE player = ?1'), by('DELETE FROM sessions WHERE player = ?1'),
       by('DELETE FROM saves WHERE player = ?1'), by('DELETE FROM daily WHERE player = ?1'), by('DELETE FROM inbox WHERE player = ?1'),
-      by('DELETE FROM social WHERE player = ?1 OR actor = ?1'), by('DELETE FROM claims WHERE player = ?1'), by('DELETE FROM ipo_hold WHERE player = ?1'),
+      by('DELETE FROM social WHERE player = ?1 OR actor = ?1'), by('DELETE FROM claims WHERE player = ?1'), by('DELETE FROM ipo_hold WHERE player = ?1'), by('DELETE FROM amega_hold WHERE player = ?1'), by('DELETE FROM fund_hold WHERE player = ?1'), by('DELETE FROM funds WHERE owner = ?1'),
       by('DELETE FROM refs WHERE invitee = ?1 OR inviter = ?1'), by('DELETE FROM chat WHERE player = ?1'), by('DELETE FROM ipos WHERE owner = ?1'),
       by("UPDATE listings SET status = 'cancelled' WHERE seller = ?1 AND status = 'open'"),
       by('DELETE FROM players WHERE id = ?1'),
@@ -450,6 +484,61 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     // hand the result out once: two requests at the same moment can't both collect the chest's cash
     if (res && !(await db.prepare("UPDATE players SET lg_res = '' WHERE id = ?1 AND lg_res = ?2").bind(me.id, p.lg_res).run()).meta.changes) res = null;
     return json({ lg: p.lg, score: p.lg_s, rank: p.lg_s > 0 ? above + 1 : 0, n, list: results, ends: (cw + 1) * WEEK + 4 * DAY, res, up: LG_UP, prizes: lgTable(p.lg), mine: lgPrize(p.lg, p.lg_s > 0 ? above + 1 : 0, n), chestN: LG_CHEST_N });
+  }
+
+  /* ---- project-rights auction ---- */
+  if (path === 'pauc/bid') {
+    if (!(await hasAccount(db, me.id))) return json({ error: 'no_account' }, 403);
+    await settlePauc(db);
+    const a = await paucNow(db);
+    const amount = Math.floor(Number(body.amount));
+    const min = Math.max(PAUC_MIN, a.top * PAUC_STEP);
+    if (!(amount >= min)) return json({ error: 'low_bid', min }, 409);
+    if (amount > Math.max(me.wealth, 0)) return json({ error: 'too_poor' }, 422);
+    const r = await db.prepare('UPDATE pauc SET top = ?2, top_player = ?3, top_name = ?4, bids = bids + 1 WHERE week = ?1 AND top = ?5')
+      .bind(a.week, amount, me.id, me.name, a.top).run();
+    if (!r.meta.changes) return json({ error: 'outbid' }, 409);
+    if (a.top_player) await db.batch([deliver(db, a.top_player, 'refund', { amount: a.top, why: 'outbid', by: me.name }), grant(db, a.top_player, a.top)]);
+    return json({ ok: true, top: amount });
+  }
+
+  /* ---- investment funds ---- */
+  if (path === 'fund/mine') {
+    const own = await db.prepare('SELECT id, name FROM funds WHERE owner = ?1').bind(me.id).first();
+    const { results } = await db.prepare(`SELECT h.fund, h.amt, h.w_in, p.wealth FROM fund_hold h JOIN funds f ON f.id = h.fund JOIN players p ON p.id = f.owner WHERE h.player = ?1`).bind(me.id).all();
+    return json({ own, hold: results.map(h => ({ fund: h.fund, amt: h.amt, value: h.amt * fundMult(h.wealth, h.w_in) })) });
+  }
+  if (path === 'fund/create') {
+    if (!(await hasAccount(db, me.id))) return json({ error: 'no_account' }, 403);
+    if (me.wealth < FUND_MIN_W) return json({ error: 'too_poor', need: FUND_MIN_W }, 422);
+    const name = String(body.name || '').replace(/[<>]/g, '').trim().slice(0, 24);
+    if (name.length < 2) return json({ error: 'bad_input' }, 400);
+    const r = await db.prepare('INSERT OR IGNORE INTO funds (id, owner, owner_name, name, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(uid(), me.id, me.name, name, now).run();
+    if (!r.meta.changes) return json({ error: 'too_many' }, 409);
+    return json({ ok: true });
+  }
+  if (path === 'fund/inv') {
+    const f = await db.prepare('SELECT f.id, f.owner, f.name, p.wealth FROM funds f JOIN players p ON p.id = f.owner WHERE f.id = ?1').bind(String(body.fund || '')).first();
+    if (!f) return json({ error: 'gone' }, 409);
+    if (f.owner === me.id) return json({ error: 'own' }, 400);
+    const amount = Number(body.amount) || 0;
+    if (!(amount >= FUND_MIN)) return json({ error: 'low_bid', min: FUND_MIN }, 409);
+    if (amount > Math.max(me.wealth, 1e4)) return json({ error: 'too_poor' }, 422);
+    const h = await db.prepare('SELECT amt, w_in FROM fund_hold WHERE player = ?1 AND fund = ?2').bind(me.id, f.id).first();
+    const cur = h ? h.amt * fundMult(f.wealth, h.w_in) : 0;   // fold what is there at today's value into one position
+    await db.prepare(`INSERT INTO fund_hold (player, fund, amt, w_in) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (player, fund) DO UPDATE SET amt = ?3, w_in = ?4`)
+      .bind(me.id, f.id, cur + amount, f.wealth).run();
+    return json({ ok: true, amt: cur + amount });
+  }
+  if (path === 'fund/out') {
+    const h = await db.prepare(`SELECT h.amt, h.w_in, f.id, f.owner, f.name, p.wealth FROM fund_hold h JOIN funds f ON f.id = h.fund JOIN players p ON p.id = f.owner
+      WHERE h.player = ?1 AND h.fund = ?2`).bind(me.id, String(body.fund || '')).first();
+    if (!h) return json({ error: 'no_shares' }, 409);
+    const r = await db.prepare('DELETE FROM fund_hold WHERE player = ?1 AND fund = ?2').bind(me.id, h.id).run();
+    if (!r.meta.changes) return json({ error: 'gone' }, 409);
+    const value = h.amt * fundMult(h.wealth, h.w_in), fee = Math.max(0, value - h.amt) * FUND_FEE;
+    if (fee > 0) await db.batch([deliver(db, h.owner, 'fundfee', { amount: fee, from: me.name, n: h.name }), grant(db, h.owner, fee)]);
+    return json({ ok: true, value: value - fee, fee });
   }
 
   /* ---- auction ---- */
