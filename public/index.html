@@ -5720,6 +5720,19 @@ function ctlBadge(id){const n=CTLM&&CTLM[id];if(!n)return '';const t=S.lang=='en
 async function ctlMapLoad(){if(Date.now()-CTLAt<150000)return;CTLAt=Date.now();try{const d=await (await fetch('/api/ctl/top',{cache:'no-store'})).json();const old=JSON.stringify(CTLM);CTLM=d.all||{};
   if(JSON.stringify(CTLM)!=old){try{if(!$('#t-lb').hidden&&lbKind!='ctl')renderLb()}catch(e){}try{if(!$('#t-chat').hidden){const b=$('#chList');if(b)b.innerHTML='';chDraw()}}catch(e){}}}catch(e){CTLAt=0}}
 setTimeout(ctlMapLoad,2500);setInterval(ctlMapLoad,60000);
+
+/* ================= admin: players the anti-cheat marked ================= */
+function susAdmin(){const host=$('#aShop');if(!host||$('#susBox'))return;const en=S.lang=='en';
+  const T=en?{h:'🛡️ Suspicious players',p:'Players whose wealth jumped far faster than the game allows. Their record is held at the allowed level. Ban them, or mark them trusted if the jump was honest.',none:'No suspicious players.',ban:'Ban',unban:'Unban',trust:'Trusted ✓',n:'{f} jumps · last ×{x} · {t}',banned:'(banned)',ref:'Refresh'}
+   :{h:'🛡️ لاعبين مشتبه فيهم',p:'لاعبين ثروتهم قفزت أسرع بكتير من المسموح في اللعبة. رقمهم في الترتيب واقف عند الحد المسموح. احظرهم، أو علّم عليهم «موثوق» لو القفزة طبيعية.',none:'مفيش لاعبين مشتبه فيهم.',ban:'احظر',unban:'فك الحظر',trust:'موثوق ✓',n:'{f} قفزات · آخر قفزة ×{x} · {t}',banned:'(محظور)',ref:'تحديث'};
+  const w=H('div','');w.id='susBox';w.innerHTML=`<h2>${T.h}</h2><p class="note">${T.p}</p><div id="susList"></div><button class="sec" id="susRef">${T.ref}</button>`;host.appendChild(w);
+  const fx=x=>{const m=Math.pow(10,+x||0);return m<1e4?m.toFixed(m<10?1:0):m.toExponential(1)};
+  const load=async()=>{const l=$('#susList');try{const d=await adminPost('sus/list',{});
+    l.innerHTML=d.list.length?d.list.map(p=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line2);padding:6px 0"><span><b>${amE(p.name)}</b> ${p.banned?T.banned:''}<br><small class="note">${money(+p.wealth,CUR[p.cur]?p.cur:'usd')} · ${fill(T.n,{f:p.ac_f,x:fx(p.ac_x),t:new Date(p.ac_t).toLocaleString(en?'en-GB':'ar-EG')})}</small></span><span><button class="sellb" data-susban="${p.id}" data-b="${p.banned?0:1}">${p.banned?T.unban:T.ban}</button> <button class="sec" data-sustr="${p.id}">${T.trust}</button></span></div>`).join(''):`<p class="note">${T.none}</p>`}catch(e){l.textContent=String(e)}};
+  w.addEventListener('click',async e=>{const b=e.target.closest('[data-susban],[data-sustr],#susRef');if(!b)return;b.disabled=true;
+    try{if(b.dataset.susban)await adminPost('ban',{id:b.dataset.susban,ban:b.dataset.b=='1'});else if(b.dataset.sustr)await adminPost('sus/trust',{id:b.dataset.sustr})}catch(er){toast(String(er))}b.disabled=false;load()});
+  load()}
+setInterval(()=>{const a=$('#aShop');if(a&&!a.hidden)susAdmin()},1500);
 }
 </script>
 </body>

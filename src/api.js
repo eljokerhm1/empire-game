@@ -44,6 +44,13 @@ const MAX_WEALTH = 1e24;       // above everything the game can reach honestly
 const MIN_GAP_MS = 10_000;     // one save every 10 seconds per player
 const GROWTH_PER_MIN = 10;     // best wealth may grow at most ×10 per minute
 const GROWTH_FLOOR = 1e5;      // ...counted from at least this much
+// Anti-cheat on top of that: past 1e9 the recorded wealth may grow by a "natural" amount per hour (by wealth level,
+// a few times more than honest play) plus a burst budget (chests, offline earnings, big sales) that refills over a day.
+// A bigger jump is not rejected: the record only rises to the allowed level, and the player is marked for the owner.
+const AC_MAX = 2, AC_REFILL = 2 / 24;            // budget: up to ×100 at once, refilled in a day (log10 per hour)
+// log10 per hour, about 3 times the fastest honest growth found in the economy model at each level
+const acNatural = w => w < 1e9 ? 3 : w < 1e11 ? 1 : w < 1e13 ? 0.4 : w < 1e15 ? 0.1 : 0.05;
+const AC_HOURS = 8;                               // away longer than this earns nothing more (offline earnings stop at 8 h)
 
 let ready = false;
 async function setup(db) {
@@ -75,6 +82,9 @@ async function setup(db) {
   // country boards: home market and how many markets the player is in (home + foreign investments)
   // current net worth (wealth above is the best record and never goes down); investment funds follow this one
   try { await db.prepare('ALTER TABLE players ADD COLUMN nw REAL NOT NULL DEFAULT 0').run(); } catch { /* already there */ }
+  // anti-cheat: burst budget (log10 units), suspicious jumps, owner's "trusted" mark
+  for (const col of ['ac_b REAL NOT NULL DEFAULT 2', 'ac_f INTEGER NOT NULL DEFAULT 0', 'ac_x REAL NOT NULL DEFAULT 0', 'ac_t INTEGER NOT NULL DEFAULT 0', 'trust INTEGER NOT NULL DEFAULT 0'])
+    try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* already there */ }
   for (const col of ["home TEXT NOT NULL DEFAULT ''", 'nmk INTEGER NOT NULL DEFAULT 1', "intl TEXT NOT NULL DEFAULT '{}'"])
     try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* already there */ }
   const hc = await db.prepare("INSERT OR IGNORE INTO settings (name, value) VALUES ('home1', ?1)").bind(String(Date.now())).run();
@@ -226,7 +236,7 @@ async function score(db, body) {
 
   const now = Date.now();
   const tok = await sha256(token);
-  const row = await db.prepare('SELECT tok, wealth, updated, banned, grants, gw_w, gw_res, intl FROM players WHERE id = ?1').bind(id).first();
+  const row = await db.prepare('SELECT tok, wealth, updated, banned, grants, gw_w, gw_res, intl, ac_b, ac_f, trust FROM players WHERE id = ?1').bind(id).first();
 
   if (!row) {
     // New players start from (almost) nothing. A device that first reaches the server later (it was offline,
@@ -244,7 +254,20 @@ async function score(db, body) {
   const allowed = Math.max(row.wealth, GROWTH_FLOOR) * Math.pow(GROWTH_PER_MIN, minutes) + (row.grants || 0) * 1.5;
   if (wealth > allowed) return json({ error: 'too_fast' }, 422);
   // pages from before the leaderboard levy still send the old record: they may not raise the stored wealth
-  const w2 = body.lv === 2 ? wealth : Math.min(wealth, row.wealth);
+  let w2 = body.lv === 2 ? wealth : Math.min(wealth, row.wealth);
+  // anti-cheat (see AC_MAX): only a rise in the record is checked; grants (gifts, sales, prizes) are always allowed
+  const base = Math.max(row.wealth, GROWTH_FLOOR) + (row.grants || 0) * 1.5, hours = (now - row.updated) / 3600000;
+  let acB = Math.min(AC_MAX, (row.ac_b ?? AC_MAX) + AC_REFILL * hours), acSql = 'ac_b = ?9';
+  const acArgs = [];
+  if (w2 > base && w2 >= 1e9 && !row.trust) {
+    const nat = acNatural(row.wealth) * Math.min(hours, AC_HOURS), up = Math.log10(w2 / base), over = up - nat;
+    if (over > acB) {
+      w2 = Math.max(row.wealth, base * Math.pow(10, nat + acB));           // the record only rises this far
+      acSql = 'ac_b = ?9, ac_f = ac_f + 1, ac_x = ?10, ac_t = ?6';
+      acArgs.push(over - acB);
+      acB = 0;
+    } else if (over > 0) acB -= over;
+  }
 
   // Best wealth never goes down; name and currency follow the player's latest choice.
   // the first update of a week closes the last one (prize) and fixes the week's starting wealth (before this update)
@@ -252,8 +275,8 @@ async function score(db, body) {
   if (row.gw_w !== cw) { try { await gwRoll(db, id, cw); } catch { /* the board is extra */ } }
   let io = {};
   try { io = JSON.parse(row.intl || '{}'); } catch { /* none */ }
-  await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0, home = ?7, nmk = ?8
-    WHERE id = ?1`).bind(id, name, w2, cur, CURS[cur], now, HOME[cur] || '', nmkOf(cur, io)).run();
+  await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0, home = ?7, nmk = ?8, ${acSql}
+    WHERE id = ?1`).bind(id, name, w2, cur, CURS[cur], now, HOME[cur] || '', nmkOf(cur, io), acB, ...acArgs).run();
   const nw = Number(body.nw);
   if (Number.isFinite(nw) && nw >= 0) await db.prepare('UPDATE players SET nw = ?2 WHERE id = ?1').bind(id, Math.min(nw, Math.max(w2, row.wealth) * 1.5)).run();
   // a prize waiting from last week's growth board goes back once with this answer
@@ -371,6 +394,19 @@ export async function handleApi(request, env, path) {
         GROUP BY s ORDER BY n DESC LIMIT 20`, now - 7 * D, now - 9 * D, now - 2 * D, D);
       const recent = await all('SELECT name, cur, created FROM players ORDER BY created DESC LIMIT 6');
       return json({ ok: true, st, regions, days, rev, top, recent, srcs, today: Math.floor((now + tz) / D) });
+    }
+    // players the anti-cheat marked: the owner bans them or marks them as trusted (no more checks)
+    if (path === 'admin/sus/list') {
+      if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
+      const { results } = await db.prepare(`SELECT id, name, wealth, cur, ac_f, ac_x, ac_t, banned FROM players
+        WHERE ac_f > 0 AND trust = 0 ORDER BY banned, ac_t DESC LIMIT 60`).all();
+      return json({ ok: true, list: results });
+    }
+    if (path === 'admin/sus/trust') {
+      if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
+      if (typeof body.id !== 'string') return json({ error: 'bad_id' }, 400);
+      await db.prepare('UPDATE players SET trust = 1, ac_f = 0, ac_b = ?2 WHERE id = ?1').bind(body.id, AC_MAX).run();
+      return json({ ok: true });
     }
     if (path === 'admin/ban') {
       if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
