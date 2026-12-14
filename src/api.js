@@ -1,4 +1,4 @@
-import { shopSetup, shopRoute, vipLevel } from './shop.js';
+import { shopSetup, shopRoute, vipLevel, openChest, CHESTS, log as gemLog } from './shop.js';
 import { accountSetup, accountRoute, tokOk } from './account.js';
 import { socialSetup, socialRoute } from './social.js';
 import { extraSetup, extraRoute, weekOf } from './extra.js';
@@ -53,7 +53,7 @@ async function setup(db) {
   // where a player first came from (?src= on the first visit), for the admin dashboard
   try { await db.prepare('ALTER TABLE players ADD COLUMN src TEXT').run(); } catch { /* already there */ }
   // weekly growth board: the week a player was last seen in, and their wealth when that week started
-  for (const col of ['gw_w INTEGER NOT NULL DEFAULT 0', 'gw_base REAL NOT NULL DEFAULT 0'])
+  for (const col of ['gw_w INTEGER NOT NULL DEFAULT 0', 'gw_base REAL NOT NULL DEFAULT 0', 'gw_pw INTEGER NOT NULL DEFAULT 0', 'gw_pg REAL NOT NULL DEFAULT 0', "gw_res TEXT NOT NULL DEFAULT ''"])
     try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* already there */ }
   // one-time leaderboard levy: every stored wealth drops to 10%
   // (claiming the settings row first means two servers starting together can never apply it twice)
@@ -110,6 +110,28 @@ function cleanName(raw) {
 // nothing to a little isn't "10,000%", and players who joined this week join the board next week.
 const GW_MIN = 1e6, DAY_MS = 86400000, WEEK_MS = 7 * DAY_MS;
 const weekStart = w => w * WEEK_MS + 4 * DAY_MS;
+// prizes for the top 3 of each week's growth board (the world board); chests only when GW_CHEST_N players took part
+const GW_PRIZES = [{ gems: 100, chest: 'gold' }, { gems: 60, chest: 'silver' }, { gems: 40, chest: 'bronze' }], GW_CHEST_N = 5;
+// a player's growth in week W: still in W (wealth / base), or already moved on (kept in gw_pg)
+const gwOf = `CASE WHEN gw_w = ?1 AND gw_base > 0 THEN wealth / gw_base WHEN gw_pw = ?1 THEN gw_pg ELSE 0 END`;
+// The first score of a new week closes the player's last week: keep its growth, start the new base, and
+// pay a top-3 prize. Only the request that moves the week can pay (the UPDATE is guarded by gw_w).
+async function gwRoll(db, id, cw) {
+  const r = await db.prepare(`UPDATE players SET gw_pw = gw_w, gw_pg = CASE WHEN gw_base > 0 THEN wealth / gw_base ELSE 0 END,
+    gw_base = MAX(wealth, ?3), gw_w = ?2 WHERE id = ?1 AND gw_w != ?2`).bind(id, cw, GW_MIN).run();
+  if (!r.meta.changes) return;
+  const p = await db.prepare('SELECT gw_pw, gw_pg, created, banned FROM players WHERE id = ?1').bind(id).first();
+  const W = p.gw_pw;
+  if (!W || W !== cw - 1 || p.banned || p.gw_pg <= 1 || p.created >= weekStart(W)) return;
+  const elig = `banned = 0 AND created < ${weekStart(W)} AND (${gwOf}) > 1`;
+  const above = await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE ${elig} AND (${gwOf}) > ?2`).bind(W, p.gw_pg).first('n');
+  if (above >= GW_PRIZES.length) return;
+  const n = await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE ${elig}`).bind(W).first('n');
+  const rank = above + 1, pz = GW_PRIZES[above], res = { w: W, rank, n, g: p.gw_pg - 1, gems: pz.gems };
+  await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(id, pz.gems), gemLog(db, id, pz.gems, 'growth week ' + W + ' #' + rank)]);
+  if (n >= GW_CHEST_N && CHESTS[pz.chest]) { res.chest = pz.chest; res.reward = await openChest(db, id, CHESTS[pz.chest]); }
+  await db.prepare('UPDATE players SET gw_res = ?2 WHERE id = ?1').bind(id, JSON.stringify(res)).run();
+}
 async function growthTop(db, url) {
   const cw = weekOf(Date.now()), ws = weekStart(cw);
   const region = REGIONS.includes(url.searchParams.get('region')) ? url.searchParams.get('region') : 'all';
@@ -134,7 +156,7 @@ async function growthTop(db, url) {
       } else me = { g: 0 };
     }
   }
-  return json({ region, kind: 'growth', total, players: results, me, ends: weekStart(cw + 1) });
+  return json({ region, kind: 'growth', total, players: results, me, ends: weekStart(cw + 1), prizes: GW_PRIZES, chestN: GW_CHEST_N });
 }
 
 async function top(db, url) {
@@ -175,7 +197,7 @@ async function score(db, body) {
 
   const now = Date.now();
   const tok = await sha256(token);
-  const row = await db.prepare('SELECT tok, wealth, updated, banned, grants, gw_w FROM players WHERE id = ?1').bind(id).first();
+  const row = await db.prepare('SELECT tok, wealth, updated, banned, grants, gw_w, gw_res FROM players WHERE id = ?1').bind(id).first();
 
   if (!row) {
     // New players start from (almost) nothing. A device that first reaches the server later (it was offline,
@@ -195,14 +217,20 @@ async function score(db, body) {
   const w2 = body.lv === 2 ? wealth : Math.min(wealth, row.wealth);
 
   // Best wealth never goes down; name and currency follow the player's latest choice.
-  // the first update of a week fixes the week's starting wealth (the wealth stored before this update)
+  // the first update of a week closes the last one (prize) and fixes the week's starting wealth (before this update)
   const cw = weekOf(now);
-  await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0,
-    gw_base = CASE WHEN gw_w = ?7 THEN gw_base ELSE MAX(wealth, ?8) END, gw_w = ?7
-    WHERE id = ?1`).bind(id, name, w2, cur, CURS[cur], now, cw, GW_MIN).run();
+  if (row.gw_w !== cw) { try { await gwRoll(db, id, cw); } catch { /* the board is extra */ } }
+  await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0
+    WHERE id = ?1`).bind(id, name, w2, cur, CURS[cur], now).run();
+  // a prize waiting from last week's growth board goes back once with this answer
+  let gwr = null;
+  const pend = row.gw_res || (row.gw_w !== cw ? await db.prepare('SELECT gw_res FROM players WHERE id = ?1').bind(id).first('gw_res') : '');
+  if (pend && (await db.prepare("UPDATE players SET gw_res = '' WHERE id = ?1 AND gw_res = ?2").bind(id, pend).run()).meta.changes) {
+    try { gwr = JSON.parse(pend); } catch { /* none */ }
+  }
   // a new stage or a place in the top 3 shows up in everyone's live feed (never fails the score update)
   try { await feedCheck(db, id); } catch { /* the feed is extra */ }
-  return json({ ok: true });
+  return json(gwr ? { ok: true, gwr } : { ok: true });
 }
 
 export async function handleApi(request, env, path) {

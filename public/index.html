@@ -1000,6 +1000,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     </div>
     <div class="lbf lbk" id="lbk"><button data-kd="all" class="on" data-b="kAll"></button><button data-kd="growth" data-b="kGrow"></button></div>
     <p class="note" id="lbEnd" hidden></p>
+    <div class="lgpz" id="gwPz" hidden></div>
     <div class="lbf" id="lbf"><button data-r="all" class="on" data-b="all"></button><button data-r="gulf" data-b="gulf"></button><button data-r="egypt" data-b="egypt"></button><button data-r="west" data-b="west"></button></div>
     <p class="ps" id="lbState"></p>
     <ol class="lb" id="lbList"></ol>
@@ -2180,10 +2181,10 @@ requestAnimationFrame(tick);
 /* ---------- global leaderboard ---------- */
 const B={ar:{tab:'الترتيب العام',nameLbl:'اسمك في الترتيب',all:'العالم',gulf:'الخليج',egypt:'مصر',west:'أمريكا وأوروبا',loading:'جارِ التحميل…',off:'الترتيب غير متاح الآن. سنحاول مرة أخرى بعد قليل.',empty:'لا يوجد لاعبون هنا بعد. كن الأول!',players:'{n} لاعب',you:'أنت',rank:'ترتيبك: #{r} من {n}',unranked:'ستظهر في الترتيب بعد دقيقة من اللعب.',adminNo:'وضع الأدمن لا يدخل الترتيب.',hide:'إخفاء',hidden:'تم إخفاء اللاعب',
  note:'الترتيب حسب أعلى ثروة وصلت لها، ويتحدّث كل دقيقة. كل لاعب تظهر ثروته بعملته.',auto:'لاعب',
- kAll:'🏆 الأغنى',kGrow:'🚀 الأسرع نمو الأسبوع ده',gNote:'الترتيب حسب نسبة نمو ثروتك من أول الأسبوع (الاتنين) لحد دلوقتي، فاللاعب الصغير يقدر يسبق الكبير. اللي بدأ اللعب الأسبوع ده بيدخل الترتيب من الأسبوع الجاي.',gEnd:'⏳ الأسبوع بيخلص خلال {t}',gRank:'ترتيبك: #{r} من {n} · نموك {g}',gNone:'لسه ما نميتش الأسبوع ده. كبّر ثروتك وهتظهر هنا',gFresh:'لسه جديد! هتدخل ترتيب النمو من الأسبوع الجاي 🚀',gFrom:'من أول الأسبوع'},
+ kAll:'🏆 الأغنى',kGrow:'🚀 الأسرع نمو الأسبوع ده',gNote:'الترتيب حسب نسبة نمو ثروتك من أول الأسبوع (الاتنين) لحد دلوقتي، فاللاعب الصغير يقدر يسبق الكبير. اللي بدأ اللعب الأسبوع ده بيدخل الترتيب من الأسبوع الجاي.',gEnd:'⏳ الأسبوع بيخلص خلال {t}',gRank:'ترتيبك: #{r} من {n} · نموك {g}',gNone:'لسه ما نميتش الأسبوع ده. كبّر ثروتك وهتظهر هنا',gFresh:'لسه جديد! هتدخل ترتيب النمو من الأسبوع الجاي 🚀',gFrom:'من أول الأسبوع',gPz:'🎁 جوايز أول 3 كل أسبوع',gPzR:['🥇 الأول','🥈 التاني','🥉 التالت'],gChN:'الخزن بتتحسب لما يبقى في الترتيب {n} لاعبين على الأقل · الجايزة بتوصلك أول ما تفتح اللعبة الأسبوع الجاي',gGot:'🚀 خلصت الأسبوع اللي فات #{r} في ترتيب النمو (+{g})! جايزتك: {p}'},
  en:{tab:'Leaderboard',nameLbl:'Your name on the leaderboard',all:'World',gulf:'Gulf',egypt:'Egypt',west:'USA & Europe',loading:'Loading…',off:'The leaderboard is unavailable right now. Trying again shortly.',empty:'No players here yet. Be the first!',players:'{n} players',you:'You',rank:'Your rank: #{r} of {n}',unranked:'You will appear after a minute of play.',adminNo:'Admin mode does not count on the leaderboard.',hide:'Hide',hidden:'Player hidden',
  note:'Ranked by the highest wealth each player has reached, updated every minute. Each player shows in their own currency.',auto:'Player',
- kAll:'🏆 Richest',kGrow:'🚀 Fastest growing this week',gNote:'Ranked by how much your wealth grew since the week started (Monday), so small players can beat big ones. Players who started this week join next week.',gEnd:'⏳ The week ends in {t}',gRank:'Your rank: #{r} of {n} · growth {g}',gNone:'No growth yet this week. Grow your wealth to appear here',gFresh:'You are new! You join the growth board next week 🚀',gFrom:'since the week started'}};
+ kAll:'🏆 Richest',kGrow:'🚀 Fastest growing this week',gNote:'Ranked by how much your wealth grew since the week started (Monday), so small players can beat big ones. Players who started this week join next week.',gEnd:'⏳ The week ends in {t}',gRank:'Your rank: #{r} of {n} · growth {g}',gNone:'No growth yet this week. Grow your wealth to appear here',gFresh:'You are new! You join the growth board next week 🚀',gFrom:'since the week started',gPz:'🎁 Prizes for the top 3 every week',gPzR:['🥇 1st','🥈 2nd','🥉 3rd'],gChN:'Chests count when at least {n} players are on the board · Your prize arrives when you open the game next week',gGot:'🚀 You finished last week #{r} on the growth board (+{g})! Your prize: {p}'}};
 const BL=()=>B[S.lang];
 const PKEY='empire-player';
 let me=null;
@@ -2203,7 +2204,7 @@ async function submit(force){
   if(!force&&sig==lastSent)return;
   sending=true;
   try{const r=await fetch('/api/score',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,name:lbName(),wealth:w,cur:S.cur,src:srcGet(),lv:2})});
-    if(r.ok){lastSent=sig;socSync()}else if(r.status==429)setTimeout(()=>submit(true),11000)}catch(e){}
+    if(r.ok){lastSent=sig;socSync();try{const d=await r.json();if(d&&d.gwr)gwShow(d.gwr)}catch(e){}}else if(r.status==429)setTimeout(()=>submit(true),11000)}catch(e){}
   sending=false;
 }
 async function loadLb(){
@@ -2241,7 +2242,17 @@ function renderLb(){
 async function ban(id){
   try{const r=await fetch('/api/admin/ban',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:ADMIN_KEY,id})});if(r.ok){toast(BL().hidden);loadLb()}}catch(e){}
 }
-function lbEndT(){const e=$('#lbEnd');if(!e)return;const on=lbKind=='growth'&&lbData&&lbData.ends;e.hidden=!on;if(on)e.textContent=fill(BL().gEnd,{t:ldur(Math.max(0,lbData.ends-Date.now())/1000)})}
+function gwPzDraw(){const e=$('#gwPz');if(!e)return;const d=lbData,on=lbKind=='growth'&&d&&d.prizes;e.hidden=!on;if(!on)return;const A=BL();
+  e.innerHTML='';e.appendChild(H('b','',A.gPz));d.prizes.forEach((x,i)=>{const r=H('div','lgr');r.appendChild(H('span','',A.gPzR[i]));r.appendChild(H('span','gold',lgPzTxt(x)));e.appendChild(r)});
+  e.appendChild(H('small','note',fill(A.gChN,{n:d.chestN||5})))}
+// last week's growth prize: gems are already on the server; a chest's cash and items land here
+function gwShow(r){const A=BL(),out=[r.gems+' 💎'],w=r.reward||{};if(r.chest)out.push('🧰 '+VL().chestT[r.chest]);if(w.gems)out.push('+'+w.gems+' 💎');
+  if(w.cashHours){const v=Math.max(rate(),.5)*3600*w.cashHours;earn(v);out.push(money(v))}
+  if(w.lux!=null&&LUX[w.lux]){const nm=S.lang=='ar'?LUX[w.lux][1]:LUX[w.lux][2];if(S.lux.includes(w.lux))S.cash+=LUX[w.lux][3]*.7;else S.lux.push(w.lux);out.push(nm)}
+  if(w.boost)out.push(fill(VL().won.boost,{x:w.boost,h:w.hours}));try{update();save();shopMe()}catch(e){}
+  const g=Math.round((r.g||0)*100).toLocaleString('en')+'%';
+  setTimeout(()=>{toast(fill(A.gGot,{r:r.rank,g,p:out.join(' · ')}),8000);try{celebrate();sfx('level')}catch(e){}},7000)}
+function lbEndT(){gwPzDraw();const e=$('#lbEnd');if(!e)return;const on=lbKind=='growth'&&lbData&&lbData.ends;e.hidden=!on;if(on)e.textContent=fill(BL().gEnd,{t:ldur(Math.max(0,lbData.ends-Date.now())/1000)})}
 $('#lbk').addEventListener('click',e=>{const b=e.target.closest('[data-kd]');if(!b||b.dataset.kd==lbKind)return;lbKind=b.dataset.kd;lbData=null;document.querySelectorAll('#lbk button').forEach(x=>x.classList.toggle('on',x==b));$('#lbList').textContent='';$('#lbEnd').hidden=true;renderLb();loadLb()});
 setInterval(()=>{if(lbKind=='growth'&&!$('#t-lb').hidden)lbEndT()},30000);
 $('#lbf').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;region=b.dataset.r;lbData=null;document.querySelectorAll('#lbf button').forEach(x=>x.classList.toggle('on',x==b));$('#lbList').textContent='';loadLb()});

@@ -102,7 +102,7 @@ async function credit(db, pay) {
 }
 
 const uid = () => crypto.randomUUID();
-const log = (db, player, delta, reason) =>
+export const log = (db, player, delta, reason) =>
   db.prepare('INSERT INTO gemlog (id, player, delta, reason, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(uid(), player, delta, reason, Date.now());
 
 // Take gems only if the player has enough; true when it worked.
