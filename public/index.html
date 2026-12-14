@@ -2194,7 +2194,7 @@ const SO={ar:{coEmp:'موظفين',coBr:'فروع',coLv:'المستوى',coUp:'�
   ago:{m:'من {n} د',h:'من {n} س',d:'من {n} يوم',now:'الآن'},
   nw:'صافي الثروة',belong:'قيمة المقتنيات',gifts:'مرات الدعم',stole:'سرقات ناجحة',gallery:'المقتنيات',noLux:'لا يملك مقتنيات بعد',
   rank:'المركز #{r} عالمياً',gift:'🎁 ادعمه',steal:'🦹 اسرقه',chance:'فرصة نجاح السرقة {c}% · لو اتمسكت تدفع غرامة 3% من ثروتك',mine:'دوس على الصورة علشان تغيرها.',
-  gAmt:'المبلغ: اختار نسبة من الكاش (لحد 500 مليون) أو اكتب بنفسك',gOwn:'✍️ اكتب بنفسك',gMaxT:'أقصى حاجة: {v}',gSend:'ابعت الدعم',gOk:'وصل دعمك لـ {n}: {v}',stOk:'🦹 نجحت! سرقت {v} من {n}',stFail:'🚓 اتمسكت! دفعت غرامة {v}',
+  gAmt:'المبلغ: اختار نسبة من الكاش (لحد {v}) أو اكتب بنفسك',gOwn:'✍️ اكتب بنفسك',gMaxT:'أقصى حاجة: {v}',gSend:'ابعت الدعم',gOk:'وصل دعمك لـ {n}: {v}',stOk:'🦹 نجحت! سرقت {v} من {n}',stFail:'🚓 اتمسكت! دفعت غرامة {v}',
   gotGift:'🎁 {n} دعمك بـ {v}',gotRob:'🦹 {n} سرق منك {v}!',gotFine:'🚓 {n} حاول يسرقك واتمسك — خدت غرامة {v}',
   avOk:'تم تحديث صورتك',noCash:'مش معاك كاش كفاية',
   msgs:['🎁 هدية من القلب','💪 كمّل يا بطل','🤝 إحنا فريق واحد','🚀 للقمة سوا','🙏 شكراً على دعمك','👑 تستاهل أكتر'],
@@ -2213,7 +2213,7 @@ const SO={ar:{coEmp:'موظفين',coBr:'فروع',coLv:'المستوى',coUp:'�
   ago:{m:'{n}m ago',h:'{n}h ago',d:'{n}d ago',now:'now'},
   nw:'Net worth',belong:'Belongings value',gifts:'Times supported',stole:'Successful thefts',gallery:'Belongings',noLux:'No items yet',
   rank:'Rank #{r} worldwide',gift:'🎁 Support',steal:'🦹 Rob',chance:'Theft success chance {c}% · if caught you pay a 3% fine',mine:'Tap the photo to change it.',
-  gAmt:'Amount: pick a share of your cash (up to 500 million) or type your own',gOwn:'✍️ Type it',gMaxT:'Max: {v}',gSend:'Send support',gOk:'Your support reached {n}: {v}',stOk:'🦹 Success! You stole {v} from {n}',stFail:'🚓 Caught! You paid a {v} fine',
+  gAmt:'Amount: pick a share of your cash (up to {v}) or type your own',gOwn:'✍️ Type it',gMaxT:'Max: {v}',gSend:'Send support',gOk:'Your support reached {n}: {v}',stOk:'🦹 Success! You stole {v} from {n}',stFail:'🚓 Caught! You paid a {v} fine',
   gotGift:'🎁 {n} supported you with {v}',gotRob:'🦹 {n} robbed you of {v}!',gotFine:'🚓 {n} tried to rob you and got caught — you got a {v} fine',
   avOk:'Photo updated',noCash:'Not enough cash',
   msgs:['🎁 A gift from the heart','💪 Keep going, champ','🤝 We are one team','🚀 To the top together','🙏 Thanks for your support','👑 You deserve more'],
@@ -3140,9 +3140,10 @@ $('#pfFile').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
     const {ok,d}=await socApi('social/avatar',{data});if(!ok){toast(soErr(d));return}pfData.pic=true;profDraw();toast(SL().avOk)}catch(err){toast(SL().off)}});
 const gMax=()=>Math.floor(Math.min(S.cash,Math.max(S.best||0,S.cash)*.15));
 const gNice=x=>{if(x<100)return Math.floor(x);const e=Math.pow(10,Math.floor(Math.log10(x))-1);return Math.floor(x/e)*e};
-function gPick(k){const A=SL(),inp=$('#gAmt');document.querySelectorAll('#gQuick button').forEach(b=>b.classList.toggle('on',b.dataset.gp==k));
+function gCap(){return gNice(1e7*((RATES[S.cur]||RATES.usd)[0]))}
+function gPick(k){const A=SL(),inp=$('#gAmt');const lb=document.querySelector('label[for="gAmt"]');if(lb)lb.textContent=fill(A.gAmt,{v:money(gCap())});document.querySelectorAll('#gQuick button').forEach(b=>b.classList.toggle('on',b.dataset.gp==k));
   if(k=='c'){inp.hidden=false;inp.value='';inp.placeholder=fill(A.gMaxT,{v:money(gMax())});$('#gVal').textContent='';inp.focus();return}
-  inp.hidden=true;const v=gNice(Math.min(S.cash*+k,5e8,gMax()));inp.value=v||'';$('#gVal').textContent=v?money(v):''}
+  inp.hidden=true;const v=gNice(Math.min(S.cash*+k,gCap(),gMax()));inp.value=v||'';$('#gVal').textContent=v?money(v):''}
 $('#pfGift').addEventListener('click',()=>{const A=SL(),b=$('#giftBox');b.hidden=!b.hidden;if(b.hidden)return;
   gPick('.05');$('#gMsg').innerHTML=A.msgs.map((m,i)=>`<button data-gm="${i}" class="${i==gMsg?'on':''}">${m}</button>`).join('')});
 $('#gQuick').addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(b)gPick(b.dataset.gp)});
