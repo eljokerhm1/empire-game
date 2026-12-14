@@ -22,6 +22,7 @@
 // (kinds clan, refund, unique, toco, lostco, ipo), and the receiver's leaderboard grant is raised.
 
 import { vipLevel, openChest, CHESTS } from './shop.js';
+import { nmkOf } from './api.js';
 const DAY = 86400000, WEEK = 7 * DAY;
 export const weekOf = t => Math.floor((t - 4 * DAY) / WEEK);          // weeks start Monday 00:00 UTC
 const dayOf = t => Math.floor((t + 4 * 3600000) / DAY);
@@ -260,7 +261,8 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     const title = clean(String(body.title || ''), 16);
     const wv = {};
     if (body.wv && typeof body.wv === 'object') for (const m of MARKETS) { const v = num(body.wv[m], 0, coCap); if (v > 0) wv[m] = Math.round(v); }
-    await db.prepare('UPDATE players SET intl = ?2 WHERE id = ?1').bind(me.id, JSON.stringify(wv)).run();
+    const mcur = await db.prepare('SELECT cur FROM players WHERE id = ?1').bind(me.id).first('cur');
+    await db.prepare('UPDATE players SET intl = ?2, nmk = ?3 WHERE id = ?1').bind(me.id, JSON.stringify(wv), nmkOf(mcur, wv)).run();
     await lgRoll(db, me.id);
     const lgr = await db.prepare('SELECT lg_res FROM players WHERE id = ?1').bind(me.id).first('lg_res');
     const ws = num(body.ws, 0, Math.max(me.wealth * 50, 1e7));

@@ -23,6 +23,23 @@ import { feedRoute, feedCheck } from './feed.js';
 
 const CURS = { aed: 'gulf', sar: 'gulf', kwd: 'gulf', qar: 'gulf', bhd: 'gulf', omr: 'gulf', usd: 'west', eur: 'west', egp: 'egypt' };
 const REGIONS = ['all', 'gulf', 'egypt', 'west'];
+// country boards: a player shows on their home country's board and on the board of every country they invest in;
+// the world board holds only players present in all 8 markets
+export const MKS = ['ae', 'sa', 'eg', 'us', 'uk', 'cn', 'in', 'de'];
+export const HOME = { aed: 'ae', sar: 'sa', kwd: 'sa', qar: 'sa', bhd: 'sa', omr: 'sa', egp: 'eg', usd: 'us', eur: 'de' };
+export function nmkOf(cur, intl) {
+  const set = new Set(Object.keys(intl || {}).filter(m => MKS.includes(m) && intl[m] > 0));
+  if (HOME[cur]) set.add(HOME[cur]);
+  return set.size;
+}
+// WHERE part + binds for a board: c = a market, 'global', or nothing (then the old region filter)
+function boardWhere(url, n) {
+  const c = url.searchParams.get('c');
+  if (c === 'global') return { c, w: ' AND nmk >= 8', b: [] };
+  if (MKS.includes(c)) return { c, w: ` AND (home = ?${n} OR CAST(json_extract(intl, '$.' || ?${n}) AS REAL) > 0)`, b: [c] };
+  const region = REGIONS.includes(url.searchParams.get('region')) ? url.searchParams.get('region') : 'all';
+  return region === 'all' ? { region, w: '', b: [] } : { region, w: ` AND region = ?${n}`, b: [region] };
+}
 const MAX_WEALTH = 1e24;       // above everything the game can reach honestly
 const MIN_GAP_MS = 10_000;     // one save every 10 seconds per player
 const GROWTH_PER_MIN = 10;     // best wealth may grow at most ×10 per minute
@@ -55,6 +72,12 @@ async function setup(db) {
   // weekly growth board: the week a player was last seen in, and their wealth when that week started
   for (const col of ['gw_w INTEGER NOT NULL DEFAULT 0', 'gw_base REAL NOT NULL DEFAULT 0', 'gw_pw INTEGER NOT NULL DEFAULT 0', 'gw_pg REAL NOT NULL DEFAULT 0', "gw_res TEXT NOT NULL DEFAULT ''"])
     try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* already there */ }
+  // country boards: home market and how many markets the player is in (home + foreign investments)
+  for (const col of ["home TEXT NOT NULL DEFAULT ''", 'nmk INTEGER NOT NULL DEFAULT 1', "intl TEXT NOT NULL DEFAULT '{}'"])
+    try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* already there */ }
+  const hc = await db.prepare("INSERT OR IGNORE INTO settings (name, value) VALUES ('home1', ?1)").bind(String(Date.now())).run();
+  if (hc.meta && hc.meta.changes === 1)
+    await db.batch(Object.entries(HOME).map(([k, v]) => db.prepare("UPDATE players SET home = ?2 WHERE cur = ?1 AND home = ''").bind(k, v)));
   // one-time leaderboard levy: every stored wealth drops to 10%
   // (claiming the settings row first means two servers starting together can never apply it twice)
   const claim = await db.prepare("INSERT OR IGNORE INTO settings (name, value) VALUES ('lb_levy1', ?1)").bind(String(Date.now())).run();
@@ -134,9 +157,8 @@ async function gwRoll(db, id, cw) {
 }
 async function growthTop(db, url) {
   const cw = weekOf(Date.now()), ws = weekStart(cw);
-  const region = REGIONS.includes(url.searchParams.get('region')) ? url.searchParams.get('region') : 'all';
-  const where = `banned = 0 AND gw_w = ${cw} AND gw_base > 0 AND created < ${ws} AND wealth > gw_base` + (region === 'all' ? '' : ' AND region = ?1');
-  const bind = region === 'all' ? [] : [region];
+  const bw = boardWhere(url, 1), bind = bw.b;
+  const where = `banned = 0 AND gw_w = ${cw} AND gw_base > 0 AND created < ${ws} AND wealth > gw_base` + bw.w;
   const { results } = await db.prepare(
     `SELECT id, name, wealth, cur, frame, title, wealth / gw_base - 1 AS g, (SELECT c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = players.id) AS clan,
      CASE WHEN vip_until > ${Date.now()} THEN vip ELSE '' END AS vip, paid_gems
@@ -156,14 +178,13 @@ async function growthTop(db, url) {
       } else me = { g: 0 };
     }
   }
-  return json({ region, kind: 'growth', total, players: results, me, ends: weekStart(cw + 1), prizes: GW_PRIZES, chestN: GW_CHEST_N });
+  return json({ region: bw.region, c: bw.c, kind: 'growth', total, players: results, me, ends: weekStart(cw + 1), prizes: GW_PRIZES, chestN: GW_CHEST_N });
 }
 
 async function top(db, url) {
   if (url.searchParams.get('kind') === 'growth') return growthTop(db, url);
-  const region = REGIONS.includes(url.searchParams.get('region')) ? url.searchParams.get('region') : 'all';
-  const where = region === 'all' ? 'banned = 0' : 'banned = 0 AND region = ?1';
-  const bind = region === 'all' ? [] : [region];
+  const bw = boardWhere(url, 1), bind = bw.b;
+  const where = 'banned = 0' + bw.w;
   const { results } = await db.prepare(
     `SELECT id, name, wealth, cur, frame, title, (SELECT c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = players.id) AS clan, CASE WHEN vip_until > ${Date.now()} THEN vip ELSE '' END AS vip, paid_gems
      FROM players WHERE ${where} ORDER BY wealth DESC, updated ASC LIMIT 100`
@@ -174,15 +195,21 @@ async function top(db, url) {
   let me = null;
   const id = url.searchParams.get('me');
   if (id && /^[0-9a-f-]{36}$/.test(id)) {
-    const row = await db.prepare('SELECT wealth, banned FROM players WHERE id = ?1').bind(id).first();
+    const row = await db.prepare('SELECT wealth, banned, nmk, home, intl FROM players WHERE id = ?1').bind(id).first();
     if (row && !row.banned) {
+      let mk = [];
+      try { const o = JSON.parse(row.intl || '{}'); mk = MKS.filter(m => m === row.home || o[m] > 0); } catch { /* none */ }
+      const inB = (await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE id = ?${bind.length + 1} AND ${where}`).bind(...bind, id).first('n')) > 0;
+      if (!inB) me = { out: 1, wealth: row.wealth, mk, home: row.home };
+      else {
       const above = await db.prepare(
         `SELECT COUNT(*) AS n FROM players WHERE ${where} AND wealth > ?${bind.length + 1}`
       ).bind(...bind, row.wealth).first('n');
-      me = { rank: above + 1, wealth: row.wealth };
+      me = { rank: above + 1, wealth: row.wealth, mk, home: row.home };
+      }
     }
   }
-  return json({ region, total, players: results, me });
+  return json({ region: bw.region, c: bw.c, total, players: results, me });
 }
 
 async function score(db, body) {
@@ -197,13 +224,14 @@ async function score(db, body) {
 
   const now = Date.now();
   const tok = await sha256(token);
-  const row = await db.prepare('SELECT tok, wealth, updated, banned, grants, gw_w, gw_res FROM players WHERE id = ?1').bind(id).first();
+  const row = await db.prepare('SELECT tok, wealth, updated, banned, grants, gw_w, gw_res, intl FROM players WHERE id = ?1').bind(id).first();
 
   if (!row) {
     // New players start from (almost) nothing. A device that first reaches the server later (it was offline,
     // or its first call failed) is still registered, with the recorded wealth capped; it then grows within the usual limits.
     await db.prepare(`INSERT INTO players (id, tok, name, wealth, cur, region, created, updated, src)
       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?8)`).bind(id, tok, name, Math.min(wealth, 1e6), cur, CURS[cur], now, cleanSrc(body.src)).run();
+    await db.prepare('UPDATE players SET home = ?2 WHERE id = ?1').bind(id, HOME[cur] || '').run();
     return json({ ok: true });
   }
   if (!(await tokOk(db, id, tok, row.tok))) return json({ error: 'not_yours' }, 403);
@@ -220,8 +248,10 @@ async function score(db, body) {
   // the first update of a week closes the last one (prize) and fixes the week's starting wealth (before this update)
   const cw = weekOf(now);
   if (row.gw_w !== cw) { try { await gwRoll(db, id, cw); } catch { /* the board is extra */ } }
-  await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0
-    WHERE id = ?1`).bind(id, name, w2, cur, CURS[cur], now).run();
+  let io = {};
+  try { io = JSON.parse(row.intl || '{}'); } catch { /* none */ }
+  await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0, home = ?7, nmk = ?8
+    WHERE id = ?1`).bind(id, name, w2, cur, CURS[cur], now, HOME[cur] || '', nmkOf(cur, io)).run();
   // a prize waiting from last week's growth board goes back once with this answer
   let gwr = null;
   const pend = row.gw_res || (row.gw_w !== cw ? await db.prepare('SELECT gw_res FROM players WHERE id = ?1').bind(id).first('gw_res') : '');
