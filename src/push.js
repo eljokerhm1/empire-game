@@ -12,11 +12,13 @@
 const H = 3600000;
 const EV = ['chest', 'con', 'en'];
 // reminder series for players who are away: [time away, message]
-const STEPS = [[3 * H, 'ads'], [8 * H, 'off'], [22 * H, 'day'], [3 * 24 * H, 'back'], [7 * 24 * H, 'back2']];
-const GAP = 4 * H;
+// 'nv' = a part of the game the player has not opened for a while (sent by the game), else the ads note
+const STEPS = [[45 * 60000, 'earn'], [3 * H, 'nv'], [8 * H, 'off'], [22 * H, 'day'], [3 * 24 * H, 'back'], [7 * 24 * H, 'back2']];
+const GAP = 2 * H;
+const NV = ['mkt', 'co', 'world', 'lux', 'bank', 'daily', 'lb', 'clan', 'pm', 'cards'];
 // rough local time from the player's currency, so nobody is woken up (quiet 23:00 to 09:00)
 const TZ = { egp: 2, aed: 4, sar: 3, kwd: 3, qar: 3, bhd: 3, omr: 4, usd: -5, eur: 1 };
-function quiet(cur, now) { const h = (new Date(now).getUTCHours() + (TZ[cur] ?? 3) + 24) % 24; return h >= 23 || h < 9; }
+function quiet(cur, now) { const h = (new Date(now).getUTCHours() + (TZ[cur] ?? 3) + 24) % 24; return h >= 23 || h < 8; }
 const PER_RUN = 40;
 // only real push services, so the server never posts to arbitrary addresses
 const EP_RE = /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
@@ -24,6 +26,17 @@ const EP_RE = /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla
 const TXT = {
   ar: {
     title: '👑 إمبراطوريتك',
+    earn: '💼 شركاتك ومشاريعك لسه شغالة وبتكسب وانت برا… ادخل لمّ الأرباح وكبّرها 💰',
+    nv_mkt: '📈 بقالك فترة مدخلتش البورصة! الأسعار اتحركت وفيه فرص مستنياك.',
+    nv_co: '🏢 شركاتك محتاجاك! فيه عقود وترقيات مستنية قرارك.',
+    nv_world: '🌍 الأسواق العالمية مستنياك! وسّع في بلد جديدة أو ابني مشروع عملاق.',
+    nv_lux: '💎 فيه كماليات جديدة في المعرض… ضيف لمسة فخامة لإمبراطوريتك.',
+    nv_bank: '🏦 البنك مستنيك: ودايع وقروض ممكن تكبّر بيها أرباحك.',
+    nv_daily: '🎁 مكافأتك اليومية ومهامك مستنيينك، متضيّعهاش!',
+    nv_lb: '🏆 الترتيب اتغيّر وانت غايب! ادخل شوف مكانك.',
+    nv_clan: '🤝 تحالفك محتاجك! ادخل شارك في البنك والتحديات.',
+    nv_pm: '🛍️ السوق الحر فيه عروض جديدة من اللاعبين.',
+    nv_cards: '🃏 كروتك مستنياك! افتح صندوق أو طوّر كارت.',
     off: '💰 خزنتك اتملت! أرباحك وقفت عند 8 ساعات، ارجع لمّها وكمّل.',
     day: '🎁 مكافأتك اليومية وعجلة الحظ مستنيينك. متضيّعش الـ streak!',
     ads: '🎬 فيه مكافآت جديدة مستنياك! اتفرج على إعلان قصير وخد دخلك ×2 أو فلوس ببلاش 💰',
@@ -38,6 +51,17 @@ const TXT = {
   },
   en: {
     title: '👑 Your empire',
+    earn: '💼 Your companies and projects are still earning while you are away… come back, collect and grow 💰',
+    nv_mkt: '📈 You haven\'t checked the stock market in a while! Prices moved and chances are waiting.',
+    nv_co: '🏢 Your companies need you! Contracts and upgrades are waiting for your call.',
+    nv_world: '🌍 Global markets are waiting! Expand into a new country or build a mega project.',
+    nv_lux: '💎 New luxuries in the showroom… add some style to your empire.',
+    nv_bank: '🏦 The bank is waiting: deposits and loans to grow your profits.',
+    nv_daily: '🎁 Your daily reward and missions are waiting, don\'t miss them!',
+    nv_lb: '🏆 The leaderboard changed while you were away! Come see your place.',
+    nv_clan: '🤝 Your alliance needs you! Join the bank and the challenges.',
+    nv_pm: '🛍️ The open market has new offers from players.',
+    nv_cards: '🃏 Your cards are waiting! Open a chest or upgrade a card.',
     off: '💰 Your vault is full! Earnings stopped at 8 hours, come back and collect.',
     day: '🎁 Your daily reward and lucky wheel are waiting. Keep your streak!',
     ads: '🎬 New rewards are waiting! Watch a short ad and get ×2 income or free cash 💰',
@@ -62,7 +86,8 @@ export async function pushSetup(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS push_player ON push_subs (player)'),
     db.prepare('CREATE INDEX IF NOT EXISTS push_pending ON push_subs (pending, sent_at)'),
   ]);
-  for (const col of ['next_at INTEGER NOT NULL DEFAULT 0', 'next_k TEXT', 'rem_n INTEGER NOT NULL DEFAULT 0', 'rem_for INTEGER NOT NULL DEFAULT 0', "vip_rem TEXT NOT NULL DEFAULT ''"]) {
+  for (const col of ['next_at INTEGER NOT NULL DEFAULT 0', 'next_k TEXT', 'rem_n INTEGER NOT NULL DEFAULT 0', 'rem_for INTEGER NOT NULL DEFAULT 0', "vip_rem TEXT NOT NULL DEFAULT ''",
+    'seen INTEGER NOT NULL DEFAULT 0', "cur TEXT NOT NULL DEFAULT ''", "nv TEXT NOT NULL DEFAULT ''"]) {
     try { await db.prepare('ALTER TABLE push_subs ADD COLUMN ' + col).run(); } catch { /* already there */ }
   }
   ready = true;
@@ -147,7 +172,11 @@ export async function pushRoute({ db, path, method, body, url, json }) {
     const now = Date.now();
     const ok = t === 0 || (EV.includes(k) && t > now - 60000 && t < now + 3 * 24 * H);
     if (!ok) return json({ error: 'bad_input' }, 400);
-    await db.prepare('UPDATE push_subs SET next_at = ?2, next_k = ?3 WHERE ep = ?1').bind(ep, t, t ? k : null).run();
+    // every call also says "the player was here just now": the come-back series counts from this,
+    // so it works for every device (also ones that never send a score, like the owner's)
+    const cur = /^[a-z]{3}$/.test(body.cur || '') ? body.cur : '', nv = NV.includes(body.nv) ? body.nv : '';
+    await db.prepare(`UPDATE push_subs SET next_at = ?2, next_k = ?3, seen = ?4, cur = CASE WHEN ?5 = '' THEN cur ELSE ?5 END, nv = ?6 WHERE ep = ?1`)
+      .bind(ep, t, t ? k : null, now, cur, nv).run();
     return json({ ok: true });
   }
 
@@ -198,21 +227,26 @@ export async function pushCron(env, site) {
 
   // Players who stopped playing get a short, spaced-out series (one step at a time, at least GAP apart,
   // never at night where they live): rewards to watch for, full vault, daily reward, then two "come back" notes.
-  const { results: away } = await db.prepare(`SELECT s.ep, s.rem_n, s.rem_for, s.last_sent, p.updated, p.cur FROM push_subs s
-    JOIN players p ON p.id = s.player AND p.banned = 0
-    WHERE s.pending IS NULL AND p.updated < ?1 AND p.updated > ?2 AND s.last_sent < ?3 LIMIT 300`).bind(now - STEPS[0][0], now - 14 * 24 * H, now - GAP).all();
+  // "last here" = the device's own last visit (seen), or the last score for devices from before that existed
+  const { results: away } = await db.prepare(`SELECT ep, rem_n, rem_for, nv, cu AS cur, at FROM (
+      SELECT s.ep, s.rem_n, s.rem_for, s.nv, s.last_sent, s.pending, COALESCE(NULLIF(s.cur, ''), p.cur) AS cu,
+        CASE WHEN s.seen > 0 THEN s.seen ELSE COALESCE(p.updated, 0) END AS at
+      FROM push_subs s LEFT JOIN players p ON p.id = s.player WHERE COALESCE(p.banned, 0) = 0)
+    WHERE pending IS NULL AND at < ?1 AND at > ?2 AND last_sent < ?3 LIMIT 300`).bind(now - STEPS[0][0], now - 14 * 24 * H, now - GAP).all();
   const q = [];
   for (const r of away) {
     if (quiet(r.cur, now)) continue;
-    const done = r.rem_for === r.updated ? r.rem_n : 0, gone = now - r.updated;
+    const done = r.rem_for === r.at ? r.rem_n : 0, gone = now - r.at;
     let pick = -1;
-    STEPS.forEach(([t, k], i) => { if (i >= done && gone >= t && (k !== 'ads' || ads)) pick = i; });
+    STEPS.forEach(([t], i) => { if (i >= done && gone >= t) pick = i; });
     if (pick < 0) continue;
+    let k = STEPS[pick][1];
+    if (k === 'nv') k = r.nv ? 'nv_' + r.nv : ads ? 'ads' : 'earn';
     q.push(db.prepare('UPDATE push_subs SET pending = ?2, pend_at = ?3, rem_n = ?4, rem_for = ?5 WHERE ep = ?1 AND pending IS NULL')
-      .bind(r.ep, JSON.stringify({ k: STEPS[pick][1] }), now, pick + 1, r.updated));
+      .bind(r.ep, JSON.stringify({ k }), now, pick + 1, r.at));
   }
   // game events the device asked to be told about (chest ready, contract done, energy full), held back at night
-  const { results: due } = await db.prepare(`SELECT s.ep, s.next_k, p.cur FROM push_subs s LEFT JOIN players p ON p.id = s.player
+  const { results: due } = await db.prepare(`SELECT s.ep, s.next_k, COALESCE(NULLIF(s.cur, ''), p.cur) AS cur FROM push_subs s LEFT JOIN players p ON p.id = s.player
     WHERE s.pending IS NULL AND s.next_at > 0 AND s.next_at <= ?1 AND s.next_k IS NOT NULL LIMIT 300`).bind(now).all();
   for (const r of due) {
     if (quiet(r.cur, now)) continue;
@@ -241,7 +275,7 @@ export async function pushCron(env, site) {
   for (const { ep } of results) {
     let gone = false;
     try {
-      const r = await fetch(ep, { method: 'POST', headers: { TTL: '86400', Urgency: 'normal', Authorization: await vapidAuth(v, ep, site), 'Content-Length': '0' } });
+      const r = await fetch(ep, { method: 'POST', headers: { TTL: '86400', Urgency: 'high', Authorization: await vapidAuth(v, ep, site), 'Content-Length': '0' } });
       gone = r.status === 404 || r.status === 410;
     } catch { /* try again next minute */ continue; }
     if (gone) await db.prepare('DELETE FROM push_subs WHERE ep = ?1').bind(ep).run();
