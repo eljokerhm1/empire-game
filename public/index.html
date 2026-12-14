@@ -461,6 +461,7 @@ button.red{background:linear-gradient(135deg,#ef3340,#e11d48);color:#fff;font-we
  #bbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
  .shell>nav{display:none}
  .shell>nav.sheet{display:block;position:fixed;inset:auto 0 calc(66px + env(safe-area-inset-bottom)) 0;top:auto;z-index:24;margin:0;border:1px solid var(--line2);border-radius:20px 20px 0 0;background:#0d1424f7;padding:12px;box-shadow:0 -20px 50px #000a;max-height:62vh;overflow:auto}
+ .shell>nav.sheet button.adm{background:var(--gg);color:#2a1a00!important;border-color:#f5c451}
  .shell>nav.sheet .navin{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible;padding:0}
  .shell>nav.sheet button{flex-direction:column;gap:2px;font-size:11.5px;white-space:normal;text-align:center;min-height:58px;padding:6px 4px;line-height:1.25;justify-content:center;background:var(--glass)}
  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -2285,7 +2286,7 @@ function refresh(){renderUps();drawCity();lastTier=-1;update();save()}
 /* admin login: the key is checked by the server (ADMIN_KEY secret) */
 let adminErr='';
 async function adminCheck(key){
-  try{const r=await fetch('/api/admin/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key})});if(r.ok)return true;const d=await r.json().catch(()=>({}));adminErr=d.error||'';return false}catch(e){adminErr='';return false}
+  try{const r=await fetch('/api/admin/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key})});if(r.ok)return true;const d=await r.json().catch(()=>({}));adminErr=d.error||'';return r.status>=500?null:false}catch(e){adminErr='';return null}
 }
 function becomeAdmin(key){
   setTimeout(()=>{try{$('#aShop').hidden=false;$('#aDash').hidden=false;aShopLoad()}catch(e){}},0);
@@ -2307,8 +2308,11 @@ $('#aLogin').addEventListener('submit',async e=>{
 });
 (async()=>{
   let key=null;try{key=localStorage.getItem(KEY+'-akey')}catch(e){}
-  if(key&&await adminCheck(key))return becomeAdmin(key);
-  if(key)try{localStorage.removeItem(KEY+'-akey')}catch(e){}
+  let ok=key?await adminCheck(key):false;
+  for(let i=0;key&&ok===null&&i<3;i++){await new Promise(r=>setTimeout(r,3000*(i+1)));ok=await adminCheck(key)}
+  if(ok)return becomeAdmin(key);
+  if(key&&ok===false&&adminErr=='wrong_key')try{localStorage.removeItem(KEY+'-akey')}catch(e){}
+  if(key&&!ok){$('#admTab').hidden=false;$('#aLogin').hidden=false;adminText()}
   if(location.hash=='#admin')showLogin();
 })();
 addEventListener('hashchange',()=>{if(location.hash=='#admin'&&!OWNER)showLogin()});
