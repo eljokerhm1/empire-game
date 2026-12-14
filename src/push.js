@@ -48,6 +48,13 @@ const TXT = {
     en: '⚡ طاقة الضغط اتملت على الآخر. ارجع اضغط واكسب!',
     vip3: '👑 اشتراك الـ VIP بتاعك هيخلص خلال 3 أيام. جدّده عشان هديتك اليومية والرادار يفضلوا معاك 📡',
     vipEnd: '👑 اشتراك الـ VIP خلص. هديتك اليومية والرادار مستنيين ترجع تجدده 🎁',
+    ev_outbid: '⚠️ {by} زايد عليك في مزاد {n}! ادخل زايد تاني قبل ما يقفل.',
+    ev_pwin: '🏛️ مبروك! كسبت مزاد {n} والمشروع بقى بتاعك وبيدخلك فلوس.',
+    ev_pend: '⏰ فاضل ساعة على قفل مزاد {n} وانت مش أعلى مزايد!',
+    ev_ctl: '⚠️ {by} جمع 51% من أسهم {n} وبقى مسيطر عليها! اشتري أسهمك تاني عشان تدافع.',
+    ev_amctl: '👑 {by} سحب منك السيطرة على {n}! زوّد حصتك عشان ترجعها.',
+    ev_to: '⚔️ {by} بدأ استحواذ عدائي على شركتك {n}! ادخل دافع عنها.',
+    ev_rumor: '🗣️ في إشاعة بتنزّل سهم شركتك {n} في البورصة لمدة ساعتين.',
   },
   en: {
     title: '👑 Your empire',
@@ -73,8 +80,36 @@ const TXT = {
     en: '⚡ Your tap energy is full. Come back and tap!',
     vip3: '👑 Your VIP ends in 3 days. Renew it to keep your daily gift and the market radar 📡',
     vipEnd: '👑 Your VIP has ended. Your daily gift and the radar are waiting for you to renew 🎁',
+    ev_outbid: '⚠️ {by} outbid you in the {n} auction! Bid again before it closes.',
+    ev_pwin: '🏛️ Congratulations! You won the {n} auction and the project now earns for you.',
+    ev_pend: '⏰ One hour left in the {n} auction and you are not the top bidder!',
+    ev_ctl: '⚠️ {by} gathered 51% of {n} and now controls it! Buy your shares back to defend it.',
+    ev_amctl: '👑 {by} took control of {n} from you! Add to your stake to win it back.',
+    ev_to: '⚔️ {by} started a hostile takeover of your company {n}! Come and defend it.',
+    ev_rumor: '🗣️ A rumour is dragging your listed stock {n} down for 2 hours.',
   },
 };
+
+// names the server knows only by number: government projects (weekly auction) and Arab mega projects
+const PAUC_N = [['الطريق الساحلي من الإسكندرية لمطروح', 'the Alexandria–Matrouh highway'], ['محطة تحلية العين السخنة', 'the Ain Sokhna desalination plant'],
+  ['المدينة الطبية في جدة', 'the Jeddah medical city'], ['مطار غرب الجيزة', 'the West Giza airport'], ['المدينة الجامعية في أبوظبي', 'the Abu Dhabi university city'],
+  ['شبكة كهربا القاهرة الذكية', 'the Cairo smart grid'], ['كوبري أسوان المعلّق', 'the Aswan suspension bridge'], ['المنطقة الصناعية في الرياض', 'the Riyadh industrial zone']];
+const AMEGA_N = { ncap: ['العاصمة الإدارية الجديدة', 'the New Administrative Capital'], suez: ['المنطقة الاقتصادية لقناة السويس', 'the Suez Canal Economic Zone'],
+  alam: ['مدينة العلمين الجديدة', 'New Alamein City'], benban: ['مجمع بنبان للطاقة الشمسية', 'the Benban Solar Park'], gmetro: ['مترو القاهرة الكبرى', 'the Greater Cairo Metro'],
+  horizon: ['مدينة الأفق', 'Red Sea Horizon City'], pearl: ['جزر اللؤلؤ', 'the Pearl Islands'], doha: ['مدينة الدوحة الرياضية', 'Doha Sports City'],
+  duqm: ['ميناء الدقم', 'Duqm Global Port'], atlas: ['مزارع رياح الأطلس', 'the Atlas Wind Farms'], aqaba: ['منتجعات العقبة', 'the Aqaba Resorts'] };
+function evText(t, lang, p) {
+  const en = lang === 'en' ? 1 : 0;
+  const n = p.p != null ? (PAUC_N[p.p] || PAUC_N[0])[en] : p.m ? (AMEGA_N[p.m] || ['', ''])[en] : String(p.n || '');
+  return String(t['ev_' + p.e] || t.off).replace('{n}', n.slice(0, 60)).replace('{by}', String(p.by || '?').slice(0, 30));
+}
+// game events for one player (outbid, takeover, ...): queued here, sent to every device of theirs by the cron
+export async function pushEvent(db, player, e, args) {
+  try {
+    await db.prepare('CREATE TABLE IF NOT EXISTS push_ev (id INTEGER PRIMARY KEY AUTOINCREMENT, player TEXT NOT NULL, data TEXT NOT NULL, created INTEGER NOT NULL)').run();
+    await db.prepare('INSERT INTO push_ev (player, data, created) VALUES (?1, ?2, ?3)').bind(player, JSON.stringify({ e, ...(args || {}) }), Date.now()).run();
+  } catch { /* notifications are extra */ }
+}
 
 let ready = false;
 export async function pushSetup(db) {
@@ -140,6 +175,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
       try {
         const p = JSON.parse(row.pending);
         if (p.k === 'b') msg = { title: t.title, body: String(p.t || ''), url: '/', tag: 'empire-b' };
+        else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: '/', tag: 'empire-e-' + p.e };
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };
         else if (typeof t[p.k] === 'string' && p.k !== 'title') msg = { title: t.title, body: t[p.k], url: '/', tag: 'empire-' + p.k };
         else msg = { title: t.title, body: t.off, url: '/', tag: 'empire-off' };
@@ -218,6 +254,19 @@ export async function pushBroadcast(db, text) {
 }
 
 /* ---------- cron ---------- */
+// an hour before the weekly project auction closes, everyone who bid and is not on top is told (once a week)
+async function auctionWarn(db, now) {
+  const DAY = 24 * H, WEEK = 7 * DAY, cw = Math.floor((now - 4 * DAY) / WEEK), ends = (cw + 1) * WEEK + 4 * DAY;
+  if (ends - now > H) return;
+  const seen = await db.prepare("SELECT value FROM settings WHERE name = 'pauc_warn'").first('value');
+  if (seen === String(cw)) return;
+  await db.prepare("INSERT INTO settings (name, value) VALUES ('pauc_warn', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(String(cw)).run();
+  const a = await db.prepare('SELECT item, top_player FROM pauc WHERE week = ?1').bind(cw).first();
+  if (!a) return;
+  const { results } = await db.prepare('SELECT player FROM pauc_bid WHERE week = ?1').bind(cw).all();
+  for (const r of results) if (r.player !== a.top_player) await pushEvent(db, r.player, 'pend', { p: a.item });
+}
+
 export async function pushCron(env, site) {
   const db = env.DB;
   if (!db) return;
@@ -225,6 +274,26 @@ export async function pushCron(env, site) {
   await pushSetup(db);
   const now = Date.now();
   const ads = !!(await db.prepare("SELECT value FROM settings WHERE name = 'ads_client'").first('value'));
+
+  // game events first, so they are not held back by a reminder; at night they wait (up to 12 hours)
+  const q = [];
+  try {
+    await db.prepare('CREATE TABLE IF NOT EXISTS push_ev (id INTEGER PRIMARY KEY AUTOINCREMENT, player TEXT NOT NULL, data TEXT NOT NULL, created INTEGER NOT NULL)').run();
+    await auctionWarn(db, now);
+    const { results: evs } = await db.prepare('SELECT e.id, e.player, e.data, e.created, p.cur FROM push_ev e LEFT JOIN players p ON p.id = e.player ORDER BY e.id LIMIT 200').all();
+    const done = [];
+    for (const ev of evs) {
+      if (now - ev.created > 12 * H) { done.push(ev.id); continue; }
+      if (quiet(ev.cur, now)) continue;
+      const busy = await db.prepare('SELECT COUNT(*) AS n FROM push_subs WHERE player = ?1 AND pending IS NOT NULL').bind(ev.player).first('n');
+      if (busy) continue;                                  // one at a time per player; the next minute takes the rest
+      const p = JSON.parse(ev.data);
+      await db.prepare('UPDATE push_subs SET pending = ?2, pend_at = ?3 WHERE player = ?1 AND pending IS NULL')
+        .bind(ev.player, JSON.stringify({ k: 'e', ...p }), now).run();
+      done.push(ev.id);
+    }
+    if (done.length) await db.prepare(`DELETE FROM push_ev WHERE id IN (${done.map(() => '?').join(',')})`).bind(...done).run();
+  } catch { /* tables of the extra features may not exist yet */ }
 
   // Players who stopped playing get a short, spaced-out series (one step at a time, at least GAP apart,
   // never at night where they live): rewards to watch for, full vault, daily reward, then two "come back" notes.
@@ -234,7 +303,6 @@ export async function pushCron(env, site) {
         CASE WHEN s.seen > 0 THEN s.seen ELSE COALESCE(p.updated, 0) END AS at
       FROM push_subs s LEFT JOIN players p ON p.id = s.player WHERE COALESCE(p.banned, 0) = 0)
     WHERE pending IS NULL AND at < ?1 AND at > ?2 AND last_sent < ?3 LIMIT 300`).bind(now - STEPS[0][0], now - 14 * 24 * H, now - GAP).all();
-  const q = [];
   for (const r of away) {
     if (quiet(r.cur, now)) continue;
     const done = r.rem_for === r.at ? r.rem_n : 0, gone = now - r.at;

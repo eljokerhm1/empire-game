@@ -1,6 +1,7 @@
 // Entry point: /api/* goes to the leaderboard API, everything else is the game (public/).
 import { handleApi } from './api.js';
 import { pushCron } from './push.js';
+import { settlePauc } from './extra.js';
 
 export default {
   async fetch(request, env) {
@@ -18,6 +19,7 @@ export default {
   },
   // every minute: queue "come back" reminders and send queued push notifications
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(pushCron(env, 'https://empire-game.uniteduae.workers.dev'));
+    // the weekly project auction closes on time even if nobody opens it, so the winner hears at once
+    ctx.waitUntil((async () => { try { await settlePauc(env.DB); } catch { /* table not there yet */ } await pushCron(env, 'https://empire-game.uniteduae.workers.dev'); })());
   },
 };

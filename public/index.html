@@ -2022,6 +2022,7 @@ const LVS={ar:{idx:'مؤشر {m}',day:'اليوم',rgL:{live:'آخر 15 دقيق
   fx:'Prices here are fictional and only exist in the game. Crypto moves faster and is riskier. You can buy part of a unit.'}};
 const LV_=()=>LVS[S.lang]||LVS.ar;
 const ERP=8640;
+var ERS={},ersAt=0;   // earnings: beat (+1) or miss (-1) per 'stock:report', told by the server once the report is out
 const STK={};Object.entries(MKT).forEach(([mk,m])=>m.list.forEach((x,i)=>{STK[x[0]]={id:x[0],mk,ar:x[1],en:x[2],base:x[3],vol:x[4],seed:[...x[0]].reduce((a,c)=>a*31+c.charCodeAt(0),7)%100000}}));
 function hsh(n){n|=0;n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);n^=n>>>16;return (n>>>0)/4294967296}
 function vnoise(seed,k,x){const i=Math.floor(x),f=x-i,a=hsh(seed*1009+k*7919+i),b=hsh(seed*1009+k*7919+i+1),t=f*f*(3-2*f);return (a+(b-a)*t)*2-1}
@@ -5586,11 +5587,15 @@ document.querySelector('nav [data-t="co"]').addEventListener('click',()=>{paucLo
 setTimeout(()=>{if(ACCT)fundLoad()},15000);
 
 /* earnings reports: every two days per stock; the price jumps on the report and the effect fades until the next one */
-function ernJ(sd,n){const h=x=>{const v=Math.sin(x)*43758.5453;return v-Math.floor(v)};const a=h(sd*12.9898+n*78.233),b=h(sd*3.17+n*11.7);return (b<.5?-1:1)*(.04+.07*a)}
+function ernM(sd,n){const h=x=>{const v=Math.sin(x)*43758.5453;return v-Math.floor(v)};return .04+.07*h(sd*12.9898+n*78.233)}
 function ernN(id,t){const s=STK[id],off=s.seed%ERP;return Math.floor((t-off)/ERP)}
 function ernAt(id,n){return n*ERP+STK[id].seed%ERP}
 function ernOk(id){const s=STK[id];return s&&s.mk!='live'&&s.mk!='fant'}
-function earnF(id,t){const s=STK[id];if(!s||!ernOk(id))return 1;const n=ernN(id,t),k=(t-ernAt(id,n))/ERP;return Math.exp(ernJ(s.seed,n)*(1-k))}
+function earnF(id,t){const s=STK[id];if(!s||!ernOk(id))return 1;const n=ernN(id,t),sg=ERS[id+':'+n];if(!sg)return 1;const k=(t-ernAt(id,n))/ERP;return Math.exp(sg*ernM(s.seed,n)*(1-k))}
+async function ernFetch(extra){const t=tickNow(),q=[];for(const id in STK){if(!ernOk(id))continue;const n=ernN(id,t);for(let d=0;d<4;d++){const k=id+':'+(n-d);if(!(k in ERS))q.push([id,n-d])}}
+  (extra||[]).forEach(x=>{if(!(x.join(':') in ERS))q.push(x)});if(!q.length)return;ersAt=Date.now();
+  try{const r=await fetch('/api/ern/signs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q:q.slice(0,400)})});const d=await r.json();Object.assign(ERS,d.s||{})}catch(e){}}
+setTimeout(()=>ernFetch(),2500);setInterval(()=>{if(!document.hidden)ernFetch()},60000);
 function ernDraw(){const A=XL(),b=$('#ernBox');if(!b||$('#t-mkt').hidden)return;const t=tickNow(),up=[];
   for(const id in STK){if(!ernOk(id))continue;const n=ernN(id,t)+1,R=ernAt(id,n);if(R-t<1080)up.push([id,n,R])}up.sort((a,b)=>a[2]-b[2]);
   if(!up.length){b.hidden=true;return}b.hidden=false;const st=Math.max(1e3,S.cash*.05);
@@ -5598,9 +5603,11 @@ function ernDraw(){const A=XL(),b=$('#ernBox');if(!b||$('#t-mkt').hidden)return;
     return `<div class="brow"><b>${fE(S.lang=='en'?s.en:s.ar)}</b><small class="note">${fill(A.erIn,{t:ldur((R-t)*20)})}</small>${bet?`<small class="gold">${fill(A.erBet,{v:money(bet.a),d:bet.d>0?A.erUp:A.erDn})}</small>`:`<div class="row"><button class="sec" data-erb="${id}" data-n="${n}" data-d="1" ${S.cash<st?'disabled':''}>${A.erUp} · ${money(st)}</button><button class="sec" data-erb="${id}" data-n="${n}" data-d="-1" ${S.cash<st?'disabled':''}>${A.erDn} · ${money(st)}</button></div>`}</div>`}).join('')}
 $('#ernBox').addEventListener('click',e=>{const t=e.target.closest('[data-erb]');if(!t)return;if(secBanned())return;const st=Math.max(1e3,S.cash*.05);if(S.cash<st)return;
   S.cash-=st;if(!S.eb)S.eb={};S.eb[t.dataset.erb+':'+t.dataset.n]={a:st,d:+t.dataset.d};sfx('buy');update();save();ernDraw()});
-function ernTick(){if(!S||!S.eb)return;const A=XL(),t=tickNow();for(const k in S.eb){const [id,n]=k.split(':');if(!STK[id]){delete S.eb[k];continue}if(t<ernAt(id,+n))continue;
-    const b=S.eb[k],j=ernJ(STK[id].seed,+n),win=Math.sign(j)==b.d,nm=S.lang=='en'?STK[id].en:STK[id].ar,r=j>0?A.erBeat:A.erMiss;delete S.eb[k];
-    if(win){earn(b.a*1.9);toast(fill(A.erWin,{n:nm,r,v:money(b.a*1.9)}),6000);sfx('cash')}else{toast(fill(A.erLose,{n:nm,r,v:money(b.a)}),6000);sfx('err')}save()}}
+function ernTick(){if(!S||!S.eb)return;const A=XL(),t=tickNow(),miss=[];for(const k in S.eb){const [id,n]=k.split(':');if(!STK[id]){delete S.eb[k];continue}if(t<ernAt(id,+n))continue;
+    if(!ERS[k]){miss.push([id,+n]);continue}
+    const b=S.eb[k],j=ERS[k],win=j==b.d,nm=S.lang=='en'?STK[id].en:STK[id].ar,r=j>0?A.erBeat:A.erMiss;delete S.eb[k];
+    if(win){earn(b.a*1.9);toast(fill(A.erWin,{n:nm,r,v:money(b.a*1.9)}),6000);sfx('cash')}else{toast(fill(A.erLose,{n:nm,r,v:money(b.a)}),6000);sfx('err')}save()}
+  if(miss.length&&Date.now()-ersAt>8000)ernFetch(miss)}
 setInterval(()=>{try{ernTick();if(!document.hidden)ernDraw()}catch(e){}},5000);
 
 /* the regulator: too many rumours (or getting caught) opens a case */
