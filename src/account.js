@@ -227,9 +227,10 @@ async function give(db, player, r, why) {
 /* ---------- routes ---------- */
 export async function accountRoute({ db, env, path, method, body, json, isAdmin }) {
   if (method === 'GET' && path === 'auth/config') {
-    const rows = (await db.prepare("SELECT name, value FROM settings WHERE name IN ('cf_beacon', 'px_meta', 'px_tt')").all()).results || [];
+    const rows = (await db.prepare("SELECT name, value FROM settings WHERE name IN ('cf_beacon', 'px_meta', 'px_tt', 'ads_client', 'ads_test')").all()).results || [];
     const v = n => String((rows.find(r => r.name === n) || {}).value || '');
-    return json({ google: await googleClient(env, db), cfb: v('cf_beacon'), px: { meta: v('px_meta'), tt: v('px_tt') } });
+    return json({ google: await googleClient(env, db), cfb: v('cf_beacon'), px: { meta: v('px_meta'), tt: v('px_tt') },
+      ads: { client: v('ads_client'), test: v('ads_test') === '1' } });
   }
   if (method !== 'POST') return null;
 
@@ -250,6 +251,17 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     if (v) await db.prepare("INSERT OR REPLACE INTO settings (name, value) VALUES ('cf_beacon', ?1)").bind(v).run();
     else await db.prepare("DELETE FROM settings WHERE name = 'cf_beacon'").run();
     return json({ ok: true, cfb: v });
+  }
+
+  // Google AdSense publisher id for rewarded ads (public: it is in every page and in /ads.txt); test = Google's test ads.
+  if (path === 'admin/ads/set') {
+    if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
+    const client = String(body.client || '').trim().replace(/^pub-/, 'ca-pub-');
+    if (client && !/^ca-pub-\d{10,20}$/.test(client)) return json({ error: 'bad_input' }, 400);
+    if (client) await db.prepare("INSERT OR REPLACE INTO settings (name, value) VALUES ('ads_client', ?1)").bind(client).run();
+    else await db.prepare("DELETE FROM settings WHERE name = 'ads_client'").run();
+    await db.prepare("INSERT OR REPLACE INTO settings (name, value) VALUES ('ads_test', ?1)").bind(body.test ? '1' : '0').run();
+    return json({ ok: true, ads: { client, test: !!body.test } });
   }
 
   // Meta (Facebook/Instagram) and TikTok pixel ids: public, they are sent to every visitor's browser.
