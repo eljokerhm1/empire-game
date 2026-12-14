@@ -1115,7 +1115,7 @@ const NAMES={
  west:{ar:['كشك ليموناضة','عربة هوت دوغ','شاحنة طعام','شركة توصيل','مطعم بيتزا','سوبر ماركت','مصنع','شركة مقاولات','مول تجاري','ناطحة سحاب','شركة طيران','مدينة ذكية','قاعدة على المريخ'],
        en:['Lemonade stand','Hot dog cart','Food truck','Delivery company','Pizza place','Supermarket','Factory','Construction company','Shopping mall','Skyscraper','Airline','Smart city','Mars base']}
 };
-const UPS=[[500,'click',2],[1e4,'all',2],[5e4,'click',3],[1e6,'all',2],[5e7,'all',2],[2e8,'smart',.05],[5e9,'all',3],[2e11,'all',2],[1e12,'click',10],[5e13,'all',3],[3e15,'all',5],[1e17,'all',10]];
+const UPS=[[500,'click',2],[1e4,'all',2],[5e4,'click',3],[1e6,'all',2],[5e7,'all',2],[2e8,'smart',.05],[5e9,'all',2],[2e11,'all',1.5],[1e12,'click',10],[5e13,'all',2],[3e15,'all',2.5],[1e17,'all',3]];
 const UPN={ar:['حساب على السوشيال ميديا','لافتة نيون','موظف ماهر','خدمة توصيل','محاسب قانوني','نقرة ذكية','إعلان تلفزيوني','فروع حول العالم','تطبيق جوال','البورصة العالمية','ذكاء اصطناعي','بنك خاص'],
  en:['Social media page','Neon sign','Skilled worker','Home delivery','Accountant','Smart tap','TV commercial','Branches worldwide','Mobile app','Global stock market','Artificial intelligence','Private bank']};
 const TIERS=[[0,'#5b6b63','#2f3a35'],[1e4,'#b87333','#6b3f17'],[1e6,'#b8c0c8','#5e6870'],[1e8,'#d4a72c','#7a5a08'],[1e9,'#1b6b50','#0b3d2e'],[1e11,'#3a6ea5','#132f4c'],[1e12,'#9d4edd','#3c096c'],[1e14,'#ef3340','#6a040f'],[1e16,'#3b3b3b','#050505'],[1e19,'#ff9f1c','#1d1d6b']];
@@ -1126,7 +1126,7 @@ const UNITS={ar:[[1e63,'فيجينتيليون'],[1e60,'نوفمديسيليون
 const T={
  ar:{setupTitle:'اختر عملتك ولغتك',langLbl:'اللغة',curLbl:'العملة',setupNote:'المشاريع وشكل المدينة تتغيّر حسب منطقتك. يمكنك تغيير اختيارك لاحقاً.',start:'ابدأ اللعب',accept:'اقبل التحدّي',
   wealth:'ثروتك',perSec:' / ثانية',perTap:'كل نقرة: ',tBiz:'المشاريع',tUps:'الترقيات',tCards:'البطاقات',tPres:'النفوذ',tShare:'تحدَّ أصدقاءك',buyLbl:'شراء:',max:'الأقصى',
-  msNote:'دخل كل مشروع يتضاعف عند امتلاك 25 و50 و100 و200 و300 و400 منه.',presTxt:'ابدأ من جديد واحصل على نقاط نفوذ حسب كل ما كسبته. كل نقطة تزيد دخلك 2% للأبد.',
+  msNote:'دخل كل مشروع يتضاعف عند امتلاك 25 و50 و100 و200 و300 و400 منه.',presTxt:'ابدأ من جديد واحصل على نقاط نفوذ حسب كل ما كسبته. كل نقطة تزيد دخلك 1.5% للأبد.',
   repNow:'نفوذك الحالي',repGain:'ستحصل عليه الآن',repBonus:'زيادة الدخل',presBtn:'ابدأ من جديد بالنفوذ',presSure:'متأكد؟ انقر مرة أخرى',presNote:'أول نقطة نفوذ عندما يصل مجموع أرباحك إلى ',
   saveH:'الحفظ',saveTxt:'اللعبة تُحفظ تلقائياً على هذا الجهاز. لنقلها إلى جهاز آخر انسخ كود الحفظ والصقه هناك.',exp:'انسخ كود الحفظ',imp:'حمّل من كود',wipe:'امسح كل شيء',wipeSure:'انقر مرة أخرى للتأكيد',savePh:'الصق كود الحفظ هنا ثم انقر حمّل من كود',
   nameLbl:'اسمك في التحدّي',namePh:'مثلاً: خالد',copy:'انسخ رسالة التحدّي',shareNote:'أرسل الرسالة عبر واتساب أو أي تطبيق. من يفتح الرابط يرى ثروتك ويحاول التفوّق عليك.',
@@ -1139,7 +1139,7 @@ const T={
   chal:'{n} يتحدّاك! ثروته {w} وبطاقته {t}. هل تتفوّق عليه؟',go:'هيا! عليك الوصول إلى ',game:'إمبراطورية {c}',settings:'العملة / اللغة'},
  en:{setupTitle:'Choose your currency and language',langLbl:'Language',curLbl:'Currency',setupNote:'Businesses and your city change to match your region. You can change this later.',start:'Start playing',accept:'Accept challenge',
   wealth:'Your wealth',perSec:' / sec',perTap:'Per tap: ',tBiz:'Businesses',tUps:'Upgrades',tCards:'Cards',tPres:'Influence',tShare:'Challenge friends',buyLbl:'Buy:',max:'Max',
-  msNote:'Each business doubles its income when you own 25, 50, 100, 200, 300 and 400 of it.',presTxt:'Start over and earn influence points based on everything you have earned. Each point adds 2% to all income, forever.',
+  msNote:'Each business doubles its income when you own 25, 50, 100, 200, 300 and 400 of it.',presTxt:'Start over and earn influence points based on everything you have earned. Each point adds 1.5% to all income, forever.',
   repNow:'Current influence',repGain:'Gain if you restart now',repBonus:'Income bonus',presBtn:'Start over with influence',presSure:'Sure? Tap again',presNote:'Your first influence point comes when lifetime earnings reach ',
   saveH:'Saving',saveTxt:'The game saves automatically on this device. To move it to another device, copy your save code and paste it there.',exp:'Copy save code',imp:'Load from code',wipe:'Erase everything',wipeSure:'Tap again to confirm',savePh:'Paste a save code here, then tap Load from code',
   nameLbl:'Your name in the challenge',namePh:'e.g. Alex',copy:'Copy challenge message',shareNote:'Send it on WhatsApp or any app. Whoever opens the link sees your wealth and tries to beat it.',
@@ -1205,9 +1205,9 @@ var RE_K=.5;
 /* tax on stock trading profit, taken when selling (losses pay nothing) */
 var CG_K=.3;
 /* extra tuning for the income bonus of luxury items */
-var LUX_K=.7;
+var LUX_K=.4;
 function cgTax(h,q,gross){if(!h||!h.q)return 0;const gain=gross-h.c*q/h.q;return gain>0?gain*CG_K:0}
-const allMult=()=>INC_K*UPS.reduce((m,u,i)=>u[1]=='all'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02)*(1+luxBonus()/100)*(1+vipBonus()/100)*boostX()*(1+luxPerk().inc);
+const allMult=()=>INC_K*UPS.reduce((m,u,i)=>u[1]=='all'&&has(i)?m*u[2]:m,1)*(1+S.rep*.015)*(1+luxBonus()/100)*(1+vipBonus()/100)*boostX()*(1+luxPerk().inc);
 const MS=[25,50,100,200,300,400];
 const msCount=o=>MS.filter(m=>o>=m).length;
 // income floats with demand: one market-wide mood plus each project's own swings, every second
@@ -1225,7 +1225,7 @@ const rate=()=>(rawRate()*pol().inc*(1-opPct()/100)*xMod('inc')+reRate())*wSprea
 const exemptCash=()=>{let l=0;try{l=luxValue()}catch(e){}return Math.max(5e5,rawRate()*14400)+l*.5};
 // cash above the tax-free amount is taxed at the bracket rate every 10 minutes, never more than 30% of income
 function idleTax(){if(adminOn)return 0;const p=BRK[brOf()][1];if(!p)return 0;const ex=S.cash-exemptCash();if(ex<=0)return 0;return Math.min(ex*p*pol().tax*(1-luxPerk().tax)/100/600,.2*rate())}
-const clickVal=()=>{let v=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1)*(1+S.rep*.02);if(has(5))v+=rate()*.05;return v*pol().tap*(1+luxPerk().tap)*incF(777)*mood()*xMod('tap')*TAP_K};
+const clickVal=()=>{let v=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1)*(1+S.rep*.015);if(has(5))v+=rate()*.05;return v*pol().tap*(1+luxPerk().tap)*incF(777)*mood()*xMod('tap')*TAP_K};
 // project prices float with the market, every second
 function bizF(i,t){if(t==null)t=Date.now()/20000;const sd=i*7919+13;return (.5+.5*crashF(t))*Math.exp(.1*vnoise(sd,0,t/40)+.03*vnoise(sd,1,t/2)+.007*vnoise(sd,2,t/.1))}
 const cost=(i,n)=>{const r=1.15;return SLOT[i][0]*bizF(i)*r**S.own[i]*(r**n-1)/(r-1)};
@@ -1444,6 +1444,8 @@ const STARS=(()=>{let r=7,o='<g fill="#fff">';const rnd=()=>(r=(r*9301+49297)%23
 
 function qkL(){return S.lang=='ar'?['الكل','بيع الكل']:['All','Sell all']}
 /* what the player paid for each project, and what it would sell for now */
+/* one-time gift with the economy update (the server gives it once, to players from before the update) */
+const ECX={ar:'📢 حدّثنا اقتصاد اللعبة عشان المنافسة تبقى أعدل، ودي هدية ليك: {g} 💎 🎁',en:'📢 We updated the game economy to keep the competition fair. Here is a gift for you: {g} 💎 🎁'};
 const BPX={ar:{line:'💰 اتدفع فيه: {p} · قيمته لو بعته: {v}',got:'✅ اشتريت {q} {n} بـ {v}'},en:{line:'💰 Paid: {p} · Sells for: {v}',got:'✅ Bought {q} {n} for {v}'}};
 const BPL=()=>BPX[S.lang]||BPX.ar;
 function bpGet(i){if(!S.bpaid)S.bpaid=[];if(S.bpaid[i]==null)S.bpaid[i]=S.own[i]?SLOT[i][0]*(1.15**S.own[i]-1)/.15:0;return S.bpaid[i]}
@@ -2800,7 +2802,7 @@ txText();
 /* flash market events: about half of all 20-minute windows hold a 3-minute crash or rally on one market */
 function flashAt(t){const W=60,w=Math.floor(t/W);if(hsh(w*7+3)>=.6)return null;
   const start=w*W+5+Math.floor(hsh(w*11+1)*40),len=9;if(t<start||t>=start+len)return null;
-  return {mk:['gulf','egypt','west','world','live','fant'][Math.floor(hsh(w*13+2)*6)],dir:hsh(w*17+5)<.5?-1:1,mag:.15+hsh(w*19+7)*.2,start,len,p:(t-start)/len}}
+  return {mk:['gulf','egypt','west','world','live','fant'][Math.floor(hsh(w*13+2)*6)],dir:hsh(w*17+5)<.5?-1:1,mag:.06+hsh(w*19+7)*.08,start,len,p:(t-start)/len}}
 function flashF(mk,t){const e=flashAt(t);if(!e||e.mk!=mk)return 1;const p=e.p,x=p<.25?p/.25:p<.7?1:(1-p)/.3,sh=x*x*(3-2*x);return Math.exp(e.dir*e.mag*sh)}
 let flashSeen=-1;
 function flashDraw(){const e=flashAt(tickNow()),b=$('#flash');
@@ -3816,7 +3818,7 @@ function callAnswer(){const L=callL(),cc=callCur;if(!cc)return;clearInterval(cal
     reps=L.rivR.map(r=>[r,()=>{S.callRv={...(S.callRv||{}),[c.id]:cc.worth};addMod('inc',1.25,15);callEnd(L.rivE,xf(L.res.boost,{p:25,m:15}),1)}])}
   else if(cc.k=='beat'){const v=rMoney(3+Math.random()*3);lines=lines.concat(L.beat.map(s=>xf(s,{v:money(v)})));
     reps=[[L.beatR[0],()=>{earn(v);const r={...(S.callRv||{})};delete r[c.id];S.callRv=r;S.st.callBeat=(S.st.callBeat||0)+1;callEnd(L.beatE,xf(L.res.cash,{v:money(v)}),1,true)}]]}
-  else if(cc.k=='ad'){const v=Math.max(rate(),.5)*60*30;cc.v=v;lines=lines.concat(L.adOff.map(s=>xf(s,{v:money(v)})));
+  else if(cc.k=='ad'){const v=Math.max(rate(),.5)*60*20;cc.v=v;lines=lines.concat(L.adOff.map(s=>xf(s,{v:money(v)})));
     reps=[[L.adR[0],()=>adPlay('call',()=>{earn(v);S.st.callGot=(S.st.callGot||0)+v;callEnd(L.adE,xf(L.res.cash,{v:money(v)}),1,true)},()=>callEnd(L.adFail,'—',0))],[L.adR[1],()=>callEnd(L.adNo,'—',0)]]}
   else{lines=lines.concat([L.adv,(c.x&&(c.x[S.lang]||c.x.ar).tip&&Math.random()<.5)?R((c.x[S.lang]||c.x.ar).tip):callTip()]);reps=L.advR.map(r=>[r,()=>{addMod('inc',1.1,10);callEnd(L.advE,xf(L.res.boost,{p:10,m:10}),1)}])}
   callSay(lines,()=>{const box=$('#callRep');box.textContent='';reps.forEach(([t,f],j)=>{const b=H('button',j?'sec':'pri',t);b.onclick=()=>{box.hidden=true;callMsg(t,true);f()};box.appendChild(b)});box.hidden=false})}
@@ -4380,7 +4382,7 @@ const coPS=co=>coInc(co)*incF(50+co.s)*allMult()*mood();
 const coSlot=()=>Math.floor(Date.now()/18e5);
 function coOffers(co,i){const sl=coSlot(),sd=[...String(co.n)].reduce((a,c)=>a*31+c.charCodeAt(0),i+3)%99991;
   return [0,1,2].map(k=>{const h=j=>hsh(sd*131+sl*977+k*31+j);
-    const ni=Math.floor(h(1)*CKN.length),fm=6+Math.floor(h(2)*10),dm=5+Math.floor(h(3)*16),p=.5+Math.round(h(4)*30)/100,r=1.4+Math.round(h(5)*8)/10;
+    const ni=Math.floor(h(1)*CKN.length),fm=6+Math.floor(h(2)*10),dm=5+Math.floor(h(3)*16),p=.5+Math.round(h(4)*30)/100,r=1.5+Math.round(h(5)*5)/20;
     return {k,ni,fm,dm,p,r}})}
 function coKFund(co,o){return coPS(co)*60*o.fm}
 function mgTime(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):m+':'+String(s%60).padStart(2,'0')}
@@ -4553,7 +4555,7 @@ function adsInit(c){if(!c||!c.client||adsOn||(isAdminDevice()&&!c.test))return;a
   adConfig({preloadAdBreaks:'on',sound:'on'});advDraw()}
 function advState(){const d=new Date().toISOString().slice(0,10);if(!S.adv||S.adv.d!=d)S.adv={d,n:0,t:0};return S.adv}
 function adSkipLeft(){const st=advState();return Math.max(0,vipX().sk-(st.sk||0))}
-function adCash(){return Math.max(rate(),.5)*60*20}
+function adCash(){return Math.max(rate(),.5)*60*15}
 // one rewarded ad, used by the home card and by phone calls: onView runs only if the whole ad was watched
 function adReady(){const st=advState();return !adBusy&&(adSkipLeft()>0||adsOn&&st.n<AD_MAX&&Date.now()-st.t>=AD_GAP)}
 function adPlay(name,onView,onFail){const A=AVL(),st=advState();
@@ -4594,7 +4596,7 @@ setInterval(()=>{if(!document.hidden&&(adsOn||adSkipLeft())&&!$('#t-biz').hidden
 fetch('/api/auth/config',{cache:'no-store'}).then(r=>r.json()).then(c=>{adsInit(c.ads);if(OWNER){$('#adsIn').value=c.ads?.client||'';$('#adsTest').checked=!!c.ads?.test}}).catch(()=>{});
 $('#adsGo').addEventListener('click',async()=>{try{const d=await adminPost('ads/set',{client:$('#adsIn').value.trim(),test:$('#adsTest').checked});$('#adsIn').value=d.ads.client;toast(VL().saved)}catch(e){toast(VL().e.bad_input)}});
 
-/* ---- phone calls can offer a rewarded ad (bigger reward than the home card: 30 minutes of income) ---- */
+/* ---- phone calls can offer a rewarded ad (bigger reward than the home card: 20 minutes of income) ---- */
 Object.assign(CALLT.ar,{adOff:['عندي ليك عرض حلو 😉','اتفرج على إعلان قصير وأنا أحوّلك {v} على طول 🎬'],adR:['🎬 ماشي، وريني','⏭️ مش دلوقتي'],adE:'اتفضل يا معلم، وصلتك 💸',adNo:'براحتك، العرض هيرجع تاني 😉',adFail:'ولا يهمك، الإعلان مش جاهز دلوقتي. المرة الجاية 👍'});
 Object.assign(CALLT.en,{adOff:['I have a nice offer for you 😉','Watch a short ad and I\'ll send you {v} right away 🎬'],adR:['🎬 Sure, show me','⏭️ Not now'],adE:'There you go, boss. Sent 💸',adNo:'No problem, the offer will come back 😉',adFail:'Never mind, the ad isn\'t ready right now. Next time 👍'});
 
@@ -4695,6 +4697,10 @@ function vipEndNote(){const v=S.vipc||{},left=(v.until||0)-Date.now(),d=new Date
 
 /* the side buttons slide mostly out of the way while the player scrolls, and come back when scrolling stops */
 {let t=0;addEventListener('scroll',()=>{const f=document.querySelector('.fside');if(!f)return;f.classList.add('away');clearTimeout(t);t=setTimeout(()=>f.classList.remove('away'),900)},{passive:true})}
+
+setTimeout(async()=>{if(S.econ1||adminOn||!me)return;try{const d=await api('shop/gift',{k:'econ1'});S.econ1=1;save();setShop(d);
+  toast(fill(ECX[S.lang]||ECX.ar,{g:d.gift}),9000);try{celebrate();sfx('level')}catch(e){}}
+  catch(e){if(e=='taken'||e=='new'||e=='bad_input')S.econ1=1;save()}},7000);
 }
 </script>
 </body>

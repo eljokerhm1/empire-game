@@ -7,6 +7,8 @@
 //   POST /api/shop/pay       {id, token, pack, method, ref}   ask for gems after paying
 //   POST /api/shop/redeem    {id, token, code}
 //   POST /api/shop/vip       {id, token, tier}
+//   POST /api/shop/vipday    {id, token}           the daily VIP gift
+//   POST /api/shop/gift      {id, token, k}        a one-time gift (e.g. econ1)
 //   POST /api/shop/chest     {id, token, kind}
 //   POST /api/shop/frame     {id, token, frame}    buy (first time) or wear a frame; '' takes it off
 //   POST /api/shop/announce  {id, token, text}
@@ -48,6 +50,8 @@ export const CHESTS = {
   gold: { gems: 400, odds: [[35, { cash: 12 }], [20, { cash: 24 }], [25, { boost: 2, hours: 12 }], [15, { lux: [3, 7, 10, 14, 20] }], [5, { gems: 1200 }]] },
 };
 export const FRAMES = { fire: 150, neon: 200, diamond: 300, royal: 600 };
+// economy update (lower late-game multipliers): 50 gems for everyone who was already playing
+const GIFTS = { econ1: { gems: 50, before: Date.parse('2026-12-14T16:00:00Z') } };
 const OFFLINE_X2_GEMS = 20;
 const ANNOUNCE_GEMS = 100, ANNOUNCE_HOURS = 24, ANNOUNCE_GAP_MS = 30 * 60000;
 
@@ -328,6 +332,18 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
     const until = (active && row.vip === tier ? row.vip_until : now) + v.days * DAY;
     await db.prepare('UPDATE players SET vip = ?2, vip_until = ?3 WHERE id = ?1').bind(p.id, tier, until).run();
     return json({ ok: true, back, ...(await me(db, p)) });
+  }
+
+  // one-time gifts: given once per player, only to players who joined before the gift's date
+  if (what === 'gift') {
+    const g = GIFTS[body.k];
+    if (!g) return json({ error: 'bad_input' }, 400);
+    const row = await db.prepare('SELECT created FROM players WHERE id = ?1').bind(p.id).first();
+    if (!row || row.created >= g.before) return json({ error: 'new' }, 409);
+    const r = await db.prepare('INSERT OR IGNORE INTO claims (player, key, created) VALUES (?1, ?2, ?3)').bind(p.id, 'gift_' + body.k, Date.now()).run();
+    if (!r.meta.changes) return json({ error: 'taken' }, 409);
+    await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(p.id, g.gems), log(db, p.id, g.gems, 'gift ' + body.k)]);
+    return json({ ok: true, gift: g.gems, ...(await me(db, p)) });
   }
 
   // the daily VIP gift: a few gems, and for gold and royal a free chest; once per UTC day
