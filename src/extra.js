@@ -21,6 +21,7 @@
 // Money lives in each player's game: whatever moves between players goes through the inbox
 // (kinds clan, refund, unique, toco, lostco, ipo), and the receiver's leaderboard grant is raised.
 
+import { vipLevel } from './shop.js';
 const DAY = 86400000, WEEK = 7 * DAY;
 export const weekOf = t => Math.floor((t - 4 * DAY) / WEEK);          // weeks start Monday 00:00 UTC
 const dayOf = t => Math.floor((t + 4 * 3600000) / DAY);
@@ -91,6 +92,7 @@ export async function extraSetup(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS chat_player ON chat (player, created DESC)'),
     db.prepare('CREATE TABLE IF NOT EXISTS ipo_hold (player TEXT NOT NULL, ipo TEXT NOT NULL, qty REAL NOT NULL DEFAULT 0, PRIMARY KEY (player, ipo))'),
   ]);
+  try { await db.prepare('ALTER TABLE chat ADD COLUMN lvl INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
   for (const col of ['dep_d INTEGER NOT NULL DEFAULT 0', 'dep_a REAL NOT NULL DEFAULT 0']) {
     try { await db.prepare('ALTER TABLE clan_members ADD COLUMN ' + col).run(); } catch { /* exists */ }
   }
@@ -248,12 +250,13 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
   }
   /* ---- chat ---- */
   if (path === 'chat/list' || path === 'chat/send') {
-    const info = await db.prepare(`SELECT p.cur, p.title, CASE WHEN p.vip = 'royal' OR p.vip_until > ?2 THEN p.vip ELSE '' END AS vip, m.clan, c.tag,
+    const info = await db.prepare(`SELECT p.cur, p.title, CASE WHEN p.vip_until > ?2 THEN p.vip ELSE '' END AS vip, p.paid_gems, m.clan, c.tag,
       (SELECT 1 FROM accounts a WHERE a.player = p.id) AS acc FROM players p LEFT JOIN clan_members m ON m.player = p.id LEFT JOIN clans c ON c.id = m.clan WHERE p.id = ?1`).bind(me.id, now).first();
     const cont = CONTINENT[info.cur] || 'asia';
     const want = String(body.room || 'g');
-    const room = want === 'g' ? 'g' : want === 'cont' ? 'k:' + cont : want === 'clan' ? (info.clan ? 'c:' + info.clan : '') : '';
-    if (!room) return json({ error: want === 'clan' ? 'no_clan' : 'bad_input' }, 400);
+    const vipRoom = info.vip === 'gold' || info.vip === 'royal';
+    const room = want === 'g' ? 'g' : want === 'cont' ? 'k:' + cont : want === 'clan' ? (info.clan ? 'c:' + info.clan : '') : want === 'vip' ? (vipRoom ? 'v' : '') : '';
+    if (!room) return json({ error: want === 'clan' ? 'no_clan' : want === 'vip' ? 'no_vip' : 'bad_input' }, 400);
     if (path === 'chat/send') {
       if (!info.acc) return json({ error: 'no_account' }, 403);
       let msg = chatFilter(clean(String(body.msg || ''), CHAT_LEN));
@@ -261,12 +264,12 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
       const last = await db.prepare('SELECT created, msg FROM chat WHERE player = ?1 ORDER BY created DESC LIMIT 1').bind(me.id).first();
       if (last && now - last.created < CHAT_GAP) return json({ error: 'slow' }, 429);
       if (last && last.msg === msg && now - last.created < 60000) return json({ error: 'slow' }, 429);
-      await db.prepare('INSERT INTO chat (room, player, name, tag, title, vip, msg, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)')
-        .bind(room, me.id, me.name, info.tag || '', info.title || '', info.vip || '', msg, now).run();
+      await db.prepare('INSERT INTO chat (room, player, name, tag, title, vip, msg, created, lvl) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)')
+        .bind(room, me.id, me.name, info.tag || '', info.title || '', info.vip || '', msg, now, vipLevel(info.paid_gems || 0)).run();
       if (Math.random() < 0.05) await db.prepare('DELETE FROM chat WHERE created < ?1').bind(now - CHAT_KEEP).run();
     }
     const since = Math.max(0, Math.floor(Number(body.since) || 0));
-    const { results } = await db.prepare(`SELECT ch.id, ch.player, ch.name, ch.tag, ch.title, ch.vip, ch.msg, ch.created FROM chat ch JOIN players p ON p.id = ch.player AND p.banned = 0
+    const { results } = await db.prepare(`SELECT ch.id, ch.player, ch.name, ch.tag, ch.title, ch.vip, ch.lvl, ch.msg, ch.created FROM chat ch JOIN players p ON p.id = ch.player AND p.banned = 0
       WHERE ch.room = ?1 AND ch.id > ?2 AND ch.created > ?3 ORDER BY ch.id DESC LIMIT ${CHAT_PAGE}`).bind(room, since, now - CHAT_KEEP).all();
     return json({ ok: true, room: want, cont, list: results.reverse() });
   }

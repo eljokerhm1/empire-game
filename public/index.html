@@ -235,6 +235,11 @@ section{padding-block:18px 48px;animation:sec .35s ease-out}
 .fr-diamond{background:linear-gradient(90deg,#7dd3fc,#c7d2fe,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .fr-royal{background:linear-gradient(90deg,#c084fc,#f5c451);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .vb{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:0 8px;margin-inline-start:6px;vertical-align:middle;color:#111}
+.lvb{display:inline-block;font-size:10px;font-weight:800;border-radius:99px;padding:0 6px;margin-inline-start:5px;vertical-align:middle;background:#ffffff14;color:#f5c451;border:1px solid #f5c45155}
+.lvb.hi{background:linear-gradient(90deg,#f5c451,#f472b6);color:#2a1a00;border:0}.chn.lv5{color:#f5c451!important}
+.vday{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:860px;margin:0 auto 10px;padding:10px 14px;border-radius:var(--r);border:1px solid #f5c45166;background:linear-gradient(90deg,#2a1f08,#141a2a);color:#fff;font-weight:700;font-size:14px;cursor:pointer;animation:vdIn .5s ease}
+.vday span:last-child{background:var(--gg);color:#2a1a00;border-radius:10px;padding:5px 12px;font-size:13px}@keyframes vdIn{from{opacity:0;transform:translateY(-6px)}}
+.vlv b{font-size:15px}.vlv small{color:var(--mute)}
 .vb.silver{background:#cfd6e4}.vb.gold{background:var(--gg)}.vb.royal{background:linear-gradient(90deg,#c084fc,#f5c451)}
 .areq{padding:12px;display:flex;flex-direction:column;gap:6px}
 .areq .row button{flex:1}
@@ -813,6 +818,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     <div id="chests" class="chests"></div>
     <div id="hmis" class="hmis" hidden></div>
     <div id="quick" class="quick" hidden></div>
+    <button id="vday" class="vday" hidden></button>
     <div id="adr" class="adr" hidden></div>
     <div id="appBar" class="appbar" hidden><div class="abi">📲</div><div class="abt"><b id="abT"></b><small id="abS"></small></div><div class="abb"><button class="pri" id="abInst"></button><button class="sec" id="abNot"></button></div><button class="abx" id="abX" aria-label="Close">✕</button></div>
     <div class="bar"><span data-k="buyLbl"></span><div class="seg row" id="qty"><button data-q="1" class="on">×1</button><button data-q="10">×10</button><button data-q="100">×100</button><button data-q="max" data-k="max"></button></div></div>
@@ -1174,11 +1180,15 @@ function money(x,cur){
 
 let qty=1;
 const has=i=>S.ups.includes(i);
-const VIPB={silver:25,gold:50,royal:100};
-const vipOn=()=>{const v=S.vipc||{};return v.vip&&(v.vip=='royal'||v.until>Date.now())?v.vip:''};
+const VIPB={silver:15,gold:25,royal:40};
+// monthly VIP perks (the server has the same numbers in shop.js)
+const VIPX={silver:{off:8,en:.2,ch:0,sk:2,fee:0},gold:{off:12,en:.35,ch:.25,sk:4,fee:0},royal:{off:24,en:.5,ch:.5,sk:6,fee:.25}};
+const vipX=()=>VIPX[vipOn()]||{off:8,en:0,ch:0,sk:0,fee:0};
+function FEE(){return .005*(1-vipX().fee)}
+const vipOn=()=>{const v=S.vipc||{};return v.vip&&v.until>Date.now()?v.vip:''};
 const vipBonus=()=>VIPB[vipOn()]||0;
 const boostX=()=>{const v=S.vipc||{};return v.bu>Date.now()?(v.bx||1):1};
-const offH=()=>(['gold','royal'].includes(vipOn())?24:8)+mgrOffH();
+const offH=()=>vipX().off+mgrOffH();
 /* global income tuning: 1 = original balance */
 var INC_K=.5;
 /* tap value tuning */
@@ -1831,7 +1841,7 @@ function renderMkt(){
   $('#stkList').innerHTML=m.list.map(x=>`<div class="stk${PICKM.includes(mkt)?' lv':''}" data-pick="${x[0]}"><div><b>${S.lang=='ar'?x[1]:x[2]}</b><span class="tk">${x[0]}${PICKM.includes(mkt)?' · '+LV_().unit[LUNIT[x[0]]||(mkt=='fant'?'unit':'coin')]:''}</span><small class="pcn" id="pc-${x[0]}"></small></div><svg id="sp-${x[0]}" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"></svg><div class="pr"><b id="pp-${x[0]}"></b></div><div class="row"><span id="po-${x[0]}"></span><div class="row"><button class="s" data-ss="${x[0]}">${EL().sellS}</button><button data-sb="${x[0]}">${EL().buyS}</button></div></div><div class="qk"><button data-pb="${x[0]}" data-f=".25">25%</button><button data-pb="${x[0]}" data-f=".5">50%</button><button data-pb="${x[0]}" data-f="1">${qkL()[0]}</button><button class="qs" data-sa="${x[0]}">${qkL()[1]}</button></div></div>`).join('');
   updMkt();
 }
-function sqN(id,sell){const p=price(id);if(sell){const h=S.stocks[id]?.q||0;return sq=='max'?h:Math.min(sq,h)}if(isLive(id))return sq=='max'?Math.floor(S.cash/(p*1.005)*1e6)/1e6:sq;return sq=='max'?Math.max(1,Math.floor(S.cash/(p*1.005))):sq}
+function sqN(id,sell){const p=price(id);if(sell){const h=S.stocks[id]?.q||0;return sq=='max'?h:Math.min(sq,h)}if(isLive(id))return sq=='max'?Math.floor(S.cash/(p*(1+FEE()))*1e6)/1e6:sq;return sq=='max'?Math.max(1,Math.floor(S.cash/(p*(1+FEE())))):sq}
 const mktM=()=>mkt=='local'?MKT[localKey()]:MKT[mkt]||MKT.world;
 function sqBar(){const opts=PICKM.includes(mkt)?[.01,.1,1,'max']:[1,10,100,'max'];if(!opts.includes(sq))sq=opts[0];
   $('#sq').innerHTML=opts.map(q=>`<button data-q="${q}" class="${q==sq?'on':''}">${q=='max'?L().max:'×'+q}</button>`).join('')}
@@ -1844,8 +1854,8 @@ function updMkt(){
     const sp=$('#sp-'+id);sp.innerHTML=`<polyline fill="none" stroke="${ch>=0?'#10b981':'#ef3340'}" stroke-width="2" points="${pts.map((v,j)=>(j*120/(pts.length-1)).toFixed(1)+','+(34-(v-lo)/(hi-lo||1)*32).toFixed(1)).join(' ')}"/>`;
     const h=S.stocks[id];$('#po-'+id).textContent=uw(h&&h.q?fill(EL().own,{q:qfmt(h.q),v:money(h.q*p)}):EL().none,id);
     const b=document.querySelector(`[data-sb="${id}"]`),sb=document.querySelector(`[data-ss="${id}"]`);
-    b.disabled=S.cash<pay(p*1.005*sqN(id));sb.disabled=!(h&&h.q);
-    document.querySelectorAll(`[data-pb="${id}"]`).forEach(x=>x.disabled=lv?S.cash<=0:S.cash*(+x.dataset.f)<p*1.005);{const x=document.querySelector(`[data-sa="${id}"]`);if(x)x.disabled=!(h&&h.q)}
+    b.disabled=S.cash<pay(p*(1+FEE())*sqN(id));sb.disabled=!(h&&h.q);
+    document.querySelectorAll(`[data-pb="${id}"]`).forEach(x=>x.disabled=lv?S.cash<=0:S.cash*(+x.dataset.f)<p*(1+FEE()));{const x=document.querySelector(`[data-sa="${id}"]`);if(x)x.disabled=!(h&&h.q)}
   });
   try{mixDraw()}catch(e){}
   const v=stocksValue(),c=stocksCost(),pl=v-c;
@@ -1855,16 +1865,16 @@ $('#mktTabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');
 $('#sq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;sq=b.dataset.q=="max"?"max":+b.dataset.q;document.querySelectorAll('#sq button').forEach(x=>x.classList.toggle('on',x==b));updMkt()});
 $('#stkList').addEventListener('click',e=>{
   const qb=e.target.closest('[data-pb]');
-  if(qb){const id=qb.dataset.pb,p=price(id);let q=S.cash*(+qb.dataset.f)/(p*1.005);q=isLive(id)?Math.floor(q*1e6)/1e6:Math.floor(q);
-    if(!(q>0)){toast(S.lang=='ar'?'الفلوس مش كفاية':'Not enough cash');return}const c=pay(p*q*1.005);if(S.cash<c)return;
-    S.cash-=c;const h=S.stocks[id]||{q:0,c:0};h.q+=q;h.c+=p*q*1.005;S.stocks[id]=h;toast(uw(fill(EL().bought,{q:qfmt(q),n:stName(id)}),id));updMkt();update();save();return}
+  if(qb){const id=qb.dataset.pb,p=price(id);let q=S.cash*(+qb.dataset.f)/(p*(1+FEE()));q=isLive(id)?Math.floor(q*1e6)/1e6:Math.floor(q);
+    if(!(q>0)){toast(S.lang=='ar'?'الفلوس مش كفاية':'Not enough cash');return}const c=pay(p*q*(1+FEE()));if(S.cash<c)return;
+    S.cash-=c;const h=S.stocks[id]||{q:0,c:0};h.q+=q;h.c+=p*q*(1+FEE());S.stocks[id]=h;toast(uw(fill(EL().bought,{q:qfmt(q),n:stName(id)}),id));updMkt();update();save();return}
   const qs=e.target.closest('[data-sa]');
-  if(qs){const id=qs.dataset.sa,h=S.stocks[id];if(!h||!h.q)return;const q=h.q,p=price(id),g=p*q*.995,tx=cgTax(h,q,g),v=g-tx;delete S.stocks[id];S.cash+=v;
+  if(qs){const id=qs.dataset.sa,h=S.stocks[id];if(!h||!h.q)return;const q=h.q,p=price(id),g=p*q*(1-FEE()),tx=cgTax(h,q,g),v=g-tx;delete S.stocks[id];S.cash+=v;
     toast(uw(fill(EL().sold,{q:qfmt(q),n:stName(id),v:money(v)}),id)+(tx>0?' · '+fill(EL().cgT,{v:money(tx)}):''));updMkt();update();save();return}
   const b=e.target.closest('[data-sb],[data-ss]');if(!b){const k=e.target.closest('[data-pick]');if(k&&PICKM.includes(mkt)){livePick=k.dataset.pick;mixDraw()}return}
-  if(b.dataset.sb){const id=b.dataset.sb,p=price(id),q=sqN(id),c=pay(p*q*1.005);if(!(q>0)||S.cash<c)return;
-    S.cash-=c;const h=S.stocks[id]||{q:0,c:0};h.q+=q;h.c+=p*q*1.005;S.stocks[id]=h;toast(uw(fill(EL().bought,{q:qfmt(q),n:stName(id)}),id))}
-  else{const id=b.dataset.ss,h=S.stocks[id];if(!h||!h.q)return;const q=sqN(id,true),p=price(id),g=p*q*.995,tx=cgTax(h,q,g),v=g-tx;
+  if(b.dataset.sb){const id=b.dataset.sb,p=price(id),q=sqN(id),c=pay(p*q*(1+FEE()));if(!(q>0)||S.cash<c)return;
+    S.cash-=c;const h=S.stocks[id]||{q:0,c:0};h.q+=q;h.c+=p*q*(1+FEE());S.stocks[id]=h;toast(uw(fill(EL().bought,{q:qfmt(q),n:stName(id)}),id))}
+  else{const id=b.dataset.ss,h=S.stocks[id];if(!h||!h.q)return;const q=sqN(id,true),p=price(id),g=p*q*(1-FEE()),tx=cgTax(h,q,g),v=g-tx;
     h.c*=(h.q-q)/h.q;h.q-=q;if(h.q<1e-9)delete S.stocks[id];S.cash+=v;toast(uw(fill(EL().sold,{q:qfmt(q),n:stName(id),v:money(v)}),id)+(tx>0?' · '+fill(EL().cgT,{v:money(tx)}):''))}
   updMkt();update();save();
 });
@@ -2165,6 +2175,7 @@ function renderLb(){
     const nm=document.createElement('span');nm.className='nm';const nmT=document.createElement('span');nmT.textContent=String(p.name);
     if(/^(fire|neon|diamond|royal)$/.test(p.frame||''))nmT.className='fr-'+p.frame;nm.appendChild(nmT);
     if(/^(silver|gold|royal)$/.test(p.vip||'')){const vb=document.createElement('span');vb.className='vb '+p.vip;vb.textContent='VIP';nm.appendChild(vb)}
+    if(p.lvl>0){const lb=document.createElement('span');lb.className='lvb'+(p.lvl>=5?' hi':'');lb.textContent='★'+p.lvl;nm.appendChild(lb)}
     try{exLbDecor(nm,p)}catch(e){}
     const sm=document.createElement('small');sm.textContent=(p.id==me.id?BL().you+' · ':'')+TN[S.lang][tierOf(+p.wealth)];nm.appendChild(sm);
     const w=document.createElement('span');w.className='w';w.textContent=money(+p.wealth,CUR[p.cur]?p.cur:'usd');
@@ -2316,8 +2327,8 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   approx:'السعر بعملتك تقريبي حسب سعر الصرف.',buyPack:'اشترِ',payH:'ادفع {p} لتحصل على {g} جوهرة',payPick:'اختر طريقة الدفع',payRef:'رقم العملية أو اسم المحوِّل',payRefPh:'مثلاً: رقم التحويل أو اسمك كما يظهر في التحويل',paySend:'أرسل الطلب',payBack:'رجوع',
   payDone:'تم إرسال طلبك. ستصلك الجواهر بعد مراجعة الدفع.',noMethods:'الدفع غير متاح حالياً. تواصل مع إدارة اللعبة.',copy:'نسخ',copied:'تم النسخ',
   myReq:'طلباتك',st:{pending:'قيد المراجعة',approved:'تمت ✓',rejected:'مرفوض',open:'بانتظار الدفع',expired:'انتهت',failed:'لم يتم الدفع'},autoH:'ادفع بالكارت الآن والجواهر توصلك فوراً',payZiina:'ادفع بالكارت أو Apple Pay ({p})',payPaypal:'ادفع بـ PayPal أو الكارت ({p})',manualH:'أو حوّل يدوياً',going:'جارِ تحويلك لصفحة الدفع…',paidOk:'تم الدفع! وصلتك {g} جوهرة 💎',paidWait:'لم يتأكد الدفع بعد. لو دفعت، الجواهر هتوصلك خلال دقائق.',payCancel:'تم إلغاء الدفع.',testMode:'وضع تجربة: لن يتم سحب فلوس حقيقية.',codeH:'لديك كود جواهر؟',codePh:'EMP-XXXX-XXXX',codeGo:'استخدم الكود',codeOk:'وصلتك {g} جوهرة!',
-  vipT:{silver:'VIP فضي',gold:'VIP ذهبي',royal:'VIP ملكي'},days:'{n} يوماً',perm:'دائم',vipB:{silver:['+25% على كل الدخل','📡 رادار السوق: يعرّفك الانهيار أو الصعود الجاي قبل ما يحصل','شارة VIP في الترتيب'],gold:['+50% على كل الدخل','📡 رادار السوق: 3 أحداث جاية وحجم كل واحد','أرباح الغياب حتى 24 ساعة بدل 8','شارة VIP ذهبية'],royal:['+100% على كل الدخل للأبد','📡 رادار كامل + حماية تلقائية تبيع قبل الانهيار','أرباح الغياب حتى 24 ساعة','شارة VIP ملكية']},
-  getFor:'اشترك بـ {g} 💎',extend:'مدّد بـ {g} 💎',active:'مفعّل',vipOk:'مبروك! أنت الآن {t}',
+  vipT:{silver:'VIP فضي',gold:'VIP ذهبي',royal:'VIP ملكي'},days:'{n} يوماً',perm:'دائم',vipB:{silver:['+15% على كل الدخل','🎁 هدية يومية: 3 💎','📡 رادار السوق: الحدث الجاي','🎬 مكافأتين إعلانات في اليوم من غير ما تتفرج','⚡ طاقة الضغط +20%','أرباح الغياب 8 ساعات','شارة VIP في الترتيب والشات'],gold:['+25% على كل الدخل','🎁 هدية يومية: 8 💎 + صندوق برونزي','📡 الرادار: 3 أحداث وحجم كل واحد','🎬 4 مكافآت إعلانات في اليوم من غير فرجة','🧰 الخزنات بتفتح أسرع 25%','⚡ طاقة الضغط +35%','🛡️ اللي بيتسرق منك أقل 25%','أرباح الغياب 12 ساعة','💬 غرفة شات VIP'],royal:['+40% على كل الدخل','🎁 هدية يومية: 20 💎 + صندوق فضي','📡 رادار كامل + حماية تلقائية قبل الانهيار','🎬 6 مكافآت إعلانات في اليوم من غير فرجة','🧰 الخزنات بتفتح أسرع 50%','⚡ طاقة الضغط +50%','🛡️ اللي بيتسرق منك أقل 50%','💹 رسوم البورصة أقل 25%','أرباح الغياب 24 ساعة','💬 غرفة شات VIP']},
+  getFor:'اشترك بـ {g} 💎',extend:'مدّد بـ {g} 💎',active:'مفعّل',vipOk:'مبروك! أنت الآن {t}',vBack:'رجعنالك {g} 💎 من الأيام اللي فاضلة في اشتراكك القديم',vLvl:'⭐ مستوى VIP الدايم: {l}',vLvlN:'اشحن {g} 💎 كمان وتوصل للمستوى {n}',vLvlMax:'وصلت لأعلى مستوى 👑',vLvlNote:'المستوى ده بيفضل معاك للأبد: شارة جنب اسمك في الترتيب والشات، ولون مميز من المستوى 5.',vDay:'🎁 هدية VIP اليومية جاهزة',vDayGo:'افتحها',vDayGot:'🎁 هدية VIP: {r}',vEnd:'👑 اشتراك الـ VIP بتاعك هيخلص خلال {t}. جدّده من صفحة VIP عشان متخسرش مميزاتك',
   chestT:{bronze:'خزنة برونزية',silver:'خزنة فضية',gold:'خزنة ذهبية'},open:'افتح بـ {g} 💎',odds:'الاحتمالات:',
   rw:{cash:'فلوس = دخل {h} ساعة',boost:'مضاعف دخل ×{x} لمدة {h} ساعة',lux:'قطعة فاخرة من المتجر',gems:'{g} جوهرة'},
   won:{cash:'ربحت {v}!',boost:'ربحت مضاعف ×{x} لمدة {h} ساعة!',lux:'ربحت {n}!',gems:'ربحت {g} جوهرة!'},
@@ -2331,8 +2342,8 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   approx:'The price in your currency is approximate, based on exchange rates.',buyPack:'Buy',payH:'Pay {p} to get {g} gems',payPick:'Choose a payment method',payRef:'Transaction number or sender name',payRefPh:'e.g. the transfer reference or your name as it appears',paySend:'Send request',payBack:'Back',
   payDone:'Request sent. Your gems arrive once the payment is checked.',noMethods:'Payment is not available right now. Contact the game team.',copy:'Copy',copied:'Copied',
   myReq:'Your requests',st:{pending:'Being checked',approved:'Done ✓',rejected:'Rejected',open:'Awaiting payment',expired:'Expired',failed:'Not paid'},autoH:'Pay by card now and get your gems instantly',payZiina:'Pay by card or Apple Pay ({p})',payPaypal:'Pay with PayPal or card ({p})',manualH:'Or transfer manually',going:'Taking you to the payment page…',paidOk:'Payment done! You received {g} gems 💎',paidWait:'Payment not confirmed yet. If you paid, your gems arrive within minutes.',payCancel:'Payment cancelled.',testMode:'Test mode: no real money is taken.',codeH:'Have a gem code?',codePh:'EMP-XXXX-XXXX',codeGo:'Redeem',codeOk:'You received {g} gems!',
-  vipT:{silver:'Silver VIP',gold:'Gold VIP',royal:'Royal VIP'},days:'{n} days',perm:'Permanent',vipB:{silver:['+25% to all income','📡 Market radar: see the next crash or rally before it happens','VIP badge on the leaderboard'],gold:['+50% to all income','📡 Market radar: next 3 events and how big each is','Offline earnings up to 24 h instead of 8','Gold VIP badge'],royal:['+100% to all income, forever','📡 Full radar + auto-protect sells before a crash','Offline earnings up to 24 h','Royal VIP badge']},
-  getFor:'Get it for {g} 💎',extend:'Extend for {g} 💎',active:'Active',vipOk:'Congratulations! You are now {t}',
+  vipT:{silver:'Silver VIP',gold:'Gold VIP',royal:'Royal VIP'},days:'{n} days',perm:'Permanent',vipB:{silver:['+15% to all income','🎁 Daily gift: 3 💎','📡 Market radar: the next event','🎬 2 ad rewards a day without watching','⚡ Tap energy +20%','Offline earnings 8 h','VIP badge on the leaderboard and in chat'],gold:['+25% to all income','🎁 Daily gift: 8 💎 + a bronze chest','📡 Radar: next 3 events and their size','🎬 4 ad rewards a day without watching','🧰 Waiting chests open 25% faster','⚡ Tap energy +35%','🛡️ Thieves take 25% less','Offline earnings 12 h','💬 VIP chat room'],royal:['+40% to all income','🎁 Daily gift: 20 💎 + a silver chest','📡 Full radar + auto-protect before a crash','🎬 6 ad rewards a day without watching','🧰 Waiting chests open 50% faster','⚡ Tap energy +50%','🛡️ Thieves take 50% less','💹 Market fees 25% lower','Offline earnings 24 h','💬 VIP chat room']},
+  getFor:'Get it for {g} 💎',extend:'Extend for {g} 💎',active:'Active',vipOk:'Congratulations! You are now {t}',vBack:'{g} 💎 back for the days left on your old plan',vLvl:'⭐ Lifetime VIP level: {l}',vLvlN:'Get {g} 💎 more to reach level {n}',vLvlMax:'You reached the top level 👑',vLvlNote:'This level stays with you forever: a badge next to your name on the leaderboard and in chat, and a special colour from level 5.',vDay:'🎁 Your daily VIP gift is ready',vDayGo:'Open',vDayGot:'🎁 VIP gift: {r}',vEnd:'👑 Your VIP ends in {t}. Renew it on the VIP page to keep your perks',
   chestT:{bronze:'Bronze chest',silver:'Silver chest',gold:'Gold chest'},open:'Open for {g} 💎',odds:'Odds:',
   rw:{cash:'Money = {h} h of income',boost:'Income ×{x} for {h} h',lux:'A luxury item from the shop',gems:'{g} gems'},
   won:{cash:'You won {v}!',boost:'You won a ×{x} boost for {h} h!',lux:'You won {n}!',gems:'You won {g} gems!'},
@@ -2354,14 +2365,14 @@ const timeStr=t=>new Date(t).toLocaleTimeString(S.lang=='ar'?'ar-EG':'en-GB',{ho
 function setShop(d){
   SH=d;S.vipc={vip:d.vip,until:d.vip_until,bu:d.boost_until,bx:d.boost_x};
   $('#gemChip').innerHTML=GEM+'<span></span>';$('#gemChip span').textContent=fmt(d.gems);
-  if(!$('#t-vip').hidden)vRender();update();save();
+  if(!$('#t-vip').hidden)vRender();update();save();try{vdDraw();vipEndNote()}catch(e){}
 }
 async function shopMe(){try{setShop(await api('shop/me',{}))}catch(e){}}
 async function shopCfg(){if(CFG)return CFG;try{CFG=await api('shop/config')}catch(e){}return CFG}
 function vText(){document.querySelectorAll('[data-v]').forEach(el=>el.textContent=VL()[el.dataset.v]);
   if(!SH){$('#gemChip').innerHTML=GEM+'<span>0</span>'}}
 function vStatus(){
-  const v=vipOn(),b=boostX();let t=v?VL().vipT[v]+' · '+(v=='royal'?VL().forever:fill(VL().until,{d:dateStr(S.vipc.until)})):VL().none;
+  const v=vipOn(),b=boostX();let t=v?VL().vipT[v]+' · '+fill(VL().until,{d:dateStr(S.vipc.until)}):VL().none;
   if(b>1)t+=fill(VL().boost,{x:b,t:timeStr(S.vipc.bu)});return t}
 async function vRender(){
   vText();const st=$('#vState'),body=$('#vBody');
@@ -2403,14 +2414,15 @@ async function vRender(){
       const b=document.createElement('b');b.className='st-'+r.status;b.textContent=VL().st[r.status]||r.status;d.append(a,b);$('#reqs').appendChild(d)});
   }
   if(vt=='vip'){
-    body.innerHTML='<div class="grid" id="vips"></div>';const cur=vipOn();
+    body.innerHTML='<div class="panel vlv" style="max-width:none;margin-bottom:12px"><b id="vLv"></b><small id="vLvN"></small><p class="note" id="vLvT"></p></div><div class="grid" id="vips"></div>';const cur=vipOn();
+    {const l=SH.lvl||0,nx=VIP_LV[l];$('#vLv').textContent=fill(VL().vLvl,{l});$('#vLvN').textContent=nx?' · '+fill(VL().vLvlN,{g:nx-(SH.paid||0)>0?(nx-(SH.paid||0)).toLocaleString('en'):nx.toLocaleString('en'),n:l+1}):' · '+VL().vLvlMax;$('#vLvT').textContent=VL().vLvlNote}
     Object.entries(cfg.vip).forEach(([k,v])=>{const c=document.createElement('div');c.className='vcard '+k+(cur==k?' on':'');
       c.innerHTML='<h3></h3><span></span><ul></ul><span class="gp"></span><button></button>';
       c.querySelector('h3').textContent=VL().vipT[k];c.querySelector('span').textContent=v.days?fill(VL().days,{n:v.days}):VL().perm;
       VL().vipB[k].forEach(t=>{const li=document.createElement('li');li.textContent=t;c.querySelector('ul').appendChild(li)});
       c.querySelector('.gp').textContent=v.gems.toLocaleString('en')+' 💎';const b=c.querySelector('button');
       b.textContent=cur==k?(k=='royal'?VL().active:fill(VL().extend,{g:v.gems})):fill(VL().getFor,{g:v.gems});b.disabled=(cur=='royal')||g<v.gems;
-      b.addEventListener('click',async()=>{if(shopBusy)return;shopBusy=true;try{setShop(await api('shop/vip',{tier:k}));toast(fill(VL().vipOk,{t:VL().vipT[k]}))}catch(e){toast(ve(e))}shopBusy=false});
+      b.addEventListener('click',async()=>{if(shopBusy)return;shopBusy=true;try{const d=await api('shop/vip',{tier:k});setShop(d);toast(fill(VL().vipOk,{t:VL().vipT[k]})+(d.back?' · '+fill(VL().vBack,{g:d.back}):''))}catch(e){toast(ve(e))}shopBusy=false});
       $('#vips').appendChild(c)});
   }
   if(vt=='chest'){
@@ -3195,7 +3207,7 @@ function loanCheck(){const l=S.loan;if(!l||adminOn)return;const left=l.due-Date.
 function seize(){const A=XL();let need=S.loan.d*1.15,got=0;const take=v=>{const t=Math.min(v,need);need-=t;got+=t;return t};
   take(S.cash);S.cash-=Math.min(S.cash,got);
   while(need>0&&S.lux.length){const i=S.lux.reduce((b,x)=>luxPrice(x)>luxPrice(b)?x:b,S.lux[0]);const v=luxPrice(i)*LUX_SELL;S.lux.splice(S.lux.indexOf(i),1);S.cash+=v-take(v)}
-  for(const id of Object.keys(S.stocks)){if(need<=0)break;const h=S.stocks[id];if(!STK[id])continue;const v=h.q*price(id)*.995;delete S.stocks[id];S.cash+=v-take(v)}
+  for(const id of Object.keys(S.stocks)){if(need<=0)break;const h=S.stocks[id];if(!STK[id])continue;const v=h.q*price(id)*(1-FEE());delete S.stocks[id];S.cash+=v-take(v)}
   while(need>0&&S.re.length){const p=S.re.pop();const v=reVal(p)*.9;S.cash+=v-take(v)}
   while(need>0&&S.cos.length){const co=S.cos.pop();const v=coVal(co);S.cash+=v-take(v)}
   S.loan=null;S.credit=(S.credit||0)-3;toast(xf(A.seized,{v:money(got)}));sfx('err');try{renderCo();renderLux()}catch(e){}update();save()}
@@ -3224,12 +3236,12 @@ function mgrBiz(){const l=S.mgr.biz;if(!l||!S.mgr.bizOn||adminOn)return;let budg
   if(n){drawCity();update()}}
 function mgrTrd(){const g=S.mgr,l=g.trd;if(!l||!g.trdOn||adminOn)return;const A=XL(),t=tickNow(),mk=MKT[g.tm]?g.tm:'fant',ids=MKT[mk].list.map(x=>x[0]);
   for(const id of Object.keys(g.bot)){const b=g.bot[id],h=S.stocks[id];if(!h||!STK[id]){delete g.bot[id];continue}const p=price(id),q=Math.min(b.q,h.q),avg=b.c/b.q;
-    if(p>=avg*(1+g.tp/100)||p<=avg*(1-2*g.tp/100)){const gs=p*q*.995,v=gs-cgTax(h,q,gs);h.c*=(h.q-q)/h.q;h.q-=q;if(h.q<1e-9)delete S.stocks[id];S.cash+=v;delete g.bot[id];
+    if(p>=avg*(1+g.tp/100)||p<=avg*(1-2*g.tp/100)){const gs=p*q*(1-FEE()),v=gs-cgTax(h,q,gs);h.c*=(h.q-q)/h.q;h.q-=q;if(h.q<1e-9)delete S.stocks[id];S.cash+=v;delete g.bot[id];
       if(v>b.c)toast(xf(A.botSell,{n:stName(id),v:money(v-b.c)}));S.st.botT=(S.st.botT||0)+1}}
   if(Object.keys(g.bot).length>=3)return;
   for(const id of ids){if(g.bot[id])continue;const p=price(id);let s=0;for(let k=1;k<=20;k++)s+=priceAt(id,t-k*9);const avg=s/20;
-    if(p<avg*(1-g.dip/100)){const bud=S.cash*[0,.05,.1,.2][l];let q=bud/(p*1.005);if(!PICKM.includes(STK[id].mk))q=Math.floor(q);if(!(q>0)||bud<1)return;
-      const c=p*q*1.005;S.cash-=c;const h=S.stocks[id]||{q:0,c:0};h.q+=q;h.c+=c;S.stocks[id]=h;g.bot[id]={q,c};return}}}
+    if(p<avg*(1-g.dip/100)){const bud=S.cash*[0,.05,.1,.2][l];let q=bud/(p*(1+FEE()));if(!PICKM.includes(STK[id].mk))q=Math.floor(q);if(!(q>0)||bud<1)return;
+      const c=p*q*(1+FEE());S.cash-=c;const h=S.stocks[id]||{q:0,c:0};h.q+=q;h.c+=c;S.stocks[id]=h;g.bot[id]={q,c};return}}}
 
 /* ---- IPO prices ---- */
 let ipoData=null;
@@ -4030,18 +4042,19 @@ Object.assign(X.en,{tChat:'Chat',chG:'🌍 World',chClan:'🛡️ Alliance',chPh
  chMuted:'🔇 Hiding messages from {n}',chUnmute:'Show hidden players',chErr:'Message not sent, try again',chNew:'💬 New messages in alliance chat'});
 var CONTN={asia:['🌏 آسيا','🌏 Asia'],africa:['🌍 أفريقيا','🌍 Africa'],america:['🌎 أمريكا','🌎 Americas'],europe:['🌍 أوروبا','🌍 Europe']};
 var CHCUR={aed:'asia',sar:'asia',kwd:'asia',qar:'asia',bhd:'asia',omr:'asia',egp:'africa',usd:'america',eur:'europe'};
-var chRoom='g',chMsgs={g:[],cont:[],clan:[]},chLast={g:0,cont:0,clan:0},chBusy={},chClanId='',chErr={},chMute=[],chSeenClan=0;
+var chRoom='g',chMsgs={g:[],cont:[],clan:[],vip:[]},chLast={g:0,cont:0,clan:0,vip:0},chBusy={},chClanId='',chErr={},chMute=[],chSeenClan=0;
 try{chMute=JSON.parse(localStorage.getItem('empire-mute')||'[]')}catch(e){}
 try{chSeenClan=+localStorage.getItem('empire-chseen')||0}catch(e){}
 const chOpen=()=>!$('#t-chat').hidden&&!document.hidden;
 function chRooms(){const A=XL(),c=CONTN[CHCUR[S.cur]||'asia'][S.lang=='en'?1:0];
-  $('#chRooms').innerHTML=[['g',A.chG],['cont',c],['clan',A.chClan]].map(([k,t])=>`<button data-ch="${k}" class="${k==chRoom?'on':''}">${t}</button>`).join('')}
+  const vr=['gold','royal'].includes(vipOn());if(!vr&&chRoom=='vip')chRoom='g';
+  $('#chRooms').innerHTML=[['g',A.chG],['cont',c],['clan',A.chClan]].concat(vr?[['vip','👑 VIP']]:[]).map(([k,t])=>`<button data-ch="${k}" class="${k==chRoom?'on':''}">${t}</button>`).join('')}
 function chTime(t){const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function chDraw(){const A=XL(),box=$('#chList');if(!box)return;chRooms();
   const near=box.scrollHeight-box.scrollTop-box.clientHeight<80,list=chMsgs[chRoom].filter(m=>!chMute.includes(m.player));
   let h='';if(chErr[chRoom]=='no_clan')h=`<p class="note">${A.chNoClan}</p>`;else if(!list.length)h=`<p class="note">${A.chEmpty}</p>`;
   else h=list.map(m=>{const mine=me&&m.player==me.id,tt=m.title&&A.T&&A.T[m.title]?A.T[m.title][1]:'';
-    return `<div class="chm${mine?' me':''}"><div class="chh"><button class="chn" data-pf="${m.player}" dir="auto">${m.vip?'👑 ':''}${wEsc(m.name)}</button>${m.tag?`<span class="chtag">[${wEsc(m.tag)}]</span>`:''}${tt?`<span class="chtt">${wEsc(tt)}</span>`:''}<small>${chTime(m.created)}</small>${mine?'':`<button class="chx" data-mute="${m.player}" data-mn="${wEsc(m.name)}" title="🔇">🔇</button>`}${OWNER&&adminOn?`<button class="chx" data-chdel="${m.id}">🗑</button>`:''}</div><div class="chb" dir="auto">${wEsc(m.msg)}</div></div>`}).join('');
+    return `<div class="chm${mine?' me':''}"><div class="chh"><button class="chn${m.lvl>=5?' lv5':''}" data-pf="${m.player}" dir="auto">${m.vip?'👑 ':''}${wEsc(m.name)}</button>${m.lvl?`<span class="lvb${m.lvl>=5?' hi':''}">★${m.lvl}</span>`:''}${m.tag?`<span class="chtag">[${wEsc(m.tag)}]</span>`:''}${tt?`<span class="chtt">${wEsc(tt)}</span>`:''}<small>${chTime(m.created)}</small>${mine?'':`<button class="chx" data-mute="${m.player}" data-mn="${wEsc(m.name)}" title="🔇">🔇</button>`}${OWNER&&adminOn?`<button class="chx" data-chdel="${m.id}">🗑</button>`:''}</div><div class="chb" dir="auto">${wEsc(m.msg)}</div></div>`}).join('');
   if(box.innerHTML!=h){box.innerHTML=h;if(near||box.dataset.r!=chRoom){box.scrollTop=box.scrollHeight;box.dataset.r=chRoom}}
   const can=!!(me&&ACCT),noClan=chRoom=='clan'&&chErr.clan=='no_clan';$('#chIn').disabled=!can||noClan;$('#chGo').disabled=!can||noClan;
   $('#chIn').placeholder=can?A.chPh:A.chNeed;$('#chGo').textContent=A.chSend;$('#chNote').textContent=A.chRules;$('#chUnm').hidden=!chMute.length;$('#chUnm').textContent=A.chUnmute}
@@ -4209,7 +4222,8 @@ addEventListener('appinstalled',()=>setTimeout(appBarSync,300));
 setTimeout(()=>{appBarSync();pushSub()},2500);
 setInterval(appBarSync,30000);
 /* ================= tap energy, tap vault, financial summary, missions on the front page ================= */
-const EN_MAX=2000,EN_REG=1000,TV_N=1000;
+const EN_BASE=2000,EN_REG=1000,TV_N=1000;
+function enMax(){return Math.round(EN_BASE*(1+vipX().en))}
 const TPL={ar:{enL:'⚡ طاقة الضغط',enN:'شحن تلقائي +{n}/ساعة',enFull:'ممتلئة',enIn:'تتملى خلال {t}',enOut:'⚡ طاقة الضغط خلصت! بتتشحن لوحدها +{n} كل ساعة',
   tvL:'🧰 خزنة الضغطات',tvLeft:'فاضل {n} ضغطة',tvH:'🧰 الخزنة اتفتحت!',tvCash:'كاش {v}',tvInc:'دخلك ×2 لمدة 10 دقايق',tvTap:'ضغطتك ×3 لمدة 5 دقايق',tvOk:'استلم',
   fiIn:'+\u200e{v} / ث',fiOut:'-\u200e{v} / ث',misH:'📋 المهام اليومية',misN:'{a}/{b} مكتملة',misGo:'افتح',misTake:'استلم'},
@@ -4217,7 +4231,7 @@ const TPL={ar:{enL:'⚡ طاقة الضغط',enN:'شحن تلقائي +{n}/سا�
   tvL:'🧰 Tap vault',tvLeft:'{n} taps to go',tvH:'🧰 The vault opened!',tvCash:'{v} cash',tvInc:'Income ×2 for 10 minutes',tvTap:'Taps ×3 for 5 minutes',tvOk:'Collect',
   fiIn:'+{v} /s',fiOut:'-{v} /s',misH:'📋 Daily missions',misN:'{a}/{b} done',misGo:'Open',misTake:'Collect'}};
 const TP=()=>TPL[S.lang=='en'?'en':'ar'];
-function enNow(){const n=Date.now();if(S.en==null||!(S.enT>0)){S.en=EN_MAX;S.enT=n}S.en=Math.min(EN_MAX,S.en+Math.max(0,n-S.enT)/36e5*EN_REG);S.enT=n;return S.en}
+function enNow(){const n=Date.now();if(S.en==null||!(S.enT>0)){S.en=enMax();S.enT=n}S.en=Math.min(enMax(),S.en+Math.max(0,n-S.enT)/36e5*EN_REG);S.enT=n;return S.en}
 let enWarn=0;
 function enEmpty(){if(Date.now()-enWarn>4000){enWarn=Date.now();toast(fill(TP().enOut,{n:EN_REG.toLocaleString('en')}));try{sfx('click')}catch(e){}}const t=document.querySelector('.tapx');if(t){t.classList.add('empty');setTimeout(()=>t.classList.remove('empty'),600)}}
 function tvHit(){if(adminOn)return;S.tv=(S.tv||0)+1;if(S.tv>=TV_N){S.tv=0;tvOpen()}}
@@ -4228,8 +4242,8 @@ function tvOpen(){const A=TP(),r=Math.random();let txt;
   const d=H('div','modal');d.style.zIndex='10040';const bx=H('div','sbox tvbox');bx.appendChild(H('div','tvi','🧰'));bx.appendChild(H('h2','',A.tvH));bx.appendChild(H('b','',txt));
   const ok=H('button','pri',A.tvOk);ok.style.width='100%';ok.addEventListener('click',()=>{d.remove();update()});bx.appendChild(ok);d.appendChild(bx);document.body.appendChild(d)}
 function tapxDraw(){const A=TP(),e=enNow();
-  $('#enL').textContent=A.enL;$('#enT').textContent=Math.floor(e).toLocaleString('en')+' / '+EN_MAX.toLocaleString('en');$('#enB').style.width=e/EN_MAX*100+'%';
-  $('#enN').textContent=fill(A.enN,{n:EN_REG.toLocaleString('en')})+' · '+(e>=EN_MAX?A.enFull:fill(A.enIn,{t:dur((EN_MAX-e)/EN_REG*3600)}));
+  $('#enL').textContent=A.enL;$('#enT').textContent=Math.floor(e).toLocaleString('en')+' / '+enMax().toLocaleString('en');$('#enB').style.width=e/enMax()*100+'%';
+  $('#enN').textContent=fill(A.enN,{n:EN_REG.toLocaleString('en')})+' · '+(e>=enMax()?A.enFull:fill(A.enIn,{t:dur((enMax()-e)/EN_REG*3600)}));
   const t=S.tv||0;$('#tvL').textContent=A.tvL;$('#tvT').textContent=fill(A.tvLeft,{n:(TV_N-t).toLocaleString(S.lang=='ar'?'ar-EG':'en')});$('#tvB').style.width=t/TV_N*100+'%'}
 function finDraw(){const A=TP();let out=0,gross=0;
   try{const biz=rawRate()*pol().inc*xMod('inc')*wSpread();out=biz*opPct()/100+idleTax();gross=rate()+out}catch(e){return}
@@ -4248,6 +4262,7 @@ setInterval(()=>{if(document.hidden)return;try{tapxDraw()}catch(e){}try{finDraw(
 setInterval(()=>{if(!document.hidden)try{hmisDraw()}catch(e){}},3000);
 setTimeout(()=>{try{tapxDraw();finDraw();hmisDraw()}catch(e){}},800);
 /* ================= waiting chests (3 slots) and crisis mini-game ================= */
+const chMin=t=>Math.round(t.min*(1-vipX().ch));
 const CHT={s:{i:'🧰',min:15,a:20,b:40},g:{i:'💰',min:60,a:60,b:120},l:{i:'💎',min:240,a:180,b:360}};
 const CHL={ar:{h:'⏳ خزنات الانتظار',n:'{a} / 3',empty:'خانة فاضية\nتكسبها من اللعب',s:'فضية',g:'ذهبية',l:'أسطورية',start:'ابدأ · {t}',wait:'⏳ {t}',busy:'مستنية',open:'🎁 افتح',
   got:'🎁 {n}: {r}',cash:'كاش {v}',inc:'دخلك ×2 لمدة 15 دقيقة',tap:'ضغطتك ×3 لمدة 10 دقايق',drop:'🎁 كسبت خزنة {n}! افتحها من «خزنات الانتظار»',full:'خزناتك مليانة، افتح واحدة علشان تكسب غيرها',
@@ -4270,7 +4285,7 @@ function chestDraw(){const box=$('#chests');if(!box)return;const A=CL(),l=chList
     const t=CHT[c.k],ready=c.u&&c.u<=n,d=H('div','chs '+c.k+(ready?' ready':''));d.appendChild(H('div','ci',t.i));d.appendChild(H('b','',A[c.k]));
     let b;if(ready){b=H('button','pri',A.open);b.addEventListener('click',()=>{l.splice(i,1);const r=chReward(c.k);save();try{celebrate()}catch(e){}toast(fill(A.got,{n:A[c.k],r}));chestDraw();update()})}
     else if(c.u){b=H('button','sec',fill(A.wait,{t:dur((c.u-n)/1000)}));b.disabled=true}
-    else{b=H('button',busy?'sec':'pri',busy?A.busy:fill(A.start,{t:dur(t.min*60)}));b.disabled=busy;b.addEventListener('click',()=>{if(chList().some(x=>x.u>Date.now()))return;c.u=Date.now()+t.min*60000;save();chestDraw()})}
+    else{b=H('button',busy?'sec':'pri',busy?A.busy:fill(A.start,{t:dur(chMin(t)*60)}));b.disabled=busy;b.addEventListener('click',()=>{if(chList().some(x=>x.u>Date.now()))return;c.u=Date.now()+chMin(t)*60000;save();chestDraw()})}
     d.appendChild(b);g.appendChild(d)}}
 /* a chest for every 15 minutes of active play (every 4th is gold, a few are legendary) */
 setInterval(()=>{if(document.hidden||adminOn)return;S.chP=(S.chP||0)+5;if(S.chP>=900){S.chP=0;S.chN=(S.chN||0)+1;chDrop(Math.random()<.05?'l':S.chN%4==0?'g':'s')}},5000);
@@ -4426,7 +4441,7 @@ new MutationObserver(()=>{if(!$('#setup').hidden)ntSync()}).observe($('#setup'),
 function ntNext(){const n=Date.now(),ev=[];
   try{chList().forEach(c=>{if(c.u>n)ev.push([c.u,'chest'])})}catch(e){}
   try{(S.cos||[]).forEach(co=>{if(co.K&&co.K.e>n)ev.push([co.K.e,'con'])})}catch(e){}
-  try{const en=enNow();if(en<EN_MAX-1)ev.push([n+(EN_MAX-en)/EN_REG*36e5,'en'])}catch(e){}
+  try{const en=enNow();if(en<enMax()-1)ev.push([n+(enMax()-en)/EN_REG*36e5,'en'])}catch(e){}
   ev.sort((a,b)=>a[0]-b[0]);return ev.find(e=>e[0]-n>60000)||null}
 async function ntWhen(hidden){if(!pushable()||Notification.permission!='granted')return;const sub=await ntSub();if(!sub)return;
   const e=hidden?ntNext():null;try{fetch('/api/push/when',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint,t:e?Math.round(e[0]):0,k:e?e[1]:''})})}catch(x){}}
@@ -4510,23 +4525,25 @@ setTimeout(()=>{useOrder();quickDraw()},800);
 /* ================= rewarded ads (Google AdSense H5 games ads), set up from the admin panel ================= */
 const ADV={ar:{h:'🎬 اتفرج على إعلان وخد مكافأة',left:'باقي النهارده: {n}',cash:'💰 فلوس = {v}',inc:'🚀 دخلك ×2 لمدة 10 دقايق',en:'⚡ +1000 طاقة ضغط',chest:'⏩ افتح صندوقك فوراً',
   wait:'استنى {t} ثانية قبل الإعلان الجاي',max:'خلصت إعلانات النهارده، ارجع بكرة',none:'مفيش إعلان متاح دلوقتي، جرّب كمان شوية',skip:'لازم تكمّل الإعلان علشان تاخد المكافأة',
-  got:'🎉 مكافأة الإعلان: {r}',noChest:'مفيش صندوق بيتفتح دلوقتي'},
+  got:'🎉 مكافأة الإعلان: {r}',vipFree:'👑 هدية VIP من غير إعلان: {r}',vipLeft:'👑 من غير إعلان: {n}',noChest:'مفيش صندوق بيتفتح دلوقتي'},
  en:{h:'🎬 Watch an ad, get a reward',left:'Left today: {n}',cash:'💰 Cash = {v}',inc:'🚀 Income ×2 for 10 min',en:'⚡ +1000 tap energy',chest:'⏩ Open your chest now',
   wait:'Wait {t} s before the next ad',max:'No more ads today, come back tomorrow',none:'No ad available right now, try again soon',skip:'Watch the whole ad to get the reward',
-  got:'🎉 Ad reward: {r}',noChest:'No chest is unlocking right now'}};
+  got:'🎉 Ad reward: {r}',vipFree:'👑 VIP reward, no ad: {r}',vipLeft:'👑 No ad needed: {n}',noChest:'No chest is unlocking right now'}};
 const AVL=()=>ADV[S.lang=='en'?'en':'ar'];
 const AD_MAX=10,AD_GAP=45000;
-let adsOn=false,adBusy=false;
+let adsOn=false,adBusy=false,adFree=false;
 function adsInit(c){if(!c||!c.client||adsOn||(isAdminDevice()&&!c.test))return;adsOn=true;
   const s=document.createElement('script');s.async=true;s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(c.client);
   s.setAttribute('data-ad-client',c.client);s.setAttribute('crossorigin','anonymous');s.setAttribute('data-ad-frequency-hint','30s');if(c.test)s.setAttribute('data-adbreak-test','on');document.head.appendChild(s);
   window.adsbygoogle=window.adsbygoogle||[];window.adBreak=window.adConfig=function(o){adsbygoogle.push(o)};
   adConfig({preloadAdBreaks:'on',sound:'on'});advDraw()}
 function advState(){const d=new Date().toISOString().slice(0,10);if(!S.adv||S.adv.d!=d)S.adv={d,n:0,t:0};return S.adv}
+function adSkipLeft(){const st=advState();return Math.max(0,vipX().sk-(st.sk||0))}
 function adCash(){return Math.max(rate(),.5)*60*20}
 // one rewarded ad, used by the home card and by phone calls: onView runs only if the whole ad was watched
-function adReady(){const st=advState();return adsOn&&!adBusy&&st.n<AD_MAX&&Date.now()-st.t>=AD_GAP}
+function adReady(){const st=advState();return !adBusy&&(adSkipLeft()>0||adsOn&&st.n<AD_MAX&&Date.now()-st.t>=AD_GAP)}
 function adPlay(name,onView,onFail){const A=AVL(),st=advState();
+  if(!adBusy&&adSkipLeft()>0){st.sk=(st.sk||0)+1;adFree=true;try{onView()}finally{adFree=false}save();advDraw();return}
   if(!adsOn||adBusy){onFail&&onFail('none');return}
   if(st.n>=AD_MAX){toast(A.max);onFail&&onFail('max');return}
   const w=AD_GAP-(Date.now()-st.t);if(w>0){toast(fill(A.wait,{t:Math.ceil(w/1000)}));onFail&&onFail('wait');return}
@@ -4543,23 +4560,23 @@ function adPlay(name,onView,onFail){const A=AVL(),st=advState();
   setTimeout(()=>done('none'),60000)}
 // the home card stays one small line until the player opens it, and goes away once today's ads are used up
 let adOpenCard=false;
-function advDraw(){const box=$('#adr');if(!box)return;const st=adsOn?advState():null;if(!adsOn||st.n>=AD_MAX){box.hidden=true;return}
+function advDraw(){const box=$('#adr');if(!box)return;const sk=adSkipLeft(),st=advState();if(!sk&&(!adsOn||st.n>=AD_MAX)){box.hidden=true;return}
   const A=AVL(),left=AD_MAX-st.n,ch=(()=>{try{return chList().some(c=>c.u>Date.now())}catch(e){return false}})(),wait=Math.max(0,Math.ceil((AD_GAP-(Date.now()-st.t))/1000));
-  const head=`<button class="adrh" data-adt="1"><b>${A.h}</b><small>${wait?fill(A.wait,{t:wait}):fill(A.left,{n:left})} ${adOpenCard?'▲':'▼'}</small></button>`;
+  const head=`<button class="adrh" data-adt="1"><b>${A.h}</b><small>${sk?fill(A.vipLeft,{n:sk}):wait?fill(A.wait,{t:wait}):fill(A.left,{n:left})} ${adOpenCard?'▲':'▼'}</small></button>`;
   const grid=adOpenCard?`<div class="adrg"><button data-ad="cash">${fill(A.cash,{v:money(adCash())})}</button><button data-ad="inc">${A.inc}</button><button data-ad="en">${A.en}</button>${ch?`<button data-ad="chest">${A.chest}</button>`:''}</div>`:'';
   const h=head+grid;if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}box.hidden=false;
-  box.querySelectorAll('[data-ad]').forEach(b=>{b.disabled=adBusy||wait>0})}
+  box.querySelectorAll('[data-ad]').forEach(b=>{b.disabled=adBusy||(!sk&&wait>0)})}
 function adGrant(k){const A=AVL();let r='';
   if(k=='cash'){const v=adCash();earn(v);r=money(v)}
   else if(k=='inc'){addMod('inc',2,10);r=A.inc}
-  else if(k=='en'){try{S.en=Math.min(EN_MAX,enNow()+1000);S.enT=Date.now()}catch(e){}r=A.en}
+  else if(k=='en'){try{S.en=Math.min(enMax(),enNow()+1000);S.enT=Date.now()}catch(e){}r=A.en}
   else if(k=='chest'){const c=chList().find(x=>x.u>Date.now());if(c)c.u=Date.now();try{chestDraw()}catch(e){}r=A.chest}
-  toast(fill(A.got,{r}));try{celebrate()}catch(e){}update();save()}
+  toast(fill(adFree?A.vipFree:A.got,{r}));try{celebrate()}catch(e){}update();save()}
 $('#adr').addEventListener('click',e=>{if(e.target.closest('[data-adt]')){adOpenCard=!adOpenCard;advDraw();return}
-  const b=e.target.closest('[data-ad]');if(!b||adBusy||!adsOn)return;const A=AVL(),k=b.dataset.ad;
+  const b=e.target.closest('[data-ad]');if(!b||adBusy||(!adsOn&&!adSkipLeft()))return;const A=AVL(),k=b.dataset.ad;
   if(k=='chest'&&!chList().some(c=>c.u>Date.now())){toast(A.noChest);return}
   adPlay('reward_'+k,()=>{adGrant(k);adOpenCard=false})});
-setInterval(()=>{if(!document.hidden&&adsOn&&!$('#t-biz').hidden)advDraw()},1000);
+setInterval(()=>{if(!document.hidden&&(adsOn||adSkipLeft())&&!$('#t-biz').hidden)advDraw()},1000);
 fetch('/api/auth/config',{cache:'no-store'}).then(r=>r.json()).then(c=>{adsInit(c.ads);if(OWNER){$('#adsIn').value=c.ads?.client||'';$('#adsTest').checked=!!c.ads?.test}}).catch(()=>{});
 $('#adsGo').addEventListener('click',async()=>{try{const d=await adminPost('ads/set',{client:$('#adsIn').value.trim(),test:$('#adsTest').checked});$('#adsIn').value=d.ads.client;toast(VL().saved)}catch(e){toast(VL().e.bad_input)}});
 
@@ -4602,7 +4619,7 @@ function radEvents(n){const W=60,t=tickNow(),out=[];let w=Math.floor(t/W);
   for(let k=0;k<16&&out.length<n;k++,w++){if(hsh(w*7+3)>=.6)continue;const st=w*W+5+Math.floor(hsh(w*11+1)*40),e=flashAt(st);if(!e||st+e.len<=t)continue;e.now=t>=st;out.push(e)}
   return out}
 function radHeld(mk){let v=0;for(const id in S.stocks)if(STK[id]&&STK[id].mk==mk)v+=S.stocks[id].q*price(id);return v}
-function radSell(mk,auto){let v=0;for(const id in S.stocks){const s=STK[id];if(!s||s.mk!=mk)continue;const h=S.stocks[id],q=h.q,g=price(id)*q*.995;v+=g-cgTax(h,q,g);delete S.stocks[id]}
+function radSell(mk,auto){let v=0;for(const id in S.stocks){const s=STK[id];if(!s||s.mk!=mk)continue;const h=S.stocks[id],q=h.q,g=price(id)*q*(1-FEE());v+=g-cgTax(h,q,g);delete S.stocks[id]}
   if(v<=0)return;S.cash+=v;S.radS={mk,at:Date.now()};toast(fill(auto?RD().autoSold:RD().sold,{m:radMk(mk),v:money(v)}),6000);sfx('level');
   try{if(!$('#t-mkt').hidden)updMkt()}catch(e){}update();save()}
 const radCd=s=>{s=Math.max(0,Math.ceil(s));return s>=3600?dur(s):Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -4638,6 +4655,21 @@ setInterval(()=>{try{radDraw();if(document.hidden)return;const v=vipOn(),t=Date.
     const r=S.radS,f=flashAt(tk);if(r&&f&&f.dir<0&&f.mk==r.mk&&f.p>.35&&f.p<.7&&t-r.at<12*60000){S.radS=null;toast(fill(RD().dip,{m:radMk(f.mk)}),6000)}}
   else{const f=flashAt(tk),d=new Date().toDateString();if(f&&f.dir<0&&f.p<.3&&radHeld(f.mk)>0&&S.radT!=d&&!adminOn){S.radT=d;setTimeout(()=>toast(RD().tease,5000),2500)}}
 }catch(e){}},1000);
+
+/* ---- monthly VIP: daily gift, renewal note, lifetime level ---- */
+const VIP_LV=[100,550,1200,2600,5000,10000,20000,40000,70000,100000];
+function vdDraw(){const b=$('#vday');if(!b)return;const on=!!(SH&&SH.vip_day&&vipOn());b.hidden=!on;if(on&&!b.dataset.s){b.dataset.s=1;b.innerHTML='<span></span><span></span>'}
+  if(on){b.firstChild.textContent=VL().vDay;b.lastChild.textContent=VL().vDayGo}}
+$('#vday').addEventListener('click',async()=>{const b=$('#vday');if(b.disabled)return;b.disabled=true;
+  try{const d=await api('shop/vipday',{}),r=d.reward,out=[r.gems+' 💎'];
+    if(r.cashHours){const v=Math.max(rate(),.5)*3600*r.cashHours;earn(v);out.push(money(v))}
+    if(r.lux!=null&&LUX[r.lux]){const nm=S.lang=='ar'?LUX[r.lux][1]:LUX[r.lux][2];if(S.lux.includes(r.lux))S.cash+=LUX[r.lux][3]*.7;else S.lux.push(r.lux);out.push(nm)}
+    if(r.boost)out.push(fill(VL().won.boost,{x:r.boost,h:r.hours}));
+    setShop(d);toast(fill(VL().vDayGot,{r:out.join(' · ')}),6000);try{celebrate();sfx('level')}catch(e){}}
+  catch(e){if(e=='taken'||e=='no_vip'){if(SH)SH.vip_day=false}else toast(ve(e))}
+  b.disabled=false;vdDraw()});
+function vipEndNote(){const v=S.vipc||{},left=(v.until||0)-Date.now(),d=new Date().toDateString();
+  if(!vipOn()||left>3*864e5||S.vipN==d)return;S.vipN=d;setTimeout(()=>toast(fill(VL().vEnd,{t:ldur(left/1000)}),7000),6000)}
 }
 </script>
 </body>

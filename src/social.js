@@ -14,6 +14,7 @@
 const DAY = 86400000;
 const GIFT_SHARE = 0.10, GIFTS_PER_DAY = 5;
 const STEAL_GAP = 20 * 60000, STEALS_ON_TARGET_PER_DAY = 3, STEAL_MIN_TARGET = 1e6;
+const VIP_GUARD = { gold: 0.25, royal: 0.5 };
 const STEAL_BASE = 0.45, STEAL_FROM_TARGET = 0.01, STEAL_FROM_THIEF = 0.10, FINE = 0.03, MAX_DEF = 0.75;
 export const GIFT_MSGS = 6;
 
@@ -45,7 +46,7 @@ export async function socialRoute({ db, path, method, url, body, json, player })
     const id = url.searchParams.get('id') || '';
     if (!ID_RE.test(id)) return json({ error: 'bad_id' }, 400);
     const p = await db.prepare(`SELECT id, name, wealth, cur, created, frame, def, lux, avatar != '' AS pic,
-      CASE WHEN vip = 'royal' OR vip_until > ?2 THEN vip ELSE '' END AS vip FROM players WHERE id = ?1 AND banned = 0`).bind(id, Date.now()).first();
+      CASE WHEN vip_until > ?2 THEN vip ELSE '' END AS vip FROM players WHERE id = ?1 AND banned = 0`).bind(id, Date.now()).first();
     if (!p) return json({ error: 'not_found' }, 404);
     const { results } = await db.prepare(`SELECT kind, COUNT(*) AS n FROM social WHERE actor = ?1 GROUP BY kind`).bind(id).all();
     const st = Object.fromEntries(results.map(r => [r.kind, r.n]));
@@ -89,7 +90,7 @@ export async function socialRoute({ db, path, method, url, body, json, player })
 
   const to = String(body.to || '');
   if (!ID_RE.test(to) || to === me.id) return json({ error: 'bad_input' }, 400);
-  const target = await db.prepare('SELECT id, name, wealth, def, banned FROM players WHERE id = ?1').bind(to).first();
+  const target = await db.prepare(`SELECT id, name, wealth, def, banned, CASE WHEN vip_until > ?2 THEN vip ELSE '' END AS vip FROM players WHERE id = ?1`).bind(to, Date.now()).first();
   if (!target || target.banned) return json({ error: 'not_found' }, 404);
   const now = Date.now();
 
@@ -120,7 +121,8 @@ export async function socialRoute({ db, path, method, url, body, json, player })
     const chance = STEAL_BASE * (1 - Math.min(MAX_DEF, target.def || 0));
     const myWealth = Math.max(me.wealth, 1e4);
     if (randFloat() < chance) {
-      const amount = Math.floor(Math.min(target.wealth * STEAL_FROM_TARGET, myWealth * STEAL_FROM_THIEF));
+      // VIP is robbed for less: gold 25% less, royal 50% less
+      const amount = Math.floor(Math.min(target.wealth * STEAL_FROM_TARGET, myWealth * STEAL_FROM_THIEF) * (1 - (VIP_GUARD[target.vip] || 0)));
       await db.batch([
         note(db, to, me.id, me.name, 'steal_ok', amount),
         deliver(db, to, 'robbed', { amount, from: me.name }),

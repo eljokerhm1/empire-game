@@ -32,10 +32,12 @@ export const PACKS = [
   { id: 'p7000', gems: 7000, usd: 49.99 },
 ];
 const DAY = 86400000;
+// Monthly tiers. VIP saves time and gives comfort and status; it must not buy first place.
+// day = gems for the daily VIP gift (well under the price over a month), chest = the free daily chest.
 export const VIP = {
-  silver: { gems: 300, days: 30, bonus: 25, offlineH: 8 },
-  gold: { gems: 800, days: 30, bonus: 50, offlineH: 24 },
-  royal: { gems: 5000, days: 0, bonus: 100, offlineH: 24 },   // days 0 = forever
+  silver: { gems: 300, days: 30, bonus: 15, offlineH: 8, day: 3, chest: '', adSkip: 2, energy: 20, chestFast: 0, guard: 0 },
+  gold: { gems: 800, days: 30, bonus: 25, offlineH: 12, day: 8, chest: 'bronze', adSkip: 4, energy: 35, chestFast: 25, guard: 25 },
+  royal: { gems: 2000, days: 30, bonus: 40, offlineH: 24, day: 20, chest: 'silver', adSkip: 6, energy: 50, chestFast: 50, guard: 50 },
 };
 const VIP_RANK = { '': 0, silver: 1, gold: 2, royal: 3 };
 // Each chest: list of [chance %, reward]. Rewards: cash = hours of the player's income,
@@ -53,7 +55,8 @@ let ready = false;
 export async function shopSetup(db) {
   if (ready) return;
   for (const col of ["gems INTEGER NOT NULL DEFAULT 0", "vip TEXT NOT NULL DEFAULT ''", 'vip_until INTEGER NOT NULL DEFAULT 0',
-    "frame TEXT NOT NULL DEFAULT ''", "frames TEXT NOT NULL DEFAULT '[]'", 'boost_until INTEGER NOT NULL DEFAULT 0', 'boost_x REAL NOT NULL DEFAULT 1']) {
+    "frame TEXT NOT NULL DEFAULT ''", "frames TEXT NOT NULL DEFAULT '[]'", 'boost_until INTEGER NOT NULL DEFAULT 0', 'boost_x REAL NOT NULL DEFAULT 1',
+    "vip_day TEXT NOT NULL DEFAULT ''", 'paid_gems INTEGER NOT NULL DEFAULT 0']) {
     try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* exists */ }
   }
   await db.batch([
@@ -88,7 +91,7 @@ async function credit(db, pay) {
   const r = await db.prepare("UPDATE payments SET status = 'approved', decided = ?2 WHERE id = ?1 AND status = 'open'").bind(pay.id, Date.now()).run();
   if (!r.meta.changes) return 0;
   await db.batch([
-    db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(pay.player, pay.gems),
+    db.prepare('UPDATE players SET gems = gems + ?2, paid_gems = paid_gems + ?2 WHERE id = ?1').bind(pay.player, pay.gems),
     log(db, pay.player, pay.gems, 'card payment ' + pay.id),
   ]);
   return pay.gems;
@@ -119,16 +122,40 @@ async function methods(db) {
 }
 
 async function me(db, p) {
-  const row = await db.prepare('SELECT gems, vip, vip_until, frame, frames, boost_until, boost_x FROM players WHERE id = ?1').bind(p.id).first();
+  const row = await db.prepare('SELECT gems, vip, vip_until, frame, frames, boost_until, boost_x, vip_day, paid_gems FROM players WHERE id = ?1').bind(p.id).first();
   const { results } = await db.prepare('SELECT id, pack, gems, usd, cur, method, status, created FROM payments WHERE player = ?1 ORDER BY created DESC LIMIT 10').bind(p.id).all();
   const now = Date.now();
-  const vipOn = row.vip && (row.vip === 'royal' || row.vip_until > now);
+  const vipOn = row.vip && row.vip_until > now;
   return {
     gems: row.gems, vip: vipOn ? row.vip : '', vip_until: vipOn ? row.vip_until : 0,
+    vip_day: vipOn && row.vip_day !== dayKey(now), lvl: vipLevel(row.paid_gems), paid: row.paid_gems,
     frame: row.frame, frames: JSON.parse(row.frames || '[]'),
     boost_until: row.boost_until > now ? row.boost_until : 0, boost_x: row.boost_until > now ? row.boost_x : 1,
     payments: results,
   };
+}
+
+const dayKey = t => new Date(t).toISOString().slice(0, 10);
+// Lifetime VIP level from gems bought with real money: status only (badge and colour), never income.
+export const VIP_LEVELS = [100, 550, 1200, 2600, 5000, 10000, 20000, 40000, 70000, 100000];
+export const vipLevel = paid => VIP_LEVELS.filter(x => paid >= x).length;
+
+// Roll one chest and apply its server-side parts (boost, gems); cash and items are added in the game.
+async function openChest(db, pid, c) {
+  const r = roll(c.odds), reward = {};
+  if (r.cash) reward.cashHours = r.cash;
+  if (r.boost) {
+    const now = Date.now(), row = await db.prepare('SELECT boost_until, boost_x FROM players WHERE id = ?1').bind(pid).first();
+    const until = Math.max(now, row.boost_until > now ? row.boost_until : now) + r.hours * 3600000;
+    await db.prepare('UPDATE players SET boost_until = ?2, boost_x = ?3 WHERE id = ?1').bind(pid, until, Math.max(r.boost, row.boost_until > now ? row.boost_x : 1)).run();
+    reward.boost = r.boost; reward.hours = r.hours;
+  }
+  if (r.lux) reward.lux = r.lux[randInt(r.lux.length)];
+  if (r.gems) {
+    await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(pid, r.gems), log(db, pid, r.gems, 'chest prize')]);
+    reward.gems = r.gems;
+  }
+  return reward;
 }
 
 const CODE_RE = /^EMP-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
@@ -172,7 +199,7 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
       const r = await db.prepare("UPDATE payments SET status = ?2, decided = ?3 WHERE id = ?1 AND status = 'pending'").bind(pay.id, ok ? 'approved' : 'rejected', now).run();
       if (!r.meta.changes) return json({ error: 'gone' }, 409);
       if (ok) await db.batch([
-        db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(pay.player, pay.gems),
+        db.prepare('UPDATE players SET gems = gems + ?2, paid_gems = paid_gems + ?2 WHERE id = ?1').bind(pay.player, pay.gems),
         log(db, pay.player, pay.gems, 'payment ' + pay.id),
       ]);
       return json({ ok: true });
@@ -291,32 +318,37 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
     const tier = body.tier, v = VIP[tier];
     if (!v) return json({ error: 'bad_input' }, 400);
     const row = await db.prepare('SELECT vip, vip_until FROM players WHERE id = ?1').bind(p.id).first();
-    const now = Date.now(), active = row.vip && (row.vip === 'royal' || row.vip_until > now);
+    const now = Date.now(), active = row.vip && VIP[row.vip] && row.vip_until > now;
     if (active && VIP_RANK[row.vip] > VIP_RANK[tier]) return json({ error: 'have_better' }, 409);
-    if (active && row.vip === 'royal') return json({ error: 'have_better' }, 409);
     if (!(await spend(db, p.id, v.gems, 'vip ' + tier))) return json({ error: 'no_gems' }, 402);
-    const until = v.days ? (active && row.vip === tier ? row.vip_until : now) + v.days * DAY : 0;
+    // upgrading: the unused days of the lower tier come back as gems
+    let back = 0;
+    if (active && row.vip !== tier) back = Math.floor(VIP[row.vip].gems * Math.min(1, (row.vip_until - now) / (VIP[row.vip].days * DAY)));
+    if (back > 0) await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(p.id, back), log(db, p.id, back, 'vip upgrade refund')]);
+    const until = (active && row.vip === tier ? row.vip_until : now) + v.days * DAY;
     await db.prepare('UPDATE players SET vip = ?2, vip_until = ?3 WHERE id = ?1').bind(p.id, tier, until).run();
-    return json({ ok: true, ...(await me(db, p)) });
+    return json({ ok: true, back, ...(await me(db, p)) });
+  }
+
+  // the daily VIP gift: a few gems, and for gold and royal a free chest; once per UTC day
+  if (what === 'vipday') {
+    const row = await db.prepare('SELECT vip, vip_until FROM players WHERE id = ?1').bind(p.id).first();
+    const now = Date.now(), v = row.vip_until > now && VIP[row.vip];
+    if (!v) return json({ error: 'no_vip' }, 403);
+    const day = dayKey(now);
+    const r = await db.prepare('UPDATE players SET vip_day = ?2, gems = gems + ?3 WHERE id = ?1 AND vip_day != ?2').bind(p.id, day, v.day).run();
+    if (!r.meta.changes) return json({ error: 'taken' }, 409);
+    await log(db, p.id, v.day, 'vip day').run();
+    const reward = { gems: v.day };
+    if (v.chest) { const c = await openChest(db, p.id, CHESTS[v.chest]); Object.assign(reward, c, { chest: v.chest, gems: v.day + (c.gems || 0) }); }
+    return json({ ok: true, reward, ...(await me(db, p)) });
   }
 
   if (what === 'chest') {
     const c = CHESTS[body.kind];
     if (!c) return json({ error: 'bad_input' }, 400);
     if (!(await spend(db, p.id, c.gems, 'chest ' + body.kind))) return json({ error: 'no_gems' }, 402);
-    const r = roll(c.odds), reward = {};
-    if (r.cash) reward.cashHours = r.cash;
-    if (r.boost) {
-      const now = Date.now(), row = await db.prepare('SELECT boost_until, boost_x FROM players WHERE id = ?1').bind(p.id).first();
-      const until = Math.max(now, row.boost_until > now ? row.boost_until : now) + r.hours * 3600000;
-      await db.prepare('UPDATE players SET boost_until = ?2, boost_x = ?3 WHERE id = ?1').bind(p.id, until, Math.max(r.boost, row.boost_until > now ? row.boost_x : 1)).run();
-      reward.boost = r.boost; reward.hours = r.hours;
-    }
-    if (r.lux) reward.lux = r.lux[randInt(r.lux.length)];
-    if (r.gems) {
-      await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(p.id, r.gems), log(db, p.id, r.gems, 'chest prize')]);
-      reward.gems = r.gems;
-    }
+    const reward = await openChest(db, p.id, c);
     return json({ ok: true, reward, ...(await me(db, p)) });
   }
 

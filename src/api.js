@@ -1,4 +1,4 @@
-import { shopSetup, shopRoute } from './shop.js';
+import { shopSetup, shopRoute, vipLevel } from './shop.js';
 import { accountSetup, accountRoute, tokOk } from './account.js';
 import { socialSetup, socialRoute } from './social.js';
 import { extraSetup, extraRoute } from './extra.js';
@@ -108,9 +108,10 @@ async function top(db, url) {
   const where = region === 'all' ? 'banned = 0' : 'banned = 0 AND region = ?1';
   const bind = region === 'all' ? [] : [region];
   const { results } = await db.prepare(
-    `SELECT id, name, wealth, cur, frame, title, (SELECT c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = players.id) AS clan, CASE WHEN vip = 'royal' OR vip_until > ${Date.now()} THEN vip ELSE '' END AS vip
+    `SELECT id, name, wealth, cur, frame, title, (SELECT c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = players.id) AS clan, CASE WHEN vip_until > ${Date.now()} THEN vip ELSE '' END AS vip, paid_gems
      FROM players WHERE ${where} ORDER BY wealth DESC, updated ASC LIMIT 100`
   ).bind(...bind).all();
+  for (const r of results) { r.lvl = vipLevel(r.paid_gems || 0); delete r.paid_gems; }
   const total = await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE ${where}`).bind(...bind).first('n');
 
   let me = null;

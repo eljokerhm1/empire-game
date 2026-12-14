@@ -33,6 +33,8 @@ const TXT = {
     chest: '🎁 صندوقك جاهز للفتح! ادخل افتحه وخد الجايزة.',
     con: '📦 عقد شركتك خلص! ادخل استلم النتيجة.',
     en: '⚡ طاقة الضغط اتملت على الآخر. ارجع اضغط واكسب!',
+    vip3: '👑 اشتراك الـ VIP بتاعك هيخلص خلال 3 أيام. جدّده عشان هديتك اليومية والرادار يفضلوا معاك 📡',
+    vipEnd: '👑 اشتراك الـ VIP خلص. هديتك اليومية والرادار مستنيين ترجع تجدده 🎁',
   },
   en: {
     title: '👑 Your empire',
@@ -45,6 +47,8 @@ const TXT = {
     chest: '🎁 Your chest is ready to open! Come and claim the prize.',
     con: '📦 Your company contract has ended! Come and collect the result.',
     en: '⚡ Your tap energy is full. Come back and tap!',
+    vip3: '👑 Your VIP ends in 3 days. Renew it to keep your daily gift and the market radar 📡',
+    vipEnd: '👑 Your VIP has ended. Your daily gift and the radar are waiting for you to renew 🎁',
   },
 };
 
@@ -58,7 +62,7 @@ export async function pushSetup(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS push_player ON push_subs (player)'),
     db.prepare('CREATE INDEX IF NOT EXISTS push_pending ON push_subs (pending, sent_at)'),
   ]);
-  for (const col of ['next_at INTEGER NOT NULL DEFAULT 0', 'next_k TEXT', 'rem_n INTEGER NOT NULL DEFAULT 0', 'rem_for INTEGER NOT NULL DEFAULT 0']) {
+  for (const col of ['next_at INTEGER NOT NULL DEFAULT 0', 'next_k TEXT', 'rem_n INTEGER NOT NULL DEFAULT 0', 'rem_for INTEGER NOT NULL DEFAULT 0', "vip_rem TEXT NOT NULL DEFAULT ''"]) {
     try { await db.prepare('ALTER TABLE push_subs ADD COLUMN ' + col).run(); } catch { /* already there */ }
   }
   ready = true;
@@ -215,6 +219,18 @@ export async function pushCron(env, site) {
     q.push(db.prepare('UPDATE push_subs SET pending = ?2, pend_at = ?3, next_at = 0 WHERE ep = ?1 AND pending IS NULL')
       .bind(r.ep, JSON.stringify({ k: r.next_k }), now));
   }
+  // VIP: one note 3 days before it ends and one when it has ended (not at night)
+  try {
+    const { results: vips } = await db.prepare(`SELECT s.ep, s.vip_rem, p.vip_until, p.cur FROM push_subs s JOIN players p ON p.id = s.player AND p.banned = 0
+      WHERE s.pending IS NULL AND p.vip != '' AND p.vip_until > ?1 AND p.vip_until < ?2 LIMIT 300`).bind(now - 2 * 24 * H, now + 3 * 24 * H).all();
+    for (const r of vips) {
+      if (quiet(r.cur, now)) continue;
+      const k = r.vip_until > now ? 'vip3' : 'vipEnd', tag = r.vip_until + ':' + k;
+      if (r.vip_rem === tag || (k === 'vip3' && r.vip_rem === r.vip_until + ':vipEnd')) continue;
+      q.push(db.prepare('UPDATE push_subs SET pending = ?2, pend_at = ?3, vip_rem = ?4 WHERE ep = ?1 AND pending IS NULL')
+        .bind(r.ep, JSON.stringify({ k }), now, tag));
+    }
+  } catch { /* players table without VIP columns yet */ }
   if (q.length) await db.batch(q);
   // forget messages nobody picked up within a day
   await db.prepare('UPDATE push_subs SET pending = NULL WHERE pending IS NOT NULL AND pend_at < ?1').bind(now - 24 * H).run();
