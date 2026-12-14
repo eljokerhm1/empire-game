@@ -197,7 +197,12 @@ body:not(.onhome) .mini{display:flex;gap:8px;align-items:stretch;padding-block:2
 .mego{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.mego button{min-height:46px;font-size:13px}
 .wres{display:flex;flex-direction:column;gap:8px;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
 .rsr{display:flex;gap:10px;align-items:center}.rsr .rsf{font-size:24px}.rsr div{display:flex;flex-direction:column;gap:2px;min-width:0}.rsr small{color:var(--mute);font-size:12px}
-.resbox p{line-height:1.7}.resbox button{margin-top:8px}
+.resbox p{line-height:1.7}
+.wmbox{max-width:520px;max-height:88vh;overflow:auto}.wmbox h3{margin:14px 0 4px;font-size:15px}
+.wcty{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.wcty span,.wcty button{border-radius:12px;padding:6px 10px;font-size:12.5px;border:1px solid var(--line)}
+.wcty span.on{background:#10b98122;border-color:#10b98166;color:var(--ink)}.wcty button{display:flex;flex-direction:column;align-items:center;background:var(--glass);color:var(--ink);min-height:44px}.wcty button small{color:var(--gold2);font-size:11px}
+.wst{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.wst .wsi{font-size:24px}.wst>div:nth-child(2){flex:1;display:flex;flex-direction:column;min-width:0}.wst small{color:var(--mute);font-size:11.5px}
+.wst .row{flex-direction:column;gap:4px}.wst .row button{min-height:36px;font-size:12px;padding:0 10px}.resbox button{margin-top:8px}
 @media(max-width:860px){
  .shell>nav.sheet button[data-t=home],.shell>nav.sheet button[data-t=biz],.shell>nav.sheet button[data-t=mkt],.shell>nav.sheet button[data-t=co],.shell>nav.sheet button[data-t=lux],.shell>nav.sheet button[data-t=soc],.shell>nav.sheet button[data-t=vip]{display:none}
  header .brand,#tier,#openSetup{display:none}
@@ -1313,6 +1318,9 @@ var SLC=[[.07,.13],[.08,.11],[.07,.15],[.08,.15],[.08,.12],[.09,.12],[.11,.13],[
 var SECC=[[.14,.17],[.07,.2],[.22,.03],[.11,.22],[.07,.18],[.11,.18],[.16,.03],[.07,.19],[.11,.08],[.17,.14]];
 // labour costs differ between countries (cheap in Egypt and India, dear in the US and Europe)
 var WLAB={ae:1.1,sa:1,eg:.55,us:1.35,uk:1.25,cn:.8,in:.6,de:1.3};
+// staff: [key, icon, income share each, wage share each (× local labour cost), max per office, spy weight]
+var WST=[['w','👷',.02,.009,40,1],['e','🛠️',.05,.024,12,3],['b','🎩',.03,.015,7,6]];
+
 function costSh(sh,lm){return Math.min(.8,sh[0]*labIdx()*(lm||1)+sh[1]*matIdx())}
 function slotCost(i){return costSh(SLC[i]||SLC[0])}
 function secCost(s,lm){return costSh(SECC[s]||SECC[0],lm)}
@@ -1521,7 +1529,7 @@ function resLv(m){return S&&S.res&&S.res[m]?S.res[m].lv||0:0}
 function resInc(m){return [1,1.05,1.1,1.2][resLv(m)]}
 function resCost(m){return [1,.95,.9,.8][resLv(m)]}
 function wSpecM(i,s){return WM[i][10].includes(s)?1.5:1}
-function wCoInc(c){const i=wIdx(c.m);if(i<0)return 0;return resInc(c.m)*(1-secCost(c.s,WLAB[c.m]))*secRev(c.s)*c.L*1.08**(c.L-1)*wSpecM(i,c.s)*wIncM(i)*wkSecM(c.s)*wFx(i)*CO_K}
+function wCoInc(c){const i=wIdx(c.m);if(i<0)return 0;return wcoBoost(c)*resInc(c.m)*(1-secCost(c.s,WLAB[c.m]))*secRev(c.s)*c.L*1.08**(c.L-1)*wSpecM(i,c.s)*wIncM(i)*wkSecM(c.s)*wFx(i)*CO_K}
 function wOpenCost(i,s){return SEC[s][2]*2*wCostM(i)*resCost(WM[i][0])}
 function wUpCost(c){return SEC[c.s][2]*1.35**c.L*wCostM(wIdx(c.m))*resCost(c.m)}
 function wCoVal(c){const i=wIdx(c.m);return (c.inv||0)*.7*(i<0?1:wFx(i))}
@@ -4133,7 +4141,8 @@ function wDetHtml(){const A=WL_(),i=wSel;if(i<0)return `<p class="note">${A.pick
   else if(!l){const c=wLicCost(i);s+=`<p class="note">${fill(A.licTxt,{m:wNm(i)})}</p><button class="pri" data-wlic="${i}" ${S.cash<pay(c)?'disabled':''}>${fill(A.buyLic,{c:money(c)})}</button>`}
   else{const cs=S.wco.map((c,k)=>[c,k]).filter(([c])=>c.m==m[0]);
     s+=cs.map(([c,k])=>{const uc=wUpCost(c),v=wCoVal(c);return `<div class="wco"><div><b>${wEsc(c.n)}</b><small>${secName(c.s)} · ${A.lv} ${c.L}${wSpecM(i,c.s)>1?' · ⭐':''}${wkSecM(c.s)>1?' · 🔥':''}</small></div>
-      <span class="coinc">+${money(wCoInc(c)*allMult()*pol().inc)}${A.sec}</span><small>${A.val}: ${money(v)}</small>
+      <span class="coinc">+${money(wCoInc(c)*allMult()*pol().inc)}${A.sec}</span><small>${A.val}: ${money(v)}</small><small>${wcoSum(c)}</small>
+      <button class="pri" data-wman="${k}">${WMG().man}</button>
       <div class="row"><button class="sec" data-wup="${k}" ${S.cash<pay(uc)?'disabled':''}>${fill(A.up,{c:money(uc)})}</button><button class="sellb" data-wsell="${k}">${wSure==k?A.sure:fill(A.sell,{c:money(v)})}</button></div></div>`}).join('');
     if(cs.length>=3)s+=`<p class="note">${A.max}</p>`;
     else s+=`<b>${A.open}</b><div class="secs wsecs">${SEC.map((x,s2)=>{const c=wOpenCost(i,s2);return `<button data-wnew="${s2}" class="${wSpecM(i,s2)>1?'spec':''}" ${S.cash<pay(c)?'disabled':''}><b>${secName(s2)}${wSpecM(i,s2)>1?' ⭐':''}${wkSecM(s2)>1?' 🔥':''}</b><small>${money(c)}</small><small>+${money(secRev(s2)*wSpecM(i,s2)*wIncM(i)*wkSecM(s2)*wFx(i)*allMult()*pol().inc)}${A.sec}</small></button>`}).join('')}</div><small class="note">${A.star}</small>`}
@@ -4159,6 +4168,7 @@ $('#t-world').addEventListener('click',e=>{wInit();const A=WL_();
     if(S.wco.filter(x=>x.m==id).length>=3||!S.wlic.includes(id))return;if(S.cash<pay(c)){toast(A.noCash);return}
     const before=wMarkets();S.cash-=pay(c);const n=secName(s)+' '+wNm(i);S.wco.push({m:id,s,L:1,n,inv:c,t:Date.now()});
     toast(wMarkets()>before?fill(A.newMk,{m:WM[i][1]+' '+wNm(i)}):fill(A.coGot,{n}));sfx('buy');wTitles();update();save();wHold=0;wRender(true);exSync();return}
+  const wm=e.target.closest('[data-wman]');if(wm){wmOpen(+wm.dataset.wman);return}
   const up=e.target.closest('[data-wup]');if(up){const c=S.wco[+up.dataset.wup];if(!c)return;const k=wUpCost(c);if(S.cash<pay(k)){toast(A.noCash);return}
     S.cash-=pay(k);c.L++;c.inv=(c.inv||0)+k;sfx('buy');update();save();wHold=0;wRender(true);return}
   const sl=e.target.closest('[data-wsell]');if(sl){const k=+sl.dataset.wsell,c=S.wco[k];if(!c)return;
@@ -5217,6 +5227,109 @@ function meOpen(){const A=ME(),d=H('div','modal');d.id='meDlg';const bx=H('div',
     if(k=='pf')$('#isrc').click();else if(k=='st')$('#stChip').click();else if(k=='set')$('#openSetup').click();else fsGo(k)});go.appendChild(b)});
   bx.appendChild(go);d.appendChild(bx);d.addEventListener('click',e=>{if(e.target==d)d.remove()});document.body.appendChild(d)}
 $('#meBtn').addEventListener('click',meOpen);
+
+/* ================= companies abroad: branches in the country's cities, staff, security — and spies ================= */
+var WCITY={ae:[['دبي','Dubai'],['أبوظبي','Abu Dhabi'],['الشارقة','Sharjah'],['عجمان','Ajman'],['رأس الخيمة','Ras Al Khaimah'],['الفجيرة','Fujairah']],
+ sa:[['الرياض','Riyadh'],['جدة','Jeddah'],['الدمام','Dammam'],['مكة','Makkah'],['المدينة','Madinah'],['أبها','Abha']],
+ eg:[['القاهرة','Cairo'],['الإسكندرية','Alexandria'],['الجيزة','Giza'],['المنصورة','Mansoura'],['بورسعيد','Port Said'],['أسوان','Aswan']],
+ us:[['نيويورك','New York'],['لوس أنجلوس','Los Angeles'],['شيكاغو','Chicago'],['هيوستن','Houston'],['ميامي','Miami'],['سياتل','Seattle']],
+ uk:[['لندن','London'],['مانشستر','Manchester'],['برمنجهام','Birmingham'],['ليفربول','Liverpool'],['إدنبرة','Edinburgh'],['ليدز','Leeds']],
+ cn:[['بكين','Beijing'],['شنغهاي','Shanghai'],['شنجن','Shenzhen'],['قوانغتشو','Guangzhou'],['تشنغدو','Chengdu'],['ووهان','Wuhan']],
+ in:[['مومباي','Mumbai'],['دلهي','Delhi'],['بنجالور','Bengaluru'],['تشيناي','Chennai'],['كولكاتا','Kolkata'],['حيدر أباد','Hyderabad']],
+ de:[['برلين','Berlin'],['ميونخ','Munich'],['هامبورج','Hamburg'],['فرانكفورت','Frankfurt'],['كولونيا','Cologne'],['شتوتجارت','Stuttgart']]};
+function wcoNb(c){return (c.br||[]).length}
+function wcoBoost(c){const L=labIdx()*(WLAB[c.m]||1);let st=1;WST.forEach(([k,,g,w])=>{st+=(c[k]||0)*(g-w*L)});
+  return (1+.35*wcoNb(c))*Math.max(.5,st)*(c.pen&&c.pen.u>Date.now()?c.pen.x:1)}
+function wcoBase(c){return secRev(c.s)*c.L*1.08**(c.L-1)*(1+.35*wcoNb(c))*wCostM(wIdx(c.m))}
+function wcoHire(c,k,b){const n=c[k]||0;return wcoBase(c)*({w:60,e:160,b:400*1.25**n}[k])*(b||1)}
+function wcoBrCost(c){return wOpenCost(wIdx(c.m),c.s)*.8*1.45**wcoNb(c)}
+function wcoSecCost(c){return wcoBase(c)*3000*2**(c.sec||0)}
+function wcoMax(c,k){const d=WST.find(x=>x[0]==k);return k=='b'?d[4]:d[4]*(1+wcoNb(c))}
+function wcoRisk(c){return (.6+.004*(c.w||0)+.02*(c.e||0)+.05*(c.b||0))*(1-.22*(c.sec||0))}
+var WMGL={ar:{man:'⚙️ إدارة الشركة',br:'🏙️ الفروع في المحافظات',hq:'المقر',open:'افتح فرع {c}',brN:'كل فرع +35% دخل ويسمح بموظفين أكتر',
+  st:'👥 الموظفين',nm:{w:'عمال',e:'مهندسين',b:'مجلس الإدارة'},eff:{w:'+2% دخل للواحد',e:'+5% دخل للواحد',b:'+3% دخل للواحد · خبرة في الإدارة'},
+  wage:'المرتبات بتتخصم من الدخل وبتختلف من بلد للتاني',hire:'+{n} بـ {c}',sec:'🛡️ الأمن',secN:['من غير أمن','كاميرات وتحرّي عن الموظفين','أمن سيبراني','فريق مكافحة تجسس'],
+  secUp:'طوّر الأمن بـ {c}',risk:'خطر التجسس: {r}',rk:['منخفض','متوسط','عالي','عالي جداً'],up:'⬆️ طوّر الشركة بـ {c}',pen:'⚠️ الدخل متأثر بتسريب لحد {t}',
+  sum:'🏙️ {b} فروع · 👥 {n} موظف · 🛡️ {s}',maxed:'وصلت للحد',close:'تمام'},
+ en:{man:'⚙️ Manage company',br:'🏙️ Branches across the country',hq:'HQ',open:'Open a branch {c}',brN:'Each branch adds +35% income and room for more staff',
+  st:'👥 Staff',nm:{w:'Workers',e:'Engineers',b:'Board members'},eff:{w:'+2% income each',e:'+5% income each',b:'+3% income each · management know-how'},
+  wage:'Wages come out of income and differ from country to country',hire:'+{n} for {c}',sec:'🛡️ Security',secN:['No security','Cameras & background checks','Cyber security','Counter-espionage team'],
+  secUp:'Upgrade security for {c}',risk:'Espionage risk: {r}',rk:['Low','Medium','High','Very high'],up:'⬆️ Upgrade company for {c}',pen:'⚠️ Income hit by a leak until {t}',
+  sum:'🏙️ {b} branches · 👥 {n} staff · 🛡️ {s}',maxed:'Limit reached',close:'Done'}};
+const WMG=()=>WMGL[S.lang=='en'?'en':'ar'];
+function wcoSum(c){const A=WMG();return fill(A.sum,{b:wcoNb(c)+1,n:(c.w||0)+(c.e||0)+(c.b||0),s:c.sec||0})+(c.pen&&c.pen.u>Date.now()?' · ⚠️':'')}
+function wcoCity(c,j){const l=WCITY[c.m]||[];return l[j]?l[j][S.lang=='en'?1:0]:''}
+let wmK=-1;
+function wmOpen(k){wmK=k;let d=$('#wmDlg');if(!d){d=H('div','modal');d.id='wmDlg';d.innerHTML='<div class="sbox wmbox"></div>';document.body.appendChild(d);
+  d.addEventListener('click',wmClick)}d.hidden=false;wmDraw()}
+function wmDraw(){const d=$('#wmDlg');if(!d||d.hidden)return;const c=S.wco[wmK];if(!c){d.hidden=true;return}const A=WMG(),W=WL_(),i=wIdx(c.m),bx=d.firstChild,dis=v=>S.cash<pay(v)?'disabled':'';
+  const rk=wcoRisk(c),ri=rk<.6?0:rk<.9?1:rk<1.3?2:3;
+  let h=`<div class="offhd"><div class="offic">${WM[i][1]}</div><div><h2>${wEsc(c.n)}</h2><p class="ps">${secName(c.s)} · ${W.lv} ${c.L} · <b class="up1">+${money(wCoInc(c)*allMult()*pol().inc)}${W.sec}</b></p><p class="note">${W.val}: ${money(wCoVal(c))} · ${fill(A.risk,{r:A.rk[ri]})}</p></div><button class="sec x" data-wa="x">✕</button></div>`;
+  if(c.pen&&c.pen.u>Date.now())h+=`<p class="note dn1">${fill(A.pen,{t:resWhen(c.pen.u)})}</p>`;
+  const uc=wUpCost(c);h+=`<button class="pri" style="width:100%" data-wa="up" ${dis(uc)}>${fill(A.up,{c:money(uc)})}</button>`;
+  h+=`<h3>${A.br}</h3><small class="note">${A.brN}</small><div class="wcty">`;const bc=wcoBrCost(c);
+  (WCITY[c.m]||[]).forEach((x,j)=>{const own=j==0||(c.br||[]).includes(j);h+=own?`<span class="on">${j==0?'🏢 ':'✓ '}${x[S.lang=='en'?1:0]}${j==0?' · '+A.hq:''}</span>`:`<button data-wa="br:${j}" ${dis(bc)}>${x[S.lang=='en'?1:0]}<small>${money(bc)}</small></button>`});
+  h+=`</div><h3>${A.st}</h3><small class="note">${A.wage}</small>`;
+  WST.forEach(([k,ic])=>{const n=c[k]||0,mx=wcoMax(c,k),c1=wcoHire(c,k),n10=Math.min(10,mx-n);let c10=0;if(k!='b')c10=c1*n10;
+    h+=`<div class="wst"><span class="wsi">${ic}</span><div><b>${A.nm[k]} <span dir="ltr">${n}/${mx}</span></b><small>${A.eff[k]}</small></div><div class="row">`+(n>=mx?`<small>${A.maxed}</small>`:`<button class="sec" data-wa="h:${k}:1" ${dis(c1)}>${fill(A.hire,{n:1,c:money(c1)})}</button>`+(k!='b'&&n10>1?`<button class="sec" data-wa="h:${k}:${n10}" ${dis(c10)}>${fill(A.hire,{n:n10,c:money(c10)})}</button>`:''))+`</div></div>`});
+  const sl=c.sec||0;h+=`<h3>${A.sec}</h3><p class="ps">${'🛡️'.repeat(sl)||'—'} ${A.secN[sl]}</p>`;
+  if(sl<3){const sc=wcoSecCost(c);h+=`<button class="sec" style="width:100%" data-wa="sec" ${dis(sc)}>${fill(A.secUp,{c:money(sc)})} → ${A.secN[sl+1]}</button>`}
+  h+=`<button class="pri" style="width:100%;margin-top:12px" data-wa="x">${A.close}</button>`;
+  if(bx.dataset.h!==h){bx.innerHTML=h;bx.dataset.h=h}}
+function wmClick(e){const d=$('#wmDlg');if(e.target==d){d.hidden=true;return}const b=e.target.closest('[data-wa]');if(!b)return;const a=b.dataset.wa,c=S.wco[wmK];
+  if(a=='x'||!c){d.hidden=true;wHold=0;wRender(true);return}const A=WL_(),spend=v=>{if(S.cash<pay(v)){toast(A.noCash);return false}S.cash-=pay(v);c.inv=(c.inv||0)+pay(v);sfx('buy');return true};
+  if(a=='up'){if(spend(wUpCost(c)))c.L++}
+  else if(a.startsWith('br:')){const j=+a.slice(3);if(!c.br)c.br=[];if(j>0&&!c.br.includes(j)&&spend(wcoBrCost(c))){c.br.push(j);toast('🏙️ '+wcoCity(c,j)+' ✓')}}
+  else if(a.startsWith('h:')){const [,k,n]=a.split(':'),q=Math.min(+n,wcoMax(c,k)-(c[k]||0));if(q>0){const v=k=='b'?wcoHire(c,k):wcoHire(c,k)*q;if(spend(v))c[k]=(c[k]||0)+q}}
+  else if(a=='sec'){if((c.sec||0)<3&&spend(wcoSecCost(c)))c.sec=(c.sec||0)+1}
+  update();save();wmDraw()}
+setInterval(()=>{if(!document.hidden)try{wmDraw()}catch(e){}},1500);
+
+/* ---- betrayal: now and then someone inside a foreign company sells its secrets ---- */
+var SPL={ar:{role:{w:'عامل',e:'مهندس',b:'عضو في مجلس الإدارة'},
+  what:{w:['سرّب جدول المرتبات والموردين لمنافس','باع بيانات العملاء لشركة منافسة','صوّر مخازن الشركة وباع الصور'],e:['باع تصميمات المنتج الجديد لمنافس','سرّب كود النظام بتاع الشركة','نقل براءة اختراع لشركة تانية'],b:['باع خطة التوسع السرية لمنافس','سرّب صفقة كبيرة قبل ما تتقفل','اتفق مع منافس يستحوذ على عملائك']},
+  hM:'🕵️ خيانة في {n}',m:'{r} في {c} {w}. خسرت {v} والدخل هيقل لمدة {h} ساعات. الموظف ده اتفصل.',ok:'تمام',secure:'🛡️ شدّد الأمن',
+  hW:'🚨 تحذير: فيه جاسوس في {n}',wT:'مصادرك بتقول إن فيه {r} في فرع {c} بيسرّب أسرار الشركة لمنافس كبير. لو كمّل، الموضوع ممكن يوصل لتصفية الشركة بالكامل. هتعمل إيه؟',
+  a1:'🔍 تحقيق داخلي ({c})',a2:'🛡️ شركة أمن خاصة ({c}) + ترقية الأمن',a3:'🎭 فخ: سيبه يسرّب معلومات مضروبة',a4:'🤷 تجاهل الموضوع',
+  caught:'✅ اتقبض على الجاسوس قبل ما يسرّب حاجة! والموظفين بقوا أكتر ولاء.',fail:'❌ التحقيق فشل والجاسوس هرب بالأسرار… خسرت {v} والدخل هيقل يوم كامل.',
+  trap:'🎭 الفخ نجح! المنافس اشترى معلومات مضروبة وخسر، وانت كسبت {v} من الصفقة اللي خطفتها.',trapF:'😱 الجاسوس اكتشف الفخ…',
+  liq:'💥 الشركة {n} اتصفّت بعد ما الأسرار اتباعت! رجعلك {v} بس من قيمتها.',big:'⚠️ الأسرار اتسرّبت… خسرت {v} والدخل هيقل يوم كامل.',lucky:'😅 الجاسوس وقف لوحده… المرة دي عدّت على خير.'},
+ en:{role:{w:'A worker',e:'An engineer',b:'A board member'},
+  what:{w:['leaked the payroll and supplier list to a rival','sold customer data to a competitor','photographed the warehouses and sold the pictures'],e:['sold the new product designs to a rival','leaked the company\'s source code','handed a patent to another firm'],b:['sold the secret expansion plan to a rival','leaked a big deal before it closed','helped a rival poach your clients']},
+  hM:'🕵️ Betrayal at {n}',m:'{r} in {c} {w}. You lost {v} and income will be lower for {h} hours. That employee was fired.',ok:'OK',secure:'🛡️ Tighten security',
+  hW:'🚨 Warning: a spy at {n}',wT:'Your sources say {r} at the {c} branch is selling company secrets to a big rival. If it goes on, it could end with the whole company being liquidated. What will you do?',
+  a1:'🔍 Internal investigation ({c})',a2:'🛡️ Private security firm ({c}) + security upgrade',a3:'🎭 Trap: let them leak fake information',a4:'🤷 Ignore it',
+  caught:'✅ The spy was caught before leaking anything! Your staff are more loyal now.',fail:'❌ The investigation failed and the spy fled with the secrets… you lost {v} and income is lower for a day.',
+  trap:'🎭 The trap worked! The rival bought fake information and lost, and you earned {v} from the deal you grabbed.',trapF:'😱 The spy saw through the trap…',
+  liq:'💥 {n} was liquidated after its secrets were sold! You got back only {v} of its value.',big:'⚠️ The secrets leaked… you lost {v} and income is lower for a day.',lucky:'😅 The spy stopped on their own… you got away with it this time.'}};
+const SP=()=>SPL[S.lang=='en'?'en':'ar'];
+function spyRole(c){const pool=[];WST.forEach(([k,,,,,wt])=>{const n=c[k]||0;if(n)pool.push([k,n*wt])});if(!pool.length)return 'w';
+  let r=Math.random()*pool.reduce((a,x)=>a+x[1],0);for(const [k,v] of pool){if((r-=v)<=0)return k}return pool[0][0]}
+function spyCity(c){const o=[0,...(c.br||[])];return wcoCity(c,o[Math.floor(Math.random()*o.length)])}
+function spyLoss(c,x){const v=Math.min(Math.max(0,S.cash)*.5,(c.inv||0)*x);S.cash-=v;c.inv=Math.max(0,(c.inv||0)*(1-x*.5));return v}
+function spyModal(title,text,btns){const d=H('div','modal');d.style.zIndex='10030';const bx=H('div','sbox resbox');bx.appendChild(H('h2','',title));bx.appendChild(H('p','',text));
+  btns.forEach(([cls,t,fn])=>{const b=H('button',cls,t);b.style.width='100%';b.addEventListener('click',()=>{d.remove();resOpen=0;try{fn&&fn()}catch(e){}update();save();wHold=0;try{wRender(true)}catch(e){}});bx.appendChild(b)});
+  d.appendChild(bx);document.body.appendChild(d);resOpen=1;try{sfx('click')}catch(e){}}
+function spyMsg(t){spyModal('🕵️',t,[['pri',SP().ok,null]])}
+function spyLiq(k){const c=S.wco[k];if(!c)return;const v=wCoVal(c)*.15;S.cash+=v;S.wco.splice(k,1);spyMsg(fill(SP().liq,{n:c.n,v:money(v)}));exSync()}
+function spyBig(c){const v=spyLoss(c,.25);c.pen={x:.6,u:Date.now()+864e5};spyMsg(fill(SP().big,{v:money(v)}))}
+function spyRun(k){const c=S.wco[k],A=SP();if(!c)return;const role=spyRole(c),city=spyCity(c);
+  const sev=Math.random()<({w:.1,e:.3,b:.5}[role])*(1-.2*(c.sec||0));
+  if(!sev){const x={w:.04,e:.09,b:.15}[role],v=spyLoss(c,x),hr={w:6,e:12,b:18}[role];c.pen={x:role=='w'?.85:.7,u:Date.now()+hr*36e5};if(c[role])c[role]--;
+    const w=A.what[role][Math.floor(Math.random()*3)];
+    spyModal(fill(A.hM,{n:c.n}),fill(A.m,{r:A.role[role],c:city,w,v:money(v),h:hr}),[['pri',A.ok,null],['sec',A.secure,()=>wmOpen(S.wco.indexOf(c))]]);return}
+  const inv=c.inv||0,c1=inv*.02,c2=inv*.06,go=f=>()=>{const j=S.wco.indexOf(c);if(j>=0)f(j)};
+  spyModal(fill(A.hW,{n:c.n}),fill(A.wT,{r:A.role[role],c:city}),[
+    ['pri',fill(A.a1,{c:money(c1)}),go(j=>{if(S.cash<c1){spyBig(c);return}S.cash-=c1;if(Math.random()<.6+.12*(c.sec||0)){if(c[role])c[role]--;spyMsg(A.caught)}else spyBig(c)})],
+    ['sec',fill(A.a2,{c:money(c2)}),go(j=>{if(S.cash<c2){spyBig(c);return}S.cash-=c2;c.sec=Math.min(3,(c.sec||0)+1);if(Math.random()<.9){if(c[role])c[role]--;spyMsg(A.caught)}else spyBig(c)})],
+    ['sec',A.a3,go(j=>{if(Math.random()<.5){const v=inv*.15;S.cash+=v;if(c[role])c[role]--;spyMsg(fill(A.trap,{v:money(v)}))}else if(Math.random()<.4)spyLiq(j);else{toast(A.trapF);spyBig(c)}})],
+    ['sellb',A.a4,go(j=>{const r=Math.random();if(r<.25)spyMsg(A.lucky);else if(role=='b'||r<.55)spyLiq(j);else spyBig(c)})]])}
+// roughly one incident per company every day or two of play; never two within 2 hours
+function spyTick(){if(!S||adminOn||resOpen||document.hidden||!$('#setup').hidden||!$('#auth').hidden||document.querySelector('.modal:not([hidden])'))return;
+  const now=Date.now();if(S.spyT&&now-S.spyT<2*36e5)return;
+  for(let k=0;k<(S.wco||[]).length;k++){const c=S.wco[k];if(!c.t||now-c.t<2*36e5)continue;if(Math.random()<wcoRisk(c)/(60*20)){S.spyT=now;spyRun(k);return}}}
+setInterval(()=>{try{spyTick()}catch(e){}},60000);
+try{if(new URLSearchParams(location.search).has('nointro')&&location.hostname=='localhost')window.__sr=spyRun}catch(e){}
 }
 </script>
 </body>
