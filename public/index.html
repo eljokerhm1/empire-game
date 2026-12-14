@@ -3889,7 +3889,7 @@ $('#ipoList').addEventListener('click',async e=>{const A=XL(),t=e.target.closest
   const p=ipoPrice(i.id,i.base,i.sold);if(!ACCT){showAuth();return}
   const qf=t.dataset.ipf?Math.min(300000-i.sold,Math.floor(S.cash*(+t.dataset.f)/(p*1.01))):null;
   if(t.dataset.ipb||qf!=null){const q=qf??+t.dataset.q;if(!(q>0)){toast(A.noCash);return}const c=p*q*1.01;if(S.cash<c){toast(A.noCash);return}t.disabled=true;const {ok,d}=await xApi('ipo/trade',{ipo:id,qty:q,amount:c});t.disabled=false;if(!ok){toast(xErr(d));return}
-    S.cash-=c;i.sold=d.sold;const h=S.ipoH[id]||{q:0,c:0,n:i.name};h.q+=q;h.c+=c;h.base=i.base;h.sold=i.sold;S.ipoH[id]=h;toast('📈 +'+q.toLocaleString('en')+' '+i.name)}
+    S.cash-=c;i.sold=d.sold;const h=S.ipoH[id]||{q:0,c:0,n:i.name};h.q+=q;h.c+=c;h.base=i.base;h.sold=i.sold;if(i.dps!=null)h.dps=i.dps;S.ipoH[id]=h;toast('📈 +'+q.toLocaleString('en')+' '+i.name)}
   else{const h=S.ipoH[id];if(!h)return;t.disabled=true;const {ok,d}=await xApi('ipo/trade',{ipo:id,qty:-Math.round(h.q),amount:p*h.q});t.disabled=false;if(!ok){toast(xErr(d));return}const v=p*h.q*.99;S.cash+=v;i.sold=d.sold;delete S.ipoH[id];toast('+'+money(v))}
   update();save();ipoRender()});
 document.querySelector('nav [data-t="co"]').addEventListener('click',()=>ipoLoad());
@@ -5470,7 +5470,7 @@ Object.assign(X.ar,{amH:'🏗️ مشاريع عربية عملاقة · تمو�
  amInv:'استثمر {v}',amAcq:'👑 استحوذ (51%) بـ{v}',amSell:'اسحب حصتك (90%)',amCap:'⚡ طاقة المشروع لكل مستثمر: {c}',amCapM:'حصتك مالية {p}% من الطاقة · الفلوس الجاية بتكسب {e}% من العائد العادي',amCapW:'⚠️ حصتك عدّت طاقة المشروع: أي فلوس زيادة هنا عائدها ضعيف، جرّب مشروع تاني.',amCapQ:'متأكد؟ بعد المبلغ ده الفلوس الجاية في المشروع ده هتكسب {e}% بس من العائد العادي. المشاريع التانية عائدها أحسن.',amGot:'🏗️ استثمرت {v} في {n}',amOut:'سحبت {v}',amAcqd:'👑 بقيت المسيطر على {n}!',amNeed:'سجّل حساب الأول عشان تموّل مع اللاعبين',amLoad:'…',
  ipoAskH:'🔔 شركتك جاهزة للبورصة!',ipoAskP:'{n} وصلت لمستوى «شركة كبرى». تقدر تدرجها في البورصة: تاخد 30% من قيمتها كاش، واللاعبين يشتروا أسهمها وتاخد 2% من كل شراء. خلي بالك: لو لاعب جمع 51% من الأسهم هيسيطر عليها وياخد جزء من دخلها، وتقدر تشتري أسهمك تاني عشان تدافع.',
  ipoCash:'💵 ادرجها برسوم {v}',ipoGems:'💎 ادرجها بـ40 جوهرة (من غير رسوم)',ipoLater:'بعدين',
- ipoCtl:'👑 المسيطر: {n} ({p}%)',ipoCtlMe:'👑 انت المسيطر على الشركة دي · دخل سلبي {i}',ipoDiv:'💰 توزيعات أرباحك: {i}',ipoBack:'🛡️ اشتري أسهمك تاني',ipoCtlLost:'⚠️ {a} جمع 51% من أسهم {n} وبقى مسيطر عليها! اشتري أسهمك تاني عشان تدافع.',
+ ipoCtl:'👑 المسيطر: {n} ({p}%)',ipoCtlMe:'👑 انت المسيطر على الشركة دي · دخل سلبي {i}',ipoDiv:'💰 توزيعات أرباحك: {i}',ipoYld:'💹 أرباح السهم بترجّع تمنه في حوالي {t} لعب (والمسيطر أسرع مرة ونص)',ipoBack:'🛡️ اشتري أسهمك تاني',ipoCtlLost:'⚠️ {a} جمع 51% من أسهم {n} وبقى مسيطر عليها! اشتري أسهمك تاني عشان تدافع.',
  ipoOwnCtl:'⚠️ {n} مسيطر على شركتك ودخلها قل. اشتري أسهمك تاني.',rumB:'🗣️ إشاعة ({v})',rumOk:'🗣️ الإشاعة انتشرت! سهم {n} هينزل لمدة ساعتين',rumCaught:'🚨 هيئة الرقابة المالية مسكتك! غرامة {v}',rumOn:'🗣️ في إشاعة على السهم ده',
  agmH:'🗳️ الجمعية العمومية لـ{n}',agmP:'المساهمين بيصوّتوا: نوزّع أرباح دلوقتي ولا نعيد استثمارها؟',agmP2:'وانت المسيطر، فصوتك هو القرار.',agmDiv:'💵 وزّعوا الأرباح ({v})',agmRe:'📈 أعيدوا الاستثمار (توزيعات +50% الأسبوع ده)',agmDone:'تم التصويت ✓',
  toM:{knight:'🤝 فارس أبيض ({c})',pill:'💊 حبة السم ({c})'},toKn:'🤝 مستثمر صديق اشترى معاك وصد الهجوم، بس هياخد 10% من دخل شركاتك 3 أيام.',toPill:'💊 فعّلت حبة السم: الهجوم وقف والشركة محمية 24 ساعة.'});
@@ -5479,7 +5479,7 @@ Object.assign(X.en,{amH:'🏗️ Arab mega projects · joint funding',amP:'Giant
  amInv:'Invest {v}',amAcq:'👑 Take control (51%) for {v}',amSell:'Withdraw (90%)',amCap:'⚡ Project capacity per investor: {c}',amCapM:'Your stake fills {p}% of it · new money earns {e}% of the normal return',amCapW:'⚠️ Your stake is past this project\'s capacity: extra money here earns little, try another project.',amCapQ:'Are you sure? After this, new money in this project earns only {e}% of the normal return. Other projects pay better.',amGot:'🏗️ You invested {v} in {n}',amOut:'Withdrew {v}',amAcqd:'👑 You now control {n}!',amNeed:'Create an account first to fund with other players',amLoad:'…',
  ipoAskH:'🔔 Your company is ready to go public!',ipoAskP:'{n} reached "Major company". You can list it: you get 30% of its value in cash, players buy its shares and you get 2% of every purchase. Careful: a player who gathers 51% of the shares takes control and a cut of its income, and you can buy your shares back to defend it.',
  ipoCash:'💵 List it for a {v} fee',ipoGems:'💎 List it for 40 gems (no fee)',ipoLater:'Later',
- ipoCtl:'👑 Controller: {n} ({p}%)',ipoCtlMe:'👑 You control this company · passive income {i}',ipoDiv:'💰 Your dividends: {i}',ipoBack:'🛡️ Buy your shares back',ipoCtlLost:'⚠️ {a} gathered 51% of {n} and now controls it! Buy your shares back to defend it.',
+ ipoCtl:'👑 Controller: {n} ({p}%)',ipoCtlMe:'👑 You control this company · passive income {i}',ipoDiv:'💰 Your dividends: {i}',ipoYld:'💹 Dividends pay back the share price in about {t} of play (1.5× faster for the controller)',ipoBack:'🛡️ Buy your shares back',ipoCtlLost:'⚠️ {a} gathered 51% of {n} and now controls it! Buy your shares back to defend it.',
  ipoOwnCtl:'⚠️ {n} controls your company and its income dropped. Buy your shares back.',rumB:'🗣️ Rumour ({v})',rumOk:'🗣️ The rumour spread! {n} will slide for 2 hours',rumCaught:'🚨 The financial regulator caught you! Fine: {v}',rumOn:'🗣️ A rumour is hitting this stock',
  agmH:'🗳️ {n} shareholder meeting',agmP:'Shareholders vote: pay dividends now, or reinvest?',agmP2:'You control it, so your vote decides.',agmDiv:'💵 Pay dividends ({v})',agmRe:'📈 Reinvest (dividends +50% this week)',agmDone:'Voted ✓',
  toM:{knight:'🤝 White knight ({c})',pill:'💊 Poison pill ({c})'},toKn:'🤝 A friendly investor bought in with you and blocked the attack, but takes 10% of your company income for 3 days.',toPill:'💊 Poison pill triggered: the attack is over and the company is protected for 24 hours.'});
@@ -5525,20 +5525,23 @@ setTimeout(()=>amLoad(true),12000);
 function ipoOwnQ(co){const h=S.ipoH&&S.ipoH[co.ipo];return h?h.q:0}
 function ipoOwnF(co){const f=.7+.3*Math.min(1,ipoOwnQ(co)/300000);return f*(co.ctlBy?.65:1)*(S.knight>Date.now()?.9:1)}
 function ipoSyncCtl(){if(!ipoData||!S)return;const ctl=ipoData.ctl||153000,A=XL();(ipoData.list||[]).forEach(i=>{if(i.rum)IPORUM[i.id]=i.rum;
-    const h=S.ipoH[i.id];if(h)h.ctl=i.top==me.id&&i.top_q>=ctl?1:0;
+    const h=S.ipoH[i.id];if(h){h.ctl=i.top==me.id&&i.top_q>=ctl?1:0;if(i.dps!=null)h.dps=i.dps}
     if(i.owner==me.id){const co=(S.cos||[]).find(c=>c.ipo==i.id);if(co){const by=i.top&&i.top!=me.id&&i.top_q>=ctl?i.top_name||'?':'';if(by&&!co.ctlBy)toast(fill(A.ipoOwnCtl,{n:by}),7000);co.ctlBy=by}}})}
 function ipoDivRaw(){let v=0;const wk=Math.floor(Date.now()/(7*864e5));for(const id in (S&&S.ipoH)||{}){const h=S.ipoH[id];if(!h||!h.q)continue;const own=(S.cos||[]).some(c=>c.ipo==id);if(own)continue;
-    v+=h.q*(h.base||0)/(72*3600)*(h.ctl?2.5:1)*(h.re==wk?1.5:1)}return v}
+    v+=h.q*ipoDpsOf(h)*(h.ctl?IPO_CTLX:1)*(h.re==wk?1.5:1)}return v}
+const IPO_CTLX=1.5;function agmPay(h,i){return h.q*ipoDpsOf(i.dps!=null?i:h)*(h.ctl?IPO_CTLX:1)*allMult()*xMod('inc')*2*86400}
+function ipoDpsOf(x){return x.dps!=null?x.dps:(x.base||0)/(72*3600)}
 function ipoExtra(d,i){const A=XL(),ctl=ipoData.ctl||153000,h=S.ipoH[i.id],sec=S.lang=='en'?'/s':'/ث',wk=Math.floor(Date.now()/(7*864e5));
   if(IPORUM[i.id]>Date.now())d.appendChild(H('small','dn1',A.rumOn));
-  if(i.top&&i.top_q>=ctl)d.appendChild(H('small','gold',i.top==me.id?fill(A.ipoCtlMe,{i:pmoney(i.top_q*i.base/(72*3600)*2.5*allMult())+sec}):fill(A.ipoCtl,{n:i.top_name||'?',p:(i.top_q/3000).toFixed(1)})));
-  if(h&&h.q&&i.owner!=me.id){if(!h.ctl)d.appendChild(H('small','note',fill(A.ipoDiv,{i:pmoney(h.q*i.base/(72*3600)*(h.re==wk?1.5:1)*allMult())+sec})));
-    if(h.agm!=wk){const v=h.q*ipoPrice(i.id,i.base,i.sold)*.04,bx=H('div','vcard');bx.appendChild(H('b','',fill(A.agmH,{n:i.name})));bx.appendChild(H('small','note',A.agmP+(h.ctl?' '+A.agmP2:'')));
+  if(i.owner!=me.id){const dv=ipoDpsOf(i)*allMult()*xMod('inc');if(dv>0)d.appendChild(H('small','note',fill(A.ipoYld,{t:ldur(ipoPrice(i.id,i.base,i.sold)/dv)})))}
+  if(i.top&&i.top_q>=ctl)d.appendChild(H('small','gold',i.top==me.id?fill(A.ipoCtlMe,{i:pmoney(i.top_q*ipoDpsOf(i)*IPO_CTLX*(h&&h.re==wk?1.5:1)*allMult())+sec}):fill(A.ipoCtl,{n:i.top_name||'?',p:(i.top_q/3000).toFixed(1)})));
+  if(h&&h.q&&i.owner!=me.id){if(!h.ctl)d.appendChild(H('small','note',fill(A.ipoDiv,{i:pmoney(h.q*ipoDpsOf(i)*(h.re==wk?1.5:1)*allMult())+sec})));
+    if(h.agm!=wk){const v=agmPay(h,i),bx=H('div','vcard');bx.appendChild(H('b','',fill(A.agmH,{n:i.name})));bx.appendChild(H('small','note',A.agmP+(h.ctl?' '+A.agmP2:'')));
       const r=H('div','row');const b1=H('button','pri',fill(A.agmDiv,{v:money(v)}));b1.dataset.agm=i.id;b1.dataset.k='d';const b2=H('button','sec',A.agmRe);b2.dataset.agm=i.id;b2.dataset.k='r';r.appendChild(b1);r.appendChild(b2);bx.appendChild(r);d.appendChild(bx)}}}
 function ipoBtns(r,i){const A=XL();if(i.owner==me.id){r.querySelectorAll('[data-ipb]').forEach(b=>b.title=A.ipoBack);r.prepend(H('small','gold',A.ipoBack));return}
   const c=i.base*300000*.03,b=H('button','sellb',fill(A.rumB,{v:money(c)}));b.dataset.rum=i.id;b.disabled=IPORUM[i.id]>Date.now();r.appendChild(b)}
 $('#ipoList').addEventListener('click',async e=>{const A=XL(),t=e.target.closest('[data-rum],[data-agm]');if(!t||!ipoData)return;const id=t.dataset.rum||t.dataset.agm,i=ipoData.list.find(x=>x.id==id);if(!i)return;
-  if(t.dataset.agm){const h=S.ipoH[id];if(!h)return;const wk=Math.floor(Date.now()/(7*864e5));h.agm=wk;if(t.dataset.k=='d'){const v=h.q*ipoPrice(i.id,i.base,i.sold)*.04;earn(v);toast('+'+money(v));sfx('cash')}else{h.re=wk;toast(A.agmDone)}update();save();ipoRender();return}
+  if(t.dataset.agm){const h=S.ipoH[id];if(!h)return;const wk=Math.floor(Date.now()/(7*864e5));h.agm=wk;if(t.dataset.k=='d'){const v=agmPay(h,i);earn(v);toast('+'+money(v));sfx('cash')}else{h.re=wk;toast(A.agmDone)}update();save();ipoRender();return}
   if(!ACCT){showAuth();return}const c=i.base*300000*.03;if(S.cash<c){toast(A.noCash||'…');return}t.disabled=true;const {ok,d}=await xApi('ipo/rumor',{ipo:id});if(!ok){toast(xErr(d));t.disabled=false;return}
   rgNote(!!d.caught);if(d.caught){const f=d.cost+d.fine;S.cash=Math.max(0,S.cash-f);toast(fill(A.rumCaught,{v:money(f)}),7000);sfx('err')}else{S.cash=Math.max(0,S.cash-d.cost);IPORUM[id]=d.until;i.rum=d.until;toast(fill(A.rumOk,{n:i.name}),6000);sfx('buy')}
   update();save();ipoRender()});

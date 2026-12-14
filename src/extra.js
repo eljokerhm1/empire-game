@@ -30,6 +30,18 @@ const dayOf = t => Math.floor((t + 4 * 3600000) / DAY);
 const monthOf = t => { const d = new Date(t); return d.getUTCFullYear() * 100 + d.getUTCMonth() + 1; };
 const ID_RE = /^[0-9a-f-]{36}$/;
 const SECTOR_COST = [5e3, 8e4, 1.5e6, 3e7, 6e8, 1.2e10, 2.5e11, 5e12, 1e14, 2e15];
+// a listed company's base income per second (before the holder's own multipliers), as the game computes it
+const coIncBase = (s, L, E = 0, B = 0) => { const c = SECTOR_COST[s]; return c * 0.04 * Math.pow(c, -0.27) * L * Math.pow(1.08, L - 1) * (1 + 0.04 * E) * (1 + 0.4 * B) * 0.7; };
+// dividends per share per second: a share of the company's real income, never more than the old 72-hour yield on its base price
+const DIV_PAY = 0.4;
+function ipoDps(i) {
+  let inc = Number(i.inc) || 0;
+  if (!(inc > 0)) {                      // listed before income was stored: estimate the level from its value (no extras)
+    const c = SECTOR_COST[i.s] || SECTOR_COST[0], L = Math.max(1, Math.round(Math.log(1 + i.base * 1e6 / 0.7 * 0.35 / c) / Math.log(1.35)));
+    inc = coIncBase(i.s || 0, L);
+  }
+  return Math.min(i.base / (72 * 3600), DIV_PAY * inc / IPO_SHARES);
+}
 const coInvested = (s, L, E = 0, B = 0) => SECTOR_COST[s] * ((Math.pow(1.35, L) - 1) / 0.35 + 0.3 * (Math.pow(1.08, E) - 1) / 0.08 + 8 * (Math.pow(2.5, B) - 1) / 1.5);
 // International expansion: the markets a player can open companies in, and the referral rules.
 const MARKETS = ['ae', 'sa', 'eg', 'us', 'uk', 'cn', 'in', 'de'];
@@ -124,7 +136,7 @@ export async function extraSetup(db) {
   ]);
   try { await db.prepare('ALTER TABLE players ADD COLUMN nw REAL NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
   try { await db.prepare('ALTER TABLE fund_hold ADD COLUMN v2 INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
-  for (const col of ['rum INTEGER NOT NULL DEFAULT 0', "rum_by TEXT NOT NULL DEFAULT ''"]) {
+  for (const col of ['rum INTEGER NOT NULL DEFAULT 0', "rum_by TEXT NOT NULL DEFAULT ''", 'inc REAL NOT NULL DEFAULT 0']) {
     try { await db.prepare('ALTER TABLE ipos ADD COLUMN ' + col).run(); } catch { /* exists */ }
   }
   try { await db.prepare('ALTER TABLE chat ADD COLUMN lvl INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
@@ -291,11 +303,12 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
       return json({ list: results });
     }
     if (path === 'ipo/list') {
-      const { results } = await db.prepare(`SELECT i.id, i.owner, i.owner_name, i.name, i.s, i.base, i.sold, i.created, i.rum,
+      const { results } = await db.prepare(`SELECT i.id, i.owner, i.owner_name, i.name, i.s, i.base, i.sold, i.created, i.rum, i.inc,
         (SELECT h.player FROM ipo_hold h WHERE h.ipo = i.id ORDER BY h.qty DESC LIMIT 1) AS top,
         (SELECT h.qty FROM ipo_hold h WHERE h.ipo = i.id ORDER BY h.qty DESC LIMIT 1) AS top_q,
         (SELECT q.name FROM ipo_hold h JOIN players q ON q.id = h.player WHERE h.ipo = i.id ORDER BY h.qty DESC LIMIT 1) AS top_name
         FROM ipos i JOIN players p ON p.id = i.owner AND p.banned = 0 ORDER BY i.created DESC LIMIT 60`).all();
+      for (const r of results) { r.dps = ipoDps(r); delete r.inc; }
       return json({ list: results, shares: IPO_SHARES, ctl: IPO_CTL, now: Date.now() });
     }
     return null;
@@ -670,9 +683,10 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
       await gemLog(db, me.id, -IPO_GEMS, 'ipo:' + co.n).run();
     }
     const id = uid(), base = value / 1e6;
-    await db.prepare('INSERT INTO ipos (id, owner, owner_name, name, s, base, sold, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7)')
-      .bind(id, me.id, me.name, co.n, co.s, base, now).run();
-    return json({ ok: true, ipo: { id, owner: me.id, owner_name: me.name, name: co.n, s: co.s, base, sold: 0, created: now }, cash: value * 0.3 });
+    const inc = coIncBase(co.s, co.L, co.E, co.B);
+    await db.prepare('INSERT INTO ipos (id, owner, owner_name, name, s, base, sold, created, inc) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7, ?8)')
+      .bind(id, me.id, me.name, co.n, co.s, base, now, inc).run();
+    return json({ ok: true, ipo: { id, owner: me.id, owner_name: me.name, name: co.n, s: co.s, base, sold: 0, created: now, dps: ipoDps({ s: co.s, base, inc }) }, cash: value * 0.3 });
   }
   if (path === 'ipo/trade') {
     const i = await db.prepare('SELECT * FROM ipos WHERE id = ?1').bind(String(body.ipo || '')).first();
