@@ -21,7 +21,7 @@
 // Money lives in each player's game: whatever moves between players goes through the inbox
 // (kinds clan, refund, unique, toco, lostco, ipo), and the receiver's leaderboard grant is raised.
 
-import { vipLevel } from './shop.js';
+import { vipLevel, openChest, CHESTS } from './shop.js';
 const DAY = 86400000, WEEK = 7 * DAY;
 export const weekOf = t => Math.floor((t - 4 * DAY) / WEEK);          // weeks start Monday 00:00 UTC
 const dayOf = t => Math.floor((t + 4 * 3600000) / DAY);
@@ -40,6 +40,19 @@ const coPow = c => c.L + c.E / 4 + c.B * 4;
 
 const CLAN_MAX = 20, CLAN_PRIZE = 20, KICK_BAN = 24 * 3600000;
 const LG_MAX = 4, LG_UP = 10;
+// Weekly league prizes: gems grow with the league, chests only when at least LG_CHEST_N players took part.
+const LG_MULT = [1, 1.5, 2, 3, 4], LG_CHEST_N = 5;
+export function lgPrize(L, rank, n) {
+  const m = LG_MULT[L] || 1;
+  if (!rank || rank > n) return null;
+  const chest = n >= LG_CHEST_N;
+  if (rank === 1) return { gems: Math.round(30 * m), chest: chest ? (L >= 2 ? 'gold' : 'silver') : '' };
+  if (rank <= 3) return { gems: Math.round(20 * m), chest: chest ? (L >= 2 ? 'silver' : 'bronze') : '' };
+  if (rank <= LG_UP) return { gems: Math.round(10 * m), chest: chest && L >= 1 ? 'bronze' : '' };
+  if (rank <= Math.ceil(n / 2)) return { gems: Math.round(3 * m), chest: '' };
+  return null;
+}
+const lgTable = L => [[1, 1], [2, 3], [4, LG_UP], [LG_UP + 1, 0]].map(([a, b]) => ({ a, b, ...lgPrize(L, a, 99) }));
 const AUCTION_MIN = 1e6, AUCTION_STEP = 1.1, AUCTION_ITEMS = 8;
 const TO_STEP = 15, TO_WIN = 60, TO_COST = 0.15, TO_GAP = 10 * 60000, TO_EXPIRE = 2 * DAY;
 const IPO_HOLD_SINCE = 1797186319000;   // when the server started recording who holds which shares
@@ -128,21 +141,27 @@ async function lgRoll(db, id) {
   const cw = weekOf(Date.now());
   const p = await db.prepare('SELECT lg, lg_w, lg_s FROM players WHERE id = ?1').bind(id).first();
   if (!p || p.lg_w === cw) return;
-  let lg = p.lg, gems = 0, res = '';
+  let lg = p.lg, res = null, prize = null;
   if (p.lg_w > 0 && p.lg_s > 0) {
     const W = p.lg_w, L = p.lg;
     const above = await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE banned = 0 AND (${scoreFor}) > ?3`).bind(W, L, p.lg_s).first('n');
     const n = await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE banned = 0 AND (${scoreFor}) > 0`).bind(W, L).first('n');
     const rank = above + 1;
-    if (rank <= LG_UP && L < LG_MAX) { lg = L + 1; gems = rank === 1 ? 25 : rank <= 3 ? 15 : 10; }
+    if (rank <= LG_UP && L < LG_MAX) lg = L + 1;
     else if (n >= 15 && rank > n - LG_UP && L > 0) lg = L - 1;
-    else if (rank <= LG_UP) gems = rank === 1 ? 25 : rank <= 3 ? 15 : 10;
-    res = JSON.stringify({ w: W, rank, n, from: L, to: lg, gems });
+    prize = lgPrize(L, rank, n);
+    res = { w: W, rank, n, from: L, to: lg, gems: prize ? prize.gems : 0 };
   }
-  const st = [db.prepare(`UPDATE players SET lg_pw = lg_w, lg_ps = lg_s, lg_pl = lg, lg = ?2, lg_w = ?3, lg_s = 0, lg_res = ?4, gems = gems + ?5
-    WHERE id = ?1 AND lg_w = ?6`).bind(id, lg, cw, res, gems, p.lg_w)];
-  if (gems) st.push(gemLog(db, id, gems, 'league'));
-  await db.batch(st);
+  const gems = prize ? prize.gems : 0;
+  // move the week first (only one request can), then open the chest for whoever moved it
+  const r = await db.prepare(`UPDATE players SET lg_pw = lg_w, lg_ps = lg_s, lg_pl = lg, lg = ?2, lg_w = ?3, lg_s = 0, lg_res = ?4, gems = gems + ?5
+    WHERE id = ?1 AND lg_w = ?6`).bind(id, lg, cw, res ? JSON.stringify(res) : '', gems, p.lg_w).run();
+  if (!r.meta.changes) return;
+  if (gems) await gemLog(db, id, gems, 'league week ' + p.lg_w + ' #' + res.rank).run();
+  if (prize && prize.chest && CHESTS[prize.chest]) {
+    res.chest = prize.chest; res.reward = await openChest(db, id, CHESTS[prize.chest]);
+    await db.prepare('UPDATE players SET lg_res = ?2 WHERE id = ?1').bind(id, JSON.stringify(res)).run();
+  }
 }
 
 /* ---------------- auction ---------------- */
@@ -243,10 +262,11 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     if (body.wv && typeof body.wv === 'object') for (const m of MARKETS) { const v = num(body.wv[m], 0, coCap); if (v > 0) wv[m] = Math.round(v); }
     await db.prepare('UPDATE players SET intl = ?2 WHERE id = ?1').bind(me.id, JSON.stringify(wv)).run();
     await lgRoll(db, me.id);
+    const lgr = await db.prepare('SELECT lg_res FROM players WHERE id = ?1').bind(me.id).first('lg_res');
     const ws = num(body.ws, 0, Math.max(me.wealth * 50, 1e7));
     await db.prepare(`UPDATE players SET cos = ?2, city = ?3, title = ?4, lg_s = CASE WHEN ?5 = ?6 THEN MAX(lg_s, ?7) ELSE lg_s END WHERE id = ?1`)
       .bind(me.id, JSON.stringify(cos), JSON.stringify({ own, re }), title, Number(body.wk), cw, ws).run();
-    return json({ ok: true });
+    return json({ ok: true, lgr: lgr ? 1 : 0 });
   }
   /* ---- chat ---- */
   if (path === 'chat/list' || path === 'chat/send') {
@@ -412,8 +432,9 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     const above = await db.prepare('SELECT COUNT(*) AS n FROM players WHERE banned = 0 AND lg = ?1 AND lg_w = ?2 AND lg_s > ?3').bind(p.lg, cw, p.lg_s).first('n');
     const n = await db.prepare('SELECT COUNT(*) AS n FROM players WHERE banned = 0 AND lg = ?1 AND lg_w = ?2 AND lg_s > 0').bind(p.lg, cw).first('n');
     let res = null; try { res = p.lg_res ? JSON.parse(p.lg_res) : null; } catch { /* none */ }
-    if (res) await db.prepare("UPDATE players SET lg_res = '' WHERE id = ?1").bind(me.id).run();
-    return json({ lg: p.lg, score: p.lg_s, rank: p.lg_s > 0 ? above + 1 : 0, n, list: results, ends: (cw + 1) * WEEK + 4 * DAY, res, up: LG_UP });
+    // hand the result out once: two requests at the same moment can't both collect the chest's cash
+    if (res && !(await db.prepare("UPDATE players SET lg_res = '' WHERE id = ?1 AND lg_res = ?2").bind(me.id, p.lg_res).run()).meta.changes) res = null;
+    return json({ lg: p.lg, score: p.lg_s, rank: p.lg_s > 0 ? above + 1 : 0, n, list: results, ends: (cw + 1) * WEEK + 4 * DAY, res, up: LG_UP, prizes: lgTable(p.lg), mine: lgPrize(p.lg, p.lg_s > 0 ? above + 1 : 0, n), chestN: LG_CHEST_N });
   }
 
   /* ---- auction ---- */

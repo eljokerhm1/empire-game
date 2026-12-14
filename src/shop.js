@@ -145,7 +145,7 @@ export const VIP_LEVELS = [100, 550, 1200, 2600, 5000, 10000, 20000, 40000, 7000
 export const vipLevel = paid => VIP_LEVELS.filter(x => paid >= x).length;
 
 // Roll one chest and apply its server-side parts (boost, gems); cash and items are added in the game.
-async function openChest(db, pid, c) {
+export async function openChest(db, pid, c) {
   const r = roll(c.odds), reward = {};
   if (r.cash) reward.cashHours = r.cash;
   if (r.boost) {

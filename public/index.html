@@ -170,6 +170,7 @@ section{padding-block:18px 48px;animation:sec .35s ease-out}
 .sw{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px;cursor:pointer}
 .sw input{width:22px;height:22px;accent-color:var(--gold)}
 .abtn button.on{background:var(--g2);color:#04221a}
+.lgpz{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--glass);display:grid;gap:6px}.lgpz .lgr{display:flex;justify-content:space-between;gap:8px;font-size:.9em}.lgpz small{margin-top:4px}
 .lbf,.subt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .lbf button,.subt button{background:var(--glass);color:var(--mute);border:1px solid var(--line);font-weight:600}
 .lbf button:hover,.subt button:hover{color:var(--ink)}
@@ -1686,7 +1687,7 @@ $('#auMus').addEventListener('click',()=>{AU.music=!AU.music;auSave();if(AU.musi
 $('#auSfx').addEventListener('click',()=>{AU.sfx=!AU.sfx;auSave();auApply();sfx('click')});
 $('#auSty').addEventListener('click',e=>{const x=e.target.closest('[data-sty]');if(!x)return;AU.sty=x.dataset.sty;AU.music=true;auSave();auInit();musicStop();setTimeout(()=>{musicStart();auApply()},350);auApply()});
 $('#auVol').addEventListener('input',e=>{AU.vol=e.target.value/100;auSave();auApply()});
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function toast(m,d){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),Math.min(+d||2600,8000))}
 function save(){S.t=Date.now();try{localStorage.setItem(keyNow(),JSON.stringify(S))}catch(e){}}
 
 /* challenge links: #ch-<name as hex>-<wealth base36>-<currency> */
@@ -3067,8 +3068,8 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   mgOff:'+{h} ساعة غياب · أرباح ×{x}',mgBiz:'بيصرف لحد {p}% من الكاش',mgTrd:'ميزانية {p}% من الكاش لكل صفقة',dip:'يشتري لما ينزل',tp:'يبيع بربح',mk:'السوق',bot:'صفقات المدير',botBuy:'🤖 المدير اشترى {n}',botSell:'🤖 المدير باع {n} بربح {v}',
   clanNone:'مش في تحالف لسه. اعمل تحالف أو انضم لواحد، والتحالف الأول كل أسبوع بياخد جايزة.',cName:'اسم التحالف',cTag:'الرمز (2-5 حروف)',cEmb:'الشعار',cMake:'اعمل التحالف ({c})',cJoin:'انضم',cLeave:'اخرج من التحالف',cBank:'خزنة التحالف',cLvl:'مستوى {n} · دخل +{n}% لكل الأعضاء',cRank:'ترتيب الأسبوع #{n}',
   cDep:'حط في الخزنة',cGive:'ابعت',cKick:'اطرد',cMem:'الأعضاء ({n}/{m})',cScore:'أرباح الأسبوع',cGiven:'ساهم بـ',cPrize:'🏆 تحالفك كان الأول الأسبوع اللي فات! خد {g} 💎',cFull:'التحالف مليان',cOwner:'👑 القائد',cList:'ترتيب التحالفات هذا الأسبوع',cMembers:'{n} عضو',cPower:'القوة',
-  lgH:'الدوري الأسبوعي',lgTxt:'اكسب أكتر من اللي في دوريك. أول {n} بيطلعوا للدوري الأعلى (ومعاهم جواهر)، وآخر {n} بينزلوا.',lgT:['برونزي','فضي','ذهبي','ماسي','أسطوري'],lgEnds:'بيخلص خلال {t}',lgYou:'ترتيبك #{r} من {n} · أرباحك {v}',lgNone:'لسه مالكش أرباح الأسبوع ده',lgUp:'منطقة الصعود',lgDown:'منطقة الهبوط',
-  lgRes:'نتيجة الأسبوع اللي فات: المركز #{r}',lgPro:'🎉 طلعت لدوري {t}!',lgDem:'نزلت لدوري {t}',lgGems:' · +{g} 💎',
+  lgH:'الدوري الأسبوعي',lgTxt:'اكسب أكتر من اللي في دوريك. أول {n} بيطلعوا للدوري الأعلى، وآخر {n} بينزلوا. وكل أسبوع الأوائل بياخدوا جواهر وخزن، وكل ما الدوري يعلى الجوايز تكبر.',lgT:['برونزي','فضي','ذهبي','ماسي','أسطوري'],lgEnds:'بيخلص خلال {t}',lgYou:'ترتيبك #{r} من {n} · أرباحك {v}',lgNone:'لسه مالكش أرباح الأسبوع ده',lgUp:'منطقة الصعود',lgDown:'منطقة الهبوط',
+  lgRes:'نتيجة الأسبوع اللي فات: المركز #{r}',lgPz:'🎁 جوايز الأسبوع ده',lgPzR:['🥇 الأول','🥈 التاني والتالت','🏅 من 4 لـ 10','👍 النص الأول'],lgMine:'لو الأسبوع خلص دلوقتي هتاخد: {p}',lgMine0:'ادخل النص الأول من الترتيب عشان تاخد جايزة',lgChN:'الخزن بتتحسب لما يبقى في دوريك {n} لاعبين على الأقل',lgGot:'🏆 جايزة الدوري (المركز #{r}): {p}',lgPro:'🎉 طلعت لدوري {t}!',lgDem:'نزلت لدوري {t}',lgGems:' · +{g} 💎',
   aucH:'المزاد الأسبوعي',aucTxt:'قطعة نادرة جداً، ولاعب واحد بس في اللعبة كلها هو اللي يملكها. اللي يزايد بأعلى سعر لحد آخر الأسبوع يكسبها. لو حد زايد عليك فلوسك بترجعلك.',aucTop:'أعلى مزايدة',aucBy:'من {n}',aucNo:'محدش زايد لسه',aucEnds:'بيخلص خلال {t}',aucMin:'أقل مزايدة {v}',aucBid:'زايد',aucOk:'🔨 مزايدتك {v} هي الأعلى دلوقتي!',aucPast:'الفايزين اللي فاتوا',aucPerk:'دخل +10% للأبد',aucMine:'مقتنياتك النادرة',
   U:[['جزيرة لؤلؤة الخليج','🏝️'],['تاج الصحراء','👑'],['ماسة الفجر','💎'],['يخت الأساطير','🛥️'],['قصر الغيوم','🏰'],['ساعة الزمن الذهبي','⌚'],['نسر الإمبراطور','🦅'],['لوحة الأمير المفقودة','🖼️']],
   warH:'حروب الشركات',warTxt:'من بروفايل أي لاعب تقدر تبدأ استحواذ عدائي على شركته: كل مرة بتشتري 15% من أسهمها. لو وصلت 60% الشركة بقت بتاعتك. صاحبها يقدر يشتري الأسهم تاني ويدافع.',
@@ -3131,8 +3132,8 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   mgOff:'+{h}h away · earnings ×{x}',mgBiz:'Spends up to {p}% of cash',mgTrd:'Budget {p}% of cash per trade',dip:'Buy after a drop of',tp:'Sell at a profit of',mk:'Market',bot:'Manager trades',botBuy:'🤖 Manager bought {n}',botSell:'🤖 Manager sold {n} for a {v} profit',
   clanNone:'You are not in an alliance yet. Make one or join one; the top alliance each week wins a prize.',cName:'Alliance name',cTag:'Tag (2-5 letters)',cEmb:'Emblem',cMake:'Create alliance ({c})',cJoin:'Join',cLeave:'Leave alliance',cBank:'Alliance vault',cLvl:'Level {n} · income +{n}% for every member',cRank:'Week rank #{n}',
   cDep:'Put in the vault',cGive:'Give',cKick:'Kick',cMem:'Members ({n}/{m})',cScore:'Earned this week',cGiven:'Gave',cPrize:'🏆 Your alliance was #1 last week! Claim {g} 💎',cFull:'Alliance is full',cOwner:'👑 Leader',cList:'Alliance ranking this week',cMembers:'{n} members',cPower:'Power',
-  lgH:'Weekly league',lgTxt:'Earn more than the others in your league. The top {n} move up (with gems), the bottom {n} move down.',lgT:['Bronze','Silver','Gold','Diamond','Legend'],lgEnds:'Ends in {t}',lgYou:'You are #{r} of {n} · earned {v}',lgNone:'No earnings this week yet',lgUp:'Promotion zone',lgDown:'Relegation zone',
-  lgRes:'Last week: you finished #{r}',lgPro:'🎉 Promoted to {t}!',lgDem:'Moved down to {t}',lgGems:' · +{g} 💎',
+  lgH:'Weekly league',lgTxt:'Earn more than the others in your league. The top {n} move up, the bottom {n} move down. Every week the leaders win gems and chests, and higher leagues pay more.',lgT:['Bronze','Silver','Gold','Diamond','Legend'],lgEnds:'Ends in {t}',lgYou:'You are #{r} of {n} · earned {v}',lgNone:'No earnings this week yet',lgUp:'Promotion zone',lgDown:'Relegation zone',
+  lgRes:'Last week: you finished #{r}',lgPz:'🎁 This week\'s prizes',lgPzR:['🥇 1st','🥈 2nd–3rd','🏅 4th–10th','👍 Top half'],lgMine:'If the week ended now you would get: {p}',lgMine0:'Reach the top half to win a prize',lgChN:'Chests count when your league has at least {n} players',lgGot:'🏆 League prize (#{r}): {p}',lgPro:'🎉 Promoted to {t}!',lgDem:'Moved down to {t}',lgGems:' · +{g} 💎',
   aucH:'Weekly auction',aucTxt:'A one-of-a-kind item: only one player in the whole game can own it. The highest bid at the end of the week wins. If someone outbids you, your money comes back.',aucTop:'Top bid',aucBy:'by {n}',aucNo:'No bids yet',aucEnds:'Ends in {t}',aucMin:'Minimum bid {v}',aucBid:'Bid',aucOk:'🔨 Your {v} bid is on top!',aucPast:'Past winners',aucPerk:'Income +10% forever',aucMine:'Your rare items',
   U:[['Gulf Pearl Island','🏝️'],['Desert Crown','👑'],['Dawn Diamond','💎'],['Yacht of Legends','🛥️'],['Cloud Palace','🏰'],['Golden Time Watch','⌚'],['Emperor\'s Eagle','🦅'],['The Lost Prince Painting','🖼️']],
   warH:'Company wars',warTxt:'From any player\'s profile you can start a hostile takeover of their company: each move buys 15% of its shares. Reach 60% and the company is yours. The owner can buy shares back to defend.',
@@ -3293,8 +3294,10 @@ let EXME=null,clanC=null;
 async function xApi(path,body){let r,d={};try{r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,...(body||{})}),cache:'no-store'});d=await r.json()}catch(e){return {ok:false,d:{error:'off'}}}return {ok:r.ok,d}}
 const xErr=d=>xf(XL().e[d.error]||XL().e.off,{w:d.wait||d.h||'',m:money(+d.min||0)});
 async function exMe(){if(!me||adminOn)return;const {ok,d}=await xApi('ex/me');if(ok){EXME=d;S.skin=d.skin||{};skinApply();if(typeof setShop=='function'&&SH){SH.gems=d.gems;try{setShop(SH)}catch(e){}}}}
+let lgBusy=0;
 async function exSync(){if(!me||adminOn)return;X0();
-  await xApi('ex/sync',{cos:S.cos.map(c=>({n:c.n,s:c.s,L:c.L,E:c.E||0,B:c.B||0})),own:S.own,re:S.re.map(p=>p.b),title:S.title||'',wk:S.wk.w,ws:Math.floor(S.wk.e),wv:wVals()});
+  const sy=await xApi('ex/sync',{cos:S.cos.map(c=>({n:c.n,s:c.s,L:c.L,E:c.E||0,B:c.B||0})),own:S.own,re:S.re.map(p=>p.b),title:S.title||'',wk:S.wk.w,ws:Math.floor(S.wk.e),wv:wVals()});
+  if(sy.ok&&sy.d.lgr&&!lgBusy){lgBusy=1;xApi('league/state').then(({ok,d})=>{if(ok&&d.res)lgShow(d.res,1);lgBusy=0})}
   const {ok,d}=await xApi('clan/mine');if(ok){clanC=d.clan;if(d.clan)S.st.clan=1}
   const t=await xApi('to/list');if(t.ok){const A=XL();(t.d.list||[]).forEach(x=>{if(x.target==me.id&&x.status=='open'&&!(S.toSeen||[]).includes(x.id)){S.toSeen=[...(S.toSeen||[]).slice(-20),x.id];toast(xf(A.toAlert,{a:x.attacker_name,n:x.co.n}));sfx('err');exDot('clan',true)}})}}
 
@@ -3486,11 +3489,25 @@ async function rList(box,append){const A=XL();if(!append)box.textContent='…';l
 /* league */
 let LG=null;
 async function rLg(box){const A=XL();box.textContent='…';if(!ACCT){box.textContent='';need(box);return}await exSync();const {ok,d}=await xApi('league/state');box.textContent='';if(!ok){box.textContent=xErr(d);return}LG=d;
-  if(d.res){const r=d.res;toast((r.to>r.from?xf(A.lgPro,{t:A.lgT[r.to]}):r.to<r.from?xf(A.lgDem,{t:A.lgT[r.to]}):xf(A.lgRes,{r:r.rank}))+(r.gems?xf(A.lgGems,{g:r.gems}):''));if(r.to>r.from)try{celebrate()}catch(e){}}
+  if(d.res)lgShow(d.res);
   const p=panel(box,['🥉','🥈','🥇','💎','👑'][d.lg]+' '+A.lgH+' · '+A.lgT[d.lg],xf(A.lgTxt,{n:d.up}));p.appendChild(H('b','gold',''));p.lastChild.id='lgEnd';
   p.appendChild(H('b','',d.rank?xf(A.lgYou,{r:d.rank,n:d.n,v:money(d.score)}):A.lgNone));
+  if(d.prizes){const z=H('div','lgpz');z.appendChild(H('b','',A.lgPz));d.prizes.forEach((x,i)=>{const r=H('div','lgr');r.appendChild(H('span','',A.lgPzR[i]));r.appendChild(H('span','gold',lgPzTxt(x)));z.appendChild(r)});
+    z.appendChild(H('small','note',(d.rank?(d.mine?xf(A.lgMine,{p:lgPzTxt(d.mine)}):A.lgMine0):A.lgMine0)+' · '+xf(A.lgChN,{n:d.chestN||5})));p.appendChild(z)}
   const ol=H('ol','lb');box.appendChild(ol);d.list.forEach((x,i)=>{const li=H('li',(x.id==me.id?'me ':'')+(i<d.up&&d.lg<4?'zup':d.n>=15&&i>=d.n-d.up?'zdn':''));li.appendChild(H('span','rk',String(i+1)));const n=H('span','nm',x.name+(x.title&&A.T[x.title]?' · '+A.T[x.title][1]:''));n.dir='auto';li.appendChild(n);li.appendChild(H('span','w',money(x.score)));li.dataset.pid=x.id;li.classList.add('clk');ol.appendChild(li)});
   uLg()}
+function lgPzTxt(x){if(!x)return '';const c=x.chest&&VL().chestT[x.chest];return x.gems+' 💎'+(c?' + 🧰 '+c:'')}
+// last week's result: promotion/relegation note, gems, and the chest opened on the server (cash and items land here)
+function lgShow(r,late){const A=XL(),out=[];if(r.gems)out.push(r.gems+' 💎');const w=r.reward||{};
+  if(r.chest)out.push('🧰 '+VL().chestT[r.chest]);
+  if(w.gems)out.push('+'+w.gems+' 💎');
+  if(w.cashHours){const v=Math.max(rate(),.5)*3600*w.cashHours;earn(v);out.push(money(v))}
+  if(w.lux!=null&&LUX[w.lux]){const nm=S.lang=='ar'?LUX[w.lux][1]:LUX[w.lux][2];if(S.lux.includes(w.lux))S.cash+=LUX[w.lux][3]*.7;else S.lux.push(w.lux);out.push(nm)}
+  if(w.boost)out.push(fill(VL().won.boost,{x:w.boost,h:w.hours}));
+  const head=r.to>r.from?xf(A.lgPro,{t:A.lgT[r.to]}):r.to<r.from?xf(A.lgDem,{t:A.lgT[r.to]}):xf(A.lgRes,{r:r.rank});
+  const say=()=>{toast(out.length?head+' — '+xf(A.lgGot,{r:r.rank,p:out.join(' · ')}):head,out.length?7000:4000);if(out.length||r.to>r.from)try{celebrate();sfx('level')}catch(e){}};
+  if(late)setTimeout(say,9000);else say();
+  try{update();save();shopMe()}catch(e){}}
 function uLg(){const e=$('#lgEnd');if(e)e.textContent=xf(XL().lgEnds,{t:ldur((weekEnd()-Date.now())/1000)})}
 
 /* auction */
