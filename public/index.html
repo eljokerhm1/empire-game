@@ -629,6 +629,19 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .appbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:16px;border:1px solid #eeaa1255;background:linear-gradient(135deg,#eeaa1222,#0c1220 70%);position:relative;padding-inline-end:34px}
 .appbar .abi{font-size:30px}.appbar .abt{flex:1 1 200px;display:flex;flex-direction:column;gap:2px;min-width:0}.appbar .abt b{color:var(--gold2)}.appbar .abt small{color:var(--mute);font-size:13px}
 .appbar .abb{display:flex;gap:8px;flex-wrap:wrap}.appbar .abb button{padding:9px 14px}.appbar .abx{position:absolute;top:6px;inset-inline-end:8px;background:none;border:0;color:var(--mute);font-size:14px;cursor:pointer;padding:4px}
+.isrc{display:grid;gap:5px;width:100%;max-width:300px;margin:2px 0 4px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:#0b111d;cursor:pointer;font:inherit;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.isL{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px}.isL b{color:var(--ink,#fff);font-weight:700}
+.isGo{color:var(--gold,#e9c46a);font-weight:700}
+.isBar{display:flex;height:5px;border-radius:4px;overflow:hidden;background:#ffffff12}.isBar i{display:block;height:100%}
+.pfc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pfc button{padding:6px 10px;border-radius:999px;border:1px solid;background:#ffffff0a;color:inherit;font-size:12px;font-variant-numeric:tabular-nums;min-height:auto}
+.pobox{max-width:520px;width:100%;max-height:88vh;overflow:auto}
+.pfs{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--glass);overflow:hidden}
+.pfs>button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;background:#ffffff08}
+.pfs>button b{flex:1;font-size:15px}.pfs>button small{color:var(--mute);text-align:end;line-height:1.3}
+.pfs>button .dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+.pfr{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-top:1px solid var(--line);font-size:13px}
+.pfr span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}.pfr span:last-child{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pfr small{color:var(--mute)}.pfe{padding:8px 12px;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 .fin{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:2px 10px;width:100%;max-width:300px;margin:6px 0 2px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:#0b111d;cursor:pointer;font:inherit;color:inherit}
 .fin .fiIn{color:#34d399;font-weight:700;font-size:14px}.fin .fiOut{color:#f87171;font-weight:700;font-size:14px}
 .fin .fiBar{grid-column:1/-1;display:flex;gap:3px;height:6px;margin-top:4px}.fin .fiBar i{display:block;height:100%;border-radius:3px;min-width:3px}.fin #fiBi{background:#10b981}.fin #fiBo{background:#ef4444}
@@ -754,6 +767,12 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     <p class="note" id="offTip"></p>
   </div>
 </div>
+<div id="pfDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="pfH">
+  <div class="sbox pobox">
+    <div class="offhd"><div class="offic">💼</div><div><h2 id="pfH"></h2><p class="ps" id="pfTot"></p><p class="note" id="pfSub"></p></div><button class="sec x" id="pfClose" aria-label="Close">✕</button></div>
+    <div id="pfList"></div>
+  </div>
+</div>
 <div id="stDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="stH">
   <div class="sbox stbox">
     <div class="offhd"><div class="offic">🏆</div><div><h2 id="stH"></h2><p class="ps" id="stNow"></p><p class="note" id="stNext"></p></div><button class="sec x" id="stClose" aria-label="Close">✕</button></div>
@@ -781,7 +800,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
       <div class="big" id="cash"></div>
       <div class="ps" id="rate"></div>
       <button class="fin" id="fin" type="button"><span class="fiIn" id="fiIn"></span><span class="fiOut" id="fiOut"></span><span class="fiBar"><i id="fiBi"></i><i id="fiBo"></i></span></button>
-      <div class="mood" id="mood"></div>
+      <button class="isrc" id="isrc" type="button" hidden><span class="isL" id="isL"></span><span class="isBar" id="isBar"></span></button>
       <div id="nw"></div>
       <div class="stp"><span id="stName"></span><div class="prog"><div id="stBar"></div></div></div>
       <button id="coin"></button>
@@ -1501,8 +1520,7 @@ function update(){
   document.querySelectorAll('#upList [data-u]').forEach(b=>{const i=+b.dataset.u;b.disabled=has(i)||S.cash<pay(UPS[i][0])});
   setT($('#cash'),money(S.cash));
   {const e=$('#rate'),v=Math.max(0,r-idleTax()),t=pmoney(v)+L().perSec;if(e.textContent!=t){const up=v>=(+e.dataset.p||v);e.textContent=t;if(e.dataset.p){reflash(e,up?'ru':'rd',['ru','rd'])}e.dataset.p=v}
-   const md=(mood()-1)*100,mh=(mood()/mood(Date.now()/20000-180)-1)*100;let ml=['',''];try{ml=[SL().moodL,SL().moodH]}catch(e){}
-   const mo=$('#mood'),mH=`${ml[0]} <b dir="ltr" class="${md>=0?'up1':'dn1'}">${md>=0?'+':''}${md.toFixed(2)}%</b> · ${ml[1]} <b dir="ltr" class="${mh>=0?'up1':'dn1'}">${mh>=0?'▲':'▼'}${Math.abs(mh).toFixed(2)}%</b>`;if(mo.dataset.h!==mH){mo.innerHTML=mH;mo.dataset.h=mH}}
+   isrcDraw()}
   {const e=$('#clickv'),cv=clickVal(),t=L().perTap+pmoney(cv);if(e.textContent!=t){const up=cv>=(+e.dataset.p||cv);e.textContent=t;if(e.dataset.p){reflash(e,up?'cu':'cd',['cu','cd'])}e.dataset.p=cv}}
   const ti=tierOf(Math.max(S.best,S.cash));
   if(ti!=lastTier){
@@ -4765,6 +4783,65 @@ setInterval(()=>{gComboX=Math.max(gComboX*.98,1);if(!document.hidden&&!$('#t-biz
 setInterval(()=>{try{const x=Date.now()<fzUntil?5:1+cb/50;if(x>gComboX)gComboX=x}catch(e){}},150);
 // old saves that already played past the start never see the chain
 if(S.go==null&&((S.best||0)>=1e5||S.own[3]>=5))S.go=GOALS.length;
+
+/* ================= where the income comes from (hero line) + «my portfolio» sheet ================= */
+var PFL={ar:{biz:'المشاريع',co:'الشركات',re:'العقارات',w:'العالمي',stk:'الأسهم',lux:'الكماليات',ipo:'أسهم اللاعبين',
+  h:'💼 محفظتي',tot:'ثروتك كلها: {v}',sub:'💵 كاش {c} · 🏛️ أصول {a}',loan:'🏦 عليك قرض {v}',
+  inc:'{v}/ث',val:'قيمته {v}',vals:'قيمتهم {v}',none:'لسه ما اشتريتش حاجة هنا',go:'افتح',
+  units:'×{n}',lv:'مستوى {l}',br:'{b} فرع',st:'{e} موظف',avg:'اشتريت بـ {a}',now:'دلوقتي {p}',bon:'+{b}% دخل',rent:'إيجار {v}/ث',
+  tap:'دوس تشوف كل مشترياتك'},
+ en:{biz:'Projects',co:'Companies',re:'Real estate',w:'Global',stk:'Stocks',lux:'Luxury',ipo:'Player shares',
+  h:'💼 My portfolio',tot:'Total wealth: {v}',sub:'💵 Cash {c} · 🏛️ Assets {a}',loan:'🏦 Loan owed {v}',
+  inc:'{v}/s',val:'Worth {v}',vals:'Worth {v}',none:'Nothing bought here yet',go:'Open',
+  units:'×{n}',lv:'Level {l}',br:'{b} branches',st:'{e} staff',avg:'Bought at {a}',now:'Now {p}',bon:'+{b}% income',rent:'Rent {v}/s',
+  tap:'Tap to see everything you own'}};
+var PFI={biz:['🏪','#e9c46a'],co:['🏢','#4ea8de'],re:['🏙️','#2ec4b6'],w:['🌍','#b388ff']};
+var PF=()=>PFL[S.lang]||PFL.ar;
+// the same pieces rate() adds up, so the shares always match the income shown above
+function incParts(){try{const k=pol().inc*(1-opPct()/100)*xMod('inc')*wSpread();
+  return {biz:SLOT.reduce((a,b,i)=>a+bizRate(i),0)*k,co:coRate()*k,re:reRate()*wSpread(),w:wRate()*pol().inc}}catch(e){return {biz:0,co:0,re:0,w:0}}}
+function isrcDraw(){const e=$('#isrc');if(!e||!PFI)return;const P=incParts(),T=P.biz+P.co+P.re+P.w;
+  if(!(T>0)){if(!e.hidden)e.hidden=true;return}
+  const ks=Object.keys(PFI).filter(k=>P[k]>0),raw={},pc={};ks.forEach(k=>{raw[k]=P[k]/T*100;pc[k]=raw[k]<1?'<1':String(Math.round(raw[k]))});
+  const key=S.lang+ks.map(k=>k+pc[k]).join();if(e.dataset.ik===key){if(e.hidden)e.hidden=false;return}e.dataset.ik=key;
+  $('#isL').innerHTML=ks.map(k=>`<span>${PFI[k][0]} ${PF()[k]} <b dir="ltr">${pc[k]}%</b></span>`).join('')+`<span class="isGo">💼 ${S.lang=='ar'?'‹':'›'}</span>`;
+  $('#isBar').innerHTML=ks.map(k=>`<i style="width:${Math.max(1.5,raw[k]).toFixed(1)}%;background:${PFI[k][1]}"></i>`).join('');
+  e.title=e.ariaLabel=PF().tap;e.hidden=false}
+function pfGo(t){$('#pfDlg').hidden=true;const re=t=='re';if(re)t='bank';const b=navB(t);if(!b||!tabOk(t))return;b.click();if(re)setTimeout(()=>{const x=document.querySelector('[data-s3="re"]');if(x)x.click()},60)}
+function pfRender(){const A=PF(),box=$('#pfList');if(!box)return;const P=incParts(),k=pol().inc*(1-opPct()/100)*xMod('inc')*wSpread();
+  const nw=netWorth(),loan=S.loan?S.loan.d:0;
+  $('#pfH').textContent=A.h;$('#pfTot').textContent=fill(A.tot,{v:money(nw)});
+  $('#pfSub').textContent=fill(A.sub,{c:money(S.cash),a:money(Math.max(0,nw+loan-S.cash))})+(loan>0?' · '+fill(A.loan,{v:money(loan)}):'');
+  const sec=[];const esc=t=>String(t).replace(/[<&>"]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt;','"':'&quot;'})[c]);
+  const row=(a,b,c,d)=>`<div class="pfr"><span>${a}${b?` <small>${b}</small>`:''}</span><span>${c}${d?`<br><small>${d}</small>`:''}</span></div>`;
+  const chips=[];const add=(id,ic,col,name,inc,val,rows,tab)=>{if(rows.length)chips.push(`<button data-pj="${id}" style="border-color:${col}">${ic} ${money(val)}</button>`);sec.push(`<div class="pfs" id="pfs-${id}"><button data-pg="${tab}"><span class="dot" style="background:${col}"></span><b>${ic} ${name}</b><small>${inc>0?fill(A.inc,{v:pmoney(inc)})+'<br>':''}${fill(A.vals,{v:money(val)})}</small></button>${rows.length?rows.join(''):`<div class="pfe">${A.none}</div>`}</div>`)};
+  // projects
+  {const r=[];let v=0;SLOT.forEach((b,i)=>{const o=S.own[i];if(!o)return;const bv=.5*SLOT[i][0]*bizF(i)*(1.15**o-1)/.15;v+=bv;r.push(row(esc(bizName(i)),fill(A.units,{n:o}),fill(A.inc,{v:pmoney(bizRate(i)*k)}),fill(A.val,{v:money(bv)})))});
+   add('biz','🏪',PFI.biz[1],A.biz,P.biz,v,r,'biz')}
+  // companies
+  {const r=[];let v=0;(S.cos||[]).forEach(co=>{const cv=coVal(co),ci=coInc(co)*incF(50+co.s)*wkSecM(co.s)*allMult()*mood()*k;v+=cv;
+     r.push(row(esc(co.n),[fill(A.lv,{l:co.L}),co.B?fill(A.br,{b:co.B}):'',co.E?fill(A.st,{e:co.E}):''].filter(Boolean).join(' · '),fill(A.inc,{v:pmoney(ci)}),fill(A.val,{v:money(cv)})))});
+   add('co','🏢',PFI.co[1],A.co,P.co,v,r,'co')}
+  // real estate
+  {const r=[];let v=0;const RB=(XL().reB)||[];(S.re||[]).forEach(p=>{const pv=reVal(p);v+=pv;r.push(row(esc(RED[p.d][S.lang=='ar'?0:1]),esc(RB[p.b]||''),fill(A.rent,{v:pmoney(reRent(p)*wSpread())}),fill(A.val,{v:money(pv)})))});
+   add('re','🏙️',PFI.re[1],A.re,P.re,v,r,'re')}
+  // global companies
+  {const r=[];let v=0;(S.wco||[]).forEach(c=>{const i=wIdx(c.m),cv=wCoVal(c);v+=cv;r.push(row((i>=0?WM[i][1]+' ':'')+esc(c.n||''),fill(A.lv,{l:c.L}),fill(A.inc,{v:pmoney(wCoInc(c)*allMult()*xMod('inc')*pol().inc)}),fill(A.val,{v:money(cv)})))});
+   if(r.length||tabOk('world'))add('w','🌍',PFI.w[1],A.w,P.w,v,r,'world')}
+  // stocks
+  {const r=[];let v=0,c0=0;for(const id in S.stocks){const h=S.stocks[id];if(!STK[id]||!h.q)continue;const p=price(id),hv=h.q*p,g=h.c>0?(hv/h.c-1)*100:0;v+=hv;c0+=h.c;
+     r.push(row(esc(stName(id)),qfmt(h.q)+' · '+fill(A.avg,{a:money(h.c/h.q)}),money(hv),`<b class="${g>=0?'up1':'dn1'}" dir="ltr">${g>=0?'+':''}${g.toFixed(1)}%</b> · ${fill(A.now,{p:money(p)})}`))}
+   const g=c0>0?(v/c0-1)*100:0;add('stk','📈','#ef476f',A.stk+(c0>0?` <small class="${g>=0?'up1':'dn1'}" dir="ltr">${g>=0?'+':''}${g.toFixed(1)}%</small>`:''),0,v,r,'mkt')}
+  // luxury
+  {const r=[];let v=0;(S.lux||[]).forEach(i=>{if(!LUX[i])return;const lv=luxPrice(i)*LUX_SELL;v+=lv;r.push(row(esc(LUX[i][S.lang=='ar'?1:2]),'',fill(A.bon,{b:+luxB(i).toFixed(2)}),fill(A.val,{v:money(lv)})))});
+   add('lux','💎','#f4a261',A.lux,0,v,r,'lux')}
+  try{const iv=ipoHeld();if(iv>0)sec.push(`<div class="pfs"><button data-pg="clan"><span class="dot" style="background:#90be6d"></span><b>🤝 ${A.ipo}</b><small>${fill(A.vals,{v:money(iv)})}</small></button></div>`)}catch(e){}
+  box.innerHTML=(chips.length>1?`<div class="pfc">${chips.join('')}</div>`:'')+sec.join('')}
+var pfTm=0;
+$('#isrc').addEventListener('click',()=>{$('#pfDlg').hidden=false;pfRender();clearInterval(pfTm);pfTm=setInterval(()=>{if($('#pfDlg').hidden){clearInterval(pfTm);return}const y=$('#pfDlg .pobox').scrollTop;pfRender();$('#pfDlg .pobox').scrollTop=y},3000)});
+$('#pfClose').addEventListener('click',()=>{$('#pfDlg').hidden=true});
+$('#pfDlg').addEventListener('click',e=>{if(e.target.id=='pfDlg'){$('#pfDlg').hidden=true;return}const j=e.target.closest('[data-pj]');if(j){const t=$('#pfs-'+j.dataset.pj);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}const b=e.target.closest('[data-pg]');if(b)pfGo(b.dataset.pg)});
+addEventListener('keydown',e=>{if(e.key=='Escape')$('#pfDlg').hidden=true});
 }
 </script>
 </body>
