@@ -418,6 +418,16 @@ button.red{background:linear-gradient(135deg,#ef3340,#e11d48);color:#fff;font-we
 #tapeT{display:flex;gap:30px;width:max-content;white-space:nowrap;padding:9px 0;font-size:13px;color:#cfd5e2;animation:tkL 70s linear infinite;font-variant-numeric:tabular-nums}
 :root[dir=rtl] #tapeT{animation-name:tkR}#tape:hover #tapeT{animation-play-state:paused}
 #tapeT b{color:var(--ink);font-weight:700}#tapeT i{font-style:normal;font-size:12px}
+.rad{border:1px solid #f5b30144;border-radius:var(--r);background:linear-gradient(180deg,#1b160a,#0d111b);padding:10px 14px;margin-bottom:12px;max-width:860px}
+.rad .rh{display:flex;align-items:center;gap:8px;font-weight:800}.rad .rh small{font-weight:600;color:var(--mute);margin-inline-start:auto;font-size:11px}
+.rad .rh .vb{font-size:10px;padding:2px 7px;border-radius:99px;background:var(--gg);color:#2a1a00}
+.rad .ev{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #ffffff0d}.rad .ev:first-of-type{border-top:0}
+.rad .ev .ic{font-size:20px}.rad .ev .tx{flex:1;min-width:0}.rad .ev .tx b{display:block;font-size:14px}.rad .ev .tx small{color:var(--mute);font-size:12px}
+.rad .ev .cd{font-variant-numeric:tabular-nums;font-weight:800;color:var(--gold,#f5b301)}.rad .ev.rdn .tx b{color:#ff6b75}.rad .ev.rup .tx b{color:var(--g2)}
+.rad .ev button{padding:6px 10px;font-size:12px;border-radius:10px}.rad .ev button{background:var(--gg);color:#2a1a00;font-weight:700;white-space:nowrap}.rad .ev button.s{background:#ef334033;color:#ffc2c6;border:1px solid #ef334066}.rad .ev.now{background:#ffffff08;border-radius:10px;padding-inline:8px}
+.rad .ft{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin-top:6px}.rad .ft label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.rad.lock{display:flex;align-items:center;gap:10px;cursor:pointer;padding:9px 14px}.rad.lock .tx{flex:1;font-size:13px}.rad.lock .tx b{display:block}.rad.lock .tx small{color:var(--mute)}
+.rad.lock .bl{filter:blur(4px);opacity:.6;font-size:12px;user-select:none}
 .mix{background:linear-gradient(180deg,#0f1d1a,#0b111d);border:1px solid #10b98155;border-radius:var(--r);padding:14px 16px 10px;margin-bottom:12px;max-width:860px}
 .mix.dn{background:linear-gradient(180deg,#1f0f14,#0b111d);border-color:#ef334055}
 .mixh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
@@ -814,6 +824,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     <div id="tape"><div id="tapeT"></div></div>
     <div class="idxs" id="idxs"></div>
     <div class="mix" id="mIdx"><div class="mixh"><div class="mixn"><span class="lvd" id="ixL"></span><b id="ixN"></b><small id="ixS"></small></div><div class="ixv"><b id="ixV" dir="ltr"></b><span id="ixC" dir="ltr"></span></div></div><svg id="ixG" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"></svg><div class="ixf"><span id="ixHi"></span><span id="ixLo"></span><span id="ixT"></span></div></div>
+    <div class="rad" id="radar"></div>
     <div class="sum"><div><span data-e="pv"></span><b id="pv">0</b></div><div><span data-e="pl"></span><b id="pl">0</b></div></div>
     <div class="bar"><span data-k="buyLbl"></span><div class="seg row" id="sq"></div></div>
     <div class="grid" id="stkList"></div>
@@ -1721,7 +1732,7 @@ $('#prestige').addEventListener('click',()=>{
   const gain=repFor(S.life)-S.rep;if(gain<1)return;const btn=$('#prestige');
   if(!sure){sure=1;btn.textContent=L().presSure;setTimeout(()=>{sure=0;btn.textContent=L().presBtn},4000);return}
   sure=0;btn.textContent=L().presBtn;
-  S=Object.assign(fresh(),{use:S.use,useT:S.useT,adv:S.adv,remL:S.remL,remN:S.remN,rep:S.rep+gain,life:S.life,best:S.best,name:S.name,cur:S.cur,lang:S.lang,vipc:S.vipc,daily:S.daily,pol:S.pol,polT:S.polT,st:S.st,ach:S.ach,title:S.title,pass:S.pass,skin:S.skin,uniq:S.uniq,sitems:S.sitems,credit:S.credit,loan:S.loan,mgr:S.mgr,decAt:S.decAt,invAt:S.invAt,decLog:S.decLog,wk:S.wk,toSeen:S.toSeen,ipoH:S.ipoH,wlic:S.wlic,unl:S.unl,unlAll:S.unlAll,tut:S.tut,wT:S.wT});
+  S=Object.assign(fresh(),{radAuto:S.radAuto,radT:S.radT,use:S.use,useT:S.useT,adv:S.adv,remL:S.remL,remN:S.remN,rep:S.rep+gain,life:S.life,best:S.best,name:S.name,cur:S.cur,lang:S.lang,vipc:S.vipc,daily:S.daily,pol:S.pol,polT:S.polT,st:S.st,ach:S.ach,title:S.title,pass:S.pass,skin:S.skin,uniq:S.uniq,sitems:S.sitems,credit:S.credit,loan:S.loan,mgr:S.mgr,decAt:S.decAt,invAt:S.invAt,decLog:S.decLog,wk:S.wk,toSeen:S.toSeen,ipoH:S.ipoH,wlic:S.wlic,unl:S.unl,unlAll:S.unlAll,tut:S.tut,wT:S.wT});
   renderUps();drawCity();update();save();toast(fill(L().reborn,{n:S.rep}));
 });
 async function copyText(txt,box,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(e){box.select();toast(L().copyBox)}}
@@ -2305,7 +2316,7 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   approx:'السعر بعملتك تقريبي حسب سعر الصرف.',buyPack:'اشترِ',payH:'ادفع {p} لتحصل على {g} جوهرة',payPick:'اختر طريقة الدفع',payRef:'رقم العملية أو اسم المحوِّل',payRefPh:'مثلاً: رقم التحويل أو اسمك كما يظهر في التحويل',paySend:'أرسل الطلب',payBack:'رجوع',
   payDone:'تم إرسال طلبك. ستصلك الجواهر بعد مراجعة الدفع.',noMethods:'الدفع غير متاح حالياً. تواصل مع إدارة اللعبة.',copy:'نسخ',copied:'تم النسخ',
   myReq:'طلباتك',st:{pending:'قيد المراجعة',approved:'تمت ✓',rejected:'مرفوض',open:'بانتظار الدفع',expired:'انتهت',failed:'لم يتم الدفع'},autoH:'ادفع بالكارت الآن والجواهر توصلك فوراً',payZiina:'ادفع بالكارت أو Apple Pay ({p})',payPaypal:'ادفع بـ PayPal أو الكارت ({p})',manualH:'أو حوّل يدوياً',going:'جارِ تحويلك لصفحة الدفع…',paidOk:'تم الدفع! وصلتك {g} جوهرة 💎',paidWait:'لم يتأكد الدفع بعد. لو دفعت، الجواهر هتوصلك خلال دقائق.',payCancel:'تم إلغاء الدفع.',testMode:'وضع تجربة: لن يتم سحب فلوس حقيقية.',codeH:'لديك كود جواهر؟',codePh:'EMP-XXXX-XXXX',codeGo:'استخدم الكود',codeOk:'وصلتك {g} جوهرة!',
-  vipT:{silver:'VIP فضي',gold:'VIP ذهبي',royal:'VIP ملكي'},days:'{n} يوماً',perm:'دائم',vipB:{silver:['+25% على كل الدخل','شارة VIP في الترتيب'],gold:['+50% على كل الدخل','أرباح الغياب حتى 24 ساعة بدل 8','شارة VIP ذهبية'],royal:['+100% على كل الدخل للأبد','أرباح الغياب حتى 24 ساعة','شارة VIP ملكية']},
+  vipT:{silver:'VIP فضي',gold:'VIP ذهبي',royal:'VIP ملكي'},days:'{n} يوماً',perm:'دائم',vipB:{silver:['+25% على كل الدخل','📡 رادار السوق: يعرّفك الانهيار أو الصعود الجاي قبل ما يحصل','شارة VIP في الترتيب'],gold:['+50% على كل الدخل','📡 رادار السوق: 3 أحداث جاية وحجم كل واحد','أرباح الغياب حتى 24 ساعة بدل 8','شارة VIP ذهبية'],royal:['+100% على كل الدخل للأبد','📡 رادار كامل + حماية تلقائية تبيع قبل الانهيار','أرباح الغياب حتى 24 ساعة','شارة VIP ملكية']},
   getFor:'اشترك بـ {g} 💎',extend:'مدّد بـ {g} 💎',active:'مفعّل',vipOk:'مبروك! أنت الآن {t}',
   chestT:{bronze:'خزنة برونزية',silver:'خزنة فضية',gold:'خزنة ذهبية'},open:'افتح بـ {g} 💎',odds:'الاحتمالات:',
   rw:{cash:'فلوس = دخل {h} ساعة',boost:'مضاعف دخل ×{x} لمدة {h} ساعة',lux:'قطعة فاخرة من المتجر',gems:'{g} جوهرة'},
@@ -2320,7 +2331,7 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   approx:'The price in your currency is approximate, based on exchange rates.',buyPack:'Buy',payH:'Pay {p} to get {g} gems',payPick:'Choose a payment method',payRef:'Transaction number or sender name',payRefPh:'e.g. the transfer reference or your name as it appears',paySend:'Send request',payBack:'Back',
   payDone:'Request sent. Your gems arrive once the payment is checked.',noMethods:'Payment is not available right now. Contact the game team.',copy:'Copy',copied:'Copied',
   myReq:'Your requests',st:{pending:'Being checked',approved:'Done ✓',rejected:'Rejected',open:'Awaiting payment',expired:'Expired',failed:'Not paid'},autoH:'Pay by card now and get your gems instantly',payZiina:'Pay by card or Apple Pay ({p})',payPaypal:'Pay with PayPal or card ({p})',manualH:'Or transfer manually',going:'Taking you to the payment page…',paidOk:'Payment done! You received {g} gems 💎',paidWait:'Payment not confirmed yet. If you paid, your gems arrive within minutes.',payCancel:'Payment cancelled.',testMode:'Test mode: no real money is taken.',codeH:'Have a gem code?',codePh:'EMP-XXXX-XXXX',codeGo:'Redeem',codeOk:'You received {g} gems!',
-  vipT:{silver:'Silver VIP',gold:'Gold VIP',royal:'Royal VIP'},days:'{n} days',perm:'Permanent',vipB:{silver:['+25% to all income','VIP badge on the leaderboard'],gold:['+50% to all income','Offline earnings up to 24 h instead of 8','Gold VIP badge'],royal:['+100% to all income, forever','Offline earnings up to 24 h','Royal VIP badge']},
+  vipT:{silver:'Silver VIP',gold:'Gold VIP',royal:'Royal VIP'},days:'{n} days',perm:'Permanent',vipB:{silver:['+25% to all income','📡 Market radar: see the next crash or rally before it happens','VIP badge on the leaderboard'],gold:['+50% to all income','📡 Market radar: next 3 events and how big each is','Offline earnings up to 24 h instead of 8','Gold VIP badge'],royal:['+100% to all income, forever','📡 Full radar + auto-protect sells before a crash','Offline earnings up to 24 h','Royal VIP badge']},
   getFor:'Get it for {g} 💎',extend:'Extend for {g} 💎',active:'Active',vipOk:'Congratulations! You are now {t}',
   chestT:{bronze:'Bronze chest',silver:'Silver chest',gold:'Gold chest'},open:'Open for {g} 💎',odds:'Odds:',
   rw:{cash:'Money = {h} h of income',boost:'Income ×{x} for {h} h',lux:'A luxury item from the shop',gems:'{g} gems'},
@@ -4568,6 +4579,65 @@ Object.assign(CALLT.en,{adOff:['I have a nice offer for you 😉','Watch a short
 /* ---- keep pop-ups calm: reminders wait while a call or window is open, or while the player is busy tapping ---- */
 let lastTapAt=0;document.addEventListener('pointerdown',()=>{lastTapAt=Date.now()},{passive:true});
 {const rs=remShow;remShow=function(){if(callOpen()||Date.now()-lastTapAt<4000||[...document.querySelectorAll('.modal,#setup,#auth,#adet,#cmg')].some(m=>!m.hidden)){remPlay=150;return}rs()}}
+
+/* ---- VIP market radar: flash events are deterministic, so VIP players see them coming ---- */
+const RDL={ar:{t:'📡 رادار السوق',crash:'انهيار في {m}',rally:'صعود في {m}',in:'بعد {t}',now:'جاري الآن · {t}',size:'لحد {p}%',sizeL:'الحجم للـ VIP الذهبي',
+  held:'عندك فيه {v}',prot:'🛡️ احمي فلوسك',top:'💰 بيع في القمة',buy:'📈 اشتري',none:'مفيش أحداث متوقعة قريب، السوق هادي',
+  auto:'🛡️ حماية تلقائية: يبيع قبل الانهيار بثواني',upS:'الذهبي يشوف 3 أحداث وحجمها ←',upG:'الملكي: حماية تلقائية ←',
+  lockT:'📡 رادار السوق · VIP',lockD:'اعرف الانهيار الجاي قبل ما يحصل واحمي فلوسك',
+  sold:'🛡️ بعت كل أسهمك في {m} بـ {v}',autoSold:'🛡️ الحماية التلقائية باعت أسهمك في {m} بـ {v} قبل الانهيار',
+  warn:'📡 الرادار: انهيار في {m} بعد {t} وعندك فيه {v}. افتح الأسواق واحمي فلوسك',
+  dip:'📡 {m} في القاع دلوقتي، الأسعار رخيصة لو حابب ترجع تشتري',tease:'📉 السوق وقع! رادار VIP كان هيقولك قبلها 😉'},
+ en:{t:'📡 Market radar',crash:'Crash on {m}',rally:'Rally on {m}',in:'in {t}',now:'Live now · {t}',size:'up to {p}%',sizeL:'Size shown for Gold VIP',
+  held:'You hold {v}',prot:'🛡️ Protect',top:'💰 Sell at the top',buy:'📈 Buy',none:'No events expected soon, the market is calm',
+  auto:'🛡️ Auto-protect: sells seconds before a crash',upS:'Gold sees 3 events and their size →',upG:'Royal: auto-protect →',
+  lockT:'📡 Market radar · VIP',lockD:'See the next crash before it happens and protect your money',
+  sold:'🛡️ Sold all your {m} holdings for {v}',autoSold:'🛡️ Auto-protect sold your {m} holdings for {v} before the crash',
+  warn:'📡 Radar: crash on {m} in {t} and you hold {v}. Open Markets to protect it',
+  dip:'📡 {m} is at the bottom now, prices are cheap if you want to buy back',tease:'📉 The market dropped! VIP radar would have told you first 😉'}};
+const RD=()=>RDL[S.lang]||RDL.ar;
+const radN=()=>({silver:1,gold:3,royal:5})[vipOn()]||0;
+const radMk=mk=>S.lang=='ar'?MKT[mk].ar:MKT[mk].en;
+function radEvents(n){const W=60,t=tickNow(),out=[];let w=Math.floor(t/W);
+  for(let k=0;k<16&&out.length<n;k++,w++){if(hsh(w*7+3)>=.6)continue;const st=w*W+5+Math.floor(hsh(w*11+1)*40),e=flashAt(st);if(!e||st+e.len<=t)continue;e.now=t>=st;out.push(e)}
+  return out}
+function radHeld(mk){let v=0;for(const id in S.stocks)if(STK[id]&&STK[id].mk==mk)v+=S.stocks[id].q*price(id);return v}
+function radSell(mk,auto){let v=0;for(const id in S.stocks){const s=STK[id];if(!s||s.mk!=mk)continue;const h=S.stocks[id],q=h.q,g=price(id)*q*.995;v+=g-cgTax(h,q,g);delete S.stocks[id]}
+  if(v<=0)return;S.cash+=v;S.radS={mk,at:Date.now()};toast(fill(auto?RD().autoSold:RD().sold,{m:radMk(mk),v:money(v)}),6000);sfx('level');
+  try{if(!$('#t-mkt').hidden)updMkt()}catch(e){}update();save()}
+const radCd=s=>{s=Math.max(0,Math.ceil(s));return s>=3600?dur(s):Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let radSig='';
+function radDraw(){const box=$('#radar');if(!box||$('#t-mkt').hidden)return;const A=RD(),n=radN();
+  if(!n){if(radSig!='lock'){radSig='lock';box.className='rad lock';box.innerHTML='<span style="font-size:22px">📡</span><div class="tx"><b></b><small></small></div><span class="bl">📉 ██████ · 4:12</span>';
+    box.querySelector('b').textContent=A.lockT;box.querySelector('small').textContent=A.lockD}return}
+  const ev=radEvents(n),v=vipOn(),big=v=='gold'||v=='royal',sig=v+S.lang+ev.map(e=>e.start+(e.now?'n':'')+(radHeld(e.mk)>0?'h':'')).join();
+  if(sig!=radSig){radSig=sig;box.className='rad';
+    let h=`<div class="rh"><span></span><span class="vb">VIP</span><small></small></div>`;
+    h+=ev.length?ev.map((e,i)=>{const held=radHeld(e.mk),cr=e.dir<0;let btn='';
+      if(held>0&&cr&&!e.now)btn=`<button class="s" data-rp="${e.mk}">${A.prot}</button>`;else if(held>0&&!cr&&e.now)btn=`<button data-rp="${e.mk}">${A.top}</button>`;else if(!cr&&!e.now)btn=`<button data-rg="${e.mk}">${A.buy}</button>`;
+      return `<div class="ev ${cr?'rdn':'rup'}${e.now?' now':''}"><span class="ic">${cr?'📉':'🚀'}</span><div class="tx"><b></b><small id="rs${i}"></small></div><span class="cd" id="rc${i}"></span>${btn}</div>`}).join(''):'<div class="ev"><small class="note" id="rn"></small></div>';
+    if(v=='royal')h+=`<div class="ft"><label><input type="checkbox" id="rAuto"${S.radAuto?' checked':''}><span></span></label></div>`;
+    else h+=`<div class="ft"><a href="#" id="rUp"></a></div>`;
+    box.innerHTML=h;box.querySelector('.rh span').textContent=A.t;box.querySelector('.rh small').textContent=VL().vipT[v];
+    ev.forEach((e,i)=>{const r=box.querySelectorAll('.ev')[i];r.querySelector('b').textContent=fill(e.dir<0?A.crash:A.rally,{m:radMk(e.mk)});
+      const held=radHeld(e.mk),p=e.dir<0?'-'+Math.round((1-Math.exp(-e.mag))*100):'+'+Math.round((Math.exp(e.mag)-1)*100);
+      r.querySelector('small').textContent=[big?fill(A.size,{p}):A.sizeL,held>0?fill(A.held,{v:money(held)}):''].filter(Boolean).join(' · ')});
+    if(!ev.length)$('#rn').textContent=A.none;
+    const au=$('#rAuto');if(au)au.nextElementSibling.textContent=A.auto;const up=$('#rUp');if(up)up.textContent=v=='silver'?A.upS:A.upG}
+  const t=Date.now();ev.forEach((e,i)=>{const c=$('#rc'+i);if(!c)return;const x=e.now?fill(A.now,{t:radCd(((e.start+e.len)*20000-t)/1000)}):fill(A.in,{t:radCd((e.start*20000-t)/1000)});if(c.textContent!=x)c.textContent=x})}
+$('#radar').addEventListener('click',e=>{const A=$('#radar');
+  if(A.classList.contains('lock')||e.target.closest('#rUp')){e.preventDefault();document.querySelector('nav [data-t="vip"]').click();setTimeout(()=>{const b=document.querySelector('#vTabs [data-vt="vip"]');if(b)b.click()},50);return}
+  const p=e.target.closest('[data-rp]');if(p){radSell(p.dataset.rp,false);radSig='';radDraw();return}
+  const g=e.target.closest('[data-rg]');if(g){const mk=g.dataset.rg;mkt=mk==localKey()?'local':mk;renderMkt();radSig='';radDraw();return}
+  const au=e.target.closest('#rAuto');if(au){S.radAuto=au.checked;save()}});
+/* alerts: VIP gets one warning per crash that hits what they hold; royal auto-protect; non-VIP a gentle teaser at most once a day */
+setInterval(()=>{try{radDraw();if(document.hidden)return;const v=vipOn(),t=Date.now(),tk=tickNow();
+  if(v){const ev=radEvents(5);for(const e of ev){if(e.dir>0||e.now)continue;const left=(e.start*20000-t)/1000,held=radHeld(e.mk);if(held<=0)continue;
+      if(v=='royal'&&S.radAuto){if(left<=15){radSell(e.mk,true);radSig=''}continue}
+      if(left<=120&&S.radW!=e.start){S.radW=e.start;toast(fill(RD().warn,{m:radMk(e.mk),t:radCd(left),v:money(held)}),7000);sfx('tap')}}
+    const r=S.radS,f=flashAt(tk);if(r&&f&&f.dir<0&&f.mk==r.mk&&f.p>.35&&f.p<.7&&t-r.at<12*60000){S.radS=null;toast(fill(RD().dip,{m:radMk(f.mk)}),6000)}}
+  else{const f=flashAt(tk),d=new Date().toDateString();if(f&&f.dir<0&&f.p<.3&&radHeld(f.mk)>0&&S.radT!=d&&!adminOn){S.radT=d;setTimeout(()=>toast(RD().tease,5000),2500)}}
+}catch(e){}},1000);
 }
 </script>
 </body>
