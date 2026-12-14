@@ -998,10 +998,12 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
       <div><label for="lbName" data-b="nameLbl"></label><input id="lbName" maxlength="24"></div>
       <div class="ps" id="lbMe"></div>
     </div>
+    <div class="lbf lbk" id="lbk"><button data-kd="all" class="on" data-b="kAll"></button><button data-kd="growth" data-b="kGrow"></button></div>
+    <p class="note" id="lbEnd" hidden></p>
     <div class="lbf" id="lbf"><button data-r="all" class="on" data-b="all"></button><button data-r="gulf" data-b="gulf"></button><button data-r="egypt" data-b="egypt"></button><button data-r="west" data-b="west"></button></div>
     <p class="ps" id="lbState"></p>
     <ol class="lb" id="lbList"></ol>
-    <p class="note" data-b="note"></p>
+    <p class="note" id="lbNote"></p>
   </section>
   <section id="t-admin" hidden>
     <div class="panel apanel">
@@ -2174,9 +2176,11 @@ requestAnimationFrame(tick);
 
 /* ---------- global leaderboard ---------- */
 const B={ar:{tab:'الترتيب العام',nameLbl:'اسمك في الترتيب',all:'العالم',gulf:'الخليج',egypt:'مصر',west:'أمريكا وأوروبا',loading:'جارِ التحميل…',off:'الترتيب غير متاح الآن. سنحاول مرة أخرى بعد قليل.',empty:'لا يوجد لاعبون هنا بعد. كن الأول!',players:'{n} لاعب',you:'أنت',rank:'ترتيبك: #{r} من {n}',unranked:'ستظهر في الترتيب بعد دقيقة من اللعب.',adminNo:'وضع الأدمن لا يدخل الترتيب.',hide:'إخفاء',hidden:'تم إخفاء اللاعب',
- note:'الترتيب حسب أعلى ثروة وصلت لها، ويتحدّث كل دقيقة. كل لاعب تظهر ثروته بعملته.',auto:'لاعب'},
+ note:'الترتيب حسب أعلى ثروة وصلت لها، ويتحدّث كل دقيقة. كل لاعب تظهر ثروته بعملته.',auto:'لاعب',
+ kAll:'🏆 الأغنى',kGrow:'🚀 الأسرع نمو الأسبوع ده',gNote:'الترتيب حسب نسبة نمو ثروتك من أول الأسبوع (الاتنين) لحد دلوقتي، فاللاعب الصغير يقدر يسبق الكبير. اللي بدأ اللعب الأسبوع ده بيدخل الترتيب من الأسبوع الجاي.',gEnd:'⏳ الأسبوع بيخلص خلال {t}',gRank:'ترتيبك: #{r} من {n} · نموك {g}',gNone:'لسه ما نميتش الأسبوع ده. كبّر ثروتك وهتظهر هنا',gFresh:'لسه جديد! هتدخل ترتيب النمو من الأسبوع الجاي 🚀',gFrom:'من أول الأسبوع'},
  en:{tab:'Leaderboard',nameLbl:'Your name on the leaderboard',all:'World',gulf:'Gulf',egypt:'Egypt',west:'USA & Europe',loading:'Loading…',off:'The leaderboard is unavailable right now. Trying again shortly.',empty:'No players here yet. Be the first!',players:'{n} players',you:'You',rank:'Your rank: #{r} of {n}',unranked:'You will appear after a minute of play.',adminNo:'Admin mode does not count on the leaderboard.',hide:'Hide',hidden:'Player hidden',
- note:'Ranked by the highest wealth each player has reached, updated every minute. Each player shows in their own currency.',auto:'Player'}};
+ note:'Ranked by the highest wealth each player has reached, updated every minute. Each player shows in their own currency.',auto:'Player',
+ kAll:'🏆 Richest',kGrow:'🚀 Fastest growing this week',gNote:'Ranked by how much your wealth grew since the week started (Monday), so small players can beat big ones. Players who started this week join next week.',gEnd:'⏳ The week ends in {t}',gRank:'Your rank: #{r} of {n} · growth {g}',gNone:'No growth yet this week. Grow your wealth to appear here',gFresh:'You are new! You join the growth board next week 🚀',gFrom:'since the week started'}};
 const BL=()=>B[S.lang];
 const PKEY='empire-player';
 let me=null;
@@ -2187,7 +2191,7 @@ if(!me||!/^[0-9a-f-]{36}$/.test(me.id||'')){
   try{localStorage.setItem(PKEY,JSON.stringify(me))}catch(e){}
 }
 const lbName=()=>(S.name||'').trim()||BL().auto+' '+me.tag;
-let region='all',lbData=null,lastSent='',sending=false;
+let region='all',lbKind='all',lbData=null,lastSent='',sending=false;
 function bText(){document.querySelectorAll('[data-b]').forEach(el=>el.textContent=BL()[el.dataset.b]);$('#lbName').placeholder=lbName()}
 async function submit(force){
   if(adminOn||sending)return;
@@ -2201,15 +2205,20 @@ async function submit(force){
 }
 async function loadLb(){
   const st=$('#lbState');if(!lbData)st.textContent=BL().loading;
-  try{const r=await fetch('/api/top?region='+region+'&me='+me.id,{cache:'no-store'});if(!r.ok)throw 0;lbData=await r.json();renderLb()}
+  const k0=lbKind,r0=region;
+  try{const r=await fetch('/api/top?region='+region+(lbKind=='growth'?'&kind=growth':'')+'&me='+me.id,{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(k0!=lbKind||r0!=region)return;lbData=d;renderLb()}
   catch(e){st.textContent=BL().off}
 }
 function renderLb(){
   bText();
   if(adminOn)$('#lbMe').textContent=BL().adminNo;
+  const GR=lbKind=='growth';$('#lbNote').textContent=GR?BL().gNote:BL().note;
   if(!lbData)return;const d=lbData;
   $('#lbState').textContent=d.players.length?fill(BL().players,{n:d.total.toLocaleString('en')}):BL().empty;
-  if(!adminOn)$('#lbMe').textContent=d.me?fill(BL().rank,{r:d.me.rank.toLocaleString('en'),n:d.total.toLocaleString('en')}):BL().unranked;
+  const gp=g=>'+'+(g*100).toLocaleString('en',{maximumFractionDigits:g<.1?2:g<10?1:0})+'%';
+  if(!adminOn)$('#lbMe').textContent=GR?(!d.me?BL().unranked:d.me.fresh?BL().gFresh:d.me.rank?fill(BL().gRank,{r:d.me.rank.toLocaleString('en'),n:d.total.toLocaleString('en'),g:gp(d.me.g)}):BL().gNone)
+    :d.me?fill(BL().rank,{r:d.me.rank.toLocaleString('en'),n:d.total.toLocaleString('en')}):BL().unranked;
+  lbEndT();
   const ol=$('#lbList');ol.textContent='';
   d.players.forEach((p,i)=>{
     const li=document.createElement('li');if(p.id==me.id)li.className='me';
@@ -2220,7 +2229,8 @@ function renderLb(){
     if(p.lvl>0){const lb=document.createElement('span');lb.className='lvb'+(p.lvl>=5?' hi':'');lb.textContent='★'+p.lvl;nm.appendChild(lb)}
     try{exLbDecor(nm,p)}catch(e){}
     const sm=document.createElement('small');sm.textContent=(p.id==me.id?BL().you+' · ':'')+TN[S.lang][tierOf(+p.wealth)];nm.appendChild(sm);
-    const w=document.createElement('span');w.className='w';w.textContent=money(+p.wealth,CUR[p.cur]?p.cur:'usd');
+    const w=document.createElement('span');w.className='w';w.textContent=GR?gp(+p.g):money(+p.wealth,CUR[p.cur]?p.cur:'usd');
+    if(GR){w.classList.add('up1');w.dir='ltr';sm.textContent+=' · '+money(+p.wealth,CUR[p.cur]?p.cur:'usd')}
     if(OWNER){const b=document.createElement('button');b.className='ban';b.textContent=BL().hide;b.addEventListener('click',()=>ban(p.id));w.appendChild(b)}
     li.append(rk,nm,w);li.dataset.pid=p.id;li.tabIndex=0;li.classList.add('clk');ol.appendChild(li);
   });
@@ -2228,6 +2238,9 @@ function renderLb(){
 async function ban(id){
   try{const r=await fetch('/api/admin/ban',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:ADMIN_KEY,id})});if(r.ok){toast(BL().hidden);loadLb()}}catch(e){}
 }
+function lbEndT(){const e=$('#lbEnd');if(!e)return;const on=lbKind=='growth'&&lbData&&lbData.ends;e.hidden=!on;if(on)e.textContent=fill(BL().gEnd,{t:ldur(Math.max(0,lbData.ends-Date.now())/1000)})}
+$('#lbk').addEventListener('click',e=>{const b=e.target.closest('[data-kd]');if(!b||b.dataset.kd==lbKind)return;lbKind=b.dataset.kd;lbData=null;document.querySelectorAll('#lbk button').forEach(x=>x.classList.toggle('on',x==b));$('#lbList').textContent='';$('#lbEnd').hidden=true;renderLb();loadLb()});
+setInterval(()=>{if(lbKind=='growth'&&!$('#t-lb').hidden)lbEndT()},30000);
 $('#lbf').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;region=b.dataset.r;lbData=null;document.querySelectorAll('#lbf button').forEach(x=>x.classList.toggle('on',x==b));$('#lbList').textContent='';loadLb()});
 $('#lbName').value=S.name||'';
 $('#lbName').addEventListener('input',e=>{S.name=e.target.value.slice(0,24);$('#nm').value=S.name;shareText();save()});

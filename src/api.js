@@ -1,7 +1,7 @@
 import { shopSetup, shopRoute, vipLevel } from './shop.js';
 import { accountSetup, accountRoute, tokOk } from './account.js';
 import { socialSetup, socialRoute } from './social.js';
-import { extraSetup, extraRoute } from './extra.js';
+import { extraSetup, extraRoute, weekOf } from './extra.js';
 import { pushRoute } from './push.js';
 import { feedRoute, feedCheck } from './feed.js';
 
@@ -52,6 +52,9 @@ async function setup(db) {
   try { await db.prepare('ALTER TABLE players ADD COLUMN grants REAL NOT NULL DEFAULT 0').run(); } catch { /* already there */ }
   // where a player first came from (?src= on the first visit), for the admin dashboard
   try { await db.prepare('ALTER TABLE players ADD COLUMN src TEXT').run(); } catch { /* already there */ }
+  // weekly growth board: the week a player was last seen in, and their wealth when that week started
+  for (const col of ['gw_w INTEGER NOT NULL DEFAULT 0', 'gw_base REAL NOT NULL DEFAULT 0'])
+    try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* already there */ }
   // one-time leaderboard levy: every stored wealth drops to 10%
   // (claiming the settings row first means two servers starting together can never apply it twice)
   const claim = await db.prepare("INSERT OR IGNORE INTO settings (name, value) VALUES ('lb_levy1', ?1)").bind(String(Date.now())).run();
@@ -103,7 +106,39 @@ function cleanName(raw) {
     .replace(/\s+/g, ' ').trim().slice(0, 24);
 }
 
+// Weekly growth: wealth now ÷ wealth when the week started. The base is at least GW_MIN, so going from
+// nothing to a little isn't "10,000%", and players who joined this week join the board next week.
+const GW_MIN = 1e6, DAY_MS = 86400000, WEEK_MS = 7 * DAY_MS;
+const weekStart = w => w * WEEK_MS + 4 * DAY_MS;
+async function growthTop(db, url) {
+  const cw = weekOf(Date.now()), ws = weekStart(cw);
+  const region = REGIONS.includes(url.searchParams.get('region')) ? url.searchParams.get('region') : 'all';
+  const where = `banned = 0 AND gw_w = ${cw} AND gw_base > 0 AND created < ${ws} AND wealth > gw_base` + (region === 'all' ? '' : ' AND region = ?1');
+  const bind = region === 'all' ? [] : [region];
+  const { results } = await db.prepare(
+    `SELECT id, name, wealth, cur, frame, title, wealth / gw_base - 1 AS g, (SELECT c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = players.id) AS clan,
+     CASE WHEN vip_until > ${Date.now()} THEN vip ELSE '' END AS vip, paid_gems
+     FROM players WHERE ${where} ORDER BY wealth / gw_base DESC, updated ASC LIMIT 100`).bind(...bind).all();
+  for (const r of results) { r.lvl = vipLevel(r.paid_gems || 0); delete r.paid_gems; }
+  const total = await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE ${where}`).bind(...bind).first('n');
+  let me = null;
+  const id = url.searchParams.get('me');
+  if (id && /^[0-9a-f-]{36}$/.test(id)) {
+    const row = await db.prepare('SELECT wealth, gw_w, gw_base, created, banned FROM players WHERE id = ?1').bind(id).first();
+    if (row && !row.banned) {
+      if (row.created >= ws) me = { fresh: 1 };
+      else if (row.gw_w === cw && row.gw_base > 0 && row.wealth > row.gw_base) {
+        const above = await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE ${where} AND wealth / gw_base > ?${bind.length + 1}`)
+          .bind(...bind, row.wealth / row.gw_base).first('n');
+        me = { rank: above + 1, g: row.wealth / row.gw_base - 1 };
+      } else me = { g: 0 };
+    }
+  }
+  return json({ region, kind: 'growth', total, players: results, me, ends: weekStart(cw + 1) });
+}
+
 async function top(db, url) {
+  if (url.searchParams.get('kind') === 'growth') return growthTop(db, url);
   const region = REGIONS.includes(url.searchParams.get('region')) ? url.searchParams.get('region') : 'all';
   const where = region === 'all' ? 'banned = 0' : 'banned = 0 AND region = ?1';
   const bind = region === 'all' ? [] : [region];
@@ -140,7 +175,7 @@ async function score(db, body) {
 
   const now = Date.now();
   const tok = await sha256(token);
-  const row = await db.prepare('SELECT tok, wealth, updated, banned, grants FROM players WHERE id = ?1').bind(id).first();
+  const row = await db.prepare('SELECT tok, wealth, updated, banned, grants, gw_w FROM players WHERE id = ?1').bind(id).first();
 
   if (!row) {
     // New players start from (almost) nothing. A device that first reaches the server later (it was offline,
@@ -160,8 +195,11 @@ async function score(db, body) {
   const w2 = body.lv === 2 ? wealth : Math.min(wealth, row.wealth);
 
   // Best wealth never goes down; name and currency follow the player's latest choice.
-  await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0
-    WHERE id = ?1`).bind(id, name, w2, cur, CURS[cur], now).run();
+  // the first update of a week fixes the week's starting wealth (the wealth stored before this update)
+  const cw = weekOf(now);
+  await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0,
+    gw_base = CASE WHEN gw_w = ?7 THEN gw_base ELSE MAX(wealth, ?8) END, gw_w = ?7
+    WHERE id = ?1`).bind(id, name, w2, cur, CURS[cur], now, cw, GW_MIN).run();
   // a new stage or a place in the top 3 shows up in everyone's live feed (never fails the score update)
   try { await feedCheck(db, id); } catch { /* the feed is extra */ }
   return json({ ok: true });
