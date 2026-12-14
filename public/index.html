@@ -5512,7 +5512,7 @@ function amHtml(){const A=XL(),sec=S.lang=='en'?'/s':'/ث';let h=`<h2>${A.amH}</
   return h+'</div>'}
 $('#wAm').addEventListener('click',async e=>{const A=XL(),b=e.target.closest('[data-amb],[data-ams]');if(!b||!AMD)return;if(!ACCT){showAuth();return}
   const id=b.dataset.amb||b.dataset.ams,d=amDef(id),r=AMD[id],nm=S.lang=='en'?d[4]:d[3];b.disabled=true;
-  if(b.dataset.amb){const v=Math.ceil(+b.dataset.v);if(S.cash<v){toast(A.noCash||'…');b.disabled=false;return}{const e=amEff(id,(S.am[id]||0)+v);if(e<.5&&!confirm(fill(A.amCapQ,{e:Math.round(e*100)}))){b.disabled=false;return}}const wasC=S.amC&&S.amC[id];
+  if(b.dataset.amb){const v=Math.ceil(+b.dataset.v);if(S.cash<v){toast(A.noCash||'…');b.disabled=false;return}{const e=amEff(id,(S.am[id]||0)+v);if(e<.3&&!confirm(fill(A.amCapQ,{e:Math.round(e*100)}))){b.disabled=false;return}}const wasC=S.amC&&S.amC[id];
     const {ok,d:x}=await xApi('amega/inv',{mega:id,amount:v});if(!ok){toast(xErr(x));b.disabled=false;return}S.cash-=v;S.am[id]=x.mine;toast(fill(A.amGot,{v:money(v),n:nm}));sfx('buy');
     await amLoad(true);if(!wasC&&S.amC[id]){toast(fill(A.amAcqd,{n:nm}),6000);try{celebrate();sfx('level')}catch(z){}}}
   else{const m=S.am[id]||r.mine||0;if(!m){b.disabled=false;return}const {ok,d:x}=await xApi('amega/inv',{mega:id,amount:-m});if(!ok){toast(xErr(x));b.disabled=false;return}const g=m*.9;S.cash+=g;delete S.am[id];toast(fill(A.amOut,{v:money(g)}));sfx('cash');await amLoad(true)}
