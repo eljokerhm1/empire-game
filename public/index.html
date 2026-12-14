@@ -215,7 +215,7 @@ body:not(.onhome) .mini{display:flex;gap:8px;align-items:stretch;padding-block:2
  #bbar button{font-size:9.5px}#bbar button svg{width:20px;height:20px}
 }
 .cidx{display:flex;flex-direction:column;gap:4px;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:9px 12px;margin-bottom:12px;font-size:13px}
-.cidx:empty{display:none}.cidx .cxr{display:flex;flex-wrap:wrap;gap:4px 16px}.cidx i{font-style:normal;font-size:12px}.cidx .dn1{color:var(--red)}.cidx small.note{font-size:11px;line-height:1.5}
+.cidx:empty{display:none}.cidx .cxev{background:#f5c45118;border:1px solid #f5c45155;border-radius:10px;padding:4px 8px;font-weight:700;font-size:12.5px}.cidx .cxr{display:flex;flex-wrap:wrap;gap:4px 16px}.cidx i{font-style:normal;font-size:12px}.cidx .dn1{color:var(--red)}.cidx small.note{font-size:11px;line-height:1.5}
 .lbc{margin-bottom:6px}.lbc button{font-size:.8rem;padding:6px 10px}.lbc button.out:not(.on){opacity:.55;border-style:dashed}
 .lbc button.in:not(.on){color:var(--ink);border-color:#22c55e66}.lbci{margin:0 0 12px;font-size:.78rem}
 .lb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:860px}
@@ -1311,24 +1311,35 @@ function incF(k,t){if(t==null)t=Date.now()/20000;const sd=k*4999+77;return Math.
 const mood=t=>incF(999,t);
 /* ---- running costs: wages and raw materials. Two shared indices drift slowly (hours), so a busy week for
    materials hurts factories and airlines but lifts oil, steel and cement producers. ---- */
-function labIdx(t){if(t==null)t=Date.now()/20000;return 1.1+.1*vnoise(9101,0,t/2160)+.03*vnoise(9101,1,t/180)}
-function matIdx(t){if(t==null)t=Date.now()/20000;return 1.12+.14*vnoise(9203,0,t/1440)+.04*vnoise(9203,1,t/180)}
+// cost shocks: each 8-hour window has about a 1 in 3 chance of one (a strike, a fuel crisis, a shortage, a new minimum wage, or relief)
+var CEV=[['strike',[1.25,1,1]],['fuel',[1,1,1.45]],['short',[1,1.3,1]],['minw',[1.15,1,1]],['relief',[.85,.85,.85]]];
+function cevAt(t){if(t==null)t=Date.now()/20000;const w=Math.floor(t*20000/288e5);if(hsh(w*131+7)>=.35)return null;const k=Math.floor(hsh(w*17+3)*CEV.length);return {k:CEV[k][0],m:CEV[k][1],end:(w+1)*288e5}}
+function cevM(t,j){const e=cevAt(t);return e?e.m[j]:1}
+function labIdx(t){if(t==null)t=Date.now()/20000;return (1.1+.1*vnoise(9101,0,t/2160)+.03*vnoise(9101,1,t/180))*cevM(t,0)}
+function matIdx(t){if(t==null)t=Date.now()/20000;return (1.12+.14*vnoise(9203,0,t/1440)+.04*vnoise(9203,1,t/180))*cevM(t,1)}
+function enIdx(t){if(t==null)t=Date.now()/20000;return (1.1+.18*vnoise(9307,0,t/1080)+.05*vnoise(9307,1,t/120))*cevM(t,2)}
+// costs grow step by step with the size of the empire: a street cart pays little, a trillionaire pays a lot
+function szF(){const b=Math.max(1e3,(S&&S.best)||0);return Math.min(1.15,.35+.075*Math.log10(b/1e3))}
 // [wages, materials] share of revenue at index 1: the projects (by slot) and the company sectors
-var SLC=[[.07,.13],[.08,.11],[.07,.15],[.08,.15],[.08,.12],[.09,.12],[.11,.13],[.12,.13],[.09,.08],[.07,.08],[.11,.16],[.08,.11],[.09,.13]];
-var SECC=[[.14,.17],[.07,.2],[.22,.03],[.11,.22],[.07,.18],[.11,.18],[.16,.03],[.07,.19],[.11,.08],[.17,.14]];
+// [wages, materials, energy]
+var SLC=[[.07,.13,.05],[.08,.11,.04],[.07,.15,.08],[.08,.15,.08],[.08,.12,.04],[.09,.12,.05],[.11,.13,.07],[.12,.13,.05],[.09,.08,.06],[.07,.08,.05],[.11,.16,.1],[.08,.11,.05],[.09,.13,.09]];
+var SECC=[[.14,.17,.06],[.07,.2,.03],[.22,.03,.04],[.11,.22,.08],[.07,.18,.03],[.11,.18,.12],[.16,.03,.02],[.07,.19,.05],[.11,.08,.07],[.17,.14,.1]];
 // labour costs differ between countries (cheap in Egypt and India, dear in the US and Europe)
 var WLAB={ae:1.1,sa:1,eg:.55,us:1.35,uk:1.25,cn:.8,in:.6,de:1.3};
 // staff: [key, icon, income share each, wage share each (× local labour cost), max per office, spy weight]
 var WST=[['w','👷',.02,.009,40,1],['e','🛠️',.05,.024,12,3],['b','🎩',.03,.015,7,6]];
 
-function costSh(sh,lm){return Math.min(.8,sh[0]*labIdx()*(lm||1)+sh[1]*matIdx())}
+// rent, insurance and licences: a small fixed share that also grows with size
+function costParts(sh,lm){const f=szF();return [sh[0]*labIdx()*(lm||1)*f,sh[1]*matIdx()*f,(sh[2]||.05)*enIdx()*f,.03*f]}
+function costSh(sh,lm){const p=costParts(sh,lm);return Math.min(.8,p[0]+p[1]+p[2]+p[3])}
 function slotCost(i){return costSh(SLC[i]||SLC[0])}
 function secCost(s,lm){return costSh(SECC[s]||SECC[0],lm)}
 // stocks: how strongly a price follows [wages, materials] (oil and miners gain from dear materials, airlines lose)
 var STX={SHRA:[0,.5],DANA:[0,.5],GGLD:[0,.3],NCMT:[0,.5],SINA:[0,.4],RDGE:[0,.4],MTLC:[0,.5],BOEN:[0,.4],XAU:[0,.3],XAG:[0,.3],BRENT:[0,.8],WTI:[0,.8],ASWN:[0,.1],GRNE:[0,.1],
  SAQR:[0,-.6],WAHA:[0,-.4],BURJ:[0,-.5],SAFN:[0,-.3],BAHR:[0,-.4],DLTA:[0,-.3],NFRT:[-.3,-.3],ISKN:[0,-.4],ALPM:[-.2,-.5],FMRT:[-.3,-.3],ORBT:[-.2,-.3],GLNK:[0,-.4],SKYW:[0,-.6],ROBX:[0,-.4],OCNF:[0,-.4],LULU:[0,-.3],NAKH:[-.3,-.2],
  NOVA:[-.4,0],CTEC:[-.4,0],PIXL:[-.4,0],QNAI:[-.3,0],HDSN:[-.3,0],PHTR:[-.4,0],HRMB:[-.2,0],STBR:[-.2,0],MRJN:[-.2,0],MPLE:[-.2,0],STPH:[-.2,0]};
-function stkCostF(id,t){const e=STX[id];if(!e)return 1;return Math.exp(e[0]*(labIdx(t)-1.1)+e[1]*(matIdx(t)-1.12))}
+var STXE={SHRA:.4,DANA:.3,BOEN:.3,BRENT:.6,WTI:.6,ASWN:.2,GRNE:.2,SAQR:-.5,SKYW:-.5,GLNK:-.3,BAHR:-.3,SAFN:-.2,ALPM:-.2,ORBT:-.2};
+function stkCostF(id,t){const e=STX[id],x=STXE[id]||0;if(!e&&!x)return 1;return Math.exp((e?e[0]*(labIdx(t)-1.1)+e[1]*(matIdx(t)-1.12):0)+x*(enIdx(t)-1.1))}
 const bizRateG=i=>SLOT[i][1]*S.own[i]*2**msCount(S.own[i])*allMult()*incF(i)*mood();
 const bizRate=i=>bizRateG(i)*(1-slotCost(i));
 const POL={bal:{tap:1,inc:1,tax:1},agg:{tap:1.15,inc:1.12,tax:1.32},hedge:{tap:.85,inc:.98,tax:.8}};
@@ -1673,6 +1684,8 @@ const AUD={ar:{sty:'نوع الموسيقى',calm:'🎵 هادية',arabic:'🪘
            en:{sty:'Music style',calm:'🎵 Calm',arabic:'🪘 Eastern',up:'⚡ Upbeat',music:'Music',sfx:'Effects',vol:'Volume',snd:'Sound',mOn:'Mute music',mOff:'Play music'}};
 const AUK='empire-audio';
 let AU={music:true,sfx:true,vol:.6,sty:'calm'};try{Object.assign(AU,JSON.parse(localStorage.getItem(AUK)||'{}'))}catch(e){}
+// the music was replaced by a softer ambient piece: everyone moves to it once (other styles can still be picked)
+if(!AU.v2){AU.v2=1;AU.sty='calm';try{localStorage.setItem(AUK,JSON.stringify(AU))}catch(e){}}
 let ac=null,master,musBus,musIn,sfxBus,dly,schedT=null,nextT=0,step=0,bar=0,tapN=0,tapAt=0;
 let E8=60/72/2;const mf=m=>440*2**((m-69)/12);
 // Calm lounge loop: Dmaj7 · Bm7 · Gmaj7 · Asus, soft pad, round bass and a written melody (no drums, no random high notes).
@@ -1716,7 +1729,32 @@ function keys(t,n,len,v=.045){const d=Math.min(3,len*E8+.9),f=ac.createBiquadFil
   const o=ac.createOscillator();o.type='sine';o.frequency.value=mf(n);o.connect(f);o.start(t);o.stop(t+d+.05);
   const o2=ac.createOscillator(),g2=ac.createGain();o2.type='sine';o2.frequency.value=mf(n)*2;g2.gain.setValueAtTime(.0001,t);g2.gain.linearRampToValueAtTime(v*.18,t+.015);g2.gain.exponentialRampToValueAtTime(.0001,t+.6);o2.connect(g2);g2.connect(f);o2.start(t);o2.stop(t+.7)}
 let musV=0;
-function beat(i,t){if(AU.sty=='arabic')return beatArabic(i,t);if(AU.sty=='up')return beatUp(i,t);return beatCalm(i,t)}
+// the markets page follows the market: rising → upbeat, falling → slow and gloomy; elsewhere the chosen style
+let musMood='base',musPlay='';
+function moodNow(){try{if(document.hidden||$('#t-mkt').hidden)return 'base';const t=tickNow();let ch;
+  if(adId&&!$('#adet').hidden)ch=priceAt(adId,t)/priceAt(adId,t-180)-1;
+  else if(PICKM.includes(mkt))ch=priceAt(livePick,t)/priceAt(livePick,t-180)-1;
+  else{const m=mktM(),f=tt=>m.list.reduce((a,x)=>a+priceAt(x[0],tt)/x[3],0);ch=f(t)/f(t-180)-1}
+  return ch>.0025?'up':ch<-.0025?'down':'base'}catch(e){return 'base'}}
+setInterval(()=>{musMood=moodNow()},4000);
+function beat(i,t){if(i%16==0){const want=musMood=='base'?AU.sty||'calm':musMood;if(want!=musPlay){musPlay=want;E8=60/({calm:64,arabic:92,up:110,down:58}[want]||64)/2;if(dly)dly.delayTime.setValueAtTime(E8*3,ac.currentTime)}}
+  if(musPlay=='down')return beatDown(i,t);if(musPlay=='arabic')return beatArabic(i,t);if(musPlay=='up')return beatUp(i,t);return beatAmb(i,t)}
+// calm ambient: slow open chords, a soft low hum, and a few bell-like notes falling here and there
+const AMB=[{b:36,p:[52,55,59,64]},{b:33,p:[52,57,60,64]},{b:29,p:[53,57,60,64]},{b:31,p:[50,55,59,62]}];
+const AMBN=[72,74,76,79,81,84];
+function hum(t,n,dur){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=mf(n);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.045,t+1.5);g.gain.setValueAtTime(.045,t+dur-1);g.gain.linearRampToValueAtTime(.0001,t+dur+1);o.connect(g);g.connect(musIn);o.start(t);o.stop(t+dur+1.1)}
+function bell(t,n,v=.022){const g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+2.6);
+  f.connect(g);g.connect(musIn);g.connect(dly);[[1,1],[2,.12],[3.01,.04]].forEach(([m,k])=>{const o=ac.createOscillator(),gg=ac.createGain();o.type='sine';o.frequency.value=mf(n)*m;gg.gain.value=k;o.connect(gg);gg.connect(f);o.start(t);o.stop(t+2.7)})}
+function beatAmb(i,t){const ci=Math.floor(i/32)%4,c=AMB[ci],s=i%32;
+  if(s==0){pad(t,c.p,E8*32);hum(t,c.b+12,E8*32)}
+  if(s%4==0&&Math.random()<.32)bell(t,AMBN[Math.floor(Math.random()*AMBN.length)]-(Math.random()<.4?12:0))}
+// falling market: A minor → F → D minor → E, slow and low, a sighing line that steps down
+const DWN=[{b:33,p:[57,60,64]},{b:29,p:[57,60,65]},{b:26,p:[57,62,65]},{b:28,p:[56,59,64]}];
+const DWL=[[[0,72,6],[8,71,4],[12,69,4]],[[0,69,6],[8,67,4],[12,65,4]],[[0,65,6],[8,64,4],[12,62,4]],[[0,64,8],[8,59,8]]];
+function beatDown(i,t){const ci=Math.floor(i/16)%4,c=DWN[ci],s=i%16,loop=Math.floor(i/64);
+  if(s==0){pad(t,c.p,E8*16);hum(t,c.b+12,E8*16)}
+  if(s==0||s==8)softKick(t,.06);
+  if(loop%2==0)DWL[ci].forEach(([st,n,len])=>{if(st==s)keys(t,n-12,len,.032)})}
 function beatCalm(i,t){
   const ci=Math.floor(i/16)%4,c=PROG[ci],s=i%16,loop=Math.floor(i/64);bar=loop;
   if(s==0){pad(t,c.p,E8*16);bass(t,c.b,E8*8);if(ci==0)musV=loop%3==2?-1:Math.random()<.5?0:1}
@@ -1726,7 +1764,7 @@ function beatCalm(i,t){
 }
 let noiseBuf=null;const noise=()=>{if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return noiseBuf};
 /* ---- two more music styles: eastern (maqam Hijaz, maqsum rhythm) and upbeat ---- */
-const STY_BPM={calm:72,arabic:92,up:108};
+const STY_BPM={calm:64,arabic:92,up:110};
 function styApply(){const b=STY_BPM[AU.sty]||72;E8=60/b/2;if(dly)dly.delayTime.setValueAtTime(E8*3,ac.currentTime)}
 function doum(t,v=.2){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(52,t+.2);env(g,t,.006,v,.3);o.connect(g);g.connect(musIn);o.start(t);o.stop(t+.4)}
 function tek(t,v=.05){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise();f.type='bandpass';f.frequency.value=2400;f.Q.value=1.2;env(g,t,.002,v,.06);s.connect(f);f.connect(g);g.connect(musIn);s.start(t);s.stop(t+.12)}
@@ -1769,8 +1807,8 @@ function beatUp(i,t){const ci=Math.floor(i/16)%4,c=UPP[ci],s=i%16,loop=Math.floo
   if(s%2==1)bass(t,c.b+(s==7||s==15?12:0),E8*.9);
   arp(t,c.p[[0,1,2,3,2,1,3,2][s%8]]+12,brk?.022:.016);
   if(!brk)HOOK[ci].forEach(([st,n,len])=>{if(st==s)keys(t,n,len,.042)})}
-function musicStart(){if(!auInit()||schedT)return;ac.resume();styApply();step=0;nextT=ac.currentTime+.15;
-  musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(.5,ac.currentTime+4);
+function musicStart(){if(!auInit()||schedT)return;ac.resume();styApply();musPlay='';step=0;nextT=ac.currentTime+.15;
+  musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(.4,ac.currentTime+4);
   schedT=setInterval(()=>{while(nextT<ac.currentTime+.25){beat(step,nextT);nextT+=E8;step++}},60)}
 function musicStop(){if(!ac||!schedT)return;clearInterval(schedT);schedT=null;musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(0,ac.currentTime+.8)}
 function sfx(k){
@@ -1853,7 +1891,8 @@ function renderSetup(){
 function openSetup(){pick={cur:S.cur,lang:S.lang};renderSetup();$('#setup').hidden=false;$('#sGo').focus()}
 $('#curs').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;pick.cur=b.dataset.c;renderSetup()});
 $('#langs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;pick.lang=b.dataset.l;renderSetup();try{audText()}catch(x){}});
-$('#sGo').addEventListener('click',()=>{S.cur=pick.cur;S.lang=pick.lang;$('#setup').hidden=true;applyLang();save()});
+// a language change reloads the page, so every part of the game (also parts drawn once) comes back in the new language
+$('#sGo').addEventListener('click',()=>{const lc=S.lang!=pick.lang;S.cur=pick.cur;S.lang=pick.lang;$('#setup').hidden=true;applyLang();save();if(lc&&!firstRun)setTimeout(()=>location.reload(),150)});
 $('#openSetup').addEventListener('click',openSetup);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#setup').hidden&&!firstRun)$('#setup').hidden=true});
 
@@ -4683,7 +4722,7 @@ function ntNext(){const n=Date.now(),ev=[];
   ev.sort((a,b)=>a[0]-b[0]);return ev.find(e=>e[0]-n>60000)||null}
 async function ntWhen(hidden){if(!pushable()||Notification.permission!='granted')return;const sub=await ntSub();if(!sub)return;
   const e=hidden?ntNext():null;let nv='';try{nv=ntNv()}catch(x){}
-  try{fetch('/api/push/when',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint,t:e?Math.round(e[0]):0,k:e?e[1]:'',cur:S.cur,nv})})}catch(x){}}
+  try{fetch('/api/push/when',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint,t:e?Math.round(e[0]):0,k:e?e[1]:'',cur:S.cur,nv,lang:S.lang=='en'?'en':'ar'})})}catch(x){}}
 // the part of the game (from these) that was not opened for the longest time, at least a day: the come-back note names it
 function ntNv(){const now=Date.now(),seen=S.useT||{};let best='',bt=now-864e5;
   ['mkt','co','world','lux','bank','daily','lb','clan','pm','cards'].forEach(t=>{if(!tabOk(t))return;const v=seen[t]||0;if(v<bt){bt=v;best=t}});return best}
@@ -5120,13 +5159,13 @@ function insPick(j,closed){const c=decCur,A=IL();if(!c)return;
   try{sfx(bad?'err':'level');if(!bad&&j==0)celebrate()}catch(e){}}
 
 /* ---- running costs card (projects, companies, world) ---- */
-var CXL={ar:{h:'🧾 تكاليف التشغيل',lab:'👷 الأجور',mat:'🧱 الخامات',eat:'بتاكل {p}% من دخلك · {v}',up:'غليت',dn:'رخصت',flat:'ثابتة',tip:'الأجور وأسعار الخامات بتتغير كل كام ساعة. لما تغلى، أرباح المصانع والشركات بتقل وأسهم شركات الطيران والمصانع بتنزل، وأسهم البترول والحديد والأسمنت بتطلع. العمالة في مصر والهند أرخص من أمريكا وأوروبا.'},
- en:{h:'🧾 Running costs',lab:'👷 Wages',mat:'🧱 Materials',eat:'They take {p}% of your income · {v}',up:'rising',dn:'falling',flat:'steady',tip:'Wages and material prices change every few hours. When they rise, factories and companies earn less, airline and factory shares fall, and oil, steel and cement shares rise. Labour is cheaper in Egypt and India than in the US and Europe.'}};
-function cxDraw(){const A=CXL[S.lang=='en'?'en':'ar'],t=Date.now()/20000,l=labIdx(t),m=matIdx(t),l0=labIdx(t-180),m0=matIdx(t-180);
+var CXL={ar:{en:'⚡ الطاقة',rent:'🏢 إيجارات وتأمينات',sz:'حجم إمبراطوريتك: التكاليف ×{f} (بتزيد كل ما تكبر)',ev:{strike:'✊ إضراب عمال: الأجور +25%',fuel:'⛽ أزمة وقود: الطاقة +45%',short:'🚧 نقص خامات: الخامات +30%',minw:'📜 حد أدنى جديد للأجور: +15%',relief:'🎉 دعم حكومي: كل التكاليف -15%'},evEnd:'لحد {t}',h:'🧾 تكاليف التشغيل',lab:'👷 الأجور',mat:'🧱 الخامات',eat:'بتاكل {p}% من دخلك · {v}',up:'غليت',dn:'رخصت',flat:'ثابتة',tip:'الأجور وأسعار الخامات بتتغير كل كام ساعة. لما تغلى، أرباح المصانع والشركات بتقل وأسهم شركات الطيران والمصانع بتنزل، وأسهم البترول والحديد والأسمنت بتطلع. العمالة في مصر والهند أرخص من أمريكا وأوروبا.'},
+ en:{en:'⚡ Energy',rent:'🏢 Rent & insurance',sz:'Empire size: costs ×{f} (they grow as you grow)',ev:{strike:'✊ Workers\' strike: wages +25%',fuel:'⛽ Fuel crisis: energy +45%',short:'🚧 Materials shortage: materials +30%',minw:'📜 New minimum wage: +15%',relief:'🎉 Government relief: all costs -15%'},evEnd:'until {t}',h:'🧾 Running costs',lab:'👷 Wages',mat:'🧱 Materials',eat:'They take {p}% of your income · {v}',up:'rising',dn:'falling',flat:'steady',tip:'Wages and material prices change every few hours. When they rise, factories and companies earn less, airline and factory shares fall, and oil, steel and cement shares rise. Labour is cheaper in Egypt and India than in the US and Europe.'}};
+function cxDraw(){const A=CXL[S.lang=='en'?'en':'ar'],t=Date.now()/20000,l=labIdx(t),m=matIdx(t),l0=labIdx(t-180),m0=matIdx(t-180),en=enIdx(t),en0=enIdx(t-180),ev=cevAt(t);
   const tr=(a,b)=>a-b>.004?['▲',A.up,'dn1']:b-a>.004?['▼',A.dn,'up1']:['•',A.flat,''];
   let c=0,g=0;try{c=opCostRate();g=rate()+c}catch(e){}
-  const tl=tr(l,l0),tm=tr(m,m0),pc=g>0?Math.round(c/g*100):0;
-  const h=`<b>${A.h}</b><span class="cxr"><span>${A.lab} <b dir="ltr">${Math.round(l*100)}%</b> <i class="${tl[2]}">${tl[0]} ${tl[1]}</i></span><span>${A.mat} <b dir="ltr">${Math.round(m*100)}%</b> <i class="${tm[2]}">${tm[0]} ${tm[1]}</i></span></span>`+(c>0?`<small>${fill(A.eat,{p:pc,v:'-'+pmoney(c)+(S.lang=='en'?' /s':' / ث')})}</small>`:'')+`<small class="note">${A.tip}</small>`;
+  const tl=tr(l,l0),tm=tr(m,m0),te=tr(en,en0),pc=g>0?Math.round(c/g*100):0;
+  const h=`<b>${A.h}</b>`+(ev?`<span class="cxev">${A.ev[ev.k]} · ${fill(A.evEnd,{t:resWhen(ev.end)})}</span>`:'')+`<span class="cxr"><span>${A.lab} <b dir="ltr">${Math.round(l*100)}%</b> <i class="${tl[2]}">${tl[0]} ${tl[1]}</i></span><span>${A.mat} <b dir="ltr">${Math.round(m*100)}%</b> <i class="${tm[2]}">${tm[0]} ${tm[1]}</i></span><span>${A.en} <b dir="ltr">${Math.round(en*100)}%</b> <i class="${te[2]}">${te[0]} ${te[1]}</i></span><span>${A.rent}</span></span><small>${fill(A.sz,{f:szF().toFixed(2)})}</small>`+(c>0?`<small>${fill(A.eat,{p:pc,v:'-'+pmoney(c)+(S.lang=='en'?' /s':' / ث')})}</small>`:'')+`<small class="note">${A.tip}</small>`;
   document.querySelectorAll('.cidx').forEach(e=>{const sc=e.closest('section');if(sc&&!sc.hidden&&e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}})}
 setInterval(()=>{if(!document.hidden)try{cxDraw()}catch(e){}},2000);
 document.querySelectorAll('.shell>nav [data-t]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{try{cxDraw()}catch(e){}},0)));
@@ -5329,7 +5368,7 @@ function spyTick(){if(!S||adminOn||resOpen||document.hidden||!$('#setup').hidden
   const now=Date.now();if(S.spyT&&now-S.spyT<2*36e5)return;
   for(let k=0;k<(S.wco||[]).length;k++){const c=S.wco[k];if(!c.t||now-c.t<2*36e5)continue;if(Math.random()<wcoRisk(c)/(60*20)){S.spyT=now;spyRun(k);return}}}
 setInterval(()=>{try{spyTick()}catch(e){}},60000);
-try{if(new URLSearchParams(location.search).has('nointro')&&location.hostname=='localhost')window.__sr=spyRun}catch(e){}
+try{if(new URLSearchParams(location.search).has('nointro')&&location.hostname=='localhost'){window.__sr=spyRun;window.__mu={get:()=>({musPlay,musMood,E8,on:!!schedT,mood:moodNow()}),set:m=>{musMood=m},go:()=>{auInit();ac.resume();if(!schedT)musicStart();const an=ac.createAnalyser();an.fftSize=2048;musBus.connect(an);window.__rms=[];setInterval(()=>{const d=new Float32Array(2048);an.getFloatTimeDomainData(d);let s=0;for(const x of d)s+=x*x;window.__rms.push(Math.sqrt(s/d.length))},200)}}}}catch(e){}
 }
 </script>
 </body>

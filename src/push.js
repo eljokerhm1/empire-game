@@ -175,8 +175,9 @@ export async function pushRoute({ db, path, method, body, url, json }) {
     // every call also says "the player was here just now": the come-back series counts from this,
     // so it works for every device (also ones that never send a score, like the owner's)
     const cur = /^[a-z]{3}$/.test(body.cur || '') ? body.cur : '', nv = NV.includes(body.nv) ? body.nv : '';
-    await db.prepare(`UPDATE push_subs SET next_at = ?2, next_k = ?3, seen = ?4, cur = CASE WHEN ?5 = '' THEN cur ELSE ?5 END, nv = ?6 WHERE ep = ?1`)
-      .bind(ep, t, t ? k : null, now, cur, nv).run();
+    const lang = body.lang === 'en' ? 'en' : body.lang === 'ar' ? 'ar' : '';
+    await db.prepare(`UPDATE push_subs SET next_at = ?2, next_k = ?3, seen = ?4, cur = CASE WHEN ?5 = '' THEN cur ELSE ?5 END, nv = ?6,
+      lang = CASE WHEN ?7 = '' THEN lang ELSE ?7 END WHERE ep = ?1`).bind(ep, t, t ? k : null, now, cur, nv, lang).run();
     return json({ ok: true });
   }
 
