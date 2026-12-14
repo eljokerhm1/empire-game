@@ -814,7 +814,6 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
   <button role="tab" data-t="tax" aria-selected="false"><i class="ti"></i><span data-tx="tab"></span></button>
   <button role="tab" data-t="ups" aria-selected="false"><i class="ti"></i><span data-k="tUps"></span></button>
   <button role="tab" data-t="cards" aria-selected="false"><i class="ti"></i><span data-k="tCards"></span></button>
-  <button role="tab" data-t="pres" aria-selected="false"><i class="ti"></i><span data-k="tPres"></span></button>
   <button role="tab" data-t="lb" aria-selected="false"><i class="ti"></i><span data-b="tab"></span></button>
   <button role="tab" data-t="soc" aria-selected="false"><i class="ti"></i><span data-so="tab"></span></button>
   <button role="tab" data-t="chat" aria-selected="false"><i class="ti"></i><span data-x="tChat"></span></button>
@@ -1399,7 +1398,7 @@ var WM=[
  ['de','🇩🇪','ألمانيا','Germany',190,39,2e10,1.0,1.3,.06,[7,3],8,-4]];
 var WHOMEPT={kwd:[228,61],qar:[231,65],bhd:[230,64],omr:[238,68]};
 /* the stage at which each menu tab opens (new players only) */
-var ULK={chat:2,ups:1,evt:1,mkt:2,soc:2,share:2,cards:3,lux:3,co:5,pm:6,tax:6,bank:8,clan:9,pres:10,world:12};
+var ULK={chat:2,ups:1,evt:1,mkt:2,soc:2,share:2,cards:3,lux:3,co:5,pm:6,tax:6,bank:8,clan:9,world:12};
 function wIdx(id){return WM.findIndex(m=>m[0]==id)}
 function wHome(){return {aed:'ae',sar:'sa',egp:'eg',usd:'us',eur:'de'}[S.cur]||''}
 function wFx(i,t){if(t==null)t=Date.now()/20000;const v=WM[i][9],sd=7000+i*37;return Math.exp(v*(.8*vnoise(sd,0,t/60)+.2*vnoise(sd,1,t/4)))}
@@ -3644,7 +3643,7 @@ exText();skinApply();drawCity();try{renderCo()}catch(e){}
 
 
 /* ---- fewer tabs: related tabs share one menu entry with a sub-bar ---- */
-const GRP={biz:['biz','ups','cards'],daily:['daily','evt'],co:['co','world'],lux:['lux','pm'],tax:['tax','pres'],soc:['soc','chat','lb','clan','share']};
+const GRP={biz:['biz','ups','cards'],daily:['daily','evt'],co:['co','world'],lux:['lux','pm'],soc:['soc','chat','lb','clan','share']};
 const GLBL={co:'gCo',daily:'gDaily',lux:'gLux',tax:'gTax',soc:'gSoc'};
 const grpOf=t=>Object.keys(GRP).find(g=>GRP[g].includes(t))||t;
 const navB=t=>document.querySelector('.shell>nav [data-t="'+t+'"]');
@@ -4513,12 +4512,12 @@ const USL={ar:{quick:'⭐ اختصاراتك',go:'افتحها',later:'بعدي�
   new:'🔔 لسه مافتحتش «{n}»! {d}',old:'👀 بقالك كتير مافتحتش «{n}». {d}',
   d:{daily:'فيها مكافأتك اليومية وعجلة الحظ 🎁',evt:'فيها أحداث بجوايز حصرية 🎉',vip:'مزايا الـVIP بتزوّد دخلك 👑',mkt:'اشتري أسهم بسعر رخيص وبيع وهي غالية 📈',co:'افتح شركتك وكبّرها بالعقود والحملات 🏢',world:'استثمر في أسواق العالم 🌍',
    lux:'اشتري مقتنيات بتزود دخلك وبيشوفها الكل 💎',bank:'خد قرض أو عيّن مدير يشتغل عنك 🏦',pm:'سوق اللاعبين: بيع واشتري من لاعبين حقيقيين 🤝',tax:'قلّل الضرايب اللي بتدفعها 💸',ups:'ترقيات بتضاعف أرباحك ⚡',cards:'بطاقتك الذهبية بمزايا أكتر 💳',
-   pres:'ابدأ من جديد بمكافأة دائمة على كل أرباحك ♻️',lb:'شوف ترتيبك بين كل اللاعبين 🏆',soc:'تفاعل مع باقي اللاعبين 👥',chat:'اتكلم مع اللاعبين من كل مكان 🌍',clan:'انضم لتحالف وخد جوايز كل أسبوع 🛡️',share:'ادعي صحابك وخد جواهر 💎'}},
+   lb:'شوف ترتيبك بين كل اللاعبين 🏆',soc:'تفاعل مع باقي اللاعبين 👥',chat:'اتكلم مع اللاعبين من كل مكان 🌍',clan:'انضم لتحالف وخد جوايز كل أسبوع 🛡️',share:'ادعي صحابك وخد جواهر 💎'}},
  en:{quick:'⭐ Your shortcuts',go:'Open it',later:'Later',
   new:'🔔 You haven\'t opened «{n}» yet! {d}',old:'👀 You haven\'t visited «{n}» for a while. {d}',
   d:{daily:'Your daily reward and lucky wheel are there 🎁',evt:'Events with exclusive prizes 🎉',vip:'VIP perks boost your income 👑',mkt:'Buy shares cheap and sell them high 📈',co:'Open a company and grow it with contracts and campaigns 🏢',world:'Invest in world markets 🌍',
    lux:'Luxury items that raise your income and everyone can see 💎',bank:'Take a loan or hire a manager to play for you 🏦',pm:'Player market: trade with real players 🤝',tax:'Cut the taxes you pay 💸',ups:'Upgrades that multiply your profits ⚡',cards:'A gold card with more perks 💳',
-   pres:'Start over with a permanent bonus on all profits ♻️',lb:'See your rank among all players 🏆',soc:'Interact with other players 👥',chat:'Talk with players from everywhere 🌍',clan:'Join an alliance and win prizes every week 🛡️',share:'Invite friends and earn gems 💎'}}};
+   lb:'See your rank among all players 🏆',soc:'Interact with other players 👥',chat:'Talk with players from everywhere 🌍',clan:'Join an alliance and win prizes every week 🛡️',share:'Invite friends and earn gems 💎'}}};
 const US=()=>USL[S.lang=='en'?'en':'ar'];
 function useMap(){if(!S.use||typeof S.use!='object')S.use={};if(!S.useT||typeof S.useT!='object')S.useT={};return S.use}
 function useTrack(t){if(!t||t=='biz')return;const u=useMap();for(const k in u)u[k]*=.98;u[t]=(u[t]||0)+1;S.useT[t]=Date.now();useOrder();quickDraw()}
