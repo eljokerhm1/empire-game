@@ -58,6 +58,11 @@ const AUCTION_MIN = 1e6, AUCTION_STEP = 1.1, AUCTION_ITEMS = 8;
 const TO_STEP = 15, TO_WIN = 60, TO_COST = 0.15, TO_GAP = 10 * 60000, TO_EXPIRE = 2 * DAY;
 const IPO_HOLD_SINCE = 1797186319000;   // when the server started recording who holds which shares
 const IPO_SHARES = 300000, IPO_MAX = 3, IPO_TIER = 40, IPO_FEE = 0.02;
+const IPO_GEMS = 40;
+const IPO_CTL = Math.ceil(IPO_SHARES * 0.51);           // holding this many shares controls a listed company
+const RUMOR_H = 2 * 3600000, RUMOR_CATCH = 0.35;         // a rumour lasts 2 hours; the regulator catches 35%
+// Arab mega projects funded jointly by players: id → minimum ticket (game money)
+const AMEGA = { ncap: 5e9, suez: 2e10, alam: 3e9, benban: 1e10, gmetro: 8e9, horizon: 5e10, pearl: 3e10, doha: 2e10, duqm: 1.5e10, atlas: 6e9, aqaba: 4e9 };
 export const ACH = {
   tap1k: 2, tap10k: 5, tap100k: 10, biz100: 3, biz1000: 8, co1: 2, coLegend: 15, emp1000: 10, lux10: 5,
   dip: 8, robbed10: 5, thief: 5, giver: 5, loan: 4, loanBig: 8, re10: 5, mall: 8, decide20: 5, inv5: 5,
@@ -105,7 +110,12 @@ export async function extraSetup(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS chat_room ON chat (room, id DESC)'),
     db.prepare('CREATE INDEX IF NOT EXISTS chat_player ON chat (player, created DESC)'),
     db.prepare('CREATE TABLE IF NOT EXISTS ipo_hold (player TEXT NOT NULL, ipo TEXT NOT NULL, qty REAL NOT NULL DEFAULT 0, PRIMARY KEY (player, ipo))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS amega_hold (player TEXT NOT NULL, mega TEXT NOT NULL, amt REAL NOT NULL DEFAULT 0, name TEXT NOT NULL DEFAULT \'\', PRIMARY KEY (player, mega))'),
+    db.prepare('CREATE INDEX IF NOT EXISTS amega_hold_m ON amega_hold (mega, amt DESC)'),
   ]);
+  for (const col of ['rum INTEGER NOT NULL DEFAULT 0', "rum_by TEXT NOT NULL DEFAULT ''"]) {
+    try { await db.prepare('ALTER TABLE ipos ADD COLUMN ' + col).run(); } catch { /* exists */ }
+  }
   try { await db.prepare('ALTER TABLE chat ADD COLUMN lvl INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
   for (const col of ['dep_d INTEGER NOT NULL DEFAULT 0', 'dep_a REAL NOT NULL DEFAULT 0']) {
     try { await db.prepare('ALTER TABLE clan_members ADD COLUMN ' + col).run(); } catch { /* exists */ }
@@ -239,14 +249,17 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
       return json({ list: results });
     }
     if (path === 'ipo/list') {
-      const { results } = await db.prepare(`SELECT i.id, i.owner, i.owner_name, i.name, i.s, i.base, i.sold, i.created FROM ipos i
-        JOIN players p ON p.id = i.owner AND p.banned = 0 ORDER BY i.created DESC LIMIT 60`).all();
-      return json({ list: results, shares: IPO_SHARES });
+      const { results } = await db.prepare(`SELECT i.id, i.owner, i.owner_name, i.name, i.s, i.base, i.sold, i.created, i.rum,
+        (SELECT h.player FROM ipo_hold h WHERE h.ipo = i.id ORDER BY h.qty DESC LIMIT 1) AS top,
+        (SELECT h.qty FROM ipo_hold h WHERE h.ipo = i.id ORDER BY h.qty DESC LIMIT 1) AS top_q,
+        (SELECT q.name FROM ipo_hold h JOIN players q ON q.id = h.player WHERE h.ipo = i.id ORDER BY h.qty DESC LIMIT 1) AS top_name
+        FROM ipos i JOIN players p ON p.id = i.owner AND p.banned = 0 ORDER BY i.created DESC LIMIT 60`).all();
+      return json({ list: results, shares: IPO_SHARES, ctl: IPO_CTL, now: Date.now() });
     }
     return null;
   }
 
-  const known = /^(ex|clan|league|auction|to|ipo|gem|ref|acct|chat)\//.test(path);
+  const known = /^(ex|clan|league|auction|to|ipo|amega|gem|ref|acct|chat)\//.test(path);
   if (!known) return null;
   const me = await player(body);
   if (!me) return json({ error: 'not_yours' }, 403);
@@ -475,6 +488,8 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     const key = JSON.stringify(co);
     let row = await db.prepare("SELECT * FROM takeovers WHERE target = ?1 AND co = ?2 AND status = 'open'").bind(to, key).first();
     if (row && row.attacker !== me.id) return json({ error: 'taken' }, 409);
+    if (!row && await db.prepare("SELECT 1 AS a FROM takeovers WHERE target = ?1 AND co = ?2 AND status = 'pill' AND updated > ?3").bind(to, key, now - DAY).first('a'))
+      return json({ error: 'pill' }, 409);
     if (row && now - row.updated < TO_GAP) return json({ error: 'cooldown', wait: Math.ceil((TO_GAP - (now - row.updated)) / 60000) }, 429);
     if (!row) {
       const open = await db.prepare("SELECT COUNT(*) AS n FROM takeovers WHERE attacker = ?1 AND status = 'open'").bind(me.id).first('n');
@@ -506,14 +521,15 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
   if (path === 'to/defend') {
     const row = await db.prepare("SELECT * FROM takeovers WHERE id = ?1 AND target = ?2 AND status = 'open'").bind(String(body.tid || ''), me.id).first();
     if (!row) return json({ error: 'gone' }, 409);
-    const step = row.value * TO_COST;
+    const mode = body.mode === 'pill' ? 'pill' : body.mode === 'knight' ? 'knight' : '';
+    const step = row.value * TO_COST * (mode === 'pill' ? 2.5 : mode === 'knight' ? 0.5 : 1);
     if (step > Math.max(me.wealth, 1e4)) return json({ error: 'too_poor', need: step }, 422);
-    const stake = Math.max(0, row.stake - TO_STEP);
+    const stake = mode === 'pill' ? 0 : Math.max(0, row.stake - TO_STEP * (mode === 'knight' ? 2 : 1));
     const r = await db.prepare(`UPDATE takeovers SET stake = ?2, status = ?3, updated = ?4 WHERE id = ?1 AND status = 'open' AND stake = ?5`)
-      .bind(row.id, stake, stake === 0 ? 'defended' : 'open', now, row.stake).run();
+      .bind(row.id, stake, stake === 0 ? (mode === 'pill' ? 'pill' : 'defended') : 'open', now, row.stake).run();
     if (!r.meta.changes) return json({ error: 'gone' }, 409);
-    if (stake === 0) await db.batch([deliver(db, row.attacker, 'refund', { amount: row.paid * 0.5, why: 'to_failed', by: me.name }), grant(db, row.attacker, row.paid * 0.5)]);
-    return json({ ok: true, stake, cost: step });
+    if (stake === 0) await db.batch([deliver(db, row.attacker, 'refund', { amount: row.paid * (mode === 'pill' ? 0.3 : 0.5), why: 'to_failed', by: me.name }), grant(db, row.attacker, row.paid * (mode === 'pill' ? 0.3 : 0.5))]);
+    return json({ ok: true, stake, cost: step, mode });
   }
 
   /* ---- IPOs ---- */
@@ -527,6 +543,11 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     if (n >= IPO_MAX) return json({ error: 'too_many' }, 429);
     const dup = await db.prepare('SELECT 1 AS a FROM ipos WHERE owner = ?1 AND name = ?2').bind(me.id, co.n).first('a');
     if (dup) return json({ error: 'dup' }, 409);
+    if (body.pay === 'gems') {
+      const g = await db.prepare('UPDATE players SET gems = gems - ?2 WHERE id = ?1 AND gems >= ?2').bind(me.id, IPO_GEMS).run();
+      if (!g.meta.changes) return json({ error: 'no_gems' }, 402);
+      await gemLog(db, me.id, -IPO_GEMS, 'ipo:' + co.n).run();
+    }
     const id = uid(), base = value / 1e6;
     await db.prepare('INSERT INTO ipos (id, owner, owner_name, name, s, base, sold, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7)')
       .bind(id, me.id, me.name, co.n, co.s, base, now).run();
@@ -538,13 +559,17 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     const qty = Math.floor(Number(body.qty)), amount = Math.abs(Number(body.amount) || 0);
     if (!qty || Math.abs(qty) > IPO_SHARES || amount > i.base * Math.abs(qty) * 6) return json({ error: 'bad_input' }, 400);
     if (qty > 0) {
-      if (i.owner === me.id) return json({ error: 'own' }, 400);
       if (amount > Math.max(me.wealth, 1e4)) return json({ error: 'too_poor' }, 422);
       const r = await db.prepare('UPDATE ipos SET sold = sold + ?2 WHERE id = ?1 AND sold + ?2 <= ?3').bind(i.id, qty, IPO_SHARES).run();
       if (!r.meta.changes) return json({ error: 'sold_out' }, 409);
-      const fee = amount * IPO_FEE;
-      await db.batch([deliver(db, i.owner, 'ipo', { amount: fee, from: me.name, n: i.name }), grant(db, i.owner, fee),
-        db.prepare('INSERT INTO ipo_hold (player, ipo, qty) VALUES (?1, ?2, ?3) ON CONFLICT (player, ipo) DO UPDATE SET qty = qty + ?3').bind(me.id, i.id, qty)]);
+      const before = await db.prepare('SELECT qty FROM ipo_hold WHERE player = ?1 AND ipo = ?2').bind(me.id, i.id).first('qty') || 0;
+      const hold = db.prepare('INSERT INTO ipo_hold (player, ipo, qty) VALUES (?1, ?2, ?3) ON CONFLICT (player, ipo) DO UPDATE SET qty = qty + ?3').bind(me.id, i.id, qty);
+      if (i.owner === me.id) await hold.run();
+      else {
+        const fee = amount * IPO_FEE, ops = [deliver(db, i.owner, 'ipo', { amount: fee, from: me.name, n: i.name }), grant(db, i.owner, fee), hold];
+        if (before < IPO_CTL && before + qty >= IPO_CTL) ops.push(deliver(db, i.owner, 'ipoctl', { from: me.name, n: i.name }));
+        await db.batch(ops);
+      }
     } else {
       // you can only sell shares you bought
       const r = await db.prepare('UPDATE ipo_hold SET qty = qty + ?3 WHERE player = ?1 AND ipo = ?2 AND qty + ?3 >= 0').bind(me.id, i.id, qty).run();
@@ -557,6 +582,49 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     }
     const sold = await db.prepare('SELECT sold FROM ipos WHERE id = ?1').bind(i.id).first('sold');
     return json({ ok: true, sold });
+  }
+
+  if (path === 'ipo/rumor') {
+    const i = await db.prepare('SELECT * FROM ipos WHERE id = ?1').bind(String(body.ipo || '')).first();
+    if (!i) return json({ error: 'gone' }, 409);
+    if (i.owner === me.id) return json({ error: 'own' }, 400);
+    if ((i.rum || 0) > now) return json({ error: 'busy' }, 409);
+    const cost = i.base * IPO_SHARES * 0.03;
+    if (cost > Math.max(me.wealth, 1e4)) return json({ error: 'too_poor', need: cost }, 422);
+    if (Math.random() < RUMOR_CATCH) return json({ ok: true, caught: true, cost, fine: cost * 3 });
+    await db.batch([db.prepare('UPDATE ipos SET rum = ?2, rum_by = ?3 WHERE id = ?1').bind(i.id, now + RUMOR_H, me.id),
+      note(db, i.owner, me.id, '?', 'rumor', 0)]);
+    return json({ ok: true, caught: false, cost, until: now + RUMOR_H });
+  }
+
+  /* ---- Arab mega projects: joint funding, 51% controls ---- */
+  if (path === 'amega/list') {
+    const { results } = await db.prepare(`SELECT mega, SUM(amt) AS total, COUNT(*) AS n FROM amega_hold WHERE amt > 0 GROUP BY mega`).all();
+    const mineR = (await db.prepare('SELECT mega, amt FROM amega_hold WHERE player = ?1').bind(me.id).all()).results;
+    const out = {};
+    for (const id of Object.keys(AMEGA)) out[id] = { min: AMEGA[id], total: 0, n: 0, mine: 0, top: null, top_name: '', top_amt: 0 };
+    for (const r of results) if (out[r.mega]) Object.assign(out[r.mega], { total: r.total, n: r.n });
+    for (const r of mineR) if (out[r.mega]) out[r.mega].mine = r.amt;
+    const tops = await db.batch(Object.keys(AMEGA).map(id => db.prepare('SELECT player, name, amt FROM amega_hold WHERE mega = ?1 AND amt > 0 ORDER BY amt DESC LIMIT 1').bind(id)));
+    Object.keys(AMEGA).forEach((id, k) => { const t = tops[k].results[0]; if (t) Object.assign(out[id], { top: t.player, top_name: t.name, top_amt: t.amt }); });
+    return json({ list: out });
+  }
+  if (path === 'amega/inv') {
+    const id = String(body.mega || ''), amount = Number(body.amount) || 0;
+    if (!AMEGA[id] || !amount) return json({ error: 'bad_input' }, 400);
+    if (amount > 0) {
+      if (amount < AMEGA[id]) return json({ error: 'low_bid', min: AMEGA[id] }, 409);
+      if (amount > Math.max(me.wealth, 1e4)) return json({ error: 'too_poor' }, 422);
+      await db.prepare(`INSERT INTO amega_hold (player, mega, amt, name) VALUES (?1, ?2, ?3, ?4)
+        ON CONFLICT (player, mega) DO UPDATE SET amt = amt + ?3, name = ?4`).bind(me.id, id, amount, me.name).run();
+    } else {
+      const r = await db.prepare('UPDATE amega_hold SET amt = amt + ?3 WHERE player = ?1 AND mega = ?2 AND amt + ?3 >= -1').bind(me.id, id, amount).run();
+      if (!r.meta.changes) return json({ error: 'no_shares' }, 409);
+      await db.prepare('DELETE FROM amega_hold WHERE player = ?1 AND mega = ?2 AND amt <= 1').bind(me.id, id).run();
+    }
+    const t = await db.prepare('SELECT SUM(amt) AS total FROM amega_hold WHERE mega = ?1').bind(id).first('total') || 0;
+    const mine = await db.prepare('SELECT amt FROM amega_hold WHERE player = ?1 AND mega = ?2').bind(me.id, id).first('amt') || 0;
+    return json({ ok: true, total: t, mine });
   }
 
   /* ---- clans ---- */
