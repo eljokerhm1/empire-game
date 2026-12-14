@@ -623,6 +623,9 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .wmh{display:flex;align-items:center;gap:8px}.wmh b{flex:1;font-size:16px}.wfl{font-size:24px;line-height:1}.wfl.big{font-size:40px}
 .wfx{font-size:12px;font-weight:700;white-space:nowrap}.wfx.wup{color:var(--g2)}.wfx.wdn{color:#ff7b84}
 .wsp{color:var(--mute);font-size:12px}
+.updb{position:relative}.updDot{position:absolute;top:4px;inset-inline-end:6px;width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #0d1424}
+.upc{border:1px solid var(--line2);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--glass);text-align:start}.upc b{display:block;font-size:15px;margin-bottom:4px}.upc p{margin:0 0 8px;color:var(--mute);font-size:13px;line-height:1.5}.upc.nu{border-color:#f5c451}.upc .nut{color:#f5c451;font-size:11px;font-weight:800;margin-inline-start:6px}
+.updFlash{animation:updF 1s ease 3}@keyframes updF{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 3px #f5c451,0 0 24px #f5c45188}}
 #wAm .wcard>b,#wAm .wsp{display:block}#wAm .wsp{margin-top:3px}.wchips{display:flex;flex-wrap:wrap;gap:4px;min-height:4px}
 .wev{font-size:11px;padding:2px 8px;border-radius:99px;background:#ffffff10;white-space:nowrap}.wev.boom{background:#10b98126;color:#5ee0b0}.wev.crisis{background:#ef334026;color:#ff8a92}.wev.sale{background:#a78bfa26;color:#c9b7ff}.wev.wk{background:#f7bd2b26;color:var(--gold2)}.wev.perk{background:#38bdf826;color:#8fd8ff}
 .wrow{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}.wrow b{color:var(--g2)}
@@ -900,6 +903,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
   <button role="tab" data-t="chat" aria-selected="false"><i class="ti"></i><span data-x="tChat"></span></button>
   <button role="tab" data-t="clan" aria-selected="false"><i class="ti"></i><span data-x="tClan"></span></button>
   <button role="tab" data-t="share" aria-selected="false"><i class="ti"></i><span data-k="tShare"></span></button>
+  <button type="button" id="updBtn" class="updb"><i class="ti">🆕</i><span id="updL"></span><b class="updDot" id="updDot" hidden></b></button>
   <button role="tab" data-t="admin" aria-selected="false" class="adm" id="admTab" hidden><i class="ti"></i><span>Admin</span></button>
 </div></nav>
 <main>
@@ -5629,6 +5633,57 @@ function rgShow(){const A=XL(),nw=Math.max(netWorth(),0);if($('#rgM'))return;con
   btn('sec',A.rgFight,()=>{if(Math.random()<.5)clear();else fine(nw*.06)});
   d.appendChild(bx);document.body.appendChild(d)}
 setInterval(()=>{try{if(S&&S.rgCase&&Date.now()>=S.rgCase.at&&!document.hidden&&![...document.querySelectorAll('.modal')].some(m=>!m.hidden))rgShow()}catch(e){}},5000);
+
+/* ================= what's new: updates list, go-to buttons, notification deep links ================= */
+const UPX={ar:{btn:'الجديد',h:'🆕 الجديد في اللعبة',go:'👉 روح جرّبها',ok:'تمام',none:'مفيش تحديثات لسه.',nu:'جديد',
+  aH:'🆕 أعلن عن تحديث (يظهر لكل اللاعبين + إشعار)',aArT:'العنوان بالعربي',aArB:'الشرح بالعربي: عملنا إيه ومكانه فين',aEnT:'Title in English',aEnB:'English text: what is new and where',aGo:'زرار «روح جرّبها» يودّي على:',aNoGo:'(من غير زرار)',aPush:'ابعت إشعار لكل الأجهزة',aSend:'انشر التحديث',aOk:'اتنشر ✓',aList:'التحديثات المنشورة',aDel:'امسح'},
+ en:{btn:"What's new",h:"🆕 What's new in the game",go:'👉 Take me there',ok:'Got it',none:'No updates yet.',nu:'NEW',
+  aH:'🆕 Announce an update (shown to all players + notification)',aArT:'Arabic title',aArB:'Arabic text',aEnT:'English title',aEnB:'English text: what is new and where',aGo:'"Take me there" opens:',aNoGo:'(no button)',aPush:'Send a notification to every device',aSend:'Publish update',aOk:'Published ✓',aList:'Published updates',aDel:'Remove'}};
+const UPGO={am:'#wAm',mega:'#wMega',ipo:'#ipoList',pauc:'#paucBox',fund:'#fundBox',ern:'#ernBox'};
+const UPGN={am:['🏗️ المشاريع العربية','🏗️ Arab mega projects'],mega:['🏙️ المشاريع العملاقة','🏙️ Mega projects'],ipo:['📈 البورصة للشركات','📈 Company listings'],pauc:['🏛️ مزاد المشاريع','🏛️ Project auction'],fund:['💼 الصناديق','💼 Funds'],ern:['📊 تقارير الأرباح','📊 Earnings'],
+  home:['🏠 الرئيسية','🏠 Home'],biz:['💼 البيزنس','💼 Business'],mkt:['📈 البورصة','📈 Market'],co:['🏢 الشركات','🏢 Companies'],world:['🌍 العالم','🌍 World'],lux:['💎 الرفاهية','💎 Luxury'],bank:['🏦 البنك','🏦 Bank'],pm:['📬 الرسايل','📬 Inbox'],cards:['🃏 الكروت','🃏 Cards'],clan:['🛡️ التحالفات','🛡️ Clans'],evt:['🎉 الأحداث','🎉 Events'],vip:['👑 VIP','👑 VIP'],daily:['🎁 اليومي','🎁 Daily'],lb:['🏆 الترتيب','🏆 Leaderboard']};
+const UL=()=>UPX[S.lang=='en'?'en':'ar'],UPK='empire-upd-seen';let UPD=null;
+function updSeen(){return +localStorage.getItem(UPK)||0}
+function updMax(){return (UPD||[]).reduce((m,u)=>Math.max(m,u.id),0)}
+function updDot(){const d=$('#updDot');if(d)d.hidden=!(UPD||[]).some(u=>u.id>updSeen())}
+async function updLoad(){try{UPD=(await (await fetch('/api/updates',{cache:'no-store'})).json()).list||[]}catch(e){return}
+  if(localStorage.getItem(UPK)==null){const old=UPD.filter(u=>Date.now()-u.created>14*864e5);localStorage.setItem(UPK,String(old.reduce((m,u)=>Math.max(m,u.id),0)))}
+  updDot();if(!UPD.some(u=>u.id>updSeen()))return;
+  let n=0;const tryShow=()=>{if(++n>20)return;const busy=!S.tut||[...document.querySelectorAll('.modal,#auth,#setup,#intro')].some(m=>!m.hidden&&m.offsetParent!==null);if(busy){setTimeout(tryShow,6000);return}updShow(true)};setTimeout(tryShow,4000)}
+function updShow(onlyNew){if($('#updM')||!UPD)return;const A=UL(),en=S.lang=='en',seen=updSeen();let list=UPD.filter(u=>!onlyNew||u.id>seen);if(!list.length)list=UPD.slice(0,10);
+  const d=H('div','modal');d.id='updM';d.style.zIndex='10030';const bx=H('div','sbox resbox');bx.style.maxHeight='80vh';bx.style.overflow='auto';bx.appendChild(H('h2','',A.h));
+  const close=()=>{localStorage.setItem(UPK,String(Math.max(seen,updMax())));updDot();d.remove()};
+  if(!list.length)bx.appendChild(H('p','note',A.none));
+  list.forEach(u=>{const c=H('div','upc'+(u.id>seen?' nu':''));const t=H('b','',en?u.en_t:u.ar_t);if(u.id>seen)t.appendChild(H('span','nut',A.nu));c.appendChild(t);c.appendChild(H('p','',en?u.en_b:u.ar_b));
+    if(u.go){const g=H('button','pri',A.go);g.style.width='100%';g.addEventListener('click',()=>{close();updGo(u.go)});c.appendChild(g)}bx.appendChild(c)});
+  const ok=H('button','sec',A.ok);ok.style.width='100%';ok.addEventListener('click',close);bx.appendChild(ok);d.addEventListener('click',e=>{if(e.target===d)close()});d.appendChild(bx);document.body.appendChild(d)}
+function updGo(k){if(!k)return;if(k=='upd'){updShow(false);return}
+  const nav=document.querySelector('.shell>nav');if(nav)nav.classList.remove('sheet');
+  const tb=document.querySelector(`nav [data-t="${k}"]`);if(tb){tb.click();document.querySelector('main').scrollIntoView({block:'start',behavior:'smooth'});return}
+  const el=UPGO[k]&&$(UPGO[k]);if(!el)return;const sec=el.closest('section');const b=sec&&document.querySelector(`nav [data-t="${sec.id.slice(2)}"]`);if(b)b.click();
+  setTimeout(()=>{el.scrollIntoView({block:'start',behavior:'smooth'});el.classList.remove('updFlash');void el.offsetWidth;el.classList.add('updFlash');setTimeout(()=>el.classList.remove('updFlash'),3200)},700)}
+{const L=$('#updL');if(L)L.textContent=UL().btn;const b=$('#updBtn');if(b)b.addEventListener('click',()=>{if(UPD)updShow(false);else updLoad().then(()=>updShow(false))})}
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)updGo(String(e.data.go))})}catch(e){}
+{const q=new URLSearchParams(location.search),g=q.get('go');if(g&&/^[a-z]{1,12}$/.test(g)){q.delete('go');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}
+  if(g=='upd')localStorage.setItem(UPK,localStorage.getItem(UPK)||'0');setTimeout(()=>updGo(g),3000)}}
+setTimeout(updLoad,1500);
+/* admin: publish an update */
+function updAdmin(){const host=$('#aShop'),anchor=$('#bcGo');if(!host||!anchor||$('#uaBox'))return;const A=UL(),en=S.lang=='en';
+  const w=H('div','');w.id='uaBox';w.innerHTML=`<h2>${A.aH}</h2>
+   <div class="row"><input id="uaArT" maxlength="80" dir="rtl" placeholder="${A.aArT}" style="flex:1 1 260px"></div>
+   <div class="row"><textarea id="uaArB" rows="2" maxlength="300" dir="rtl" placeholder="${A.aArB}" style="flex:1 1 260px"></textarea></div>
+   <div class="row"><input id="uaEnT" maxlength="80" dir="ltr" placeholder="${A.aEnT}" style="flex:1 1 260px"></div>
+   <div class="row"><textarea id="uaEnB" rows="2" maxlength="300" dir="ltr" placeholder="${A.aEnB}" style="flex:1 1 260px"></textarea></div>
+   <div class="row"><span>${A.aGo}</span><select id="uaGo"><option value="">${A.aNoGo}</option>${Object.keys(UPGN).map(k=>`<option value="${k}">${UPGN[k][en?1:0]}</option>`).join('')}</select></div>
+   <div class="row"><label style="display:flex;align-items:center;gap:8px;flex:1 1 220px"><input type="checkbox" id="uaPush" checked style="width:20px;height:20px;flex:none"> ${A.aPush}</label><button class="pri" id="uaSend">${A.aSend}</button></div>
+   <h3>${A.aList}</h3><div id="uaList"></div>`;
+  anchor.closest('.row').after(w);
+  const draw=()=>{const l=$('#uaList');if(!l)return;l.innerHTML=(UPD||[]).map(u=>`<div class="row" style="justify-content:space-between"><span>#${u.id} ${amE(en?u.en_t:u.ar_t)} ${u.go?'→ '+amE(u.go):''}</span><button class="sellb" data-uadel="${u.id}">${A.aDel}</button></div>`).join('')};
+  draw();updLoad().then(draw);
+  w.addEventListener('click',async e=>{const x=e.target.closest('[data-uadel]');if(x){try{await adminPost('upd/remove',{id:+x.dataset.uadel});await updLoad();draw()}catch(er){toast(VL().e.bad_input)}return}
+    if(e.target.id!='uaSend')return;const v=i=>$(i).value.trim(),body={ar_t:v('#uaArT'),ar_b:v('#uaArB'),en_t:v('#uaEnT'),en_b:v('#uaEnB'),go:$('#uaGo').value,push:$('#uaPush').checked};
+    if(!body.ar_t&&!body.en_t)return;e.target.disabled=true;try{await adminPost('upd/post',body);['#uaArT','#uaArB','#uaEnT','#uaEnB'].forEach(i=>$(i).value='');toast(A.aOk);await updLoad();draw()}catch(er){toast(VL().e.bad_input)}e.target.disabled=false})}
+setInterval(()=>{const a=$('#aShop');if(a&&!a.hidden)updAdmin()},1500);
 }
 </script>
 </body>

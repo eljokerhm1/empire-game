@@ -175,6 +175,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
       try {
         const p = JSON.parse(row.pending);
         if (p.k === 'b') msg = { title: t.title, body: String(p.t || ''), url: '/', tag: 'empire-b' };
+        else if (p.k === 'u') { const x = (row.lang === 'en' ? p.en : p.ar) || ['', '']; msg = { title: '🆕 ' + String(x[0] || t.title).slice(0, 80), body: String(x[1] || '').slice(0, 200), url: '/?go=' + encodeURIComponent(/^[a-z]{1,12}$/.test(p.go || '') ? p.go : 'upd'), tag: 'empire-u' }; }
         else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: '/', tag: 'empire-e-' + p.e };
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };
         else if (typeof t[p.k] === 'string' && p.k !== 'title') msg = { title: t.title, body: t[p.k], url: '/', tag: 'empire-' + p.k };
@@ -251,6 +252,13 @@ export async function pushBroadcast(db, text) {
   await pushSetup(db);
   await db.prepare('UPDATE push_subs SET pending = ?1, pend_at = ?2')
     .bind(JSON.stringify({ k: 'b', t: String(text).slice(0, 200) }), Date.now()).run();
+}
+
+// Queue a game update ("what's new") for every subscribed device; the text follows each device's language
+export async function pushUpdate(db, u) {
+  await pushSetup(db);
+  await db.prepare('UPDATE push_subs SET pending = ?1, pend_at = ?2')
+    .bind(JSON.stringify({ k: 'u', go: u.go || '', ar: [u.ar_t, u.ar_b], en: [u.en_t, u.en_b] }), Date.now()).run();
 }
 
 /* ---------- cron ---------- */

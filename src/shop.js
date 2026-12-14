@@ -22,7 +22,7 @@
 //   POST /api/admin/announce/remove {id}
 //   POST /api/admin/autopay/set   {ziina, paypalId, paypalSecret, test}  '' keeps a key, '-' deletes it
 
-import { pushBroadcast } from './push.js';
+import { pushBroadcast, pushUpdate } from './push.js';
 import { autoKeys, autoOn, saveAutoKeys, createCheckout, checkPaid, PayError } from './autopay.js';
 
 // Real-money packs (USD; shown converted for each currency).
@@ -53,6 +53,29 @@ export const FRAMES = { fire: 150, neon: 200, diamond: 300, royal: 600 };
 // economy update (lower late-game multipliers): 50 gems for everyone who was already playing
 const GIFTS = { econ1: { gems: 50, before: Date.parse('2026-12-14T16:00:00Z') } };
 const OFFLINE_X2_GEMS = 20;
+
+/* ---------- "what's new": game updates shown in the game and sent as a notification ---------- */
+// go = where the "try it" button takes the player: a tab name or a key the game knows (am, ipo, pauc, fund, ern, mega)
+const UPD_SEED = [
+  ['am', '🏗️ مشاريع عربية عملاقة', 'موّل مع باقي اللاعبين مشاريع زي العاصمة الإدارية وقناة السويس، واللي يوصل لـ51% يستحوذ على المشروع. مكانها: العالم ← تحت.',
+    '🏗️ Arab mega projects', 'Fund giant projects with other players; whoever reaches 51% takes control. Where: World tab, at the bottom.'],
+  ['ipo', '📈 ادرج شركتك في البورصة', 'لما شركتك توصل «شركة كبرى» تقدر تطرحها، واللاعبين يشتروا أسهمها ويقبضوا أرباح. اللي يجمع 51% يسيطر. مكانها: الشركات.',
+    '📈 List your company', 'Once a company is "Major" you can list it; players buy shares and earn dividends, and 51% takes control. Where: Companies tab.'],
+  ['pauc', '🏛️ مزاد المشاريع الحكومية', 'كل أسبوع مشروع جديد في المزاد، وأعلى مزايدة تكسبه ويدّيها دخل على طول. مكانها: الشركات ← تحت.',
+    '🏛️ Government project auction', 'A new project is auctioned every week; the top bid wins it for good. Where: Companies tab, at the bottom.'],
+  ['fund', '💼 صناديق استثمار اللاعبين', 'استثمر في صندوق لاعب أغنى منك، وفلوسك تكبر مع ثروته لحد 3 أضعاف. مكانها: الشركات ← تحت.',
+    '💼 Player investment funds', 'Put money in a richer player\'s fund and it grows with their wealth, up to 3×. Where: Companies tab, at the bottom.'],
+  ['ern', '📊 تقارير الأرباح', 'كل يومين الشركات بتعلن أرباحها: راهن السهم هيطلع ولا ينزل. مكانها: البورصة.',
+    '📊 Earnings reports', 'Every two days companies report earnings: bet whether the stock goes up or down. Where: Market tab.'],
+];
+async function updSetup(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS updates (id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER NOT NULL, go TEXT NOT NULL DEFAULT '',
+    ar_t TEXT NOT NULL, ar_b TEXT NOT NULL, en_t TEXT NOT NULL, en_b TEXT NOT NULL, removed INTEGER NOT NULL DEFAULT 0)`).run();
+  if (await db.prepare('SELECT id FROM updates LIMIT 1').first()) return;
+  const now = Date.now();
+  await db.batch(UPD_SEED.map((u, i) => db.prepare('INSERT INTO updates (created, go, ar_t, ar_b, en_t, en_b) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(now + i, ...u)));
+}
+const updText = (v, n) => String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
 const ANNOUNCE_GEMS = 100, ANNOUNCE_HOURS = 24, ANNOUNCE_GAP_MS = 30 * 60000;
 
 let ready = false;
@@ -177,6 +200,11 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
     const k = await autoKeys(env, db);
     return json({ packs: PACKS, vip: VIP, chests: CHESTS, frames: FRAMES, announce: ANNOUNCE_GEMS, methods: await methods(db), auto: autoOn(k), test: k.test });
   }
+  if (method === 'GET' && path === 'updates') {
+    await updSetup(db);
+    const { results } = await db.prepare('SELECT id, created, go, ar_t, ar_b, en_t, en_b FROM updates WHERE removed = 0 ORDER BY id DESC LIMIT 30').all();
+    return json({ list: results });
+  }
   if (method === 'GET' && path === 'announcements') {
     const { results } = await db.prepare(`SELECT a.id, a.name, a.frame, a.text, a.created, a.expires, a.player = 'admin' AS adm FROM announcements a
       LEFT JOIN players p ON p.id = a.player
@@ -188,7 +216,7 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
   /* ---------- admin ---------- */
   if (path.startsWith('admin/')) {
     const which = path.slice(6);
-    if (!['pay/list', 'pay/decide', 'methods/set', 'codes/create', 'announce/remove', 'announce/post', 'autopay/set'].includes(which)) return null;
+    if (!['pay/list', 'pay/decide', 'methods/set', 'codes/create', 'announce/remove', 'announce/post', 'autopay/set', 'upd/post', 'upd/remove'].includes(which)) return null;
     if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
     if (which === 'pay/list') {
       const { results } = await db.prepare(`SELECT id, player, player_name, pack, gems, usd, cur, method, ref, status, created, decided FROM payments
@@ -236,6 +264,22 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
       await db.prepare("INSERT INTO announcements (id, player, name, frame, text, created, expires) VALUES (?1, 'admin', ?2, 'royal', ?3, ?4, ?5)")
         .bind(crypto.randomUUID(), String(body.name || '👑').slice(0, 24), text, now, now + minutes * 60000).run();
       if (body.push !== false) await pushBroadcast(db, text);
+      return json({ ok: true });
+    }
+    // a new update: shown in the game to everyone, and (unless push is false) a notification in each player's language
+    if (which === 'upd/post') {
+      await updSetup(db);
+      const u = { go: /^[a-z]{1,12}$/.test(String(body.go || '')) ? String(body.go) : '', ar_t: updText(body.ar_t, 80), ar_b: updText(body.ar_b, 300), en_t: updText(body.en_t, 80), en_b: updText(body.en_b, 300) };
+      if (!u.ar_t && !u.en_t) return json({ error: 'bad_input' }, 400);
+      if (!u.ar_t) { u.ar_t = u.en_t; u.ar_b = u.ar_b || u.en_b; }
+      if (!u.en_t) { u.en_t = u.ar_t; u.en_b = u.en_b || u.ar_b; }
+      const r = await db.prepare('INSERT INTO updates (created, go, ar_t, ar_b, en_t, en_b) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(Date.now(), u.go, u.ar_t, u.ar_b, u.en_t, u.en_b).run();
+      if (body.push !== false) await pushUpdate(db, u);
+      return json({ ok: true, id: r.meta.last_row_id });
+    }
+    if (which === 'upd/remove') {
+      await updSetup(db);
+      await db.prepare('UPDATE updates SET removed = 1 WHERE id = ?1').bind(Math.floor(Number(body.id) || 0)).run();
       return json({ ok: true });
     }
     if (which === 'announce/remove') {
