@@ -73,6 +73,8 @@ async function setup(db) {
   for (const col of ['gw_w INTEGER NOT NULL DEFAULT 0', 'gw_base REAL NOT NULL DEFAULT 0', 'gw_pw INTEGER NOT NULL DEFAULT 0', 'gw_pg REAL NOT NULL DEFAULT 0', "gw_res TEXT NOT NULL DEFAULT ''"])
     try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* already there */ }
   // country boards: home market and how many markets the player is in (home + foreign investments)
+  // current net worth (wealth above is the best record and never goes down); investment funds follow this one
+  try { await db.prepare('ALTER TABLE players ADD COLUMN nw REAL NOT NULL DEFAULT 0').run(); } catch { /* already there */ }
   for (const col of ["home TEXT NOT NULL DEFAULT ''", 'nmk INTEGER NOT NULL DEFAULT 1', "intl TEXT NOT NULL DEFAULT '{}'"])
     try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* already there */ }
   const hc = await db.prepare("INSERT OR IGNORE INTO settings (name, value) VALUES ('home1', ?1)").bind(String(Date.now())).run();
@@ -252,6 +254,8 @@ async function score(db, body) {
   try { io = JSON.parse(row.intl || '{}'); } catch { /* none */ }
   await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0, home = ?7, nmk = ?8
     WHERE id = ?1`).bind(id, name, w2, cur, CURS[cur], now, HOME[cur] || '', nmkOf(cur, io)).run();
+  const nw = Number(body.nw);
+  if (Number.isFinite(nw) && nw >= 0) await db.prepare('UPDATE players SET nw = ?2 WHERE id = ?1').bind(id, Math.min(nw, Math.max(w2, row.wealth) * 1.5)).run();
   // a prize waiting from last week's growth board goes back once with this answer
   let gwr = null;
   const pend = row.gw_res || (row.gw_w !== cw ? await db.prepare('SELECT gw_res FROM players WHERE id = ?1').bind(id).first('gw_res') : '');

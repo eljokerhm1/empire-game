@@ -119,6 +119,7 @@ export async function extraSetup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS funds (id TEXT PRIMARY KEY, owner TEXT NOT NULL UNIQUE, owner_name TEXT NOT NULL, name TEXT NOT NULL, created INTEGER NOT NULL)`),
     db.prepare('CREATE TABLE IF NOT EXISTS fund_hold (player TEXT NOT NULL, fund TEXT NOT NULL, amt REAL NOT NULL, w_in REAL NOT NULL, PRIMARY KEY (player, fund))'),
   ]);
+  try { await db.prepare('ALTER TABLE players ADD COLUMN nw REAL NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
   for (const col of ['rum INTEGER NOT NULL DEFAULT 0', "rum_by TEXT NOT NULL DEFAULT ''"]) {
     try { await db.prepare('ALTER TABLE ipos ADD COLUMN ' + col).run(); } catch { /* exists */ }
   }
@@ -264,7 +265,7 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
       return json({ ...a, ends: (cw + 1) * WEEK + 4 * DAY, min: Math.ceil(Math.max(PAUC_MIN, a.top * PAUC_STEP)), past: results });
     }
     if (path === 'fund/list') {
-      const { results } = await db.prepare(`SELECT f.id, f.owner, f.owner_name, f.name, f.created, p.wealth,
+      const { results } = await db.prepare(`SELECT f.id, f.owner, f.owner_name, f.name, f.created, CASE WHEN p.nw > 0 THEN p.nw ELSE p.wealth END AS wealth,
         (SELECT COUNT(*) FROM fund_hold h WHERE h.fund = f.id) AS n, (SELECT COALESCE(SUM(h.amt), 0) FROM fund_hold h WHERE h.fund = f.id) AS aum
         FROM funds f JOIN players p ON p.id = f.owner AND p.banned = 0 ORDER BY aum DESC LIMIT 40`).all();
       return json({ list: results, fee: FUND_FEE, cap: FUND_CAP, min_w: FUND_MIN_W });
@@ -505,7 +506,7 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
   /* ---- investment funds ---- */
   if (path === 'fund/mine') {
     const own = await db.prepare('SELECT id, name FROM funds WHERE owner = ?1').bind(me.id).first();
-    const { results } = await db.prepare(`SELECT h.fund, h.amt, h.w_in, p.wealth FROM fund_hold h JOIN funds f ON f.id = h.fund JOIN players p ON p.id = f.owner WHERE h.player = ?1`).bind(me.id).all();
+    const { results } = await db.prepare(`SELECT h.fund, h.amt, h.w_in, CASE WHEN p.nw > 0 THEN p.nw ELSE p.wealth END AS wealth FROM fund_hold h JOIN funds f ON f.id = h.fund JOIN players p ON p.id = f.owner WHERE h.player = ?1`).bind(me.id).all();
     return json({ own, hold: results.map(h => ({ fund: h.fund, amt: h.amt, value: h.amt * fundMult(h.wealth, h.w_in) })) });
   }
   if (path === 'fund/create') {
@@ -518,7 +519,7 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     return json({ ok: true });
   }
   if (path === 'fund/inv') {
-    const f = await db.prepare('SELECT f.id, f.owner, f.name, p.wealth FROM funds f JOIN players p ON p.id = f.owner WHERE f.id = ?1').bind(String(body.fund || '')).first();
+    const f = await db.prepare('SELECT f.id, f.owner, f.name, CASE WHEN p.nw > 0 THEN p.nw ELSE p.wealth END AS wealth FROM funds f JOIN players p ON p.id = f.owner WHERE f.id = ?1').bind(String(body.fund || '')).first();
     if (!f) return json({ error: 'gone' }, 409);
     if (f.owner === me.id) return json({ error: 'own' }, 400);
     const amount = Number(body.amount) || 0;
@@ -531,7 +532,7 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     return json({ ok: true, amt: cur + amount });
   }
   if (path === 'fund/out') {
-    const h = await db.prepare(`SELECT h.amt, h.w_in, f.id, f.owner, f.name, p.wealth FROM fund_hold h JOIN funds f ON f.id = h.fund JOIN players p ON p.id = f.owner
+    const h = await db.prepare(`SELECT h.amt, h.w_in, f.id, f.owner, f.name, CASE WHEN p.nw > 0 THEN p.nw ELSE p.wealth END AS wealth FROM fund_hold h JOIN funds f ON f.id = h.fund JOIN players p ON p.id = f.owner
       WHERE h.player = ?1 AND h.fund = ?2`).bind(me.id, String(body.fund || '')).first();
     if (!h) return json({ error: 'no_shares' }, 409);
     const r = await db.prepare('DELETE FROM fund_hold WHERE player = ?1 AND fund = ?2').bind(me.id, h.id).run();

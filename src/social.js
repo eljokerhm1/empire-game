@@ -12,7 +12,7 @@
 // kinds 'gift' (+), 'robbed' (-) and 'fine' (+, a caught thief's fine).
 
 const DAY = 86400000;
-const GIFT_SHARE = 0.10, GIFTS_PER_DAY = 5;
+const GIFT_SHARE = 0.15, GIFTS_PER_DAY = 5;
 const STEAL_GAP = 20 * 60000, STEALS_ON_TARGET_PER_DAY = 3, STEAL_MIN_TARGET = 1e6;
 const VIP_GUARD = { gold: 0.25, royal: 0.5 };
 const STEAL_BASE = 0.45, STEAL_FROM_TARGET = 0.01, STEAL_FROM_THIEF = 0.10, FINE = 0.03, MAX_DEF = 0.75;

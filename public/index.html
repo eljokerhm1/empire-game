@@ -446,7 +446,7 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
 .pfact{gap:8px}.pfact button{flex:1}
 button.red{background:linear-gradient(135deg,#ef3340,#e11d48);color:#fff;font-weight:700}
 .giftbox{display:flex;flex-direction:column;gap:8px;background:#0b111d;border:1px solid var(--line2);border-radius:14px;padding:12px}
-.gq,.gmsg{display:flex;flex-wrap:wrap;gap:6px}.gq button,.gmsg button{flex:1;min-height:38px;background:var(--glass);color:var(--ink);border:1px solid var(--line2);font-size:13px}
+.gq,.gmsg{display:flex;flex-wrap:wrap;gap:6px}.gq button.on{border-color:var(--gold2);color:var(--gold2);background:#f5c45118}.gval{display:block;text-align:center;font-size:20px;margin:8px 0}.gq button,.gmsg button{flex:1;min-height:38px;background:var(--glass);color:var(--ink);border:1px solid var(--line2);font-size:13px}
 .gmsg button.on{border-color:#f5c451aa;background:#f5c4511a;color:var(--gold2)}
 #wcCan{width:100%;max-width:340px;height:auto;display:block;margin:12px auto;border-radius:18px;box-shadow:0 20px 50px -20px #000}
 /* mobile bottom bar */
@@ -1171,8 +1171,9 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     <div><h3 data-so="gallery"></h3><div class="pfgal" id="pfGal"></div></div>
     <div class="row pfact" id="pfAct"><button class="pri" id="pfGift" data-so="gift"></button><button class="red" id="pfSteal" data-so="steal"></button></div>
     <div class="giftbox" id="giftBox" hidden>
-      <label for="gAmt" data-so="gAmt"></label><input id="gAmt" inputmode="numeric">
-      <div class="gq" id="gQuick"><button data-gp=".01">1%</button><button data-gp=".03">3%</button><button data-gp=".05">5%</button><button data-gp=".1">10%</button></div>
+      <label for="gAmt" data-so="gAmt"></label>
+      <div class="gq" id="gQuick"><button data-gp=".05">5%</button><button data-gp=".1">10%</button><button data-gp=".15">15%</button><button data-gp="c" data-so="gOwn"></button></div>
+      <b class="gval gold" id="gVal"></b><input id="gAmt" inputmode="numeric" hidden>
       <div class="gmsg" id="gMsg"></div>
       <button class="pri" id="gSend" data-so="gSend"></button>
     </div>
@@ -2193,7 +2194,7 @@ const SO={ar:{coEmp:'موظفين',coBr:'فروع',coLv:'المستوى',coUp:'�
   ago:{m:'من {n} د',h:'من {n} س',d:'من {n} يوم',now:'الآن'},
   nw:'صافي الثروة',belong:'قيمة المقتنيات',gifts:'مرات الدعم',stole:'سرقات ناجحة',gallery:'المقتنيات',noLux:'لا يملك مقتنيات بعد',
   rank:'المركز #{r} عالمياً',gift:'🎁 ادعمه',steal:'🦹 اسرقه',chance:'فرصة نجاح السرقة {c}% · لو اتمسكت تدفع غرامة 3% من ثروتك',mine:'دوس على الصورة علشان تغيرها.',
-  gAmt:'المبلغ (لحد 10% من ثروتك)',gSend:'ابعت الدعم',gOk:'وصل دعمك لـ {n}: {v}',stOk:'🦹 نجحت! سرقت {v} من {n}',stFail:'🚓 اتمسكت! دفعت غرامة {v}',
+  gAmt:'المبلغ: اختار نسبة من الكاش (لحد 500 مليون) أو اكتب بنفسك',gOwn:'✍️ اكتب بنفسك',gMaxT:'أقصى حاجة: {v}',gSend:'ابعت الدعم',gOk:'وصل دعمك لـ {n}: {v}',stOk:'🦹 نجحت! سرقت {v} من {n}',stFail:'🚓 اتمسكت! دفعت غرامة {v}',
   gotGift:'🎁 {n} دعمك بـ {v}',gotRob:'🦹 {n} سرق منك {v}!',gotFine:'🚓 {n} حاول يسرقك واتمسك — خدت غرامة {v}',
   avOk:'تم تحديث صورتك',noCash:'مش معاك كاش كفاية',
   msgs:['🎁 هدية من القلب','💪 كمّل يا بطل','🤝 إحنا فريق واحد','🚀 للقمة سوا','🙏 شكراً على دعمك','👑 تستاهل أكتر'],
@@ -2212,7 +2213,7 @@ const SO={ar:{coEmp:'موظفين',coBr:'فروع',coLv:'المستوى',coUp:'�
   ago:{m:'{n}m ago',h:'{n}h ago',d:'{n}d ago',now:'now'},
   nw:'Net worth',belong:'Belongings value',gifts:'Times supported',stole:'Successful thefts',gallery:'Belongings',noLux:'No items yet',
   rank:'Rank #{r} worldwide',gift:'🎁 Support',steal:'🦹 Rob',chance:'Theft success chance {c}% · if caught you pay a 3% fine',mine:'Tap the photo to change it.',
-  gAmt:'Amount (up to 10% of your wealth)',gSend:'Send support',gOk:'Your support reached {n}: {v}',stOk:'🦹 Success! You stole {v} from {n}',stFail:'🚓 Caught! You paid a {v} fine',
+  gAmt:'Amount: pick a share of your cash (up to 500 million) or type your own',gOwn:'✍️ Type it',gMaxT:'Max: {v}',gSend:'Send support',gOk:'Your support reached {n}: {v}',stOk:'🦹 Success! You stole {v} from {n}',stFail:'🚓 Caught! You paid a {v} fine',
   gotGift:'🎁 {n} supported you with {v}',gotRob:'🦹 {n} robbed you of {v}!',gotFine:'🚓 {n} tried to rob you and got caught — you got a {v} fine',
   avOk:'Photo updated',noCash:'Not enough cash',
   msgs:['🎁 A gift from the heart','💪 Keep going, champ','🤝 We are one team','🚀 To the top together','🙏 Thanks for your support','👑 You deserve more'],
@@ -2379,10 +2380,10 @@ function bText(){document.querySelectorAll('[data-b]').forEach(el=>el.textConten
 async function submit(force){
   if(adminOn||sending)return;
   let real=S;
-  const w=Math.floor(Math.max(real.lbBest||0,real.cash)),sig=w+'|'+lbName()+'|'+S.cur;
+  const w=Math.floor(Math.max(real.lbBest||0,real.cash)),nw=Math.max(0,Math.floor(netWorth())),sig=w+'|'+lbName()+'|'+S.cur+'|'+Math.round(Math.log10(nw+1)*40);
   if(!force&&sig==lastSent)return;
   sending=true;
-  try{const r=await fetch('/api/score',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,name:lbName(),wealth:w,cur:S.cur,src:srcGet(),lv:2})});
+  try{const r=await fetch('/api/score',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,name:lbName(),wealth:w,nw,cur:S.cur,src:srcGet(),lv:2})});
     if(r.ok){lastSent=sig;socSync();try{const d=await r.json();if(d&&d.gwr)gwShow(d.gwr)}catch(e){}}else if(r.status==429)setTimeout(()=>submit(true),11000)}catch(e){}
   sending=false;
 }
@@ -3137,14 +3138,20 @@ $('#pfFile').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   try{const img=await createImageBitmap(f),cv=document.createElement('canvas');cv.width=cv.height=128;const s=Math.min(img.width,img.height),x=cv.getContext('2d');
     x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);let q=.85,data=cv.toDataURL('image/jpeg',q);while(data.length>80000&&q>.3){q-=.15;data=cv.toDataURL('image/jpeg',q)}
     const {ok,d}=await socApi('social/avatar',{data});if(!ok){toast(soErr(d));return}pfData.pic=true;profDraw();toast(SL().avOk)}catch(err){toast(SL().off)}});
-const gMax=()=>Math.floor(Math.min(S.cash,Math.max(S.best,S.cash)*.1));
+const gMax=()=>Math.floor(Math.min(S.cash,Math.max(S.best||0,S.cash)*.15));
+const gNice=x=>{if(x<100)return Math.floor(x);const e=Math.pow(10,Math.floor(Math.log10(x))-1);return Math.floor(x/e)*e};
+function gPick(k){const A=SL(),inp=$('#gAmt');document.querySelectorAll('#gQuick button').forEach(b=>b.classList.toggle('on',b.dataset.gp==k));
+  if(k=='c'){inp.hidden=false;inp.value='';inp.placeholder=fill(A.gMaxT,{v:money(gMax())});$('#gVal').textContent='';inp.focus();return}
+  inp.hidden=true;const v=gNice(Math.min(S.cash*+k,5e8,gMax()));inp.value=v||'';$('#gVal').textContent=v?money(v):''}
 $('#pfGift').addEventListener('click',()=>{const A=SL(),b=$('#giftBox');b.hidden=!b.hidden;if(b.hidden)return;
-  $('#gAmt').value=Math.floor(gMax()*.1)||'';$('#gMsg').innerHTML=A.msgs.map((m,i)=>`<button data-gm="${i}" class="${i==gMsg?'on':''}">${m}</button>`).join('')});
-$('#gQuick').addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(b)$('#gAmt').value=Math.floor(Math.min(S.cash,Math.max(S.best,S.cash)*+b.dataset.gp))});
+  gPick('.05');$('#gMsg').innerHTML=A.msgs.map((m,i)=>`<button data-gm="${i}" class="${i==gMsg?'on':''}">${m}</button>`).join('')});
+$('#gQuick').addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(b)gPick(b.dataset.gp)});
+$('#gAmt').addEventListener('input',e=>{const n=Math.floor(+String(e.target.value).replace(/[^\d]/g,''))||0;e.target.value=n?n.toLocaleString('en'):'';$('#gVal').textContent=n?money(n):''});
 $('#gMsg').addEventListener('click',e=>{const b=e.target.closest('[data-gm]');if(!b)return;gMsg=+b.dataset.gm;document.querySelectorAll('#gMsg button').forEach(x=>x.classList.toggle('on',x==b))});
 let socBusy=false;
 $('#gSend').addEventListener('click',async()=>{const A=SL(),amount=Math.floor(+String($('#gAmt').value).replace(/[^\d.]/g,''));if(!(amount>=1)||socBusy||!pfData)return;
   if(amount>S.cash){toast(A.noCash);sfx('err');return}
+  if(amount>gMax()){toast(fill(A.gMaxT,{v:money(gMax())}));sfx('err');return}
   socBusy=true;const {ok,d}=await socApi('social/gift',{to:pfData.id,amount,msg:gMsg});socBusy=false;
   if(!ok){toast(soErr(d));sfx('err');return}
   S.cash-=amount;try{S.st.gave=(S.st.gave||0)+1}catch(e){}update();save();$('#giftBox').hidden=true;sfx('buy');toast(fill(A.gOk,{n:String(pfData.name),v:money(amount)}));
@@ -5535,13 +5542,13 @@ setInterval(()=>{try{if(!S||!ACCT||document.hidden||[...document.querySelectorAl
 /* ================= project-rights auction, player funds, earnings reports, regulator cases ================= */
 Object.assign(X.ar,{pwH:'🏛️ مزاد حقوق المشاريع الحكومية',pwP:'كل أسبوع الحكومة بتطرح حق تنفيذ مشروع كبير. أعلى مزايدة بتكسب المشروع ويفضل يدّيها دخل على طول (المبلغ بيرجع على شكل دخل خلال كام يوم لعب). لو حد زايد عليك فلوسك بترجعلك.',
  pwNow:'المشروع المطروح: {n}',pwTop:'أعلى مزايدة: {v} من {p}',pwNo:'محدش زايد لسه',pwEnds:'المزاد بيقفل بعد {t}',pwBid:'زايد بـ{v}',pwMine:'🏆 انت أعلى مزايد دلوقتي',pwGot:'🏛️ كسبت مزاد {n}! المشروع بقى بتاعك وبيدخلك فلوس',pwOk:'✅ مزايدتك اتسجلت',pwHave:'مشاريعك: {l} · دخلها {v}',
- fdH:'📊 صناديق الاستثمار',fdP:'لاعبين أغنيا بيديروا صناديق. حط فلوسك مع مدير شاطر: قيمتها بتكبر مع نمو ثروته (لحد 3 أضعاف)، وهو بياخد 10% من الربح بس لما تسحب.',
+ fdH:'📊 صناديق الاستثمار',fdP:'لاعبين أغنيا بيديروا صناديق. حط فلوسك مع مدير شاطر: قيمتها بتكبر مع نمو ثروته (لحد 3 أضعاف) وبتقل لو ثروته وقعت (لحد النص)، وهو بياخد 10% من الربح بس لما تسحب.',
  fdRow:'{n} · مدير: {m} · {c} مستثمر · حجم {v}',fdInv:'استثمر 10% ({v})',fdOut:'اسحب ({v})',fdHave:'حصتك: {v}',fdNew:'➕ افتح صندوقك',fdNeed:'لازم ثروتك تكون {v} عشان تفتح صندوق',fdName:'اسم الصندوق؟',fdOwn:'⭐ ده صندوقك: بتاخد 10% من أرباح المستثمرين',fdNone:'مفيش صناديق لسه. افتح أول صندوق!',fdDone:'✅ صندوقك اتفتح',fdGot:'📊 استثمرت {v}',fdBack:'📊 سحبت {v}',fdFee:'📊 عمولة صندوقك: {v} من {n}',
  erH:'📊 تقارير الأرباح الجاية',erP:'الشركات بتعلن أرباحها كل يومين، والسهم بيقفز أو يقع. راهن قبل الإعلان: لو صح بتاخد 1.9 ضعف.',erIn:'بعد {t}',erUp:'▲ هتفوق التوقعات',erDn:'▼ هتخيّب',erBet:'راهنت {v} على {d}',erWin:'📊 {n} {r}! كسبت رهانك: +{v}',erLose:'📊 {n} {r}… خسرت رهانك ({v})',erBeat:'فاقت التوقعات',erMiss:'خيّبت التوقعات',
  rgH:'🚨 هيئة الرقابة المالية فتحت تحقيق',rgP:'الهيئة لاحظت إشاعات كتير حوالين أسهم في البورصة واسمك طالع فيها. تعمل إيه؟',rgLaw:'👨‍⚖️ هات محامي ({v}) · فرصة 70%',rgSet:'🤝 تصالح وادفع ({v})',rgFight:'⚔️ واجه التحقيق (50/50)',rgClear:'✅ القضية اتقفلت وانت بريء',rgFine:'⚖️ اتحكم عليك بغرامة {v} ومنعك من البورصة 48 ساعة',rgPaid:'🤝 اتصالحت ودفعت {v}',rgBan:'⛔ ممنوع من التداول في البورصة لمدة {t}'});
 Object.assign(X.en,{pwH:'🏛️ Government project rights auction',pwP:'Every week the government offers the rights to build a big project. The highest bid wins it and it pays you for good (the bid comes back as income over a few days of play). If you are outbid, your money comes back.',
  pwNow:'On offer: {n}',pwTop:'Top bid: {v} by {p}',pwNo:'No bids yet',pwEnds:'Closes in {t}',pwBid:'Bid {v}',pwMine:'🏆 You are the top bidder',pwGot:'🏛️ You won the {n} auction! The project is yours and earns money',pwOk:'✅ Bid placed',pwHave:'Your projects: {l} · income {v}',
- fdH:'📊 Investment funds',fdP:'Rich players run funds. Put your money with a strong manager: it grows with their wealth (up to 3×), and they take 10% of the profit only when you withdraw.',
+ fdH:'📊 Investment funds',fdP:'Rich players run funds. Put your money with a strong manager: it grows with their wealth (up to 3×) and shrinks if it falls (down to half), and they take 10% of the profit only when you withdraw.',
  fdRow:'{n} · manager: {m} · {c} investors · size {v}',fdInv:'Invest 10% ({v})',fdOut:'Withdraw ({v})',fdHave:'Your stake: {v}',fdNew:'➕ Open your fund',fdNeed:'You need {v} in wealth to open a fund',fdName:'Fund name?',fdOwn:'⭐ Your fund: you get 10% of investors\' profits',fdNone:'No funds yet. Open the first one!',fdDone:'✅ Your fund is open',fdGot:'📊 Invested {v}',fdBack:'📊 Withdrew {v}',fdFee:'📊 Fund fee: {v} from {n}',
  erH:'📊 Upcoming earnings reports',erP:'Companies report earnings every two days and the stock jumps or drops. Bet before the report: get it right and you win 1.9×.',erIn:'in {t}',erUp:'▲ Beats',erDn:'▼ Misses',erBet:'You bet {v} on {d}',erWin:'📊 {n} {r}! You won your bet: +{v}',erLose:'📊 {n} {r}… you lost your bet ({v})',erBeat:'beat expectations',erMiss:'missed expectations',
  rgH:'🚨 The financial regulator opened an investigation',rgP:'The regulator noticed a lot of rumours around listed stocks, and your name keeps coming up. What do you do?',rgLaw:'👨‍⚖️ Hire a lawyer ({v}) · 70% chance',rgSet:'🤝 Settle and pay ({v})',rgFight:'⚔️ Fight it (50/50)',rgClear:'✅ Case closed, you are cleared',rgFine:'⚖️ You were fined {v} and banned from the market for 48 hours',rgPaid:'🤝 You settled and paid {v}',rgBan:'⛔ Banned from market trading for {t}'});
