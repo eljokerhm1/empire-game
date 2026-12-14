@@ -3,6 +3,7 @@ import { accountSetup, accountRoute, tokOk } from './account.js';
 import { socialSetup, socialRoute } from './social.js';
 import { extraSetup, extraRoute } from './extra.js';
 import { pushRoute } from './push.js';
+import { feedRoute, feedCheck } from './feed.js';
 
 // Leaderboard API for the game (called from src/worker.js for /api/* requests).
 // Needs a D1 database bound as DB, and an ADMIN_KEY secret for the admin panel.
@@ -160,6 +161,8 @@ async function score(db, body) {
   // Best wealth never goes down; name and currency follow the player's latest choice.
   await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0
     WHERE id = ?1`).bind(id, name, w2, cur, CURS[cur], now).run();
+  // a new stage or a place in the top 3 shows up in everyone's live feed (never fails the score update)
+  try { await feedCheck(db, id); } catch { /* the feed is extra */ }
   return json({ ok: true });
 }
 
@@ -177,6 +180,8 @@ export async function handleApi(request, env, path) {
     if (request.method === 'GET') {
       const pu = await pushRoute({ db, path, method: 'GET', url, json });
       if (pu) return pu;
+      const fe = await feedRoute({ db, path, method: 'GET', url, json });
+      if (fe) return fe;
       const a = await accountRoute({ db, env, path, method: 'GET', json });
       if (a) return a;
       const so = await socialRoute({ db, path, method: 'GET', url, json });
@@ -199,6 +204,8 @@ export async function handleApi(request, env, path) {
     {
       const pu = await pushRoute({ db, path, method: 'POST', url, body, json });
       if (pu) return pu;
+      const fe = await feedRoute({ db, path, method: 'POST', url, body, json, player: b => player(db, b) });
+      if (fe) return fe;
       const a = await accountRoute({ db, env, path, method: 'POST', body, json, isAdmin: key => isAdmin(env, key) });
       if (a) return a;
       const so = await socialRoute({ db, path, method: 'POST', url, body, json, player: b => player(db, b) });

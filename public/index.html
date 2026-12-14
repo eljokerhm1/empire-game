@@ -669,6 +669,12 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .mgrow{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;opacity:.9}
 .mgk .mgc{background:linear-gradient(135deg,#10b981,#059669);color:#04140d}
 .mgn{opacity:.65;font-size:12px}
+.feedbar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);left:50%;transform:translate(-50%,-140%);z-index:8500;width:min(94vw,560px);padding:10px 16px;border-radius:16px;
+ background:linear-gradient(135deg,rgba(20,27,45,.97),rgba(11,16,32,.97));border:1px solid rgba(96,165,250,.55);box-shadow:0 10px 30px rgba(0,0,0,.45);color:#e5e7eb;font-weight:700;font-size:14px;line-height:1.5;text-align:center;
+ transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .45s;opacity:0;pointer-events:none}
+.feedbar.on{transform:translate(-50%,0);opacity:1}
+.feedbar.hi{border-color:rgba(52,211,153,.6)}.feedbar.up{border-color:rgba(167,139,250,.7)}
+.feedbar.gold{border:2px solid var(--gold2);background:linear-gradient(135deg,#3a2a05,#1a1300);color:#fde68a;font-size:16px;box-shadow:0 0 30px rgba(212,175,55,.45)}
 </style>
 </head>
 <body>
@@ -1040,6 +1046,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 <div class="fside" id="fside"><button class="fr" id="fsRank" type="button"><span class="fi">🏆</span><b id="fsRk">—</b></button><button class="fc" id="fsChat" type="button"><span class="fi">🌍</span><span id="fsCl"></span></button></div>
 <div class="adet" id="adet" hidden><div class="adc" role="dialog" aria-modal="true"><div class="adh"><div style="flex:1"><h3 id="adN"></h3><span class="tk" id="adT"></span></div><button class="adx" id="adX" aria-label="close">×</button></div><div class="adp"><b id="adP" dir="ltr"></b><span id="adC" dir="ltr"></span></div><div class="adtags" id="adTg"></div><div class="adrg" id="adRg"></div><svg id="adG" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true"></svg><div class="adst" id="adSt"></div><p class="adds" id="adD"></p><div class="adhd" id="adH"></div><div class="adbt"><button class="s" id="adSl"></button><button class="b" id="adBy"></button></div></div></div>
 <div class="adet cmg" id="cmg" hidden><div class="adc" role="dialog" aria-modal="true"><div class="adh"><div style="flex:1"><h3 id="cmgN"></h3><span class="tk" id="cmgS"></span></div><button class="adx" id="cmgX" aria-label="close">×</button></div><div class="mgi" id="cmgI"></div><div class="mgtabs" id="cmgT"></div><div id="cmgB"></div></div></div>
+<div class="feedbar" id="feedBar" hidden role="status" aria-live="polite"><span id="feedT"></span></div>
 <div id="bbar" role="toolbar"><button data-bb="biz"><i class="ti"></i><span data-k="tBiz"></span></button><button data-bb="mkt"><i class="ti"></i><span data-bbl="mkt"></span></button><button data-bb="co"><i class="ti"></i><span data-bbl="co"></span></button><button data-bb="lux"><i class="ti"></i><span data-e="tLux"></span></button><button data-bb="soc"><i class="ti"></i><span data-bbl="soc"></span></button><button data-bb="more"><i class="ti"></i><span data-so="more"></span></button></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -1898,7 +1905,7 @@ $('#secs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');i
 $('#found').addEventListener('click',()=>{
   if(pickSec<0||S.cos.length>=5)return;const c=pay(SEC[pickSec][2]);if(S.cash<c)return;
   const n=($('#coName').value||'').replace(/\s+/g,' ').trim().slice(0,28)||EL().coDefault+' '+(S.cos.length+1);
-  S.cash-=c;S.cos.push({n,s:pickSec,L:1,E:0,B:0,inv:SEC[pickSec][2],t:Date.now()});$('#coName').value='';
+  S.cash-=c;S.cos.push({n,s:pickSec,L:1,E:0,B:0,inv:SEC[pickSec][2],t:Date.now()});$('#coName').value='';try{fdBuy('co',pickSec)}catch(e){}
   toast(fill(EL().founded,{n}));renderCo();update();save();
 });
 let coSure=-1,coSureT;
@@ -1994,7 +2001,7 @@ $('#luxList').addEventListener('click',e=>{
   const b=e.target.closest('[data-lx]');if(!b)return;const i=+b.dataset.lx,x=LUX[i],nm=S.lang=='ar'?x[1]:x[2];
   const lp=luxPrice(i);if(!S.luxc)S.luxc={};
   if(S.lux.includes(i)){S.lux=S.lux.filter(j=>j!=i);const v=lp*LUX_SELL;S.cash+=v;const c0=S.luxc[i]||x[3];delete S.luxc[i];toast(fill(EL().luxSold,{n:nm,v:money(v)})+(v>c0?' · '+SL().profit+money(v-c0):''))}
-  else{if(S.cash<pay(lp))return;S.cash-=pay(lp);S.lux.push(i);S.luxc[i]=lp;toast(fill(EL().luxBought,{n:nm}))}socSync(true);
+  else{if(S.cash<pay(lp))return;S.cash-=pay(lp);S.lux.push(i);S.luxc[i]=lp;toast(fill(EL().luxBought,{n:nm}));try{fdBuy('lux',i)}catch(e){}}socSync(true);
   updLux();update();save();
 });
 
@@ -4391,6 +4398,42 @@ async function ntWhen(hidden){if(!pushable()||Notification.permission!='granted'
   const e=hidden?ntNext():null;try{fetch('/api/push/when',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint,t:e?Math.round(e[0]):0,k:e?e[1]:''})})}catch(x){}}
 document.addEventListener('visibilitychange',()=>ntWhen(document.hidden));
 addEventListener('pagehide',()=>ntWhen(true));
+
+/* ================= live feed: welcome, stage-ups, big buys and the top 3, shown to everyone for a few seconds ================= */
+const FDL={ar:{hi:'👋 {n} دخل اللعبة دلوقتي، رحّبوا بيه!',hiR:'👋 {n} صاحب المركز #{r} دخل اللعبة دلوقتي!',stage:'🚀 {n} وصل للمرحلة {s} وترتيبه بقى #{r}',lux:'💎 {n} اشترى {i} وبقى من ممتلكاته!',co:'🏢 {n} فتح {i} جديدة!',
+  top1:'👑 {n} بقى أغنى واحد في اللعبة كلها!',top2:'🥈 {n} بقى تاني أغنى لاعب في اللعبة!',top3:'🥉 {n} دخل التلاتة الكبار: تالت أغنى لاعب!',
+  me:'👋 أهلاً بيك يا {n}! يومك النهارده هيبقى مليان مكاسب 💰',meTop:'👑 مبروك! انت دلوقتي في المركز #{r} وكل اللاعبين شافوا اسمك!',
+  push:['🔥 عاش يا بطل! كمّل كده وهتوصل للقمة','💪 خطوة كمان وتبقى من الكبار','🚀 الإمبراطورية بتكبر، متوقفش دلوقتي','⭐ الكل شايف تقدمك، وريهم أكتر','🏆 كل مرحلة بتقربك من المركز الأول']},
+ en:{hi:'👋 {n} just opened the game, say hi!',hiR:'👋 {n}, rank #{r}, just opened the game!',stage:'🚀 {n} reached stage {s} and is now rank #{r}',lux:'💎 {n} bought {i}!',co:'🏢 {n} opened a new {i}!',
+  top1:'👑 {n} is now the richest player in the game!',top2:'🥈 {n} is now the 2nd richest player!',top3:'🥉 {n} joined the big three: 3rd richest player!',
+  me:'👋 Welcome back, {n}! Today is full of profits 💰',meTop:'👑 Congrats! You are now #{r} and every player saw your name!',
+  push:['🔥 Well done! Keep going and you will reach the top','💪 One more step and you are among the greats','🚀 Your empire is growing, don\'t stop now','⭐ Everyone can see your progress, show them more','🏆 Every stage brings you closer to #1']}};
+const FD=()=>FDL[S.lang=='en'?'en':'ar'];
+let fdLast=0,fdQ=[],fdBusy=false,fdStarted=false;
+function fdText(e){const A=FD(),n='\u2068'+String(e.name||'').slice(0,24)+'\u2069';
+  if(e.k=='hi')return e.r>=1&&e.r<=10?fill(A.hiR,{n,r:e.r}):fill(A.hi,{n});
+  if(e.k=='stage')return fill(A.stage,{n,s:e.a,r:e.r});
+  if(e.k=='lux'){const L=typeof LUX!='undefined'&&LUX[e.a];return L?fill(A.lux,{n,i:S.lang=='en'?L[2]:L[1]}):''}
+  if(e.k=='co'){const c=typeof SEC!='undefined'&&SEC[e.a];return c?fill(A.co,{n,i:S.lang=='en'?c[1]:c[0]}):''}
+  if(e.k=='top')return fill(A['top'+e.a]||A.top3,{n});return ''}
+function fdShow(){if(fdBusy||!fdQ.length)return;const bar=$('#feedBar');if(!bar)return;const e=fdQ.shift(),t=fdText(e);if(!t){fdShow();return}
+  fdBusy=true;bar.className='feedbar'+(e.k=='top'?' gold':e.k=='stage'?' up':e.k=='hi'?' hi':'');$('#feedT').textContent=t;bar.dir=S.lang=='en'?'ltr':'rtl';bar.hidden=false;
+  requestAnimationFrame(()=>bar.classList.add('on'));const ms=e.k=='top'?7000:e.k=='hi'?3500:5000;
+  setTimeout(()=>{bar.classList.remove('on');setTimeout(()=>{bar.hidden=true;fdBusy=false;fdShow()},450)},ms)}
+function fdPush(e){if(fdQ.some(x=>x.id&&x.id==e.id))return;fdQ.push(e);if(fdQ.length>6)fdQ=fdQ.filter(x=>x.k=='top').concat(fdQ.filter(x=>x.k!='top').slice(-4));fdShow()}
+async function fdPoll(){if(document.hidden)return;let d;try{d=await (await fetch('/api/feed/list?since='+fdLast,{cache:'no-store'})).json()}catch(e){return}
+  if(!d||!d.list)return;const first=!fdStarted;fdStarted=true;
+  d.list.forEach(e=>{fdLast=Math.max(fdLast,e.id);
+    if(first&&d.now-e.created>45000&&e.k!='top')return;if(first&&d.now-e.created>5*60000)return;
+    if(me&&e.player==me.id){if(e.k=='top'&&!first){toast(fill(FD().meTop,{r:e.a}));try{celebrate()}catch(x){}}if(e.k=='hi')return}
+    fdPush(e)})}
+function fdBuy(k,i){if(!me||adminOn)return;fetch('/api/feed/buy',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,k,i})}).catch(()=>{})}
+async function fdHi(){if(!me||adminOn)return;const n=(S.name||'').trim();if(n)toast(fill(FD().me,{n}));
+  try{await fetch('/api/feed/hi',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token})})}catch(e){}fdPoll()}
+let fdStage=-1;
+function fdMotive(){try{const s=stageOf(S.best);if(fdStage>=0&&s>fdStage&&Date.now()-stT0>4000){const P=FD().push;setTimeout(()=>toast(P[Math.floor(Math.random()*P.length)]),2600)}fdStage=s}catch(e){}}
+setTimeout(fdHi,5000);setInterval(fdPoll,8000);setInterval(fdMotive,2000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fdPoll()});
 }
 </script>
 </body>
