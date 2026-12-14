@@ -1568,6 +1568,8 @@ var AMG=[['ncap','eg','🏙️','العاصمة الإدارية الجديدة'
 var AMFL={eg:'🇪🇬',sa:'🇸🇦',ae:'🇦🇪',qa:'🇶🇦',om:'🇴🇲',ma:'🇲🇦',jo:'🇯🇴'};
 var AMD=null,amAt=0,IPORUM={};
 var MEGA_MAX=10;
+var AMCAP={ncap:5e10,suez:2e11,alam:3e10,benban:1e11,gmetro:8e10,horizon:5e11,pearl:3e11,doha:2e11,duqm:1.5e11,atlas:6e10,aqaba:4e10},PWCAP=2e10;
+function dimS(a,C){return a>0?C*Math.log(1+a/C):0}
 function megaDef(id){return MEGA.find(x=>x[0]==id)}
 function megaMk(id){const d=megaDef(id);return d?d[1]:''}
 // level 1 pays back its price in about 33 hours before bonuses; each level adds less than it costs more
@@ -5456,7 +5458,7 @@ setInterval(()=>{try{spyTick()}catch(e){}},60000);
 try{if(new URLSearchParams(location.search).has('nointro')&&location.hostname=='localhost'){window.__sr=spyRun;window.__mu={get:()=>({musPlay,musMood,E8,on:!!schedT,mood:moodNow()}),set:m=>{musMood=m},go:()=>{auInit();ac.resume();if(!schedT)musicStart();const an=ac.createAnalyser();an.fftSize=2048;musBus.connect(an);window.__rms=[];setInterval(()=>{const d=new Float32Array(2048);an.getFloatTimeDomainData(d);let s=0;for(const x of d)s+=x*x;window.__rms.push(Math.sqrt(s/d.length))},200)}}}}catch(e){}
 
 /* ================= Arab mega projects (joint funding), listed-company control, dividends, AGM, rumours ================= */
-Object.assign(X.ar,{amH:'🏗️ مشاريع عربية عملاقة · تمويل جماعي',amP:'مشاريع كبيرة في مصر والوطن العربي بيموّلها كل اللاعبين مع بعض. كل واحد بياخد دخل على قد اللي حطه، واللي يوصل لـ51% من التمويل بيستحوذ على المشروع: دخله بيزيد 25% وبياخد 10% من أرباح باقي الشركا.',
+Object.assign(X.ar,{amH:'🏗️ مشاريع عربية عملاقة · تمويل جماعي',amP:'مشاريع كبيرة في مصر والوطن العربي بيموّلها كل اللاعبين مع بعض. كل واحد بياخد دخل على قد اللي حطه، واللي يوصل لـ51% من التمويل بيستحوذ على المشروع: دخله بيزيد 25% وبياخد 10% من أرباح باقي الشركا. كل مشروع ليه طاقة محدودة: كل ما حصتك تكبر، العائد على الفلوس الزيادة بيقل.',
  amTot:'التمويل: {v} · {n} مستثمر',amMine:'حصتك: {v} ({p}%) · دخلك {i}',amCtl:'👑 المسيطر: {n} ({p}%)',amNoCtl:'محدش مسيطر لسه',amYou:'👑 انت المسيطر على المشروع!',
  amInv:'استثمر {v}',amAcq:'👑 استحوذ (51%) بـ{v}',amSell:'اسحب حصتك (90%)',amGot:'🏗️ استثمرت {v} في {n}',amOut:'سحبت {v}',amAcqd:'👑 بقيت المسيطر على {n}!',amNeed:'سجّل حساب الأول عشان تموّل مع اللاعبين',amLoad:'…',
  ipoAskH:'🔔 شركتك جاهزة للبورصة!',ipoAskP:'{n} وصلت لمستوى «شركة كبرى». تقدر تدرجها في البورصة: تاخد 30% من قيمتها كاش، واللاعبين يشتروا أسهمها وتاخد 2% من كل شراء. خلي بالك: لو لاعب جمع 51% من الأسهم هيسيطر عليها وياخد جزء من دخلها، وتقدر تشتري أسهمك تاني عشان تدافع.',
@@ -5465,7 +5467,7 @@ Object.assign(X.ar,{amH:'🏗️ مشاريع عربية عملاقة · تمو�
  ipoOwnCtl:'⚠️ {n} مسيطر على شركتك ودخلها قل. اشتري أسهمك تاني.',rumB:'🗣️ إشاعة ({v})',rumOk:'🗣️ الإشاعة انتشرت! سهم {n} هينزل لمدة ساعتين',rumCaught:'🚨 هيئة الرقابة المالية مسكتك! غرامة {v}',rumOn:'🗣️ في إشاعة على السهم ده',
  agmH:'🗳️ الجمعية العمومية لـ{n}',agmP:'المساهمين بيصوّتوا: نوزّع أرباح دلوقتي ولا نعيد استثمارها؟',agmP2:'وانت المسيطر، فصوتك هو القرار.',agmDiv:'💵 وزّعوا الأرباح ({v})',agmRe:'📈 أعيدوا الاستثمار (توزيعات +50% الأسبوع ده)',agmDone:'تم التصويت ✓',
  toM:{knight:'🤝 فارس أبيض ({c})',pill:'💊 حبة السم ({c})'},toKn:'🤝 مستثمر صديق اشترى معاك وصد الهجوم، بس هياخد 10% من دخل شركاتك 3 أيام.',toPill:'💊 فعّلت حبة السم: الهجوم وقف والشركة محمية 24 ساعة.'});
-Object.assign(X.en,{amH:'🏗️ Arab mega projects · joint funding',amP:'Giant projects in Egypt and the Arab world that all players fund together. Everyone earns in proportion to what they put in, and whoever reaches 51% of the funding takes control: +25% income plus 10% of the other partners\' profits.',
+Object.assign(X.en,{amH:'🏗️ Arab mega projects · joint funding',amP:'Giant projects in Egypt and the Arab world that all players fund together. Everyone earns in proportion to what they put in, and whoever reaches 51% of the funding takes control: +25% income plus 10% of the other partners\' profits. Each project has limited capacity: the bigger your stake, the less each extra coin earns.',
  amTot:'Funding: {v} · {n} investors',amMine:'Your stake: {v} ({p}%) · income {i}',amCtl:'👑 Controller: {n} ({p}%)',amNoCtl:'No one controls it yet',amYou:'👑 You control this project!',
  amInv:'Invest {v}',amAcq:'👑 Take control (51%) for {v}',amSell:'Withdraw (90%)',amGot:'🏗️ You invested {v} in {n}',amOut:'Withdrew {v}',amAcqd:'👑 You now control {n}!',amNeed:'Create an account first to fund with other players',amLoad:'…',
  ipoAskH:'🔔 Your company is ready to go public!',ipoAskP:'{n} reached "Major company". You can list it: you get 30% of its value in cash, players buy its shares and you get 2% of every purchase. Careful: a player who gathers 51% of the shares takes control and a cut of its income, and you can buy your shares back to defend it.',
@@ -5478,7 +5480,7 @@ Object.assign(X.ar.e,{busy:'في إشاعة شغالة على السهم ده، 
 Object.assign(X.en.e,{busy:'A rumour is already running on this stock, wait a bit',pill:'This company is protected by a poison pill for 24 hours',own:'Not on your own company',low_bid:'Minimum investment is {m}',no_shares:'You have no stake here',no_gems:'Not enough gems'});
 
 function amDef(id){return AMG.find(x=>x[0]==id)}
-function amInc(id){const d=amDef(id),a=S&&S.am&&S.am[id]||0;if(!d||!a)return 0;const y=d[5]*3600,c=S.amC&&S.amC[id];return a/y*(c?1.25:1)+(c&&c.o>0?c.o/y*.1:0)}
+function amInc(id){const d=amDef(id),a=S&&S.am&&S.am[id]||0;if(!d||!a)return 0;const y=d[5]*3600,c=S.amC&&S.amC[id];const C=AMCAP[id]||5e10;return dimS(a,C)/y*(c?1.25:1)+(c&&c.o>0?dimS(c.o,C)/y*.1:0)}
 function amRaw(){let v=0;for(const id in (S&&S.am)||{})v+=amInc(id);return v}
 function amValue(){let v=0;for(const id in (S&&S.am)||{})v+=(S.am[id]||0)*.9;return v}
 async function amLoad(force){if(!ACCT||(!force&&Date.now()-amAt<30000))return;amAt=Date.now();const {ok,d}=await xApi('amega/list');if(!ok)return;AMD=d.list;
@@ -5542,13 +5544,13 @@ setInterval(()=>{try{if(!S||!ACCT||document.hidden||[...document.querySelectorAl
   try{renderCo()}catch(e){}ipoAsk(co,i)}catch(e){}},15000);
 
 /* ================= project-rights auction, player funds, earnings reports, regulator cases ================= */
-Object.assign(X.ar,{pwH:'🏛️ مزاد حقوق المشاريع الحكومية',pwP:'كل أسبوع الحكومة بتطرح حق تنفيذ مشروع كبير. أعلى مزايدة بتكسب المشروع ويفضل يدّيها دخل على طول (المبلغ بيرجع على شكل دخل خلال كام يوم لعب). لو حد زايد عليك فلوسك بترجعلك.',
+Object.assign(X.ar,{pwH:'🏛️ مزاد حقوق المشاريع الحكومية',pwP:'كل أسبوع الحكومة بتطرح حق تنفيذ مشروع كبير. أعلى مزايدة بتكسب المشروع ويفضل يدّيها دخل على طول (المبلغ بيرجع على شكل دخل خلال كام يوم لعب، والمزايدات الضخمة أوي عائدها بيقل). لو حد زايد عليك فلوسك بترجعلك.',
  pwNow:'المشروع المطروح: {n}',pwTop:'أعلى مزايدة: {v} من {p}',pwNo:'محدش زايد لسه',pwEnds:'المزاد بيقفل بعد {t}',pwBid:'زايد بـ{v}',pwMine:'🏆 انت أعلى مزايد دلوقتي',pwGot:'🏛️ كسبت مزاد {n}! المشروع بقى بتاعك وبيدخلك فلوس',pwOk:'✅ مزايدتك اتسجلت',pwHave:'مشاريعك: {l} · دخلها {v}',
  fdH:'📊 صناديق الاستثمار',fdP:'لاعبين أغنيا بيديروا صناديق. حط فلوسك مع مدير شاطر: قيمتها بتكبر مع نمو ثروته (لحد 3 أضعاف) وبتقل لو ثروته وقعت (لحد النص)، وهو بياخد 10% من الربح بس لما تسحب.',
  fdRow:'{n} · مدير: {m} · {c} مستثمر · حجم {v}',fdInv:'استثمر 10% ({v})',fdOut:'اسحب ({v})',fdHave:'حصتك: {v}',fdNew:'➕ افتح صندوقك',fdNeed:'لازم ثروتك تكون {v} عشان تفتح صندوق',fdName:'اسم الصندوق؟',fdOwn:'⭐ ده صندوقك: بتاخد 10% من أرباح المستثمرين',fdNone:'مفيش صناديق لسه. افتح أول صندوق!',fdDone:'✅ صندوقك اتفتح',fdGot:'📊 استثمرت {v}',fdBack:'📊 سحبت {v}',fdFee:'📊 عمولة صندوقك: {v} من {n}',
  erH:'📊 تقارير الأرباح الجاية',erP:'الشركات بتعلن أرباحها كل يومين، والسهم بيقفز أو يقع. راهن قبل الإعلان: لو صح بتاخد 1.9 ضعف.',erIn:'بعد {t}',erUp:'▲ هتفوق التوقعات',erDn:'▼ هتخيّب',erBet:'راهنت {v} على {d}',erWin:'📊 {n} {r}! كسبت رهانك: +{v}',erLose:'📊 {n} {r}… خسرت رهانك ({v})',erBeat:'فاقت التوقعات',erMiss:'خيّبت التوقعات',
  rgH:'🚨 هيئة الرقابة المالية فتحت تحقيق',rgP:'الهيئة لاحظت إشاعات كتير حوالين أسهم في البورصة واسمك طالع فيها. تعمل إيه؟',rgLaw:'👨‍⚖️ هات محامي ({v}) · فرصة 70%',rgSet:'🤝 تصالح وادفع ({v})',rgFight:'⚔️ واجه التحقيق (50/50)',rgClear:'✅ القضية اتقفلت وانت بريء',rgFine:'⚖️ اتحكم عليك بغرامة {v} ومنعك من البورصة 48 ساعة',rgPaid:'🤝 اتصالحت ودفعت {v}',rgBan:'⛔ ممنوع من التداول في البورصة لمدة {t}'});
-Object.assign(X.en,{pwH:'🏛️ Government project rights auction',pwP:'Every week the government offers the rights to build a big project. The highest bid wins it and it pays you for good (the bid comes back as income over a few days of play). If you are outbid, your money comes back.',
+Object.assign(X.en,{pwH:'🏛️ Government project rights auction',pwP:'Every week the government offers the rights to build a big project. The highest bid wins it and it pays you for good (the bid comes back as income over a few days of play; very large bids earn less per coin). If you are outbid, your money comes back.',
  pwNow:'On offer: {n}',pwTop:'Top bid: {v} by {p}',pwNo:'No bids yet',pwEnds:'Closes in {t}',pwBid:'Bid {v}',pwMine:'🏆 You are the top bidder',pwGot:'🏛️ You won the {n} auction! The project is yours and earns money',pwOk:'✅ Bid placed',pwHave:'Your projects: {l} · income {v}',
  fdH:'📊 Investment funds',fdP:'Rich players run funds. Put your money with a strong manager: it grows with their wealth (up to 3×) and shrinks if it falls (down to half), and they take 10% of the profit only when you withdraw.',
  fdRow:'{n} · manager: {m} · {c} investors · size {v}',fdInv:'Invest 10% ({v})',fdOut:'Withdraw ({v})',fdHave:'Your stake: {v}',fdNew:'➕ Open your fund',fdNeed:'You need {v} in wealth to open a fund',fdName:'Fund name?',fdOwn:'⭐ Your fund: you get 10% of investors\' profits',fdNone:'No funds yet. Open the first one!',fdDone:'✅ Your fund is open',fdGot:'📊 Invested {v}',fdBack:'📊 Withdrew {v}',fdFee:'📊 Fund fee: {v} from {n}',
@@ -5559,7 +5561,7 @@ Object.assign(X.ar.e,{outbid:'حد زايد قبلك، جرب تاني'});Object
 var PAUC=[['🛣️','طريق ساحلي سريع من الإسكندرية لمطروح','Alexandria–Matrouh coastal highway'],['💧','محطة تحلية مياه في العين السخنة','Ain Sokhna desalination plant'],
  ['🏥','مدينة طبية في جدة','Jeddah medical city'],['✈️','مطار دولي جديد غرب الجيزة','New West Giza airport'],['🏫','مدينة جامعية في أبوظبي','Abu Dhabi university city'],
  ['⚡','شبكة كهربا ذكية للقاهرة','Cairo smart power grid'],['🌉','كوبري معلّق فوق النيل في أسوان','Aswan Nile suspension bridge'],['🏭','منطقة صناعية في الرياض','Riyadh industrial zone']];
-function pwinRaw(){let v=0;(S&&S.pwin||[]).forEach(x=>v+=x.a/(48*3600));return v}
+function pwinRaw(){let v=0;(S&&S.pwin||[]).forEach(x=>v+=dimS(x.a,PWCAP)/(48*3600));return v}
 function pwinValue(){let v=0;(S&&S.pwin||[]).forEach(x=>v+=x.a*.6);return v}
 let PAW=null,FUL=null,FUM=null;
 const fE=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
