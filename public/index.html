@@ -634,6 +634,11 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .tapx{width:100%;max-width:300px;display:flex;flex-direction:column;gap:4px;margin-top:8px}.tapx .txr{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}.tapx .txr b{color:var(--ink);font-variant-numeric:tabular-nums}
 .tapx .prog{height:7px}.tapx .en div{background:linear-gradient(90deg,#22d3ee,#10b981)}.tapx .tv div{background:linear-gradient(90deg,#a78bfa,#f5c451)}.tapx small{color:var(--mute);font-size:12px;margin-bottom:4px}
 .tapx.empty .en div{background:#ef4444}
+.goal{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;margin:0 0 14px;padding:12px 14px;border-radius:16px;border:1px solid #f5c45155;background:linear-gradient(100deg,#231a07,#111827 60%);transition:border-color .3s,background .3s}
+.goal .gi{font-size:26px;grid-row:1/3}.goal .gt{font-weight:700;font-size:14px;line-height:1.35}.goal .gs{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mute)}
+.goal .gb{grid-column:2/3;height:6px;border-radius:6px;background:#ffffff12;overflow:hidden}.goal .gb i{display:block;height:100%;width:0;border-radius:6px;background:var(--gg);transition:width .4s}
+.goal button{grid-row:1/3;grid-column:3;padding:7px 12px;font-size:13px;border-radius:10px;white-space:nowrap}.goal .gn{font-size:11px;color:#f5c451;font-weight:700}
+.goal.done{border-color:#34d399aa;background:linear-gradient(100deg,#06281d,#111827 60%)}.goal.done .gt{color:#34d399}.goal.in{animation:goIn .45s ease}@keyframes goIn{from{opacity:0;transform:translateY(-8px)}}
 .hmis{margin:0 0 14px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card)}.hmis .hmh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.hmis .hmh b{font-size:16px}.hmis .hmh small{color:var(--mute)}
 .hmis .hmr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.hmis .hmr span{font-size:13px}.hmis .hmr small{color:var(--mute);font-size:12px}.hmis .hmr .prog{grid-column:1/-1;height:5px}
 .hmis .hmr.ok span{color:#34d399}.hmis .hmr.got{opacity:.55}.hmis .hmr button{padding:6px 12px;font-size:13px}
@@ -820,6 +825,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 <main>
   <div class="subt gbar" id="gbar" hidden></div>
   <section id="t-biz">
+    <div id="goal" class="goal" hidden></div>
     <div id="chests" class="chests"></div>
     <div id="hmis" class="hmis" hidden></div>
     <div id="quick" class="quick" hidden></div>
@@ -1758,7 +1764,7 @@ $('#prestige').addEventListener('click',()=>{
   const gain=repFor(S.life)-S.rep;if(gain<1)return;const btn=$('#prestige');
   if(!sure){sure=1;btn.textContent=L().presSure;setTimeout(()=>{sure=0;btn.textContent=L().presBtn},4000);return}
   sure=0;btn.textContent=L().presBtn;
-  S=Object.assign(fresh(),{radAuto:S.radAuto,radT:S.radT,use:S.use,useT:S.useT,adv:S.adv,remL:S.remL,remN:S.remN,rep:S.rep+gain,life:S.life,best:S.best,name:S.name,cur:S.cur,lang:S.lang,vipc:S.vipc,daily:S.daily,pol:S.pol,polT:S.polT,st:S.st,ach:S.ach,title:S.title,pass:S.pass,skin:S.skin,uniq:S.uniq,sitems:S.sitems,credit:S.credit,loan:S.loan,mgr:S.mgr,decAt:S.decAt,invAt:S.invAt,decLog:S.decLog,wk:S.wk,toSeen:S.toSeen,ipoH:S.ipoH,wlic:S.wlic,unl:S.unl,unlAll:S.unlAll,tut:S.tut,wT:S.wT});
+  S=Object.assign(fresh(),{go:S.go,radAuto:S.radAuto,radT:S.radT,use:S.use,useT:S.useT,adv:S.adv,remL:S.remL,remN:S.remN,rep:S.rep+gain,life:S.life,best:S.best,name:S.name,cur:S.cur,lang:S.lang,vipc:S.vipc,daily:S.daily,pol:S.pol,polT:S.polT,st:S.st,ach:S.ach,title:S.title,pass:S.pass,skin:S.skin,uniq:S.uniq,sitems:S.sitems,credit:S.credit,loan:S.loan,mgr:S.mgr,decAt:S.decAt,invAt:S.invAt,decLog:S.decLog,wk:S.wk,toSeen:S.toSeen,ipoH:S.ipoH,wlic:S.wlic,unl:S.unl,unlAll:S.unlAll,tut:S.tut,wT:S.wT});
   renderUps();drawCity();update();save();toast(fill(L().reborn,{n:S.rep}));
 });
 async function copyText(txt,box,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(e){box.select();toast(L().copyBox)}}
@@ -4701,6 +4707,46 @@ function vipEndNote(){const v=S.vipc||{},left=(v.until||0)-Date.now(),d=new Date
 setTimeout(async()=>{if(S.econ1||adminOn||!me)return;try{const d=await api('shop/gift',{k:'econ1'});S.econ1=1;save();setShop(d);
   toast(fill(ECX[S.lang]||ECX.ar,{g:d.gift}),9000);try{celebrate();sfx('level')}catch(e){}}
   catch(e){if(e=='taken'||e=='new'||e=='bad_input')S.econ1=1;save()}},7000);
+
+/* ================= first 5 minutes: a short chain of starter goals, one at a time, after the guided start ================= */
+const GOALS=[
+ // [icon, check, progress [now, need], reward (cash floor), tab to open]
+ ['🛒',()=>S.own[0]>=10,()=>[S.own[0],10],150,''],
+ ['🏪',()=>S.own[1]>=1,()=>[S.own[1],1],300,''],
+ ['⚡',()=>S.ups.length>=1,()=>[S.ups.length,1],600,'ups'],
+ ['🔥',()=>gComboX>=2,()=>[Math.min(2,gComboX).toFixed(1),2],900,''],
+ ['🎯',()=>S.own[0]>=25,()=>[S.own[0],25],1500,''],
+ ['📈',()=>Object.keys(S.stocks||{}).length>=1,()=>[Object.keys(S.stocks||{}).length,1],3000,'mkt'],
+ ['💎',()=>(S.lux||[]).length>=1,()=>[(S.lux||[]).length,1],8000,'lux'],
+ ['🏆',()=>S.own[3]>=1,()=>[S.own[3]>=1?cost(3,1):S.cash,cost(3,1)],0,'']];
+const GOL={ar:{h:'هدف {n} من {m}',t:['اشتري 10 من «{a}»','افتح مشروع جديد: «{b}»','اشتري أول ترقية من «الترقيات»','اضغط بسرعة على العملة لحد ما الكومبو يوصل ×2','وصّل «{a}» لـ 25 عشان دخله يتضاعف','اشتري أول سهم من «الأسواق»','اشتري أول حاجة من «المتجر»','حوّش فلوس وافتح مشروع كبير: «{d}»'],
+  rw:'🎁 {v}',rwB:'🎁 دخلك ×2 لمدة 15 دقيقة',go:'روح ←',ok:'✅ تم! خد {v}',okB:'✅ تم! دخلك بقى ×2 لمدة 15 دقيقة',fin:'👑 خلّصت أهداف البداية! كده انت جاهز تبني إمبراطوريتك، وأقسام جديدة هتتفتح كل ما ثروتك تكبر 🔓',lock:'🔒 بيفتح لما ثروتك تكبر شوية'},
+ en:{h:'Goal {n} of {m}',t:['Buy 10 × “{a}”','Open a new business: “{b}”','Buy your first upgrade in “Upgrades”','Tap the coin fast until the combo reaches ×2','Get “{a}” to 25 to double its income','Buy your first share in “Markets”','Buy your first item in the “Shop”','Save up and open a big business: “{d}”'],
+  rw:'🎁 {v}',rwB:'🎁 Income ×2 for 15 min',go:'Go →',ok:'✅ Done! You got {v}',okB:'✅ Done! Income ×2 for 15 minutes',fin:'👑 Starter goals complete! You are ready to build your empire, and new sections open as your wealth grows 🔓',lock:'🔒 Opens when your wealth grows a bit'}};
+const GL=()=>GOL[S.lang]||GOL.ar;
+let gComboX=1,gBusy=false,gSig='';
+function gReward(k){return Math.max(GOALS[k][3],Math.max(rate(),.5)*90)}
+function goalDraw(){const box=$('#goal');if(!box)return;const k=S.go||0;
+  // only for new players: after the guided start, and never for an old save that skipped it
+  const show=S.tut&&k<GOALS.length&&!adminOn&&$('#setup').hidden;if(!show){if(!box.hidden)box.hidden=true;return}
+  if(gBusy)return;const g=GOALS[k],A=GL(),[now0,need]=g[2](),now=typeof now0=='number'?Math.min(now0,need):now0,pc=Math.min(100,(+now/need)*100);
+  const lastG=k==GOALS.length-1,rw=lastG?A.rwB:fill(A.rw,{v:money(gReward(k))}),tab=g[4];
+  const sig=k+S.lang;if(gSig!=sig){gSig=sig;box.className='goal in';box.innerHTML='<span class="gi"></span><div><div class="gs"><span class="gn"></span><span class="grw"></span></div><div class="gt"></div></div><button class="sec" hidden></button><div class="gb"><i></i></div>';
+    box.querySelector('.gi').textContent=g[0];box.querySelector('.gn').textContent=fill(A.h,{n:k+1,m:GOALS.length});box.querySelector('.gt').textContent=fill(A.t[k],{a:bizName(0),b:bizName(1),d:bizName(3)});
+    const b=box.querySelector('button');b.textContent=A.go;b.hidden=!tab;b.onclick=()=>{if(!tabOk(tab)){toast(A.lock);return}fsGo(tab)}}
+  setT(box.querySelector('.grw'),rw+' · '+(need>=1e3?money(+now)+' / '+money(need):now+'/'+need));
+  box.querySelector('.gb i').style.width=pc.toFixed(0)+'%';box.hidden=false;
+  if(g[1]())goalDone(k)}
+function goalDone(k){const box=$('#goal'),A=GL();gBusy=true;let msg;
+  if(k==GOALS.length-1){addMod('inc',2,15);msg=A.okB}else{const v=gReward(k);earn(v);msg=fill(A.ok,{v:money(v)})}
+  S.go=k+1;save();update();box.className='goal done';box.querySelector('.gt').textContent=msg;box.querySelector('.gb i').style.width='100%';box.querySelector('button').hidden=true;
+  try{sfx('level');if(k==GOALS.length-1||k==3)celebrate()}catch(e){}
+  setTimeout(()=>{gBusy=false;gSig='';if(S.go>=GOALS.length){box.hidden=true;toast(A.fin,7000)}goalDraw()},1800)}
+setInterval(()=>{gComboX=Math.max(gComboX*.98,1);if(!document.hidden&&!$('#t-biz').hidden)goalDraw()},500);
+// the combo goal follows the live multiplier shown on the combo bar
+setInterval(()=>{try{const x=Date.now()<fzUntil?5:1+cb/50;if(x>gComboX)gComboX=x}catch(e){}},150);
+// old saves that already played past the start never see the chain
+if(S.go==null&&((S.best||0)>=1e5||S.own[3]>=5))S.go=GOALS.length;
 }
 </script>
 </body>
