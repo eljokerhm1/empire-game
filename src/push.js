@@ -11,6 +11,12 @@
 
 const H = 3600000;
 const EV = ['chest', 'con', 'en'];
+// reminder series for players who are away: [time away, message]
+const STEPS = [[3 * H, 'ads'], [8 * H, 'off'], [22 * H, 'day'], [3 * 24 * H, 'back'], [7 * 24 * H, 'back2']];
+const GAP = 4 * H;
+// rough local time from the player's currency, so nobody is woken up (quiet 23:00 to 09:00)
+const TZ = { egp: 2, aed: 4, sar: 3, kwd: 3, qar: 3, bhd: 3, omr: 4, usd: -5, eur: 1 };
+function quiet(cur, now) { const h = (new Date(now).getUTCHours() + (TZ[cur] ?? 3) + 24) % 24; return h >= 23 || h < 9; }
 const PER_RUN = 40;
 // only real push services, so the server never posts to arbitrary addresses
 const EP_RE = /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
@@ -20,6 +26,9 @@ const TXT = {
     title: '👑 إمبراطوريتك',
     off: '💰 خزنتك اتملت! أرباحك وقفت عند 8 ساعات، ارجع لمّها وكمّل.',
     day: '🎁 مكافأتك اليومية وعجلة الحظ مستنيينك. متضيّعش الـ streak!',
+    ads: '🎬 فيه مكافآت جديدة مستنياك! اتفرج على إعلان قصير وخد دخلك ×2 أو فلوس ببلاش 💰',
+    back: '😢 إمبراطوريتك وحشتنا! ارجع ولاقي هدية رجوع مستنياك 🎁',
+    back2: '👑 منافسينك بيكبروا وانت غايب… ارجع خد هديتك وكمّل من مكانك 🚀',
     test: '✅ الإشعارات شغالة! هيوصلك تنبيه لما صندوقك يجهز أو عقدك يخلص.',
     chest: '🎁 صندوقك جاهز للفتح! ادخل افتحه وخد الجايزة.',
     con: '📦 عقد شركتك خلص! ادخل استلم النتيجة.',
@@ -29,6 +38,9 @@ const TXT = {
     title: '👑 Your empire',
     off: '💰 Your vault is full! Earnings stopped at 8 hours, come back and collect.',
     day: '🎁 Your daily reward and lucky wheel are waiting. Keep your streak!',
+    ads: '🎬 New rewards are waiting! Watch a short ad and get ×2 income or free cash 💰',
+    back: '😢 We miss your empire! Come back, a welcome-back gift is waiting 🎁',
+    back2: '👑 Your rivals are growing while you are away… come back, take your gift and carry on 🚀',
     test: '✅ Notifications work! You will be told when a chest is ready or a contract ends.',
     chest: '🎁 Your chest is ready to open! Come and claim the prize.',
     con: '📦 Your company contract has ended! Come and collect the result.',
@@ -46,7 +58,7 @@ export async function pushSetup(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS push_player ON push_subs (player)'),
     db.prepare('CREATE INDEX IF NOT EXISTS push_pending ON push_subs (pending, sent_at)'),
   ]);
-  for (const col of ['next_at INTEGER NOT NULL DEFAULT 0', 'next_k TEXT']) {
+  for (const col of ['next_at INTEGER NOT NULL DEFAULT 0', 'next_k TEXT', 'rem_n INTEGER NOT NULL DEFAULT 0', 'rem_for INTEGER NOT NULL DEFAULT 0']) {
     try { await db.prepare('ALTER TABLE push_subs ADD COLUMN ' + col).run(); } catch { /* already there */ }
   }
   ready = true;
@@ -100,7 +112,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
         const p = JSON.parse(row.pending);
         if (p.k === 'b') msg = { title: t.title, body: String(p.t || ''), url: '/', tag: 'empire-b' };
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };
-        else if (EV.includes(p.k) || p.k === 'test') msg = { title: t.title, body: t[p.k], url: '/', tag: 'empire-' + p.k };
+        else if (typeof t[p.k] === 'string' && p.k !== 'title') msg = { title: t.title, body: t[p.k], url: '/', tag: 'empire-' + p.k };
         else msg = { title: t.title, body: t.off, url: '/', tag: 'empire-off' };
       } catch { /* keep the default */ }
       await db.prepare('UPDATE push_subs SET pending = NULL WHERE ep = ?1').bind(ep).run();
@@ -178,18 +190,32 @@ export async function pushCron(env, site) {
   await db.prepare('CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)').run();
   await pushSetup(db);
   const now = Date.now();
-  const upd = '(SELECT updated FROM players WHERE players.id = push_subs.player)';
-  // away 8 hours: the offline vault is full (once per absence)
-  await db.prepare(`UPDATE push_subs SET pending = '{"k":"off"}', pend_at = ?1
-    WHERE pending IS NULL AND player IS NOT NULL AND ${upd} < ?2 AND ${upd} > ?3 AND last_sent < ${upd}`)
-    .bind(now, now - 8 * H, now - 7 * 24 * H).run();
-  // away 22 hours: daily reward (once per absence, after the vault reminder)
-  await db.prepare(`UPDATE push_subs SET pending = '{"k":"day"}', pend_at = ?1
-    WHERE pending IS NULL AND player IS NOT NULL AND ${upd} < ?2 AND ${upd} > ?3 AND last_sent < ${upd} + ?4`)
-    .bind(now, now - 22 * H, now - 7 * 24 * H, 20 * H).run();
-  // game events the device asked to be told about (chest ready, contract done, energy full)
-  await db.prepare(`UPDATE push_subs SET pending = json_object('k', next_k), pend_at = ?1, next_at = 0
-    WHERE pending IS NULL AND next_at > 0 AND next_at <= ?1 AND next_k IS NOT NULL`).bind(now).run();
+  const ads = !!(await db.prepare("SELECT value FROM settings WHERE name = 'ads_client'").first('value'));
+
+  // Players who stopped playing get a short, spaced-out series (one step at a time, at least GAP apart,
+  // never at night where they live): rewards to watch for, full vault, daily reward, then two "come back" notes.
+  const { results: away } = await db.prepare(`SELECT s.ep, s.rem_n, s.rem_for, s.last_sent, p.updated, p.cur FROM push_subs s
+    JOIN players p ON p.id = s.player AND p.banned = 0
+    WHERE s.pending IS NULL AND p.updated < ?1 AND p.updated > ?2 AND s.last_sent < ?3 LIMIT 300`).bind(now - STEPS[0][0], now - 14 * 24 * H, now - GAP).all();
+  const q = [];
+  for (const r of away) {
+    if (quiet(r.cur, now)) continue;
+    const done = r.rem_for === r.updated ? r.rem_n : 0, gone = now - r.updated;
+    let pick = -1;
+    STEPS.forEach(([t, k], i) => { if (i >= done && gone >= t && (k !== 'ads' || ads)) pick = i; });
+    if (pick < 0) continue;
+    q.push(db.prepare('UPDATE push_subs SET pending = ?2, pend_at = ?3, rem_n = ?4, rem_for = ?5 WHERE ep = ?1 AND pending IS NULL')
+      .bind(r.ep, JSON.stringify({ k: STEPS[pick][1] }), now, pick + 1, r.updated));
+  }
+  // game events the device asked to be told about (chest ready, contract done, energy full), held back at night
+  const { results: due } = await db.prepare(`SELECT s.ep, s.next_k, p.cur FROM push_subs s LEFT JOIN players p ON p.id = s.player
+    WHERE s.pending IS NULL AND s.next_at > 0 AND s.next_at <= ?1 AND s.next_k IS NOT NULL LIMIT 300`).bind(now).all();
+  for (const r of due) {
+    if (quiet(r.cur, now)) continue;
+    q.push(db.prepare('UPDATE push_subs SET pending = ?2, pend_at = ?3, next_at = 0 WHERE ep = ?1 AND pending IS NULL')
+      .bind(r.ep, JSON.stringify({ k: r.next_k }), now));
+  }
+  if (q.length) await db.batch(q);
   // forget messages nobody picked up within a day
   await db.prepare('UPDATE push_subs SET pending = NULL WHERE pending IS NOT NULL AND pend_at < ?1').bind(now - 24 * H).run();
 

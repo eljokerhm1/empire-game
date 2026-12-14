@@ -677,8 +677,8 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .feedbar.gold{border:2px solid var(--gold2);background:linear-gradient(135deg,#3a2a05,#1a1300);color:#fde68a;font-size:16px;box-shadow:0 0 30px rgba(212,175,55,.45)}
 .quick{display:flex;flex-direction:column;gap:6px;margin:8px 0}.quick b{font-size:13px;color:var(--gold2)}.quick div{display:flex;gap:6px;overflow-x:auto}
 .quick button{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.adr{margin:10px 0;padding:12px;border-radius:16px;border:1px solid rgba(168,85,247,.45);background:linear-gradient(135deg,#1e1236,#0f1626)}
-.adrh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.adrh small{opacity:.75;font-size:12px}
+.adr{margin:10px 0;padding:10px 12px;border-radius:16px;border:1px solid rgba(168,85,247,.45);background:linear-gradient(135deg,#1e1236,#0f1626)}
+.adrh{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:start}.adrg{margin-top:10px}.adrh small{opacity:.75;font-size:12px}
 .adrg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.adrg button{min-height:46px;border-radius:12px;border:0;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:6px}
 .adrg button:disabled{opacity:.4;cursor:default}
 .remind{position:fixed;inset-inline:10px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:8400;max-width:520px;margin:auto;padding:12px 14px;border-radius:16px;border:1px solid var(--gold2);background:#141b2df7;box-shadow:0 12px 30px #000a;
@@ -3737,7 +3737,7 @@ let callForce=null,callForceId=null;
 function callPick(){const nw=netWorth(),n=Date.now();X0();const rv=S.callRv||{};
   if(callForce){const f=callForce;callForce=null;const cs=CALLC.filter(x=>(f=='beat'||x.w[f])&&(!callForceId||x.id==callForceId)),c=cs[Math.floor(Math.random()*cs.length)]||CALLC[0];callForceId=null;if(f=='beat')S.callRv={[c.id]:nw*.5};return {c,k:f}}
   const won=CALLC.find(c=>rv[c.id]&&nw>rv[c.id]);if(won)return {c:won,k:'beat'};
-  const c=CALLC[Math.floor(Math.random()*CALLC.length)];const ks=Object.keys(c.w);let tot=ks.reduce((a,k)=>a+c.w[k],0),r=Math.random()*tot,k=ks[0];
+  const c=CALLC[Math.floor(Math.random()*CALLC.length)];try{if(adReady()&&Math.random()<.35)return {c,k:'ad'}}catch(e){}const ks=Object.keys(c.w);let tot=ks.reduce((a,k)=>a+c.w[k],0),r=Math.random()*tot,k=ks[0];
   for(const x of ks){r-=c.w[x];if(r<=0){k=x;break}}
   if(k=='taunt'&&S.cash<rMoney(.3))k='advice';
   if(k=='rival'&&rv[c.id])k=c.w.taunt?'taunt':'advice';
@@ -3779,10 +3779,12 @@ function callAnswer(){const L=callL(),cc=callCur;if(!cc)return;clearInterval(cal
     reps=L.rivR.map(r=>[r,()=>{S.callRv={...(S.callRv||{}),[c.id]:cc.worth};addMod('inc',1.25,15);callEnd(L.rivE,xf(L.res.boost,{p:25,m:15}),1)}])}
   else if(cc.k=='beat'){const v=rMoney(3+Math.random()*3);lines=lines.concat(L.beat.map(s=>xf(s,{v:money(v)})));
     reps=[[L.beatR[0],()=>{earn(v);const r={...(S.callRv||{})};delete r[c.id];S.callRv=r;S.st.callBeat=(S.st.callBeat||0)+1;callEnd(L.beatE,xf(L.res.cash,{v:money(v)}),1,true)}]]}
+  else if(cc.k=='ad'){const v=Math.max(rate(),.5)*60*30;cc.v=v;lines=lines.concat(L.adOff.map(s=>xf(s,{v:money(v)})));
+    reps=[[L.adR[0],()=>adPlay('call',()=>{earn(v);S.st.callGot=(S.st.callGot||0)+v;callEnd(L.adE,xf(L.res.cash,{v:money(v)}),1,true)},()=>callEnd(L.adFail,'—',0))],[L.adR[1],()=>callEnd(L.adNo,'—',0)]]}
   else{lines=lines.concat([L.adv,(c.x&&(c.x[S.lang]||c.x.ar).tip&&Math.random()<.5)?R((c.x[S.lang]||c.x.ar).tip):callTip()]);reps=L.advR.map(r=>[r,()=>{addMod('inc',1.1,10);callEnd(L.advE,xf(L.res.boost,{p:10,m:10}),1)}])}
   callSay(lines,()=>{const box=$('#callRep');box.textContent='';reps.forEach(([t,f],j)=>{const b=H('button',j?'sec':'pri',t);b.onclick=()=>{box.hidden=true;callMsg(t,true);f()};box.appendChild(b)});box.hidden=false})}
 function callEnd(txt,res,good,party){const cc=callCur;if(!cc)return;S.st.calls=(S.st.calls||0)+1;xp(25);update();save();
-  callSay([txt],()=>{const r=H('div','cres '+(good>0?'up':'dn'),res);$('#callChat').appendChild(r);callScr();if(good>0){sfx('cash');if(party)try{celebrate()}catch(e){}}else sfx('err');
+  callSay([txt],()=>{const r=H('div','cres '+(good>0?'up':good<0?'dn':''),res);$('#callChat').appendChild(r);callScr();if(good>0){sfx('cash');if(party)try{celebrate()}catch(e){}}else if(good<0)sfx('err');
     const box=$('#callRep');box.textContent='';const b=H('button','cend',callL().end);b.onclick=()=>callClose(false);box.appendChild(b);box.hidden=false})}
 function callTick(){try{if(adminOn||!ACCT||document.hidden||callCur)return;X0();const n=Date.now();
   if(!S.callAt){S.callAt=n+(2+Math.random()*2)*60000;return}
@@ -4508,35 +4510,64 @@ function adsInit(c){if(!c||!c.client||adsOn||(isAdminDevice()&&!c.test))return;a
   const s=document.createElement('script');s.async=true;s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(c.client);
   s.setAttribute('data-ad-client',c.client);s.setAttribute('crossorigin','anonymous');s.setAttribute('data-ad-frequency-hint','30s');if(c.test)s.setAttribute('data-adbreak-test','on');document.head.appendChild(s);
   window.adsbygoogle=window.adsbygoogle||[];window.adBreak=window.adConfig=function(o){adsbygoogle.push(o)};
-  adConfig({preloadAdBreaks:'on',sound:'on'});adDraw()}
-function adState(){const d=new Date().toISOString().slice(0,10);if(!S.adv||S.adv.d!=d)S.adv={d,n:0,t:0};return S.adv}
+  adConfig({preloadAdBreaks:'on',sound:'on'});advDraw()}
+function advState(){const d=new Date().toISOString().slice(0,10);if(!S.adv||S.adv.d!=d)S.adv={d,n:0,t:0};return S.adv}
 function adCash(){return Math.max(rate(),.5)*60*20}
-function adDraw(){const box=$('#adr');if(!box)return;if(!adsOn){box.hidden=true;return}const A=AVL(),st=adState(),left=AD_MAX-st.n,ch=(()=>{try{return chList().some(c=>c.u>Date.now())}catch(e){return false}})();
-  const h=`<div class="adrh"><b>${A.h}</b><small>${fill(A.left,{n:left})}</small></div><div class="adrg"><button data-ad="cash">${fill(A.cash,{v:money(adCash())})}</button><button data-ad="inc">${A.inc}</button><button data-ad="en">${A.en}</button><button data-ad="chest" ${ch?'':'disabled'}>${A.chest}</button></div>`;
-  if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}box.hidden=false;box.querySelectorAll('[data-ad]').forEach(b=>{if(left<=0||adBusy)b.disabled=true})}
+// one rewarded ad, used by the home card and by phone calls: onView runs only if the whole ad was watched
+function adReady(){const st=advState();return adsOn&&!adBusy&&st.n<AD_MAX&&Date.now()-st.t>=AD_GAP}
+function adPlay(name,onView,onFail){const A=AVL(),st=advState();
+  if(!adsOn||adBusy){onFail&&onFail('none');return}
+  if(st.n>=AD_MAX){toast(A.max);onFail&&onFail('max');return}
+  const w=AD_GAP-(Date.now()-st.t);if(w>0){toast(fill(A.wait,{t:Math.ceil(w/1000)}));onFail&&onFail('wait');return}
+  adBusy=true;advDraw();let viewed=false,fin=false;
+  const done=why=>{if(fin)return;fin=true;adBusy=false;advDraw();if(!viewed)onFail&&onFail(why||'none')};
+  try{adBreak({type:'reward',name,
+    beforeAd:()=>{try{if(ac&&ac.state=='running')ac.suspend()}catch(x){}},
+    afterAd:()=>{try{if(ac)ac.resume()}catch(x){}},
+    beforeReward:show=>show(),
+    adDismissed:()=>toast(A.skip),
+    adViewed:()=>{viewed=true;const s2=advState();s2.n++;s2.t=Date.now();onView()},
+    adBreakDone:i=>{const bs=i&&i.breakStatus;if(!viewed&&bs&&!['dismissed','viewed'].includes(bs))toast(A.none);done(bs=='dismissed'?'skip':'none')}})}
+  catch(x){toast(A.none);done('none')}
+  setTimeout(()=>done('none'),60000)}
+// the home card stays one small line until the player opens it, and goes away once today's ads are used up
+let adOpenCard=false;
+function advDraw(){const box=$('#adr');if(!box)return;const st=adsOn?advState():null;if(!adsOn||st.n>=AD_MAX){box.hidden=true;return}
+  const A=AVL(),left=AD_MAX-st.n,ch=(()=>{try{return chList().some(c=>c.u>Date.now())}catch(e){return false}})(),wait=Math.max(0,Math.ceil((AD_GAP-(Date.now()-st.t))/1000));
+  const head=`<button class="adrh" data-adt="1"><b>${A.h}</b><small>${wait?fill(A.wait,{t:wait}):fill(A.left,{n:left})} ${adOpenCard?'▲':'▼'}</small></button>`;
+  const grid=adOpenCard?`<div class="adrg"><button data-ad="cash">${fill(A.cash,{v:money(adCash())})}</button><button data-ad="inc">${A.inc}</button><button data-ad="en">${A.en}</button>${ch?`<button data-ad="chest">${A.chest}</button>`:''}</div>`:'';
+  const h=head+grid;if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}box.hidden=false;
+  box.querySelectorAll('[data-ad]').forEach(b=>{b.disabled=adBusy||wait>0})}
 function adGrant(k){const A=AVL();let r='';
   if(k=='cash'){const v=adCash();earn(v);r=money(v)}
   else if(k=='inc'){addMod('inc',2,10);r=A.inc}
   else if(k=='en'){try{S.en=Math.min(EN_MAX,enNow()+1000);S.enT=Date.now()}catch(e){}r=A.en}
   else if(k=='chest'){const c=chList().find(x=>x.u>Date.now());if(c)c.u=Date.now();try{chestDraw()}catch(e){}r=A.chest}
   toast(fill(A.got,{r}));try{celebrate()}catch(e){}update();save()}
-$('#adr').addEventListener('click',e=>{const b=e.target.closest('[data-ad]');if(!b||adBusy||!adsOn)return;const A=AVL(),st=adState(),k=b.dataset.ad;
-  if(st.n>=AD_MAX){toast(A.max);return}const w=AD_GAP-(Date.now()-st.t);if(w>0){toast(fill(A.wait,{t:Math.ceil(w/1000)}));return}
+$('#adr').addEventListener('click',e=>{if(e.target.closest('[data-adt]')){adOpenCard=!adOpenCard;advDraw();return}
+  const b=e.target.closest('[data-ad]');if(!b||adBusy||!adsOn)return;const A=AVL(),k=b.dataset.ad;
   if(k=='chest'&&!chList().some(c=>c.u>Date.now())){toast(A.noChest);return}
-  adBusy=true;adDraw();let viewed=false;
-  const done=()=>{adBusy=false;adDraw()};
-  try{adBreak({type:'reward',name:'reward_'+k,
-    beforeAd:()=>{try{if(ac&&ac.state=='running')ac.suspend()}catch(x){}},
-    afterAd:()=>{try{if(ac)ac.resume()}catch(x){}},
-    beforeReward:show=>show(),
-    adDismissed:()=>toast(A.skip),
-    adViewed:()=>{viewed=true;const s2=adState();s2.n++;s2.t=Date.now();adGrant(k)},
-    adBreakDone:i=>{if(!viewed&&i&&i.breakStatus&&!['dismissed','viewed'].includes(i.breakStatus))toast(A.none);done()}})}
-  catch(x){toast(A.none);done()}
-  setTimeout(()=>{if(adBusy&&!viewed)done()},60000)});
-setInterval(()=>{if(!document.hidden&&adsOn&&!$('#t-biz').hidden)adDraw()},3000);
+  adPlay('reward_'+k,()=>{adGrant(k);adOpenCard=false})});
+setInterval(()=>{if(!document.hidden&&adsOn&&!$('#t-biz').hidden)advDraw()},1000);
 fetch('/api/auth/config',{cache:'no-store'}).then(r=>r.json()).then(c=>{adsInit(c.ads);if(OWNER){$('#adsIn').value=c.ads?.client||'';$('#adsTest').checked=!!c.ads?.test}}).catch(()=>{});
 $('#adsGo').addEventListener('click',async()=>{try{const d=await adminPost('ads/set',{client:$('#adsIn').value.trim(),test:$('#adsTest').checked});$('#adsIn').value=d.ads.client;toast(VL().saved)}catch(e){toast(VL().e.bad_input)}});
+
+/* ---- phone calls can offer a rewarded ad (bigger reward than the home card: 30 minutes of income) ---- */
+Object.assign(CALLT.ar,{adOff:['عندي ليك عرض حلو 😉','اتفرج على إعلان قصير وأنا أحوّلك {v} على طول 🎬'],adR:['🎬 ماشي، وريني','⏭️ مش دلوقتي'],adE:'اتفضل يا معلم، وصلتك 💸',adNo:'براحتك، العرض هيرجع تاني 😉',adFail:'ولا يهمك، الإعلان مش جاهز دلوقتي. المرة الجاية 👍'});
+Object.assign(CALLT.en,{adOff:['I have a nice offer for you 😉','Watch a short ad and I\'ll send you {v} right away 🎬'],adR:['🎬 Sure, show me','⏭️ Not now'],adE:'There you go, boss. Sent 💸',adNo:'No problem, the offer will come back 😉',adFail:'Never mind, the ad isn\'t ready right now. Next time 👍'});
+
+/* ---- welcome-back gift after 3+ days away (the "come back" notification promises it) ---- */
+{const K='empire-seen';let last=0;try{last=+localStorage.getItem(K)||0}catch(e){}
+ const mark=()=>{try{localStorage.setItem(K,String(Date.now()))}catch(e){}};
+ if(last&&Date.now()-last>3*864e5&&!adminOn){const days=Math.floor((Date.now()-last)/864e5);
+   const give=()=>{if(!$('#offDlg').hidden||[...document.querySelectorAll('.modal,#setup,#auth')].some(m=>!m.hidden)){setTimeout(give,1500);return}
+     const v=Math.max(rate(),.5)*3600;earn(v);update();save();toast((S.lang=='en'?'🎁 Welcome back! You were away '+days+' days, here is a gift: ':'🎁 حمدالله على السلامة! وحشتنا، ودي هدية رجوعك: ')+money(v));try{celebrate()}catch(e){}};
+   setTimeout(give,4000)}
+ mark();setInterval(()=>{if(!document.hidden)mark()},60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)mark()})}
+
+/* ---- keep pop-ups calm: reminders wait while a call or window is open, or while the player is busy tapping ---- */
+let lastTapAt=0;document.addEventListener('pointerdown',()=>{lastTapAt=Date.now()},{passive:true});
+{const rs=remShow;remShow=function(){if(callOpen()||Date.now()-lastTapAt<4000||[...document.querySelectorAll('.modal,#setup,#auth,#adet,#cmg')].some(m=>!m.hidden)){remPlay=150;return}rs()}}
 }
 </script>
 </body>
