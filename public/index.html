@@ -5608,7 +5608,7 @@ function rgShow(){const A=XL(),nw=Math.max(netWorth(),0);if($('#rgM'))return;con
   const law=nw*.02,set=nw*.04;
   btn('pri',fill(A.rgLaw,{v:money(law)}),()=>{S.cash=Math.max(0,S.cash-law);if(Math.random()<.7)clear();else fine(nw*.03)});
   btn('sec',fill(A.rgSet,{v:money(set)}),()=>{S.cash=Math.max(0,S.cash-set);toast(fill(A.rgPaid,{v:money(set)}),6000)});
-  btn('sellb',A.rgFight,()=>{if(Math.random()<.5)clear();else fine(nw*.06)});
+  btn('sec',A.rgFight,()=>{if(Math.random()<.5)clear();else fine(nw*.06)});
   d.appendChild(bx);document.body.appendChild(d)}
 setInterval(()=>{try{if(S&&S.rgCase&&Date.now()>=S.rgCase.at&&!document.hidden&&![...document.querySelectorAll('.modal')].some(m=>!m.hidden))rgShow()}catch(e){}},5000);
 }
