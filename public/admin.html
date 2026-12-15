@@ -117,6 +117,11 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
   #side.on{transform:none;box-shadow:0 0 0 100vmax #0008}
   #menuB{display:inline-block}
 }
+.fun{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.fun .st{display:grid;grid-template-columns:150px 1fr 70px;gap:8px;align-items:center;font-size:13.5px}
+.fun .br{height:12px;border-radius:99px;background:var(--pan2);overflow:hidden}.fun .br i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ffd98a);border-radius:99px}
+.fun .st b{text-align:end}.fun .pc{color:var(--mut);font-size:12px}
+.tip{margin-top:10px;padding:9px 11px;border-radius:10px;background:#f2c14e14;border:1px solid #f2c14e44;font-size:13px}
 </style>
 </head>
 <body>
@@ -146,6 +151,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
     <button class="nav" data-s="bc">📣 الإعلانات والهدايا</button>
     <button class="nav" data-s="ac">🛡️ مكافحة الغش <span class="bd" id="bdSus"></span></button>
     <button class="nav" data-s="st">📈 الإحصائيات</button>
+    <button class="nav" data-s="of">🎯 نجاح العروض</button>
     <button class="nav" data-s="er">🐞 أخطاء الأجهزة <span class="bd" id="bdErr"></span></button>
     <button class="nav" data-s="nt">🔔 تنبيهات موبايلي</button>
     <button class="nav" data-s="cf">⚙️ الإعدادات</button>
@@ -249,6 +255,14 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
           <div class="row" style="margin-top:10px"><button class="btn p" id="rmSave">احفظ</button></div></div>
         <div class="card"><h3>📊 الأرقام</h3><div class="grid" style="grid-template-columns:repeat(2,1fr);gap:8px" id="rmK"></div><h3 style="margin-top:14px">🏆 الجوايز</h3><div class="list" id="rmMs"></div></div>
       </div>
+    </section>
+
+    <!-- offers report -->
+    <section data-v="of">
+      <div class="row" style="margin-bottom:10px;align-items:center"><select id="ofD"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوم</option><option value="60">آخر 60 يوم</option></select>
+        <span class="mut small">الأرقام بعدد اللاعبين (كل لاعب مرة). الأحداث اللي قبل التحديث ده مش متسجلة.</span></div>
+      <div class="kpis" id="ofK"></div>
+      <div class="grid g2" id="ofG" style="align-items:start"></div>
     </section>
 
     <!-- device errors -->
@@ -451,7 +465,7 @@ function logout(){try{localStorage.removeItem(AK)}catch(e){}KEY='';location.relo
 $('#outB').addEventListener('click',()=>{if(confirmDo('تخرج من لوحة التحكم على الجهاز ده؟'))logout()});
 
 /* ---------- navigation ---------- */
-const TITLES={er:'أخطاء الأجهزة',sp:'الدعم الفني',rm:'رمضان والعيد',sc:'الأحداث المتجدولة',nt:'تنبيهات موبايلي',ov:'نظرة عامة',pl:'اللاعبين',lv:'التحكم المباشر',pay:'المدفوعات',ch:'الشات',mk:'السوق الحر',bc:'الإعلانات والهدايا',ac:'مكافحة الغش',st:'الإحصائيات',cf:'الإعدادات',lg:'سجل الأدمن'};
+const TITLES={of:'نجاح العروض',er:'أخطاء الأجهزة',sp:'الدعم الفني',rm:'رمضان والعيد',sc:'الأحداث المتجدولة',nt:'تنبيهات موبايلي',ov:'نظرة عامة',pl:'اللاعبين',lv:'التحكم المباشر',pay:'المدفوعات',ch:'الشات',mk:'السوق الحر',bc:'الإعلانات والهدايا',ac:'مكافحة الغش',st:'الإحصائيات',cf:'الإعدادات',lg:'سجل الأدمن'};
 const LOAD={};let VIEW='ov';
 function go(v){if(!TITLES[v])v='ov';VIEW=v;$$('#side .nav[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==v));$$('main section').forEach(s=>s.classList.toggle('hidden',s.dataset.v!=v));
   $('#ttl').textContent=TITLES[v];$('#side').classList.remove('on');if(location.hash!='#'+v)history.replaceState(null,'','#'+v);reload()}
@@ -487,13 +501,14 @@ LOAD.ov=async()=>{
 };
 const STN={pending:['مستني','org'],approved:['اتوافق','grn'],paid:['اتدفع','grn'],rejected:['اترفض','red'],open:['مفتوح','blu'],failed:['فشل','red'],expired:['انتهى','']};
 const stTag=s=>{const x=STN[s]||[s,''];return `<span class="tag ${x[1]}">${esc(x[0])}</span>`};
-const OPS={gems:'💎 جواهر',cash:'💰 هدية فلوس',msg:'✉️ رسالة',push:'🔔 إشعار',boost:'⚡ بوست',vip:'👑 VIP',ban:'⛔ حظر',trust:'✅ ثقة',mute:'🔇 كتم',rename:'✏️ اسم',chatwipe:'🧹 مسح شات',kick:'🚪 خروج إجباري',unlock:'🔓 فك قفل',note:'📝 ملاحظة',live:'🎛️ تحكم مباشر',mass:'🎁 هدية للكل',sched:'🗓️ جدول الأحداث',seg:'🎯 إشعار لفئة',sup:'🛟 رد دعم',rm:'🌙 رمضان',err:'🐞 خطأ'};
+const OPS={gems:'💎 جواهر',cash:'💰 هدية فلوس',msg:'✉️ رسالة',push:'🔔 إشعار',boost:'⚡ بوست',vip:'👑 VIP',ban:'⛔ حظر',trust:'✅ ثقة',mute:'🔇 كتم',rename:'✏️ اسم',chatwipe:'🧹 مسح شات',kick:'🚪 خروج إجباري',unlock:'🔓 فك قفل',note:'📝 ملاحظة',live:'🎛️ تحكم مباشر',mass:'🎁 هدية للكل',sched:'🗓️ جدول الأحداث',seg:'🎯 إشعار لفئة',sup:'🛟 رد دعم',rm:'🌙 رمضان',err:'🐞 خطأ',pwreset:'🔑 كلمة سر مؤقتة'};
 function detail(l){let d;try{d=JSON.parse(l.detail)}catch(e){return l.detail}if(!d||typeof d!='object')return l.detail;
   switch(l.op){case 'gems':return (d.n>0?'+':'')+d.n+' 💎 '+(d.why||'');case 'cash':return big(d.amount)+(d.msg?' · '+d.msg:'');case 'msg':case 'push':return d.msg;
     case 'boost':return d.h?'×'+d.x+' لمدة '+d.h+' س':'إلغاء';case 'vip':return d.tier?d.tier+' '+d.days+' يوم':'إلغاء';case 'ban':return d.on?'حظر':'رفع الحظر';case 'trust':return d.on?'موثوق':'إلغاء الثقة';
     case 'live':return Object.entries(d).map(([k,v])=>k=='back'?(v&&v.on?'👋 عرض الرجوع +'+v.pct+'% · '+v.days+' يوم غياب · '+v.hours+' س':'👋 وقف عرض الرجوع'):k=='first'?(v&&v.on?'🎁 عرض أول شحنة +'+v.pct+'%':'🎁 وقف عرض أول شحنة'):k=='ev'?(v?'🚀 بدء دخل ×'+v.x+' لمدة '+v.hours+' س':'🚀 وقف حدث الدخل'):k=='gb'?(v?'🎁 بونص شحن +'+v.pct+'% لمدة '+v.hours+' س':'🎁 وقف بونص الشحن'):k=='notice'?(v?'📌 بانر: '+(v.ar||v.en):'📌 شيل البانر'):k=='maint'?(v?'🛠️ قفل اللعبة للصيانة':'✅ فتح اللعبة'):k=='chatOff'?(v?'💬 قفل الشات':'💬 فتح الشات'):k).join(' · ');
     case 'seg':return (SEGN[d.seg]||d.seg)+' · '+d.n+' لاعب · '+d.pushed+' جهاز'+(d.gems?' · +'+d.gems+' 💎':'')+' · '+(d.msg||'');
     case 'sched':return d.add?'إضافة: '+schedTxt({kind:d.add,cfg:d.cfg||{}}):d.run?'بدأ تلقائي: '+schedTxt({kind:d.kind,cfg:d.cfg||{}}):d.del?'مسح حدث':d.on?'تشغيل حدث':'إيقاف حدث';
+    case 'pwreset':return '@'+(d.uname||'');
     case 'err':return d.status=='all_ok'?'علّم الكل اتصلحت':d.status=='ok'?'اتصلح':d.status=='del'?'اتمسح':'رجع جديد';
     case 'sup':return (d.close?'🔒 قفل · ':'')+(d.msg||'');case 'rm':return (d.on?'شغال':'واقف')+' · '+d.start+' ← '+d.end;
     case 'mute':return d.h?d.h+' ساعة':'فك الكتم';case 'rename':return d.from+' ← '+d.to;case 'chatwipe':case 'kick':return d.n+'';case 'mass':return '+'+d.n+' 💎 لـ '+d.count+' لاعب';default:return l.detail}}
@@ -553,7 +568,7 @@ function drawP(){const d=PD,p=d.p,now=Date.now(),c=p.cur,sv=d.save;
       <div class="row">${p.banned?'<button class="btn g" data-a="unban">رفع الحظر</button>':'<button class="btn r" data-a="ban">⛔ حظر</button>'}
         ${p.trust?'<button class="btn" data-a="untrust">إلغاء الثقة</button>':'<button class="btn g" data-a="trust">✅ موثوق</button>'}</div>
       <div class="row"><span class="mut small">كتم الشات:</span>${muted?`<span class="tag pur">لحد ${when(p.mute_until)}</span><button class="btn s g" data-mute="0">فك الكتم</button>`:[[1,'ساعة'],[24,'يوم'],[168,'أسبوع'],[8760,'سنة']].map(([h,l])=>`<button class="btn s" data-mute="${h}">${l}</button>`).join('')}</div>
-      <div class="row"><button class="btn s" data-a="chatwipe">🧹 امسح رسايله</button><button class="btn s" data-a="kick">🚪 اخرجه من كل الأجهزة</button>${d.acc&&d.acc.lock_until>now?'<button class="btn s" data-a="unlock">🔓 فك قفل الدخول</button>':''}</div>
+      <div class="row"><button class="btn s" data-a="chatwipe">🧹 امسح رسايله</button><button class="btn s" data-a="kick">🚪 اخرجه من كل الأجهزة</button>${d.acc?'<button class="btn s" data-pw="1">🔑 كلمة سر مؤقتة</button>':''}${d.acc&&d.acc.lock_until>now?'<button class="btn s" data-a="unlock">🔓 فك قفل الدخول</button>':''}</div>
       <div class="row"><input id="aRn" class="grow" maxlength="24" value="${esc(p.name)}" dir="auto"><button class="btn s" id="aRgo">غيّر الاسم</button></div></div>
     <div class="card"><h3>📝 ملاحظاتك عنه <small>محدش يشوفها غيرك</small></h3>
       <textarea id="aNt" maxlength="1000">${esc(d.note?d.note.txt:'')}</textarea><button class="btn" id="aNgo">حفظ</button></div>
@@ -778,17 +793,19 @@ const stTag2=s=>{const x=SPS[s]||[s,''];return `<span class="tag ${x[1]}">${esc(
 $('#spF').addEventListener('change',()=>{SPID=0;$('#spT').innerHTML='<div class="empty">اختار رسالة من القايمة</div>';reload()});
 $('#spL').addEventListener('click',e=>{const r=e.target.closest('[data-tk]');if(!r||e.target.closest('[data-pid]'))return;SPID=+r.dataset.tk;$$('#spL [data-tk]').forEach(x=>x.classList.toggle('on',x==r));spOpen(SPID);badges()});
 async function spOpen(id){let d;try{d=await api('admin/x/sup/get',{t:id})}catch(e){$('#spT').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
-  const t=d.t,p=d.p||{},i=t.info||{};
+  SPT_P=d.t.player;SPT_L=(d.t.info&&d.t.info.lang)=='en'?'en':'ar';const t=d.t,p=d.p||{},i=t.info||{};
   $('#spT').innerHTML=`<h3 style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pLink(t.player,t.name)}<span class="tag">${esc(SPC[t.cat]||t.cat)}</span>${stTag2(t.status)}</h3>
     <p class="mut small">${esc((p.cur||'').toUpperCase())} · ثروة ${money(p.wealth||0,p.cur)} · ${int(p.gems||0)} 💎${p.paid_gems?' · دافع ('+int(p.paid_gems)+')':''}${p.banned?' · <b style="color:var(--red)">محظور</b>':''}<br>
     <span class="ltr" style="direction:ltr;unicode-bidi:isolate">${esc([i.lang,i.scr,i.tab].filter(Boolean).join(' · '))}</span><br><span class="ltr" style="font-size:11px">${esc(i.ua||'')}</span></p>
     <div style="display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;margin:10px 0" id="spM">${t.msgs.map(m=>`<div style="align-self:${m.who=='a'?'flex-end':'flex-start'};max-width:85%;padding:8px 12px;border-radius:12px;background:${m.who=='a'?'#f2c14e22':'var(--pan2)'};white-space:pre-wrap"><div class="mut small">${m.who=='a'?'🛟 انت':'👤 اللاعب'} · ${ago(m.created)}</div><span dir="auto">${esc(m.txt)}</span></div>`).join('')}</div>
     <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:6px">${SPQ.map((q,k)=>`<button class="btn s" data-q="${k}">${esc(q.slice(0,22))}…</button>`).join('')}</div>
     <textarea id="spR" rows="3" maxlength="1500" style="width:100%" placeholder="ردك على اللاعب، هيوصله إشعار"></textarea>
-    <div class="row" style="margin-top:8px"><button class="btn p" id="spSend">ابعت الرد</button><button class="btn" id="spSC">ابعت واقفل</button><button class="btn r" id="spClose">اقفل من غير رد</button></div>`;
+    <div class="row" style="margin-top:8px"><button class="btn p" id="spSend">ابعت الرد</button><button class="btn" id="spPw" title="نسي كلمة السر">🔑 كلمة سر مؤقتة</button><button class="btn" id="spSC">ابعت واقفل</button><button class="btn r" id="spClose">اقفل من غير رد</button></div>`;
   const m=$('#spM');m.scrollTop=m.scrollHeight}
 $('#spT').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.q){$('#spR').value=SPQ[+b.dataset.q];$('#spR').focus();return}
+  if(b.id=='spPw'){const u=window.prompt('اسم المستخدم بتاع الحساب اللي نسي كلمة سره؟\nسيبه فاضي لو هو نفس حساب اللاعب اللي باعت الرسالة.','');if(u===null)return;
+    const r=await pwReset(u.trim()?{uname:u.trim()}:{pid:SPT_P});if(r){$('#spR').value=pwMsg(r);$('#spR').focus();toast('✍️ الرد جاهز تحت، راجعه وابعته')}return}
   const close=b.id!='spSend',text=$('#spR').value.trim();if(b.id!='spClose'&&!text)return toast('اكتب الرد');
   if(await act('admin/x/sup/reply',{t:SPID,text:b.id=='spClose'?'':text,close},close?'🔒 اتقفلت':'✅ الرد اتبعت'))reload()});
 
@@ -815,6 +832,46 @@ LOAD.er=async()=>{const d=await api('admin/x/err/list',{f:$('#erF').value}),k=d.
 $('#erF').addEventListener('change',reload);
 $('#erAll').addEventListener('click',async()=>{if(confirmDo('تعلّم كل الأخطاء إنها اتصلحت؟')&&await act('admin/x/err/set',{status:'all_ok'}))reload()});
 $('#erL').addEventListener('click',async e=>{const b=e.target.closest('[data-es]');if(!b)return;if(await act('admin/x/err/set',{sig:b.dataset.sig,status:b.dataset.es}))reload()});
+
+/* ---------- temporary password (player forgot it) ---------- */
+let SPT_P='';
+const ERRPW={no_account:'اللاعب ده مالوش حساب (لاعب ضيف)، مفيش كلمة سر ترجع',not_found:'مفيش حساب بالاسم ده'};
+async function pwReset(by){
+  if(!confirmDo('⚠️ اتأكد الأول إن اللي بيطلب هو صاحب الحساب فعلًا (نفس الجهاز، أو يعرف اسمه في اللعبة وعملته وثروته تقريبًا).\nكلمة السر القديمة هتبطل، والمؤقتة صالحة 48 ساعة. نكمّل؟'))return null;
+  try{return await api('admin/x/pwreset',by)}catch(e){toast('⚠️ '+(ERRPW[e.message]||ERR[e.message]||e.message));return null}}
+let SPT_L='ar';
+const pwMsg=r=>SPT_L=='en'?`🔑 Here is a temporary password for your account "${r.uname}":\n${r.temp}\n\nSign in with it under «Log in» within 48 hours; the game will then ask you to choose a new password.`
+  :`🔑 عملنالك كلمة سر مؤقتة لحسابك «${r.uname}»:\n${r.temp}\n\nادخل بيها من «تسجيل الدخول» خلال 48 ساعة، واللعبة هتطلب منك تختار كلمة سر جديدة على طول.`;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pw]');if(!b||!PD)return;const pid=PD.p?PD.p.id:(PD.id||'');
+  const r=await pwReset({pid});if(!r)return;const txt=pwMsg(r);
+  const box=document.createElement('div');box.className='card';box.style.cssText='margin-top:10px;border-color:var(--gold)';
+  box.innerHTML=`<b>كلمة السر المؤقتة لـ @${esc(r.uname)}</b><div class="ltr" style="direction:ltr;font-size:22px;font-weight:800;letter-spacing:2px;margin:8px 0">${esc(r.temp)}</div><p class="mut small">مش هتظهر تاني. ابعتها للاعب في رد الدعم أو رسالة.</p><div class="row"><button class="btn s p">📋 انسخ الرسالة</button></div>`;
+  box.querySelector('button').addEventListener('click',()=>{navigator.clipboard.writeText(txt).then(()=>toast('📋 اتنسخت'),()=>toast('انسخها بإيدك'))});
+  b.closest('.row').after(box);b.disabled=true});
+
+/* ---------- offers report ---------- */
+function funnel(steps){const top=Math.max(1,steps[0][1]||0);let prev=null;
+  return '<div class="fun">'+steps.map(([l,v])=>{v=+v||0;const pc=prev==null?'':(prev?Math.round(v/prev*100)+'%':'—');prev=v;
+    return `<div class="st"><span>${esc(l)}</span><div class="br"><i style="width:${Math.max(v?2:0,v/top*100)}%"></i></div><b>${int(v)} <span class="pc">${pc}</span></b></div>`}).join('')+'</div>'}
+const usd=v=>'$'+(+v||0).toLocaleString('en-US',{maximumFractionDigits:2});
+LOAD.of=async()=>{const d=await api('admin/x/offers',{days:+$('#ofD').value}),e=k=>(d.ev[k]||{}).u||0,P=d.pay,p=k=>P[k]||{n:0,u:0,usd:0,g:0};
+  const tot=Object.values(P).reduce((a,r)=>({n:a.n+r.n,usd:a.usd+(+r.usd||0)}),{n:0,usd:0}),withO=tot.usd-(+p('none').usd||0);
+  $('#ofK').innerHTML=[['💵 كل الدخل',usd(tot.usd),'gold'],['🎯 دخل جه مع عرض',usd(withO)+(tot.usd?` (${Math.round(withO/tot.usd*100)}%)`:''),'good'],['🧾 عدد الشحنات',int(tot.n)],['🆕 لاعبين جداد',int(d.firstNew)]]
+    .map(([a,b,c])=>`<div class="kpi ${c||''}"><span>${a}</span><b>${b}</b></div>`).join('');
+  const tip=(a,b,min)=>a>=min&&b/a<0.03?'<div class="tip">💡 نسبة الشحن من اللي شافوا العرض أقل من 3%. جرّب نسبة أعلى أو رسالة أوضح، وقارن الأسبوع الجاي.</div>':'';
+  const f=p('first'),b=p('back'),eid=p('eid'),gb=p('topup');
+  $('#ofG').innerHTML=`
+   <div class="card"><h3>🎁 عرض أول شحنة</h3>${funnel([['لاعبين جداد',d.firstNew],['شافوا العرض في المتجر',e('first_shop')],['شافوا رسالة العرض',e('first_show')],['داسوا «شوف الباقات»',e('first_go')],['شحنوا بالعرض',f.u]])}
+     <p class="small" style="margin:10px 0 0">💵 ${usd(f.usd)} من ${int(f.n)} شحنة · اتدّى ${int(f.g)} 💎 هدية</p>${tip(e('first_shop'),f.u,30)}</div>
+   <div class="card"><h3>👋 عرض الرجوع</h3>${funnel([['رجعوا وخدوا العرض',d.back.got],['شافوا رسالة الترحيب',e('back_show')],['شافوه في المتجر',e('back_shop')],['شحنوا بالعرض',b.u]])}
+     <p class="small" style="margin:10px 0 0">💵 ${usd(b.usd)} بالعرض · وكل اللي دفعوه خلال 30 يوم من رجوعهم: ${usd(d.back.usd30)} من ${int(d.back.buyers30)} لاعب</p>${tip(d.back.got,b.u,20)}</div>
+   <div class="card"><h3>🎉 بونص الشحن والعيد</h3>${funnel([['شحنات أيام بونص الشحن',gb.n],['شحنات أيام العيد',eid.n]])}
+     <p class="small" style="margin:10px 0 0">💵 بونص الشحن: ${usd(gb.usd)} (+${int(gb.g)} 💎) · العيد: ${usd(eid.usd)} (+${int(eid.g)} 💎)</p>
+     <p class="mut small">رمضان: ${int(e('rm_iftar'))} لاعب خد هدية الإفطار · ${int(e('rm_eid'))} خد العيدية</p></div>
+   <div class="card"><h3>🛟 الدعم والأسئلة الشائعة</h3>${funnel([['فتحوا الدعم',e('sup_open')],['قروا إجابة',['bug','pay','acc','idea','report'].reduce((a,k)=>Math.max(a,e('faq_'+k)),0)],['بعتوا رسالة',e('sup_new')]])}
+     <p class="small" style="margin:10px 0 0">رسايل في الفترة: ${int(d.sup.n)} (دفع ${int(d.sup.pay)} · حساب ${int(d.sup.acc)}) · «نسيت كلمة السر»: ${int(e('pw_forgot'))} · غيّروا بعد المؤقتة: ${int(e('pw_new'))}</p>
+     <p class="mut small">اللي فتحوا الدعم ومابعتوش غالبًا لقوا الحل في الإجابات أو قفلوا.</p></div>`};
+$('#ofD').addEventListener('change',reload);
 </script>
 </body>
 </html>

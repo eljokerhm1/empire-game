@@ -296,6 +296,8 @@ body:not(.onhome) .mini{display:flex;gap:8px;align-items:stretch;padding-block:2
 .supfaq{display:flex;flex-direction:column;gap:6px}.supfaq details{border:1px solid var(--line2);border-radius:12px;background:#0e1526;padding:9px 12px}
 .supfaq summary{cursor:pointer;font-weight:700}.supfaq details p{margin:8px 0 2px;color:#cbd5e1;white-space:pre-wrap;line-height:1.6}
 .supfaq .h{font-size:13px;color:var(--mut)}
+.pwlnk{background:none;border:0;color:var(--gold);text-decoration:underline;cursor:pointer;padding:2px 0 8px;font-size:13.5px;align-self:flex-start}
+#pwDlg input{width:100%}
 #lvBar{background:linear-gradient(90deg,#3a2a05,#6b4b0b,#3a2a05);color:#fff;border-block:1px solid #f2c14e55}
 #lvBar .wrap{display:flex;flex-direction:column;gap:2px;padding-block:6px;font-weight:600;font-size:13.5px;text-align:center;line-height:1.35}
 #maint{position:fixed;inset:0;z-index:99;background:#05080fee;backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px;text-align:center}
@@ -863,6 +865,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
       <label for="auUser" data-ac="user"></label><input id="auUser" autocomplete="username" maxlength="20" data-acp="userPh">
       <label for="auPass" data-ac="pass"></label><input id="auPass" type="password" autocomplete="new-password" maxlength="200" data-acp="passPh">
       <p id="auErr" role="alert"></p>
+      <button type="button" id="auForgot" class="pwlnk" hidden></button>
       <button class="pri" id="auGo"></button>
     </form>
     <div class="orl" data-ac="or"></div>
@@ -2751,7 +2754,7 @@ async function vRender(){
       c.querySelector('small').textContent=best>0?'+'+best+'%':'';c.querySelector('button').textContent=VL().buyPack;
       if(offOk()){const x=document.createElement('em');x.className='foex';x.textContent=fill(offTx('extra'),{g:offGems(pk.gems).toLocaleString('en')});c.insertBefore(x,c.querySelector('button'))}
       c.querySelector('button').addEventListener('click',()=>{payPack=pk.id;vRender()});$('#packs').appendChild(c)});
-    body.querySelector('.note').textContent=VL().approx;if($('#foBn'))$('#foBn').textContent=offBanner();
+    body.querySelector('.note').textContent=VL().approx;if($('#foBn')){$('#foBn').textContent=offBanner();const k=foOk()?'first_shop':'back_shop';if(!window['_'+k]){window['_'+k]=1;evLog(k)}}
     body.querySelectorAll('h2')[0].textContent=VL().codeH;$('#rc').placeholder=VL().codePh;$('#rcGo').textContent=VL().codeGo;
     $('#rcGo').addEventListener('click',async()=>{try{const d=await api('shop/redeem',{code:$('#rc').value.trim()});setShop(d);toast(fill(VL().codeOk,{g:d.gems}))}catch(e){toast(ve(e))}});
     body.querySelectorAll('h2')[1].textContent=VL().myReq;
@@ -2857,7 +2860,7 @@ const AC_={ar:{
   acct:'حسابك',linkG:'اربط حسابك بـ Gmail',gOn:'مربوط بـ Gmail ✓',logout:'تسجيل الخروج',noAcct:'لسه معملتش حساب',makeAcct:'اعمل حساب',
   welcome:'أهلاً {n}! حسابك جاهز 🎉',linked:'تم ربط Gmail بحسابك ✓',loading:'جارِ تحميل حسابك…',
   e:{bad_username:'اسم المستخدم من 3 لـ 20 حرف أو رقم بدون مسافات',short_password:'كلمة السر لازم 8 أحرف على الأقل',taken:'الاسم ده محجوز، جرّب اسم تاني',
-     wrong_login:'اسم المستخدم أو كلمة السر غلط',locked:'محاولات كتير، استنى {w} دقايق',has_account:'الجهاز ده عليه حساب بالفعل، سجّل خروج الأول',
+     wrong_login:'اسم المستخدم أو كلمة السر غلط',temp_expired:'كلمة السر المؤقتة خلصت مدتها، اطلب واحدة جديدة من الدعم الفني',locked:'محاولات كتير، استنى {w} دقايق',has_account:'الجهاز ده عليه حساب بالفعل، سجّل خروج الأول',
      bad_google:'تسجيل Gmail مش شغال، جرّب تاني',google_down:'جوجل مش بترد دلوقتي',other_google:'حسابك مربوط بـ Gmail تاني',banned:'الحساب ده موقوف',off:'السيرفر مش بيرد، جرّب بعد شوية'},
   tab:'المكافآت اليومية',streakH:'مكافأة الدخول اليومي',day:'يوم {n}',claim:'استلم مكافأة اليوم',claimed:'استلمت مكافأة النهارده ✓',streakNow:'دخلت {n} يوم ورا بعض 🔥',streakNote:'لو فوّت يوم ترجع من الأول — إلا لو أنقذت سلسلتك بالجواهر.',stBest:'أطول سلسلة ليك: {n} يوم 🏆',stMsH:'🏅 مكافآت السلسلة الكبيرة',stMsNext:'فاضل {n} يوم على مكافأة يوم {d}: {r}',stMsAll:'وصلت لكل المكافآت الكبيرة! 👑',stMsGot:'🏅 مكافأة {d} يوم: {r}!',
   stRes:'😱 سلسلتك {n} يوم اتقطعت امبارح! تقدر ترجّعها دلوقتي بـ {g} 💎 وتكمّل.',stResGo:'🔥 أنقذ السلسلة ({g} 💎)',stResNo:'ابدأ من الأول',stResOk:'🔥 السلسلة رجعت! بقت {n} يوم.',stNoGems:'جواهرك مش كفاية',stChip:'سلسلة الدخول',
@@ -2872,7 +2875,7 @@ const AC_={ar:{
   acct:'Your account',linkG:'Link your account to Gmail',gOn:'Linked to Gmail ✓',logout:'Log out',noAcct:'No account yet',makeAcct:'Create account',
   welcome:'Welcome {n}! Your account is ready 🎉',linked:'Gmail linked to your account ✓',loading:'Loading your account…',
   e:{bad_username:'Username must be 3–20 letters or numbers, no spaces',short_password:'Password needs at least 8 characters',taken:'That name is taken, try another',
-     wrong_login:'Wrong username or password',locked:'Too many tries, wait {w} minutes',has_account:'This device already has an account, log out first',
+     wrong_login:'Wrong username or password',temp_expired:'That temporary password has expired; ask Support for a new one',locked:'Too many tries, wait {w} minutes',has_account:'This device already has an account, log out first',
      bad_google:'Gmail sign-in failed, try again',google_down:'Google is not answering right now',other_google:'Your account is linked to another Gmail',banned:'This account is suspended',off:'The server is not answering, try again shortly'},
   tab:'Daily rewards',streakH:'Daily login reward',day:'Day {n}',claim:'Claim today\'s reward',claimed:'Today\'s reward claimed ✓',streakNow:'{n} days in a row 🔥',streakNote:'Miss a day and it starts over, unless you save your streak with gems.',stBest:'Your longest streak: {n} days 🏆',stMsH:'🏅 Big streak rewards',stMsNext:'{n} more days to the day {d} reward: {r}',stMsAll:'You reached every big reward! 👑',stMsGot:'🏅 {d}-day reward: {r}!',
   stRes:'😱 Your {n}-day streak broke yesterday! Save it now for {g} 💎 and keep going.',stResGo:'🔥 Save the streak ({g} 💎)',stResNo:'Start over',stResOk:'🔥 Streak saved! Now {n} days.',stNoGems:'Not enough gems',stChip:'Login streak',
@@ -2887,7 +2890,7 @@ const isAdminDevice=()=>{try{return location.hash=='#admin'||!!localStorage.getI
 async function post(path,body){const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
   let d={};try{d=await r.json()}catch(e){}if(!r.ok){const er=new Error(d.error||'off');er.d=d;throw er}return d}
 const aErr=e=>fill(AL_().e[e.message]||AL_().e.off,{w:e.d?.wait||10});
-function acText(){document.querySelectorAll('[data-ac]').forEach(el=>el.textContent=AL_()[el.dataset.ac]);
+function acText(){try{pwForgotDraw()}catch(e){}document.querySelectorAll('[data-ac]').forEach(el=>el.textContent=AL_()[el.dataset.ac]);
   document.querySelectorAll('[data-acp]').forEach(el=>el.placeholder=AL_()[el.dataset.acp]);
   $('#auGo').textContent=authMode=='signup'?AL_().go1:AL_().go2;
   document.querySelectorAll('#auTabs button').forEach(b=>b.classList.toggle('on',b.dataset.am==authMode));
@@ -2908,7 +2911,7 @@ $('#auTabs').addEventListener('click',e=>{const b=e.target.closest('[data-am]');
 $('#auForm').addEventListener('submit',async e=>{e.preventDefault();const username=$('#auUser').value.trim(),password=$('#auPass').value,btn=$('#auGo');
   $('#auErr').textContent='';btn.disabled=true;
   try{if(authMode=='signup'){const d=await post('auth/register',{id:me.id,token:me.token,username,password,name:S.name,cur:S.cur,wealth:S.best,src:srcGet()});pxEv('reg');joined(d)}
-      else{const d=await post('auth/login',{username,password});$('#auErr').textContent=AL_().loading;await adopt(d)}}
+      else{const d=await post('auth/login',{username,password});$('#auErr').textContent=AL_().loading;if(d.tmp)try{localStorage.setItem('empire-pw-new','1')}catch(er){}await adopt(d)}}
   catch(err){$('#auErr').textContent=aErr(err);sfx('err')}btn.disabled=false});
 function gButton(sel){
   const el=$(sel);if(!el||!GCID)return;el.hidden=false;
@@ -6218,6 +6221,39 @@ function cbPop(){try{const p=cbPct();if(!p||document.hidden)return;const k=Strin
   localStorage.setItem('empire-cb-pop',k);const A=cbT(),g=550;evLog('back_show');
   miniModal('cbDlg','🎁',A.popT,fill(A.popB,{p,t:lvLeft(SH.cb.until),g,d:(g+Math.floor(g*p/100)).toLocaleString('en')}),[[A.popGo,'pri',()=>{evLog('back_go');updGo('vip')}],[A.popNo,'sec',null]])}catch(e){}}
 setInterval(cbPop,20000);setTimeout(()=>{cbPop();lvDraw()},9000);
+
+/* ---- passwords: "forgot it" goes to Support; a temporary password from Support must be replaced; change it any time ---- */
+const PWX={ar:{forgot:'نسيت كلمة السر؟',sup:'اكتبلنا اسم المستخدم بتاعك، وهنبعتلك كلمة سر مؤقتة هنا. ابعت من الجهاز اللي بتلعب عليه لو تقدر، وقولنا أي تفاصيل تثبت إن الحساب بتاعك (اسمك في اللعبة، عملتك، تقريبًا ثروتك).',
+  hT:'اختار كلمة سر جديدة',hB:'دخلت بكلمة سر مؤقتة من الدعم الفني. اختار كلمة سر جديدة دلوقتي علشان تفضل تقدر تدخل على حسابك.',hC:'غيّر كلمة السر',old:'كلمة السر الحالية',nw:'كلمة السر الجديدة (8 أحرف على الأقل)',nw2:'اكتبها تاني',
+  save:'احفظ',later:'بعدين',done:'✅ كلمة السر اتغيرت، وأي جهاز تاني داخل على حسابك اتعمله خروج',e:{short_password:'كلمة السر لازم 8 أحرف على الأقل',same:'الكلمتين مش زي بعض',wrong_login:'كلمة السر الحالية غلط',off:'مفيش اتصال، جرّب تاني'},btn:'🔑 غيّر كلمة السر'},
+ en:{forgot:'Forgot your password?',sup:'Tell us your username and we will send you a temporary password here. If you can, write from the device you play on, and add details that show the account is yours (your game name, currency, rough wealth).',
+  hT:'Choose a new password',hB:'You signed in with a temporary password from Support. Choose a new password now so you can keep signing in.',hC:'Change password',old:'Current password',nw:'New password (at least 8 characters)',nw2:'Type it again',
+  save:'Save',later:'Later',done:'✅ Password changed; any other device signed in to your account was signed out',e:{short_password:'The password needs at least 8 characters',same:'The two passwords do not match',wrong_login:'The current password is wrong',off:'No connection, try again'},btn:'🔑 Change password'}};
+function pwT(){return PWX[S.lang=='en'?'en':'ar']}
+function pwForgotDraw(){const b=$('#auForgot');if(!b)return;b.textContent=pwT().forgot;b.hidden=authMode!='login'}
+$('#auForgot').addEventListener('click',()=>{$('#auth').hidden=true;evLog('pw_forgot');supOpen().then(()=>{SUPV='new';SUPC='acc';supDraw();const t=$('#supTx');if(t)t.placeholder=pwT().sup})});
+function pwDlg(must){const A=pwT();let m=$('#pwDlg');
+  if(!m){m=document.createElement('div');m.id='pwDlg';m.className='modal';m.hidden=true;m.setAttribute('role','dialog');document.body.appendChild(m)}
+  m.innerHTML=`<div class="sbox" style="max-width:420px"><div style="font-size:42px;text-align:center">🔑</div><h2></h2><p class="ps"></p>
+    ${must?'':'<label for="pwOld"></label><input id="pwOld" type="password" autocomplete="current-password" maxlength="200">'}
+    <label for="pwN1"></label><input id="pwN1" type="password" autocomplete="new-password" maxlength="200"><label for="pwN2"></label><input id="pwN2" type="password" autocomplete="new-password" maxlength="200">
+    <p class="pwerr" role="alert" style="color:#f87171;min-height:1.2em;margin:6px 0"></p><div class="row"><button class="pri" id="pwSave"></button><button class="sec" id="pwLater"></button></div></div>`;
+  m.querySelector('h2').textContent=must?A.hT:A.hC;m.querySelector('.ps').textContent=must?A.hB:'';
+  if(!must)m.querySelector('[for="pwOld"]').textContent=A.old;m.querySelector('[for="pwN1"]').textContent=A.nw;m.querySelector('[for="pwN2"]').textContent=A.nw2;
+  $('#pwSave').textContent=A.save;$('#pwLater').textContent=A.later;
+  $('#pwLater').addEventListener('click',()=>{m.hidden=true});
+  $('#pwSave').addEventListener('click',async()=>{const e=m.querySelector('.pwerr'),p1=$('#pwN1').value,p2=$('#pwN2').value;e.textContent='';
+    if(p1.length<8){e.textContent=A.e.short_password;return}if(p1!==p2){e.textContent=A.e.same;return}
+    $('#pwSave').disabled=true;const {ok,d}=await xApi('auth/passwd',{password:p1,old:must?'':($('#pwOld')||{}).value||''});$('#pwSave').disabled=false;
+    if(!ok){e.textContent=A.e[d&&d.error]||A.e.off;return}
+    try{localStorage.removeItem('empire-pw-new')}catch(er){}m.hidden=true;toast(A.done,6000);evLog(must?'pw_new':'pw_change')});
+  m.hidden=false;setTimeout(()=>$(must?'#pwN1':'#pwOld')?.focus(),60)}
+// after signing in with a temporary password (the page reloads after sign-in): ask for a new one
+setTimeout(()=>{try{if(localStorage.getItem('empire-pw-new')&&me&&me.id)pwDlg(true)}catch(e){}},2500);
+// a "change password" button in the account box, for accounts with a password
+{const box=$('#acOut');if(box&&box.parentNode){const b=document.createElement('button');b.type='button';b.id='acPw';b.className=box.className;b.hidden=true;b.textContent=pwT().btn;
+  b.addEventListener('click',()=>pwDlg(false));box.parentNode.insertBefore(b,box);
+  setInterval(()=>{b.hidden=!(typeof ACCT!='undefined'&&ACCT&&ACCT.password!==false&&!$('#acOut').hidden);b.textContent=pwT().btn},3000)}}
 }
 </script>
 </body>

@@ -25,3 +25,7 @@
   (telling everyone "leave and come back for a bonus" would reward leaving).
 - Device errors: the first `<script>` in public/index.html reports uncaught errors to `POST /api/err` (src/errs.js), grouped by
   message + place; the panel's «er» section lists them. index.html has two `<script>` blocks now: syntax-check each of them.
+- Forgotten passwords: the owner sets a temporary one from the panel (`admin/x/pwreset`, player drawer or support thread);
+  `accounts.tmp_until` (48 h), login answers `tmp: true` and the game asks for a new one (`auth/passwd`). Never log the temp password.
+- Offers report: panel section «of» (`admin/x/offers`) from the `feat` usage events (first_*, back_*, faq_*, sup_*, pw_*, rm_*)
+  and `payments.bonus` (which offer a top-up got). New offers should log *_show/*_go/*_shop events the same way.

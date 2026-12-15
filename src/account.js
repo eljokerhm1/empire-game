@@ -60,6 +60,8 @@ export async function accountSetup(db) {
   ]);
   try { await db.prepare("ALTER TABLE daily ADD COLUMN stages TEXT NOT NULL DEFAULT '[]'").run(); } catch { /* exists */ }
   try { await db.prepare('ALTER TABLE daily ADD COLUMN best INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
+  // a temporary password set by the owner (support) works until tmp_until, and the player must then choose a new one
+  try { await db.prepare('ALTER TABLE accounts ADD COLUMN tmp_until INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
   ready = true;
 }
 
@@ -307,7 +309,7 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     const username = typeof body.username === 'string' ? body.username.normalize('NFKC').trim() : '';
     const password = typeof body.password === 'string' ? body.password : '';
     if (!username || !password || password.length > 200) return json({ error: 'wrong_login' }, 400);
-    const acc = await db.prepare('SELECT player, uname, pass, fails, lock_until FROM accounts WHERE ukey = ?1').bind(ukeyOf(username)).first();
+    const acc = await db.prepare('SELECT player, uname, pass, fails, lock_until, tmp_until FROM accounts WHERE ukey = ?1').bind(ukeyOf(username)).first();
     const now = Date.now();
     if (acc && acc.lock_until > now) return json({ error: 'locked', wait: Math.ceil((acc.lock_until - now) / 60000) }, 429);
     if (!acc || !(await checkPass(password, acc.pass))) {
@@ -317,10 +319,11 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
       }
       return json({ error: 'wrong_login' }, 403);
     }
+    if (acc.tmp_until && acc.tmp_until < now) return json({ error: 'temp_expired' }, 403);
     await db.prepare('UPDATE accounts SET fails = 0, lock_until = 0 WHERE player = ?1').bind(acc.player).run();
     const ban = await db.prepare('SELECT banned FROM players WHERE id = ?1').bind(acc.player).first('banned');
     if (ban) return json({ error: 'banned' }, 403);
-    return json({ ok: true, id: acc.player, token: await session(db, acc.player), username: acc.uname });
+    return json({ ok: true, id: acc.player, token: await session(db, acc.player), username: acc.uname, ...(acc.tmp_until ? { tmp: true } : {}) });
   }
 
   if (path === 'auth/google') {
@@ -355,7 +358,7 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     return json({ ok: true, id: p.id, token: body.token, username: uname, created: true });
   }
 
-  if (!['auth/me', 'auth/logout', 'save/get', 'save/put', 'daily/state', 'daily/claim', 'daily/mission', 'daily/spin', 'stage/state', 'stage/claim'].includes(path)) return null;
+  if (!['auth/me', 'auth/logout', 'auth/passwd', 'save/get', 'save/put', 'daily/state', 'daily/claim', 'daily/mission', 'daily/spin', 'stage/state', 'stage/claim'].includes(path)) return null;
   const me = await who(db, body);
   if (path === 'auth/me' && !me) return json({ account: null, known: false });
   if (!me) return json({ error: 'not_yours' }, 403);
@@ -363,6 +366,18 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
   if (path === 'auth/me') {
     const acc = await db.prepare('SELECT uname, email, google, pass FROM accounts WHERE player = ?1').bind(me.id).first();
     return json({ known: true, account: acc ? { username: acc.uname, google: !!acc.google, email: acc.email || '', password: !!acc.pass } : null });
+  }
+  // choose a new password: after a temporary one no old password is asked for; otherwise the current one is
+  if (path === 'auth/passwd') {
+    const acc = await db.prepare('SELECT pass, tmp_until FROM accounts WHERE player = ?1').bind(me.id).first();
+    if (!acc) return json({ error: 'no_account' }, 403);
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (password.length < 8 || password.length > 200) return json({ error: 'short_password' }, 400);
+    if (!acc.tmp_until && acc.pass && !(await checkPass(String(body.old || ''), acc.pass))) return json({ error: 'wrong_login' }, 403);
+    await db.prepare('UPDATE accounts SET pass = ?2, tmp_until = 0, fails = 0, lock_until = 0 WHERE player = ?1').bind(me.id, await hashPass(password)).run();
+    // other devices signed in to this account are signed out; this one stays
+    await db.prepare('DELETE FROM sessions WHERE player = ?1 AND tok != ?2').bind(me.id, await sha256(body.token)).run();
+    return json({ ok: true });
   }
   if (path === 'auth/logout') {
     await db.prepare('DELETE FROM sessions WHERE tok = ?1 AND player = ?2').bind(await sha256(body.token), me.id).run();
@@ -465,4 +480,17 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     return json({ ok: true, index, reward, ...(await dailyState(db, me.id)) });
   }
   return null;
+}
+
+// the owner (support) sets a temporary password for a player's account: it works for 48 hours, and at sign-in the game
+// asks for a new one. Easy to read out: no 0/O or 1/l/I.
+export async function resetPass(db, player) {
+  await accountSetup(db);
+  const acc = await db.prepare('SELECT uname FROM accounts WHERE player = ?1').bind(player).first();
+  if (!acc) return null;
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(10));
+  const temp = [...r].map(x => abc[x % abc.length]).join('').replace(/^(.{5})/, '$1-');
+  await db.prepare('UPDATE accounts SET pass = ?2, tmp_until = ?3, fails = 0, lock_until = 0 WHERE player = ?1')
+    .bind(player, await hashPass(temp), Date.now() + 48 * 3600000).run();
+  return { uname: acc.uname, temp };
 }

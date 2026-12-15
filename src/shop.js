@@ -176,6 +176,10 @@ export async function shopSetup(db) {
         .bind(crypto.randomUUID(), 'I Love you Jezza... When we will find parking bcuz im sleepy na', now, now + 5 * 60000).run();
     }
   }
+  // which offer a top-up got (first, back, eid, topup), for the panel's offers report
+  for (const c of ["bonus TEXT NOT NULL DEFAULT ''", 'bonus_gems INTEGER NOT NULL DEFAULT 0']) {
+    try { await db.prepare('ALTER TABLE payments ADD COLUMN ' + c).run(); } catch { /* exists */ }
+  }
   ready = true;
 }
 
@@ -187,7 +191,7 @@ async function credit(db, pay, name) {
   await db.batch([
     db.prepare('UPDATE players SET gems = gems + ?2, paid_gems = paid_gems + ?3 WHERE id = ?1').bind(pay.player, pay.gems + extra, pay.gems),
     log(db, pay.player, pay.gems, 'card payment ' + pay.id),
-    ...(extra ? [log(db, pay.player, extra, bx.why)] : []),
+    ...(extra ? [log(db, pay.player, extra, bx.why), db.prepare('UPDATE payments SET bonus = ?2, bonus_gems = ?3 WHERE id = ?1').bind(pay.id, bx.why.split(' ')[0], extra)] : []),
   ]);
   await ownerAlert(db, 'card', `💵 دفع بالكارت: ${name || pay.player_name || '?'} · ${pay.gems} 💎 · $${pay.usd}`, '/admin.html#pay');
   return pay.gems + extra;
@@ -304,7 +308,7 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
       if (ok) await db.batch([
         db.prepare('UPDATE players SET gems = gems + ?2, paid_gems = paid_gems + ?3 WHERE id = ?1').bind(pay.player, pay.gems + extra, pay.gems),
         log(db, pay.player, pay.gems, 'payment ' + pay.id),
-        ...(extra ? [log(db, pay.player, extra, bx.why)] : []),
+        ...(extra ? [log(db, pay.player, extra, bx.why), db.prepare('UPDATE payments SET bonus = ?2, bonus_gems = ?3 WHERE id = ?1').bind(pay.id, bx.why.split(' ')[0], extra)] : []),
       ]);
       return json({ ok: true });
     }

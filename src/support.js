@@ -125,7 +125,9 @@ export async function supAdmin(db, op, body, json, audit) {
     const q = [db.prepare('UPDATE tickets SET status = ?2, updated = ?3, a_new = 0, p_new = ?4 WHERE id = ?1').bind(id, close ? 'closed' : 'ans', now, text ? 1 : 0)];
     if (text) q.push(db.prepare("INSERT INTO ticket_msgs (ticket, who, txt, created) VALUES (?1, 'a', ?2, ?3)").bind(id, text, now));
     await db.batch(q);
-    if (text) await pushEvent(db, t.player, 'sup', { t: '🛟 ' + text.slice(0, 150) });
+    // a reply carrying a temporary password is not shown on the lock screen
+    const secret = /\b[a-z2-9]{5}-[a-z2-9]{5}\b/.test(text);
+    if (text) await pushEvent(db, t.player, 'sup', { t: secret ? '🛟 فريق الدعم رد على رسالتك، افتح اللعبة وشوف الرد' : '🛟 ' + text.slice(0, 150) });
     await audit(db, 'sup', t.player, t.name, { t: id, close, msg: text.slice(0, 120) }).run();
     return json({ ok: true });
   }

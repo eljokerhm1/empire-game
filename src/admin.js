@@ -12,6 +12,7 @@
 //   POST /api/admin/x/audit    {key}                    admin action log
 
 import { supAdmin } from './support.js';
+import { resetPass } from './account.js';
 import { errAdmin, errCron, errCount } from './errs.js';
 import { rmAdmin, rmCron, rmEidBonus, rmLive } from './ramadan.js';
 import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush } from './push.js';
@@ -188,6 +189,38 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin })
     });
   }
 
+  // temporary password for a player's account, by player id or username; the password is shown once and never logged
+  if (op === 'pwreset') {
+    let pid = String(body.pid || '');
+    if (!pid && body.uname) pid = ((await one(db, 'SELECT player FROM accounts WHERE ukey = ?1', String(body.uname).normalize('NFKC').trim().toLowerCase())) || {}).player || '';
+    const p = pid && await one(db, 'SELECT id, name FROM players WHERE id = ?1', pid);
+    if (!p) return json({ error: 'not_found' }, 404);
+    const r = await resetPass(db, pid);
+    if (!r) return json({ error: 'no_account' }, 409);
+    await audit(db, 'pwreset', pid, p.name, { uname: r.uname }).run();
+    return json({ ok: true, uname: r.uname, temp: r.temp, pid, name: p.name });
+  }
+  // how the offers did: who saw them, who went to the shop, who paid, and the money; plus support and FAQ use
+  if (op === 'offers') {
+    const days = [7, 30, 60].includes(Number(body.days)) ? Number(body.days) : 30, from = now - days * D, d0 = Math.floor(from / D);
+    const ev = {};
+    try {
+      const { results } = await db.prepare(`SELECT k, COUNT(DISTINCT p) AS u, SUM(n) AS n FROM feat WHERE d >= ?1 AND (k LIKE 'first_%' OR k LIKE 'back_%'
+        OR k LIKE 'faq_%' OR k LIKE 'sup_%' OR k LIKE 'pw_%' OR k LIKE 'rm_%') GROUP BY k`).bind(d0).all();
+      for (const r of results) ev[r.k] = { u: r.u || 0, n: r.n || 0 };
+    } catch { /* no usage numbers yet */ }
+    const { results: pays } = await db.prepare(`SELECT bonus, COUNT(*) AS n, COUNT(DISTINCT player) AS u, ROUND(COALESCE(SUM(usd), 0), 2) AS usd,
+        COALESCE(SUM(bonus_gems), 0) AS g FROM payments WHERE status IN ('approved', 'paid') AND created > ?1 GROUP BY bonus`).bind(from).all();
+    const pay = {};
+    for (const r of pays) pay[r.bonus || 'none'] = r;
+    // payers and money in the period, and how much of the money came with an offer
+    const firstNew = ((await one(db, 'SELECT COUNT(*) AS n FROM players WHERE created > ?1', from)) || {}).n || 0;
+    const back = await one(db, `SELECT COUNT(*) AS n, SUM(cb_until = 0) AS used FROM players WHERE cb_at > ?1`, from) || {};
+    const backBuy = await one(db, `SELECT COUNT(DISTINCT p.id) AS u, ROUND(COALESCE(SUM(m.usd), 0), 2) AS usd FROM players p JOIN payments m ON m.player = p.id
+      WHERE p.cb_at > ?1 AND m.status IN ('approved', 'paid') AND m.created > p.cb_at AND m.created < p.cb_at + 30 * ?2`, from, D) || {};
+    const sup = await one(db, `SELECT COUNT(*) AS n, SUM(cat = 'acc') AS acc, SUM(cat = 'pay') AS pay FROM tickets WHERE created > ?1`, from) || {};
+    return json({ ok: true, days, ev, pay, firstNew, back: { got: back.n || 0, used: back.used || 0, buyers30: backBuy.u || 0, usd30: backBuy.usd || 0 }, sup });
+  }
   if (op === 'act') {
     const pid = String(body.pid || '');
     const p = await one(db, 'SELECT id, name, gems, nw, wealth, banned FROM players WHERE id = ?1', pid);
