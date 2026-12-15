@@ -91,6 +91,8 @@ const UPD_CODE = [
     '🔥 Login streak', 'Every day you play your streak grows 🔥, with big rewards on days 3, 7, 14, 30, 60 and 100. Miss a day and you can save your streak with gems. Find it in Daily rewards.'],
   ['chattr1', 'chat', '🌐 ترجمة الشات', 'الشات بقى بيترجم لوحده: رسايل الإنجليزي تظهرلك بالعربي والعكس. اضغط «عرض الأصل» تشوف الكلام الأصلي، وتقدر تقفل الترجمة التلقائية من زرارها تحت الشات.',
     '🌐 Chat translation', 'Chat now translates by itself: Arabic messages show in English for you and the other way round. Tap «show original» to see the original words, or turn auto-translate off below the chat.'],
+  ['card2', 'card', '📸 صورة إمبراطوريتي', 'صورة جاهزة بثروتك وترتيبك وسلسلتك 🔥، بمقاس بوست أو ستوري للحالة. فيها لينك دعوتك، فأي صاحب يدخل منها بتكسبوا جواهر. مكانها: ملفك ← صورة إمبراطوريتي.',
+    '📸 My empire card', 'A ready image with your wealth, rank and streak 🔥, as a post or a story. It carries your invite link, so friends who join from it earn you gems. Find it in your profile.'],
 ];
 const UPD_OLD = 5;                  // the first entries were published (without a notification) before keys existed
 let updSynced = false, updCronAt = 0;

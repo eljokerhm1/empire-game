@@ -361,6 +361,7 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
 .stbest{margin:6px 0 0}.stms{margin:10px 0;padding:10px;border-radius:12px;background:#0b111d;border:1px solid var(--line2);display:flex;flex-direction:column;gap:6px}.stms small{opacity:.8}
 .stmr{display:flex;flex-wrap:wrap;gap:6px}.stm{padding:4px 10px;border-radius:999px;border:1px solid var(--line2);font-weight:700;font-size:12.5px}.stm.got{background:#f9731622;border-color:#f97316;color:#fdba74}
 .stres{margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid #f97316;background:#2a140a}.stres p{margin:0 0 8px;font-weight:700}.stres .row{justify-content:flex-end;gap:8px}
+.wcf{gap:8px;margin:8px 0}.wcf button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line2);background:#0b111d;color:inherit;font:inherit;font-weight:700;cursor:pointer}.wcf button.on{border-color:var(--gold2);color:var(--gold2)}.mecard{width:100%;margin-top:10px}
 .offtot{text-align:center;background:linear-gradient(180deg,#0f2a22,#0b111d);border-color:#10b98155}.offtot span{display:block;color:var(--g2);font-weight:600}
 .offtot b{display:block;font:700 clamp(28px,7vw,38px) var(--disp);color:var(--g2);font-variant-numeric:tabular-nums;text-shadow:none}
 .big2{min-height:54px;font-size:17px;background:linear-gradient(135deg,#22c55e,#10b981);color:#04221a;box-shadow:none}
@@ -1059,6 +1060,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
       <h2 data-so="cardH"></h2>
       <p class="note" data-so="cardTxt"></p>
       <canvas id="wcCan" width="1080" height="1350"></canvas>
+      <div class="row wcf" id="wcFmt"><button type="button" data-wf="post" class="on"></button><button type="button" data-wf="story"></button></div>
       <div class="row"><button class="pri" id="wcShare" data-so="cardShare"></button><button class="sec" id="wcDl" data-so="cardDl"></button></div>
     </div>
     <div class="panel" style="margin-top:16px">
@@ -1898,7 +1900,7 @@ const toHex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2
 const fromHex=h=>{try{return new TextDecoder().decode(new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))))}catch(e){return ''}};
 function shareText(){
   const w=Math.max(S.best,S.cash),nm=(S.name||'').trim()||L().friend;
-  const link=LINK+'#ch-'+toHex(nm.slice(0,24))+'-'+Math.floor(w).toString(36)+'-'+S.cur;
+  const link=invLink('chal')+'#ch-'+toHex(nm.slice(0,24))+'-'+Math.floor(w).toString(36)+'-'+S.cur;
   const txt=fill(L().share,{g:gameName(),w:money(w),t:TN[S.lang][tierOf(w)],l:link});
   const box=$('#shareTxt');if(box.value!==txt)box.value=txt;
 }
@@ -2804,7 +2806,7 @@ const AC_={ar:{
   wheelH:'عجلة الحظ',spinFree:'لف مجاناً 🎡',spinPaid:'لفة كمان بـ {g} 💎',spinning:'بتلف…',nextFree:'اللفة المجانية الجاية بعد {t}',
   misH:'مهام النهارده',bonus:'خلّص الـ 3 مهام وخد {g} جوهرة زيادة',take:'استلم',done:'تم ✓',resetIn:'المهام بتتجدد بعد {t}',
   m:{taps:'دوس على العملة {n} مرة',biz:'اشتري {n} مشروع',ups:'اشتري ترقية',stock:'اشتري أسهم {n} مرات',lux:'اشتري حاجة من المتجر',earn:'اكسب دخل {n} دقيقة',play:'العب {n} دقايق',spin:'لف عجلة الحظ',chest:'افتح خزنة'},
-  won:'كسبت {r}!',ready:'🎁 مكافأتك اليومية جاهزة!',needAcct:'اعمل حساب الأول علشان المكافآت اليومية',gid:'Google Client ID (لتسجيل Gmail)',gSave:'احفظ',cfb:'📈 Cloudflare Web Analytics',cfbNote:'الصق الـ token من Cloudflare ← Web Analytics ← Add a site ← كود JS (قيمة "token"). سيبه فاضي واحفظ علشان تقفله.',stH:'📊 إحصائيات اللعبة',stRef:'تحديث',stL:{online:'أونلاين دلوقتي',players:'كل اللاعبين',new1:'جداد النهارده',act1:'نشطين 24 ساعة',ret:'رجعوا تاني يوم',paid:'إجمالي الإيرادات',new7:'جداد · 7 أيام',act7:'نشطين · 7 أيام',accounts:'الحسابات',chat1:'رسائل الشات · 24 ساعة',refs:'الدعوات',pend:'مدفوعات محتاجة مراجعة',vsY:'امبارح {n}',p1:'النهارده {v}',ofP:'{p}% من اللاعبين',cNew:'لاعبين جداد كل يوم',cRev:'الإيرادات كل يوم ($)',reg:'اللاعبين حسب المنطقة',top:'أغنى اللاعبين',rec:'آخر اللاعبين',at:'آخر تحديث {t}',none:'لسه مفيش بيانات',rg:{gulf:'الخليج',egypt:'مصر',west:'الغرب'},srcH:'🎯 اللاعبين جايين منين',srcC:['المصدر','اللاعبين','جداد 7 أيام','نشطين 7 أيام','رجعوا تاني يوم','دفعوا','الإيرادات'],srcN:{facebook:'فيسبوك',instagram:'إنستجرام',tiktok:'تيك توك',google:'جوجل',youtube:'يوتيوب',whatsapp:'واتساب',snapchat:'سناب شات',x:'إكس',invite:'دعوة صاحب',direct:'مباشر',other:'مواقع تانية'}},bcH:'📢 رسالة لكل اللاعبين',bcMinL:'دقيقة',bcGo:'ابعت',bcOk:'اتبعتت ✓',pxH:'🎯 بيكسلات الإعلانات (Meta و TikTok)',pxNote:'الصق رقم الـ Pixel ID بس (أرقام لـ Meta، وحروف وأرقام لـ TikTok). الأحداث اللي بتتبعت: فتح الصفحة، أول لعب (Lead / SubmitForm)، عمل حساب (CompleteRegistration)، بداية الدفع (InitiateCheckout). سيبهم فاضيين واحفظ علشان تقفلهم.',lnkH:'🔗 روابط الإعلانات',lnkNote:'استخدم الروابط دي في الإعلانات والبوستات علشان الداشبورد يعرف كل لاعب جه منين.',copied:'اتنسخ ✓'},
+  won:'كسبت {r}!',ready:'🎁 مكافأتك اليومية جاهزة!',needAcct:'اعمل حساب الأول علشان المكافآت اليومية',gid:'Google Client ID (لتسجيل Gmail)',gSave:'احفظ',cfb:'📈 Cloudflare Web Analytics',cfbNote:'الصق الـ token من Cloudflare ← Web Analytics ← Add a site ← كود JS (قيمة "token"). سيبه فاضي واحفظ علشان تقفله.',stH:'📊 إحصائيات اللعبة',stRef:'تحديث',stL:{online:'أونلاين دلوقتي',players:'كل اللاعبين',new1:'جداد النهارده',act1:'نشطين 24 ساعة',ret:'رجعوا تاني يوم',paid:'إجمالي الإيرادات',new7:'جداد · 7 أيام',act7:'نشطين · 7 أيام',accounts:'الحسابات',chat1:'رسائل الشات · 24 ساعة',refs:'الدعوات',pend:'مدفوعات محتاجة مراجعة',vsY:'امبارح {n}',p1:'النهارده {v}',ofP:'{p}% من اللاعبين',cNew:'لاعبين جداد كل يوم',cRev:'الإيرادات كل يوم ($)',reg:'اللاعبين حسب المنطقة',top:'أغنى اللاعبين',rec:'آخر اللاعبين',at:'آخر تحديث {t}',none:'لسه مفيش بيانات',rg:{gulf:'الخليج',egypt:'مصر',west:'الغرب'},srcH:'🎯 اللاعبين جايين منين',srcC:['المصدر','اللاعبين','جداد 7 أيام','نشطين 7 أيام','رجعوا تاني يوم','دفعوا','الإيرادات'],srcN:{facebook:'فيسبوك',instagram:'إنستجرام',tiktok:'تيك توك',google:'جوجل',youtube:'يوتيوب',whatsapp:'واتساب',snapchat:'سناب شات',x:'إكس',invite:'دعوة صاحب',card:'📸 صورة الإمبراطورية',chal:'⚔️ لينك تحدي',direct:'مباشر',other:'مواقع تانية'}},bcH:'📢 رسالة لكل اللاعبين',bcMinL:'دقيقة',bcGo:'ابعت',bcOk:'اتبعتت ✓',pxH:'🎯 بيكسلات الإعلانات (Meta و TikTok)',pxNote:'الصق رقم الـ Pixel ID بس (أرقام لـ Meta، وحروف وأرقام لـ TikTok). الأحداث اللي بتتبعت: فتح الصفحة، أول لعب (Lead / SubmitForm)، عمل حساب (CompleteRegistration)، بداية الدفع (InitiateCheckout). سيبهم فاضيين واحفظ علشان تقفلهم.',lnkH:'🔗 روابط الإعلانات',lnkNote:'استخدم الروابط دي في الإعلانات والبوستات علشان الداشبورد يعرف كل لاعب جه منين.',copied:'اتنسخ ✓'},
  en:{
   authT:'Welcome to the Empire 👑',authS:'Create an account so your progress is saved and you can play on any device.',signup:'New account',login:'Log in',
   user:'Username',userPh:'3–20 letters or numbers',pass:'Password',passPh:'At least 8 characters',go1:'Create account',go2:'Log in',or:'or',
@@ -2819,7 +2821,7 @@ const AC_={ar:{
   wheelH:'Lucky wheel',spinFree:'Free spin 🎡',spinPaid:'Another spin for {g} 💎',spinning:'Spinning…',nextFree:'Next free spin in {t}',
   misH:'Today\'s missions',bonus:'Finish all 3 for {g} extra gems',take:'Claim',done:'Done ✓',resetIn:'New missions in {t}',
   m:{taps:'Tap the coin {n} times',biz:'Buy {n} businesses',ups:'Buy an upgrade',stock:'Buy shares {n} times',lux:'Buy something in the shop',earn:'Earn {n} minutes of income',play:'Play for {n} minutes',spin:'Spin the lucky wheel',chest:'Open a chest'},
-  won:'You won {r}!',ready:'🎁 Your daily reward is ready!',needAcct:'Create an account first to get daily rewards',gid:'Google Client ID (for Gmail sign-in)',gSave:'Save',cfb:'📈 Cloudflare Web Analytics',cfbNote:'Paste the token from Cloudflare → Web Analytics → Add a site → JS snippet (the value of "token"). Leave empty and save to turn it off.',stH:'📊 Game stats',stRef:'Refresh',stL:{online:'Online now',players:'Total players',new1:'New today',act1:'Active 24h',ret:'Came back next day',paid:'Total revenue',new7:'New · 7 days',act7:'Active · 7 days',accounts:'Accounts',chat1:'Chat msgs · 24h',refs:'Referrals',pend:'Payments to review',vsY:'yesterday {n}',p1:'today {v}',ofP:'{p}% of players',cNew:'New players per day',cRev:'Revenue per day ($)',reg:'Players by region',top:'Richest players',rec:'Latest players',at:'Updated {t}',none:'No data yet',rg:{gulf:'Gulf',egypt:'Egypt',west:'West'},srcH:'🎯 Where players come from',srcC:['Source','Players','New 7d','Active 7d','Came back','Payers','Revenue'],srcN:{facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',google:'Google',youtube:'YouTube',whatsapp:'WhatsApp',snapchat:'Snapchat',x:'X',invite:'Friend invite',direct:'Direct',other:'Other sites'}},bcH:'📢 Message to all players',bcMinL:'minutes',bcGo:'Send',bcOk:'Sent ✓',pxH:'🎯 Ad pixels (Meta & TikTok)',pxNote:'Paste the Pixel ID only (numbers for Meta, letters+numbers for TikTok). Events sent: page view, first play (Lead / SubmitForm), sign-up (CompleteRegistration), checkout (InitiateCheckout). Leave empty and save to turn off.',lnkH:'🔗 Ad links',lnkNote:'Use these links in your ads and posts so the dashboard knows where each player came from.',copied:'Copied ✓'}};
+  won:'You won {r}!',ready:'🎁 Your daily reward is ready!',needAcct:'Create an account first to get daily rewards',gid:'Google Client ID (for Gmail sign-in)',gSave:'Save',cfb:'📈 Cloudflare Web Analytics',cfbNote:'Paste the token from Cloudflare → Web Analytics → Add a site → JS snippet (the value of "token"). Leave empty and save to turn it off.',stH:'📊 Game stats',stRef:'Refresh',stL:{online:'Online now',players:'Total players',new1:'New today',act1:'Active 24h',ret:'Came back next day',paid:'Total revenue',new7:'New · 7 days',act7:'Active · 7 days',accounts:'Accounts',chat1:'Chat msgs · 24h',refs:'Referrals',pend:'Payments to review',vsY:'yesterday {n}',p1:'today {v}',ofP:'{p}% of players',cNew:'New players per day',cRev:'Revenue per day ($)',reg:'Players by region',top:'Richest players',rec:'Latest players',at:'Updated {t}',none:'No data yet',rg:{gulf:'Gulf',egypt:'Egypt',west:'West'},srcH:'🎯 Where players come from',srcC:['Source','Players','New 7d','Active 7d','Came back','Payers','Revenue'],srcN:{facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',google:'Google',youtube:'YouTube',whatsapp:'WhatsApp',snapchat:'Snapchat',x:'X',invite:'Friend invite',card:'📸 Empire card',chal:'⚔️ Challenge link',direct:'Direct',other:'Other sites'}},bcH:'📢 Message to all players',bcMinL:'minutes',bcGo:'Send',bcOk:'Sent ✓',pxH:'🎯 Ad pixels (Meta & TikTok)',pxNote:'Paste the Pixel ID only (numbers for Meta, letters+numbers for TikTok). Events sent: page view, first play (Lead / SubmitForm), sign-up (CompleteRegistration), checkout (InitiateCheckout). Leave empty and save to turn off.',lnkH:'🔗 Ad links',lnkNote:'Use these links in your ads and posts so the dashboard knows where each player came from.',copied:'Copied ✓'}};
 const AL_=()=>AC_[S.lang];
 let ACCT=null,DS=null,authMode='signup',GCID='',gLoaded=false,lastPush='',wheelRot=0,spinBusy=false,readyShown=false;
 const isAdminDevice=()=>{try{return location.hash=='#admin'||!!localStorage.getItem(KEY+'-akey')}catch(e){return false}};
@@ -3210,31 +3212,50 @@ $('#pfSteal').addEventListener('click',async()=>{const A=SL();if(socBusy||!pfDat
   update();save()});
 
 /* wealth card */
-async function wcDraw(){const cv=$('#wcCan'),x=cv.getContext('2d'),A=SL(),ar=S.lang=='ar',W=1080,H=1350;
+async function wcDraw(){const cv=$('#wcCan'),A=SL(),ar=S.lang=='ar',story=WC_FMT=='story',W=1080,H=story?1920:1350;
+  if(cv.height!=H){cv.height=H}const x=cv.getContext('2d');
   try{await document.fonts.ready}catch(e){}
-  const F=(w,s)=>`${w} ${s}px "Readex Pro", Cairo, system-ui, sans-serif`;
+  const F=(w,s)=>`${w} ${s}px "Readex Pro", Cairo, system-ui, sans-serif`,Y=v=>story?Math.round(v*1.2+90):v;
   let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#141d31');g.addColorStop(.6,'#0a0f1c');g.addColorStop(1,'#1a1226');x.fillStyle=g;x.fillRect(0,0,W,H);
   g=x.createRadialGradient(W*.2,H*.1,10,W*.2,H*.1,700);g.addColorStop(0,'#f5c45144');g.addColorStop(1,'#f5c45100');x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(W*.85,H*.85,10,W*.85,H*.85,600);g.addColorStop(0,'#a855f733');g.addColorStop(1,'#a855f700');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.strokeStyle='#f5c45188';x.lineWidth=4;x.beginPath();x.roundRect(30,30,W-60,H-60,48);x.stroke();
   x.direction=ar?'rtl':'ltr';x.textAlign='center';x.textBaseline='middle';
   const gold=x.createLinearGradient(0,0,W,0);gold.addColorStop(0,'#fde68a');gold.addColorStop(.5,'#f5c451');gold.addColorStop(1,'#d4a017');
-  x.fillStyle='#94a3b8';x.font=F(600,34);x.fillText(gameName(),W/2,110);
-  x.fillStyle=gold;x.font=F(800,40);x.fillText(A.cardT,W/2,170);
-  const w=netWorth(),nm=lbName();
-  x.fillStyle=gold;x.beginPath();x.arc(W/2,330,110,0,7);x.fill();x.fillStyle='#2a1a00';x.font=F(800,110);x.fillText(([...nm.trim()][0]||'?').toUpperCase(),W/2,338);
-  x.fillStyle='#f1f5f9';x.font=F(800,64);x.fillText(nm.slice(0,24),W/2,520);
-  x.fillStyle='#cbd5e1';x.font=F(600,38);x.fillText(TN[S.lang][tierOf(w)],W/2,590);
-  x.fillStyle=gold;x.font=F(800,w>=1e15?86:104);x.fillText(money(w),W/2,720);
+  x.fillStyle='#94a3b8';x.font=F(600,34);x.fillText(gameName(),W/2,Y(110));
+  x.fillStyle=gold;x.font=F(800,40);x.fillText(A.cardT,W/2,Y(165));
+  let w=netWorth();if(!isFinite(w))w=Math.max(S.best||0,S.cash||0);const nm=lbName();
+  x.fillStyle=gold;x.beginPath();x.arc(W/2,Y(310),100,0,7);x.fill();x.fillStyle='#2a1a00';x.font=F(800,100);x.fillText(([...nm.trim()][0]||'?').toUpperCase(),W/2,Y(318));
+  x.fillStyle='#f1f5f9';x.font=F(800,62);x.fillText(nm.slice(0,24),W/2,Y(480));
+  x.fillStyle='#cbd5e1';x.font=F(600,36);x.fillText(TN[S.lang][tierOf(w)],W/2,Y(545));
+  x.fillStyle=gold;x.font=F(800,w>=1e15?84:100);x.fillText(money(w),W/2,Y(640));
+  // highlights: streak, control, companies (only the ones the player has)
+  const WX=WCX[S.lang]||WCX.ar,hl=[];
+  try{const n=DS?(DS.canClaim?DS.streakNext-1:DS.streak):0;if(n>=2)hl.push('🔥 '+fill(WX.st,{n}))}catch(e){}
+  try{const c=me&&CTLM[me.id];if(c)hl.push('👑 '+fill(WX.ctl,{n:c}))}catch(e){}
+  try{const c=(S.cos||[]).length;if(c)hl.push('🏢 '+fill(c==1?WX.co1:WX.co,{n:c}))}catch(e){}
+  if(hl.length){x.font=F(700,30);const ws=hl.map(t=>x.measureText(t).width+56),tot=ws.reduce((a,b)=>a+b,0)+(hl.length-1)*16;let cx=W/2+(ar?tot/2:-tot/2);
+    hl.forEach((t,i)=>{const bw=ws[i],mid=ar?cx-bw/2:cx+bw/2;x.fillStyle='#f973161f';x.strokeStyle='#f9731688';x.lineWidth=2;x.beginPath();x.roundRect(mid-bw/2,Y(762)-30,bw,60,30);x.fill();x.stroke();
+      x.fillStyle='#fdba74';x.fillText(t,mid,Y(764));cx+=ar?-(bw+16):(bw+16)})}
   let st='';try{st=STN[S.lang][stageOf(S.best)]}catch(e){}
-  const rk=lbData&&lbData.me&&lbData.me.rank?'#'+lbData.me.rank.toLocaleString('en'):'—';
-  const rows=[[A.cardInc,money(rate())],[A.cardItems,String((S.lux||[]).length)],[A.cardStage,st||'—'],[A.cardRank,rk]];
-  rows.forEach(([a,b],i)=>{const cx=i%2?W*.73:W*.27,cy=860+Math.floor(i/2)*150;x.fillStyle='#ffffff0d';x.beginPath();x.roundRect(cx-230,cy-60,460,124,28);x.fill();
-    x.fillStyle='#94a3b8';x.font=F(500,30);x.fillText(a,cx,cy-22);x.fillStyle='#f8fafc';x.font=F(700,40);x.fillText(b.slice(0,22),cx,cy+26)});
-  x.fillStyle='#e2e8f0';x.font=F(700,38);x.fillText(A.cardCta,W/2,1190);
-  x.fillStyle=gold;x.font=F(700,34);x.direction='ltr';x.fillText(LINK.replace(/^https?:\/\//,'').replace(/\/$/,''),W/2,1250)}
+  let rk=lbData&&lbData.me&&lbData.me.rank?'#'+lbData.me.rank.toLocaleString('en'):'';if(!rk)try{rk=($('#fsRk')&&$('#fsRk').textContent||'').trim()}catch(e){}
+  const rows=[[A.cardInc,money(rate())+(ar?'/ث':'/s')],[A.cardItems,String((S.lux||[]).length)],[A.cardStage,st||'—'],[A.cardRank,rk||'—']];
+  rows.forEach(([a,b],i)=>{const cx=i%2?W*.73:W*.27,cy=Y(880)+Math.floor(i/2)*(story?170:145);x.fillStyle='#ffffff0d';x.beginPath();x.roundRect(cx-230,cy-60,460,124,28);x.fill();
+    x.fillStyle='#94a3b8';x.font=F(500,30);x.fillText(a,cx,cy-22);x.fillStyle='#f8fafc';x.font=F(700,40);x.fillText(String(b).slice(0,22),cx,cy+26)});
+  // invite: the link carries the player's invite code, so friends who join count for the gem reward
+  const by=H-(story?330:168);x.fillStyle='#ffffff10';x.beginPath();x.roundRect(90,by-70,W-180,story?250:170,36);x.fill();
+  x.fillStyle='#e2e8f0';x.font=F(700,36);x.fillText(A.cardCta,W/2,by-22);
+  x.fillStyle='#a7f3d0';x.font=F(600,28);x.fillText(fill(WX.gift,{g:50}),W/2,by+22);
+  x.fillStyle=gold;x.font=F(700,32);x.direction='ltr';x.fillText(invLink('card').replace(/^https?:\/\//,''),W/2,by+68);
+  if(story){x.direction=ar?'rtl':'ltr';x.fillStyle='#94a3b8';x.font=F(600,30);x.fillText(WX.tap,W/2,by+130)}}
+var WC_FMT='post';
+const WCX={ar:{st:'{n} يوم ورا بعض',ctl:'مسيطر على {n}',co:'{n} شركات',co1:'شركة واحدة',gift:'ادخل من لينكي وخد {g} 💎 لما توصل أول مليون',tap:'👆 العب من اللينك',post:'🖼️ بوست',story:'📱 ستوري / حالة',me:'📸 صورة إمبراطوريتي'},
+ en:{st:'{n}-day streak',ctl:'controls {n}',co:'{n} companies',co1:'1 company',gift:'Join from my link and get {g} 💎 at your first million',tap:'👆 Play from the link',post:'🖼️ Post',story:'📱 Story / status',me:'📸 My empire card'}};
+// the player's invite link (code = first 8 hex of their id), with where it was shared from
+function invLink(src){let c='';try{c=me&&me.id?me.id.replace(/-/g,'').slice(0,8):''}catch(e){}return LINK+(c?'?ref='+c+(src?'&src='+src:''):'')}
 const wcBlob=()=>new Promise(r=>$('#wcCan').toBlob(r,'image/png'));
-$('#wcDl').addEventListener('click',async()=>{await wcDraw();const a=document.createElement('a');a.href=$('#wcCan').toDataURL('image/png');a.download='wealth-card.png';document.body.appendChild(a);a.click();a.remove()});
-$('#wcShare').addEventListener('click',async()=>{await wcDraw();shareText();const txt=$('#shareTxt').value;
+$('#wcDl').addEventListener('click',async()=>{evLog('card_dl');await wcDraw();const a=document.createElement('a');a.href=$('#wcCan').toDataURL('image/png');a.download='wealth-card.png';document.body.appendChild(a);a.click();a.remove()});
+$('#wcShare').addEventListener('click',async()=>{evLog('card_share');await wcDraw();shareText();const txt=$('#shareTxt').value;
   try{const f=new File([await wcBlob()],'wealth-card.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name=='AbortError')return}
   $('#wcDl').click();copyText(txt,$('#shareTxt'),L().copied)});
@@ -4555,6 +4576,7 @@ async function aStats(){if(!OWNER)return;fetch('/api/auth/config',{cache:'no-sto
     d.srcs.forEach(r=>{const tr=H('tr','');const c0=H('td','');c0.appendChild(H('b','',(SRCI[r.s]||'🔗')+' '+(L.srcN[r.s]||r.s)));const br=H('div','dtr');const f=H('div','');setW(f,Math.max(3,r.n/mx*100));br.appendChild(f);c0.appendChild(br);tr.appendChild(c0);
       [nf(r.n),nf(r.n7||0),nf(r.a7||0),r.rb?Math.round(r.rk/r.rb*100)+'%':'—',nf(r.payers||0),'$'+nf(Math.round((r.usd||0)*100)/100)].forEach(v=>tr.appendChild(H('td','',v)));tb.appendChild(tr)});
     const wr=H('div','dscroll');wr.appendChild(tb);sc.appendChild(wr);box.appendChild(sc)}
+  if(d.gem)try{gemFlowDraw(box,d.gem,nf)}catch(e){}
   if(d.feat)try{featDraw(box,d.feat,nf)}catch(e){}
   clearTimeout(aStT);aStT=setTimeout(()=>{if(!$('#aDash').hidden&&document.visibilityState=='visible'&&$('#aDash').offsetParent)aStats()},60000)}
 $('#aStGo').addEventListener('click',aStats);
@@ -5404,7 +5426,8 @@ function meOpen(){const A=ME(),d=H('div','modal');d.id='meDlg';const bx=H('div',
   const rs=H('div','wres');rs.innerHTML=`<b>${RS().my}</b>`+resListHtml();bx.appendChild(rs);
   const go=H('div','mego');Object.entries(A.go).forEach(([k,txt])=>{if(['vip','share','lb','tax','daily'].includes(k)&&!tabOk(k))return;const b=H('button','sec',txt);b.addEventListener('click',()=>{d.remove();
     if(k=='pf')$('#isrc').click();else if(k=='st')$('#stChip').click();else if(k=='set')$('#openSetup').click();else fsGo(k)});go.appendChild(b)});
-  bx.appendChild(go);d.appendChild(bx);d.addEventListener('click',e=>{if(e.target==d)d.remove()});document.body.appendChild(d)}
+  bx.appendChild(go);if(tabOk('share')){const cb=H('button','pri mecard',(WCX[S.lang]||WCX.ar).me);cb.addEventListener('click',()=>{d.remove();evLog('card_open');updGo('card')});bx.appendChild(cb)}
+  d.appendChild(bx);d.addEventListener('click',e=>{if(e.target==d)d.remove()});document.body.appendChild(d)}
 $('#meBtn').addEventListener('click',meOpen);
 
 /* ================= companies abroad: branches in the country's cities, staff, security — and spies ================= */
@@ -5698,8 +5721,8 @@ const UPX={ar:{btn:'الجديد',h:'🆕 الجديد في اللعبة',go:'�
   aH:'🆕 أعلن عن تحديث (يظهر لكل اللاعبين + إشعار)',aArT:'العنوان بالعربي',aArB:'الشرح بالعربي: عملنا إيه ومكانه فين',aEnT:'Title in English',aEnB:'English text: what is new and where',aGo:'زرار «روح جرّبها» يودّي على:',aNoGo:'(من غير زرار)',aPush:'ابعت إشعار لكل الأجهزة',aSend:'انشر التحديث',aOk:'اتنشر ✓',aList:'التحديثات المنشورة',aDel:'امسح'},
  en:{btn:"What's new",h:"🆕 What's new in the game",go:'👉 Take me there',ok:'Got it',none:'No updates yet.',nu:'NEW',
   aH:'🆕 Announce an update (shown to all players + notification)',aArT:'Arabic title',aArB:'Arabic text',aEnT:'English title',aEnB:'English text: what is new and where',aGo:'"Take me there" opens:',aNoGo:'(no button)',aPush:'Send a notification to every device',aSend:'Publish update',aOk:'Published ✓',aList:'Published updates',aDel:'Remove'}};
-const UPGO={am:'#wAm',mega:'#wMega',ipo:'#ipoList',pauc:'#paucBox',fund:'#fundBox',ern:'#ernBox'};
-const UPGN={coach:['🎓 المستشار','🎓 Adviser'],am:['🏗️ المشاريع العربية','🏗️ Arab mega projects'],ctl:['👑 ترتيب المسيطرين','👑 Controllers ranking'],mega:['🏙️ المشاريع العملاقة','🏙️ Mega projects'],ipo:['📈 البورصة للشركات','📈 Company listings'],pauc:['🏛️ مزاد المشاريع','🏛️ Project auction'],fund:['💼 الصناديق','💼 Funds'],ern:['📊 تقارير الأرباح','📊 Earnings'],
+const UPGO={card:'#wcCan',am:'#wAm',mega:'#wMega',ipo:'#ipoList',pauc:'#paucBox',fund:'#fundBox',ern:'#ernBox'};
+const UPGN={card:['📸 صورة الإمبراطورية','📸 Empire card'],coach:['🎓 المستشار','🎓 Adviser'],am:['🏗️ المشاريع العربية','🏗️ Arab mega projects'],ctl:['👑 ترتيب المسيطرين','👑 Controllers ranking'],mega:['🏙️ المشاريع العملاقة','🏙️ Mega projects'],ipo:['📈 البورصة للشركات','📈 Company listings'],pauc:['🏛️ مزاد المشاريع','🏛️ Project auction'],fund:['💼 الصناديق','💼 Funds'],ern:['📊 تقارير الأرباح','📊 Earnings'],
   home:['🏠 الرئيسية','🏠 Home'],biz:['💼 البيزنس','💼 Business'],mkt:['📈 البورصة','📈 Market'],co:['🏢 الشركات','🏢 Companies'],world:['🌍 العالم','🌍 World'],lux:['💎 الرفاهية','💎 Luxury'],bank:['🏦 البنك','🏦 Bank'],pm:['📬 الرسايل','📬 Inbox'],cards:['🃏 الكروت','🃏 Cards'],clan:['🛡️ التحالفات','🛡️ Clans'],evt:['🎉 الأحداث','🎉 Events'],vip:['👑 VIP','👑 VIP'],daily:['🎁 اليومي','🎁 Daily'],lb:['🏆 الترتيب','🏆 Leaderboard']};
 const UL=()=>UPX[S.lang=='en'?'en':'ar'],UPK='empire-upd-seen';let UPD=null;
 function updSeen(){return +localStorage.getItem(UPK)||0}
@@ -5928,6 +5951,26 @@ async function chTrFetch(){if(chTrBusy||!me||!ACCT)return;const now=Date.now(),L
   let got={};try{const {ok,d}=await xApi('chat/tr',{ids,to:L});got=(d&&d.tr)||{};if(!ok&&!Object.keys(got).length)ids.forEach(i=>CHTRF[i]=now+60000)}catch(e){}
   ids.forEach(i=>{CHTRP.delete(i);if(got[i]!=null)CHTR[i+':'+L]=got[i];else if(!CHTRF[i])CHTRF[i]=now+60000});
   chTrBusy=false;if(chOpen())chDraw()}
+
+// owner's dashboard: where gems came from and went to in the last 7 days
+const GFX={ar:{h:'💎 حركة الجواهر (آخر 7 أيام)',c:['المصدر / الاستخدام','دخل','خرج','لاعيبة'],free:'🎁 مجانية اتوزعت',bought:'💳 اتشرت بفلوس',spent:'🛒 اتصرفت',held:'🏦 مع اللاعيبة النشطين: {g} (متوسط {a} للاعب)',ratio:'المجاني ÷ المصروف: {r}',none:'لسه مفيش حركة جواهر.',
+  k:{bought:'💳 شراء بفلوس',daily:'🎁 مكافأة الدخول',streak:'🔥 مكافآت السلسلة',mission:'✅ المهام اليومية',chal:'⚡ التحديات السريعة',wheel:'🎡 العجلة (مجاني)',stage:'🏅 المراحل',ach:'🏆 الإنجازات',pass:'🎫 الباس',league:'🏟️ الدوري',growth:'📈 جايزة النمو',clan:'🛡️ التحالف',referral:'🤝 الدعوات',chestprize:'🎁 جوايز الصناديق',vipday:'👑 هدية VIP اليومية',code:'🎟️ أكواد',gift:'🎁 هدايا',
+   vip:'👑 اشتراك VIP',chest:'📦 فتح صناديق',frame:'🖼️ إطارات',skin:'🎨 سكنات',passbuy:'🎫 شراء الباس',spin:'🎡 لفة عجلة بفلوس',offline:'⏱️ مضاعفة أرباح الغياب',ipo:'🏛️ إدراج شركة',announcement:'📢 إعلانات',rescue:'🔥 إنقاذ سلسلة'}},
+ en:{h:'💎 Gem flow (last 7 days)',c:['Source / use','In','Out','Players'],free:'🎁 Free gems given',bought:'💳 Bought with money',spent:'🛒 Spent',held:'🏦 Held by active players: {g} (avg {a} each)',ratio:'Free ÷ spent: {r}',none:'No gem activity yet.',
+  k:{bought:'💳 Bought with money',daily:'🎁 Daily login',streak:'🔥 Streak rewards',mission:'✅ Daily missions',chal:'⚡ Quick challenges',wheel:'🎡 Wheel (free)',stage:'🏅 Stages',ach:'🏆 Achievements',pass:'🎫 Pass',league:'🏟️ League',growth:'📈 Growth prize',clan:'🛡️ Alliance',referral:'🤝 Invites',chestprize:'🎁 Chest prizes',vipday:'👑 VIP daily gift',code:'🎟️ Codes',gift:'🎁 Gifts',
+   vip:'👑 VIP',chest:'📦 Chests',frame:'🖼️ Frames',skin:'🎨 Skins',passbuy:'🎫 Pass purchase',spin:'🎡 Paid wheel spin',offline:'⏱️ Offline ×2',ipo:'🏛️ Company listing',announcement:'📢 Announcements',rescue:'🔥 Streak rescue'}}};
+function gemFlowDraw(box,g,nf){const A=GFX[S.lang]||GFX.ar,c=H('div','dcard dsrc');c.appendChild(H('h3','',A.h));const L=g.list||[];
+  if(!L.length){c.appendChild(H('p','note',A.none));box.appendChild(c);return}
+  const bought=L.filter(r=>r.k=='bought').reduce((a,r)=>a+r.gi,0),free=L.filter(r=>r.k!='bought').reduce((a,r)=>a+r.gi,0),spent=L.reduce((a,r)=>a+r.go,0);
+  const kp=H('div','dkpi');[[A.free,free],[A.bought,bought],[A.spent,spent]].forEach(([t,v])=>{const d=H('div','dk');d.appendChild(H('span','dl',t));d.appendChild(H('b','',nf(v)));kp.appendChild(d)});c.appendChild(kp);
+  c.appendChild(H('p','note',fill(A.held,{g:nf(g.held||0),a:nf(g.act?Math.round(g.held/g.act):0)})+' · '+fill(A.ratio,{r:spent?(free/spent).toFixed(2):'—'})));
+  const tb=H('table','');const hd=H('tr','');A.c.forEach(x=>hd.appendChild(H('th','',x)));tb.appendChild(hd);
+  L.slice().sort((a,b)=>(b.gi+b.go)-(a.gi+a.go)).forEach(r=>{const tr=H('tr','');tr.appendChild(H('td','',A.k[r.k]||r.k));[r.gi?'+'+nf(r.gi):'',r.go?'−'+nf(r.go):'',nf(r.p)].forEach(v=>tr.appendChild(H('td','',v)));tb.appendChild(tr)});
+  const wr=H('div','dscroll');wr.appendChild(tb);c.appendChild(wr);box.appendChild(c)}
+
+{const f=$('#wcFmt');if(f){const lab=()=>{const X=WCX[S.lang]||WCX.ar;f.querySelectorAll('[data-wf]').forEach(b=>{b.textContent=X[b.dataset.wf];b.classList.toggle('on',b.dataset.wf==WC_FMT)})};lab();
+  f.addEventListener('click',e=>{const b=e.target.closest('[data-wf]');if(!b)return;WC_FMT=b.dataset.wf;evLog('card_'+WC_FMT);lab();wcDraw()});
+  try{document.querySelector('nav [data-t="share"]').addEventListener('click',lab)}catch(e){}}}
 }
 </script>
 </body>

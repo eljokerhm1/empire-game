@@ -405,7 +405,19 @@ export async function handleApi(request, env, path) {
       const recent = await all('SELECT name, cur, created FROM players ORDER BY created DESC LIMIT 6');
       let feat = null;
       try { feat = await featReport(db, now); } catch { /* none yet */ }
-      return json({ ok: true, st, regions, days, rev, top, recent, srcs, feat, today: Math.floor((now + tz) / D) });
+      // gems over the last 7 days by source (in) and use (out), from the gem log; plus what active players hold
+      let gem = null;
+      try {
+        const rows = await all(`SELECT reason, SUM(CASE WHEN delta > 0 THEN delta ELSE 0 END) AS gi, SUM(CASE WHEN delta < 0 THEN -delta ELSE 0 END) AS go,
+            COUNT(DISTINCT player) AS p FROM gemlog WHERE created > ?1 GROUP BY reason`, now - 7 * D);
+        const kindOf = r => /^(card )?payment/.test(r) ? 'bought' : r === 'vip day' ? 'vipday' : r === 'chest prize' ? 'chestprize' : r === 'streak rescue' ? 'rescue'
+          : r === 'wheel spin' ? 'spin' : /^pass:.*:buy$/.test(r) ? 'passbuy' : r.split(/[ :]/)[0];
+        const by = {};
+        for (const r of rows) { const k = kindOf(String(r.reason || '')); const b = by[k] || (by[k] = { k, gi: 0, go: 0, p: 0 }); b.gi += r.gi || 0; b.go += r.go || 0; b.p = Math.max(b.p, r.p || 0); }
+        const held = await db.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(gems), 0) AS g, COALESCE(SUM(paid_gems), 0) AS pg FROM players WHERE banned = 0 AND updated > ?1').bind(now - 7 * D).first();
+        gem = { list: Object.values(by), act: held.n || 0, held: held.g || 0 };
+      } catch { /* no gem log yet */ }
+      return json({ ok: true, st, regions, days, rev, top, recent, srcs, feat, gem, today: Math.floor((now + tz) / D) });
     }
     // players the anti-cheat marked: the owner bans them or marks them as trusted (no more checks)
     if (path === 'admin/sus/list') {
