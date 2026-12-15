@@ -87,6 +87,8 @@ const UPD_CODE = [
     '📋 Return and weekly summaries', 'When you come back after a break you will see what your stocks did and your market\'s biggest mover, and your adviser will have your first move ready. Every week a notification tells you how much your wealth grew and your rank in your country.'],
   ['ref2', 'share', '🤝 دعوة الصحاب بقت أحسن', 'دلوقتي لما صاحبك يوصل مليار هتاخد 100 جوهرة كمان، وهيوصلك إشعار أول ما يدخل وأول ما مكافأتك تجهز. وفي زرار مشاركة جديد. مكانها: ادعي صحابك.',
     '🤝 Better friend invites', 'When your friend reaches a billion you now get 100 more gems, and you get a notification when they join and when your reward is ready. There is a new share button too.'],
+  ['streak1', 'daily', '🔥 سلسلة أيام الدخول', 'كل يوم تدخل فيه سلسلتك بتكبر 🔥 وفيه مكافآت كبيرة في يوم 3 و7 و14 و30 و60 و100. ولو فوّت يوم تقدر تنقذ سلسلتك بالجواهر. مكانها: المكافآت اليومية.',
+    '🔥 Login streak', 'Every day you play your streak grows 🔥, with big rewards on days 3, 7, 14, 30, 60 and 100. Miss a day and you can save your streak with gems. Find it in Daily rewards.'],
 ];
 const UPD_OLD = 5;                  // the first entries were published (without a notification) before keys existed
 let updSynced = false, updCronAt = 0;

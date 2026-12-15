@@ -357,6 +357,10 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
 .offrow{display:flex;justify-content:space-between;align-items:center;gap:8px}.offrow b{color:var(--g2);font-variant-numeric:tabular-nums}.offrow b.gold{color:var(--gold2)}
 .offsum{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:#0b111d;border:1px solid var(--line2);font-size:13.5px}.offsum h4{margin:0 0 2px;font-size:14px;color:var(--gold2)}.offsum .rnote{opacity:.75;font-size:12.5px}
 .dsrc tr.fg td{font-weight:800;color:var(--gold2);padding-top:12px}.dsrc tr.fr td{opacity:.75;font-size:12px}
+.hbtn.strk{gap:3px;font-weight:800;color:#fdba74;border-color:#f9731655}.hbtn.strk.risk{animation:pulse 1.6s infinite;border-color:#f97316}
+.stbest{margin:6px 0 0}.stms{margin:10px 0;padding:10px;border-radius:12px;background:#0b111d;border:1px solid var(--line2);display:flex;flex-direction:column;gap:6px}.stms small{opacity:.8}
+.stmr{display:flex;flex-wrap:wrap;gap:6px}.stm{padding:4px 10px;border-radius:999px;border:1px solid var(--line2);font-weight:700;font-size:12.5px}.stm.got{background:#f9731622;border-color:#f97316;color:#fdba74}
+.stres{margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid #f97316;background:#2a140a}.stres p{margin:0 0 8px;font-weight:700}.stres .row{justify-content:flex-end;gap:8px}
 .offtot{text-align:center;background:linear-gradient(180deg,#0f2a22,#0b111d);border-color:#10b98155}.offtot span{display:block;color:var(--g2);font-weight:600}
 .offtot b{display:block;font:700 clamp(28px,7vw,38px) var(--disp);color:var(--g2);font-variant-numeric:tabular-nums;text-shadow:none}
 .big2{min-height:54px;font-size:17px;background:linear-gradient(135deg,#22c55e,#10b981);color:#04221a;box-shadow:none}
@@ -854,6 +858,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     <button class="meb" id="meBtn" type="button"><span class="mav" id="meAv"></span><span class="mtx"><b id="meNm" dir="auto"></b><small id="meSub"></small></span></button>
     <div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".5" stop-color="#f5c451"/><stop offset="1" stop-color="#b9810f"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="url(#lg)"/><circle cx="24" cy="24" r="16.5" fill="none" stroke="#8a5a06" stroke-opacity=".5" stroke-width="1.5"/><path d="M14 30l2-11 5 5 3-7 3 7 5-5 2 11z" fill="#6d4704"/><rect x="14" y="31.5" width="20" height="3" rx="1.5" fill="#6d4704"/></svg><h1 id="title"></h1></div>
     <div class="row">
+      <button class="hbtn strk" id="strkChip" hidden type="button" aria-label="streak">🔥<span></span></button>
       <button class="hbtn" id="stChip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4M4 4h12l-2 4 2 4H4"/></svg><span></span></button>
       <span class="tier" id="tier"><i></i><span></span></span>
       <span class="badge" id="admBadge" hidden>ADMIN</span>
@@ -2793,7 +2798,8 @@ const AC_={ar:{
   e:{bad_username:'اسم المستخدم من 3 لـ 20 حرف أو رقم بدون مسافات',short_password:'كلمة السر لازم 8 أحرف على الأقل',taken:'الاسم ده محجوز، جرّب اسم تاني',
      wrong_login:'اسم المستخدم أو كلمة السر غلط',locked:'محاولات كتير، استنى {w} دقايق',has_account:'الجهاز ده عليه حساب بالفعل، سجّل خروج الأول',
      bad_google:'تسجيل Gmail مش شغال، جرّب تاني',google_down:'جوجل مش بترد دلوقتي',other_google:'حسابك مربوط بـ Gmail تاني',banned:'الحساب ده موقوف',off:'السيرفر مش بيرد، جرّب بعد شوية'},
-  tab:'المكافآت اليومية',streakH:'مكافأة الدخول اليومي',day:'يوم {n}',claim:'استلم مكافأة اليوم',claimed:'استلمت مكافأة النهارده ✓',streakNow:'دخلت {n} يوم ورا بعض 🔥',streakNote:'لو فوّت يوم ترجع من الأول.',
+  tab:'المكافآت اليومية',streakH:'مكافأة الدخول اليومي',day:'يوم {n}',claim:'استلم مكافأة اليوم',claimed:'استلمت مكافأة النهارده ✓',streakNow:'دخلت {n} يوم ورا بعض 🔥',streakNote:'لو فوّت يوم ترجع من الأول — إلا لو أنقذت سلسلتك بالجواهر.',stBest:'أطول سلسلة ليك: {n} يوم 🏆',stMsH:'🏅 مكافآت السلسلة الكبيرة',stMsNext:'فاضل {n} يوم على مكافأة يوم {d}: {r}',stMsAll:'وصلت لكل المكافآت الكبيرة! 👑',stMsGot:'🏅 مكافأة {d} يوم: {r}!',
+  stRes:'😱 سلسلتك {n} يوم اتقطعت امبارح! تقدر ترجّعها دلوقتي بـ {g} 💎 وتكمّل.',stResGo:'🔥 أنقذ السلسلة ({g} 💎)',stResNo:'ابدأ من الأول',stResOk:'🔥 السلسلة رجعت! بقت {n} يوم.',stNoGems:'جواهرك مش كفاية',stChip:'سلسلة الدخول',
   inc:'دخل {h} ساعة',gems:'{g} جوهرة',boost:'×{x} لمدة {h} س',
   wheelH:'عجلة الحظ',spinFree:'لف مجاناً 🎡',spinPaid:'لفة كمان بـ {g} 💎',spinning:'بتلف…',nextFree:'اللفة المجانية الجاية بعد {t}',
   misH:'مهام النهارده',bonus:'خلّص الـ 3 مهام وخد {g} جوهرة زيادة',take:'استلم',done:'تم ✓',resetIn:'المهام بتتجدد بعد {t}',
@@ -2807,7 +2813,8 @@ const AC_={ar:{
   e:{bad_username:'Username must be 3–20 letters or numbers, no spaces',short_password:'Password needs at least 8 characters',taken:'That name is taken, try another',
      wrong_login:'Wrong username or password',locked:'Too many tries, wait {w} minutes',has_account:'This device already has an account, log out first',
      bad_google:'Gmail sign-in failed, try again',google_down:'Google is not answering right now',other_google:'Your account is linked to another Gmail',banned:'This account is suspended',off:'The server is not answering, try again shortly'},
-  tab:'Daily rewards',streakH:'Daily login reward',day:'Day {n}',claim:'Claim today\'s reward',claimed:'Today\'s reward claimed ✓',streakNow:'{n} days in a row 🔥',streakNote:'Miss a day and it starts over.',
+  tab:'Daily rewards',streakH:'Daily login reward',day:'Day {n}',claim:'Claim today\'s reward',claimed:'Today\'s reward claimed ✓',streakNow:'{n} days in a row 🔥',streakNote:'Miss a day and it starts over, unless you save your streak with gems.',stBest:'Your longest streak: {n} days 🏆',stMsH:'🏅 Big streak rewards',stMsNext:'{n} more days to the day {d} reward: {r}',stMsAll:'You reached every big reward! 👑',stMsGot:'🏅 {d}-day reward: {r}!',
+  stRes:'😱 Your {n}-day streak broke yesterday! Save it now for {g} 💎 and keep going.',stResGo:'🔥 Save the streak ({g} 💎)',stResNo:'Start over',stResOk:'🔥 Streak saved! Now {n} days.',stNoGems:'Not enough gems',stChip:'Login streak',
   inc:'{h}h of income',gems:'{g} gems',boost:'×{x} for {h}h',
   wheelH:'Lucky wheel',spinFree:'Free spin 🎡',spinPaid:'Another spin for {g} 💎',spinning:'Spinning…',nextFree:'Next free spin in {t}',
   misH:'Today\'s missions',bonus:'Finish all 3 for {g} extra gems',take:'Claim',done:'Done ✓',resetIn:'New missions in {t}',
@@ -2879,7 +2886,7 @@ function mProg(m){const d=dEnsure();
 function dDot(){const b=document.querySelector('nav [data-t="daily"]');if(!b)return;let on=false;
   if(DS)on=DS.canClaim||DS.spinFree||DS.missions.some(m=>!m.claimed&&mProg(m)>=m.n)||(!DS.bonusClaimed&&DS.missions.every(m=>m.claimed));
   b.classList.toggle('dot',on)}
-async function dLoad(){if(!ACCT)return;try{DS=await post('daily/state',{id:me.id,token:me.token});dDot();
+async function dLoad(){if(!ACCT)return;try{DS=await post('daily/state',{id:me.id,token:me.token});dDot();strkDraw();
   if(DS.canClaim&&!readyShown){readyShown=true;const rt=()=>{if(!$('#setup').hidden){setTimeout(rt,3000);return}toast(AL_().ready)};setTimeout(rt,1200)}if(!$('#t-daily').hidden)dRender()}catch(e){}}
 setInterval(()=>{if(!document.hidden&&ACCT)dLoad()},5*60000);
 const hrs=ms=>{const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
@@ -2907,7 +2914,15 @@ function dRender(){
     t.className='dday'+(cur?' cur':'')+(past?' past':'')+(i==6?' big7':'');t.innerHTML='<small></small><b></b>';t.querySelector('small').textContent=fill(A.day,{n:i+1});
     t.querySelector('b').textContent=r.gems?'💎 '+r.gems:r.cash?money(rMoney(r.cash)):'';$('#dDays').appendChild(t)});
   const cb=$('#dClaim');cb.textContent=DS.canClaim?A.claim:A.claimed;cb.disabled=!DS.canClaim;box.querySelector('.dstreak .note').textContent=A.streakNote;
-  cb.addEventListener('click',async()=>{cb.disabled=true;try{const d=await post('daily/claim',{id:me.id,token:me.token});DS=d;const t=applyReward(d.reward);celebrate();toast(fill(A.won,{r:t}))}catch(e){toast(aErr(e))}dRender();dDot()});
+  {const st=box.querySelector('.dstreak'),cur=DS.rescue&&DS.canClaim?DS.rescue.n:DS.canClaim?DS.streakNext-1:DS.streak;if(DS.rescue&&DS.canClaim)$('#dsNow').textContent=fill(A.streakNow,{n:cur});
+   if(DS.best)st.insertBefore(H('p','note stbest',fill(A.stBest,{n:DS.best})),cb);
+   if(DS.ms){const ks=Object.keys(DS.ms).map(Number).sort((a,b)=>a-b),w=H('div','stms');w.appendChild(H('b','',A.stMsH));const rw=H('div','stmr');
+     ks.forEach(k=>{const c=H('span','stm'+(cur>=k?' got':''),(cur>=k?'✓ ':'')+k);c.title=rText(DS.ms[k]);rw.appendChild(c)});w.appendChild(rw);
+     const nx=ks.find(k=>k>cur);w.appendChild(H('small','',nx?fill(A.stMsNext,{n:nx-cur,d:nx,r:rText(DS.ms[nx])}):A.stMsAll));st.insertBefore(w,cb)}
+   if(DS.rescue&&DS.canClaim){const rb=H('div','stres');rb.appendChild(H('p','',fill(A.stRes,{n:DS.rescue.n,g:DS.rescue.cost})));const r2=H('div','row');
+     const go=H('button','pri',fill(A.stResGo,{g:DS.rescue.cost})),no=H('button','sec',A.stResNo);r2.append(no,go);rb.appendChild(r2);st.insertBefore(rb,cb);cb.hidden=true;
+     go.addEventListener('click',()=>dClaimGo(true,go));no.addEventListener('click',()=>dClaimGo(false,no))}}
+  cb.addEventListener('click',()=>dClaimGo(false,cb));
   $('#wBox').innerHTML=wheelSvg();
   const ws=$('#wSpin'),wp=$('#wPaid');ws.textContent=A.spinFree;ws.hidden=!DS.spinFree;wp.textContent=fill(A.spinPaid,{g:DS.spinGems});wp.hidden=DS.spinFree;
   $('#wNote').textContent=DS.spinFree?'':fill(A.nextFree,{t:hrs(DS.resetIn)});
@@ -5876,6 +5891,21 @@ function featDraw(box,f,nf){const A=FTX[S.lang]||FTX.ar,c=H('div','dcard dsrc');
   const tabs=(f.list||[]).filter(r=>r.k.startsWith('tab_')).sort((a,b)=>b.u7-a.u7).slice(0,12);
   if(tabs.length){grp(A.g.tab);tabs.forEach(r=>{const t=r.k.slice(4);let nm=t;try{nm=gLabel(t)||t}catch(e){}row(nm,r)})}
   const wr=H('div','dscroll');wr.appendChild(tb);c.appendChild(wr);box.appendChild(c)}
+
+// claim today's login reward (rescue = pay gems to keep a broken streak); big milestone rewards come with it
+async function dClaimGo(rescue,btn){const A=AL_();if(btn)btn.disabled=true;
+  try{const d=await post('daily/claim',{id:me.id,token:me.token,rescue});DS=d;const t=applyReward(d.reward);celebrate();
+    evLog(rescue?'streak_save':'streak_claim');
+    if(d.saved)toast(fill(A.stResOk,{n:d.streak}));else toast(fill(A.won,{r:t}));
+    if(d.ms){applyReward(d.ms);evLog('streak_ms');setTimeout(()=>{toast(fill(A.stMsGot,{d:d.streak,r:rText(d.ms)}));celebrate();sfx('level')},1600)}}
+  catch(e){toast(e&&e.message==='no_gems'?A.stNoGems:aErr(e));if(btn)btn.disabled=false}
+  dRender();dDot();strkDraw()}
+// 🔥 streak counter in the header: pulses while today's reward is not claimed yet
+function strkDraw(){const b=$('#strkChip');if(!b)return;let n=0,risk=false;
+  try{if(ACCT&&DS){n=DS.canClaim?DS.streakNext-1:DS.streak;risk=DS.canClaim&&(n>=1||!!DS.rescue);if(DS.rescue&&DS.canClaim)n=DS.rescue.n}}catch(e){}
+  const show=n>=1;if(b.hidden!=!show)b.hidden=!show;if(!show)return;b.querySelector('span').textContent=String(n);b.classList.toggle('risk',risk);b.title=AL_().stChip}
+$('#strkChip').addEventListener('click',()=>{evLog('streak_chip');fsGo('daily')});
+setInterval(strkDraw,5000);
 }
 </script>
 </body>

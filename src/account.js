@@ -25,6 +25,10 @@ const SAVE_MAX = 200_000;
 export const STREAK = [
   { cash: 1 }, { cash: 2 }, { gems: 4 }, { cash: 4 }, { gems: 8 }, { cash: 8 }, { gems: 20, boost: 2, hours: 2 },
 ];
+// big milestones of the login streak (given on top of that day's reward)
+export const STREAK_MS = { 3: { gems: 5 }, 7: { gems: 15 }, 14: { gems: 30, boost: 2, hours: 3 }, 30: { gems: 75 }, 60: { gems: 120, boost: 2, hours: 6 }, 100: { gems: 250 } };
+// a streak of 3+ days broken by exactly one missed day can be saved with gems: 10 + 1 per streak day, at most 60
+const rescueCost = n => Math.min(60, 10 + n);
 // kind, target, gems. Targets of kind 'earn' and 'play' are minutes of income / of play.
 const MISSIONS = [
   ['taps', 150, 3], ['taps', 400, 5], ['biz', 25, 3], ['biz', 60, 5], ['ups', 1, 3], ['stock', 3, 3],
@@ -54,6 +58,7 @@ export async function accountSetup(db) {
       spun INTEGER NOT NULL DEFAULT 0, mday INTEGER NOT NULL DEFAULT 0, mdone TEXT NOT NULL DEFAULT '[]')`),
   ]);
   try { await db.prepare("ALTER TABLE daily ADD COLUMN stages TEXT NOT NULL DEFAULT '[]'").run(); } catch { /* exists */ }
+  try { await db.prepare('ALTER TABLE daily ADD COLUMN best INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
   ready = true;
 }
 
@@ -209,6 +214,8 @@ async function dailyState(db, player) {
     rewards: STREAK, missions, bonus: MISSION_BONUS, bonusClaimed: done.includes('all'),
     wheel: WHEEL.map(w => w[1]), wheelOdds: WHEEL.map(w => w[0]), spinFree: row.spun !== d, spinGems: SPIN_GEMS,
     resetIn: (d + 1) * DAY - DAY_SHIFT - Date.now(),
+    best: Math.max(row.best || 0, row.streak), ms: STREAK_MS,
+    rescue: row.claimed === d - 2 && row.streak >= 3 ? { n: row.streak, cost: rescueCost(row.streak) } : null,
   };
 }
 async function give(db, player, r, why) {
@@ -398,12 +405,25 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
   if (path === 'daily/claim') {
     const row = await dailyRow(db, me.id), d = today();
     if (row.claimed === d) return json({ error: 'claimed' }, 409);
-    const streak = row.claimed === d - 1 ? row.streak + 1 : 1;
-    const r = await db.prepare('UPDATE daily SET streak = ?2, claimed = ?3 WHERE player = ?1 AND claimed = ?4').bind(me.id, streak, d, row.claimed).run();
-    if (!r.meta.changes) return json({ error: 'claimed' }, 409);
+    // body.rescue: pay gems to keep a 3+ day streak that missed exactly one day
+    const save = !!body.rescue && row.claimed === d - 2 && row.streak >= 3;
+    if (save) {
+      const cost = rescueCost(row.streak);
+      const pay = await db.prepare('UPDATE players SET gems = gems - ?2 WHERE id = ?1 AND gems >= ?2').bind(me.id, cost).run();
+      if (!pay.meta.changes) return json({ error: 'no_gems' }, 402);
+      await db.prepare('INSERT INTO gemlog (id, player, delta, reason, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(crypto.randomUUID(), me.id, -cost, 'streak rescue', Date.now()).run();
+    }
+    const streak = row.claimed === d - 1 || save ? row.streak + 1 : 1;
+    const r = await db.prepare('UPDATE daily SET streak = ?2, claimed = ?3, best = MAX(best, ?2) WHERE player = ?1 AND claimed = ?4').bind(me.id, streak, d, row.claimed).run();
+    if (!r.meta.changes) {
+      if (save) await db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(me.id, rescueCost(row.streak)).run();
+      return json({ error: 'claimed' }, 409);
+    }
     const reward = STREAK[(streak - 1) % 7];
     await give(db, me.id, reward, 'daily day ' + streak);
-    return json({ ok: true, streak, reward, ...(await dailyState(db, me.id)) });
+    const ms = STREAK_MS[streak] || null;
+    if (ms) await give(db, me.id, ms, 'streak ' + streak);
+    return json({ ok: true, streak, reward, ms, saved: save, ...(await dailyState(db, me.id)) });
   }
   if (path === 'daily/mission') {
     const row = await dailyRow(db, me.id), d = today(), done = JSON.parse(row.mdone || '[]');

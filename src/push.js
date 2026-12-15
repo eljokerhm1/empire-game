@@ -58,6 +58,7 @@ const TXT = {
     ev_to: '⚔️ {by} بدأ استحواذ عدائي على شركتك {n}! ادخل دافع عنها.',
     ev_tow: '🚨 {by} جمع {q}% من أسهم شركتك {n}! لو وصل 51% هيسيطر عليها. اشتري أسهمك تاني دلوقتي.',
     ev_rumor: '🗣️ في إشاعة بتنزّل سهم شركتك {n} في البورصة لمدة ساعتين.',
+    ev_streak: '🔥 سلسلة دخولك {q} يوم هتضيع! استلم مكافأة النهارده قبل ما اليوم يخلص.',
     ev_refj: '🤝 صاحبك {n} دخل اللعبة من لينك دعوتك! لما يوصل أول مليون هتاخدوا الاتنين جواهر 💎',
     ev_refr: '💎 صاحبك {n} وصل أول مليون! جواهر الدعوة مستنياك، ادخل خدها.',
     ev_refr2: '💎 صاحبك {n} بقى مليونير بالمليار! مكافأة الدعوة الكبيرة مستنياك.',
@@ -94,6 +95,7 @@ const TXT = {
     ev_to: '⚔️ {by} started a hostile takeover of your company {n}! Come and defend it.',
     ev_tow: '🚨 {by} now holds {q}% of your company {n}! At 51% they take control. Buy your shares back now.',
     ev_rumor: '🗣️ A rumour is dragging your listed stock {n} down for 2 hours.',
+    ev_streak: '🔥 Your {q}-day login streak is about to break! Claim today\'s reward before the day ends.',
     ev_refj: '🤝 Your friend {n} joined from your invite link! When they reach their first million you both get gems 💎',
     ev_refr: '💎 Your friend {n} reached their first million! Your invite gems are waiting.',
     ev_refr2: '💎 Your friend {n} reached a billion! Your big invite reward is waiting.',
@@ -156,6 +158,22 @@ async function weeklyQueue(db, now) {
     ]);
   }
 }
+// login streak about to break: 2 to 5 hours before the daily reset (midnight UAE time), streaks of 3+ days, once a day
+const SDAY = 86400000, SSHIFT = 4 * H;
+async function streakRisk(db, now) {
+  const d = Math.floor((now + SSHIFT) / SDAY), left = (d + 1) * SDAY - SSHIFT - now;
+  if (left < 2 * H || left > 5 * H) return;
+  const { results } = await db.prepare(`SELECT s.ep, s.player, dl.streak, COALESCE(NULLIF(s.cur, ''), p.cur) AS cur FROM push_subs s
+      JOIN daily dl ON dl.player = s.player JOIN players p ON p.id = s.player
+    WHERE s.pending IS NULL AND s.srisk != ?1 AND dl.claimed = ?2 AND dl.streak >= 3 AND p.banned = 0 LIMIT 300`).bind(d, d - 1).all();
+  const q = [];
+  for (const r of results) {
+    if (quiet(r.cur, now)) continue;
+    q.push(db.prepare('UPDATE push_subs SET pending = ?2, pend_at = ?3, srisk = ?4 WHERE ep = ?1 AND pending IS NULL')
+      .bind(r.ep, JSON.stringify({ k: 'e', e: 'streak', q: r.streak }), now, d));
+  }
+  if (q.length) await db.batch(q);
+}
 function evText(t, lang, p) {
   const en = lang === 'en' ? 1 : 0;
   const n = p.p != null ? (PAUC_N[p.p] || PAUC_N[0])[en] : p.m ? (AMEGA_N[p.m] || ['', ''])[en] : String(p.n || '');
@@ -180,7 +198,7 @@ export async function pushSetup(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS push_pending ON push_subs (pending, sent_at)'),
   ]);
   for (const col of ['next_at INTEGER NOT NULL DEFAULT 0', 'next_k TEXT', 'rem_n INTEGER NOT NULL DEFAULT 0', 'rem_for INTEGER NOT NULL DEFAULT 0', "vip_rem TEXT NOT NULL DEFAULT ''",
-    'seen INTEGER NOT NULL DEFAULT 0', "cur TEXT NOT NULL DEFAULT ''", "nv TEXT NOT NULL DEFAULT ''"]) {
+    'seen INTEGER NOT NULL DEFAULT 0', "cur TEXT NOT NULL DEFAULT ''", "nv TEXT NOT NULL DEFAULT ''", 'srisk INTEGER NOT NULL DEFAULT 0']) {
     try { await db.prepare('ALTER TABLE push_subs ADD COLUMN ' + col).run(); } catch { /* already there */ }
   }
   ready = true;
@@ -234,7 +252,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
         const p = JSON.parse(row.pending);
         if (p.k === 'b') msg = { title: t.title, body: String(p.t || ''), url: '/', tag: 'empire-b' };
         else if (p.k === 'u') { const x = (row.lang === 'en' ? p.en : p.ar) || ['', '']; msg = { title: '🆕 ' + String(x[0] || t.title).slice(0, 80), body: String(x[1] || '').slice(0, 200), url: '/?go=' + encodeURIComponent(/^[a-z]{1,12}$/.test(p.go || '') ? p.go : 'upd'), tag: 'empire-u' }; }
-        else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2'].includes(p.e) ? '/?go=share' : '/', tag: 'empire-e-' + p.e };
+        else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2'].includes(p.e) ? '/?go=share' : p.e === 'streak' ? '/?go=daily' : '/', tag: 'empire-e-' + p.e };
         else if (p.k === 'w') { const w = wkText(row.lang, p); msg = { title: w.title, body: w.body, url: '/?go=lb', tag: 'empire-w' }; }
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };
         else if (typeof t[p.k] === 'string' && p.k !== 'title') msg = { title: t.title, body: t[p.k], url: '/', tag: 'empire-' + p.k };
@@ -410,6 +428,7 @@ export async function pushCron(env, site) {
   } catch { /* players table without VIP columns yet */ }
   if (q.length) await db.batch(q);
   try { await weeklyQueue(db, now); } catch { /* players table not there yet */ }
+  try { await streakRisk(db, now); } catch { /* daily table not there yet */ }
   // forget messages nobody picked up within a day
   await db.prepare('UPDATE push_subs SET pending = NULL WHERE pending IS NOT NULL AND pend_at < ?1').bind(now - 24 * H).run();
 
