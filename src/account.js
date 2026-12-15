@@ -31,10 +31,11 @@ export const STREAK_MS = { 3: { gems: 5 }, 7: { gems: 15 }, 14: { gems: 30, boos
 const rescueCost = n => Math.min(60, 10 + n);
 // kind, target, gems. Targets of kind 'earn' and 'play' are minutes of income / of play.
 const MISSIONS = [
-  ['taps', 150, 3], ['taps', 400, 5], ['biz', 25, 3], ['biz', 60, 5], ['ups', 1, 3], ['stock', 3, 3],
-  ['lux', 1, 5], ['earn', 30, 3], ['earn', 90, 5], ['play', 10, 3], ['spin', 1, 2], ['chest', 1, 5],
+  ['taps', 150, 2], ['taps', 400, 3], ['biz', 25, 2], ['biz', 60, 3], ['ups', 1, 2], ['stock', 3, 2],
+  ['lux', 1, 3], ['earn', 30, 2], ['earn', 90, 3], ['play', 10, 2], ['spin', 1, 1], ['chest', 1, 3],
 ];
-const MISSION_BONUS = 8;
+// gems lowered (Dec 2026 review): an engaged free player could keep Gold VIP for free
+const MISSION_BONUS = 4;
 export const WHEEL = [
   [24, { cash: 1 }], [20, { gems: 2 }], [18, { cash: 3 }], [12, { gems: 5 }],
   [12, { boost: 2, hours: 1 }], [9, { cash: 6 }], [4, { gems: 12 }], [1, { gems: 40 }],

@@ -113,7 +113,7 @@ export const ACH = {
 const PASS_FREE = { 5: 2, 10: 3, 15: 3, 20: 5, 25: 5, 30: 10 };
 const PASS_PREM = { 3: 5, 8: 10, 13: 10, 18: 15, 23: 20, 28: 30 };
 const PASS_SKINS = { 15: 'card_aurora', 30: 'coin_fire' };
-const PASS_GEMS = 300, CHAL_PER_DAY = 5;
+const PASS_GEMS = 300, CHAL_PER_DAY = 3;
 export const SKINS = { card_metal: 150, card_emerald: 250, card_ruby: 250, card_diamond: 500, coin_silver: 100, coin_emerald: 200, coin_diamond: 400 };
 
 let ready = false;

@@ -3349,7 +3349,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   mods:'التأثيرات الشغالة دلوقتي',noMods:'مفيش تأثيرات شغالة',left:'باقي {t}',decLog:'آخر قراراتك',
   seasonH:'الموسم الحالي',seasonB:'دخل +{i}% · نقرة +{t}%',seasonItems:'مقتنيات الموسم (متاحة بس في الموسم)',seasonBuy:'اشتري بـ {c}',seasonHave:'معاك ✓',seasonPerk:'دخل +{p}% للأبد',
   crashNow:'💥 انهيار عالمي! كل الأسواق والمقتنيات والمشاريع رخيصة · باقي {t}',crashSoon:'⚠️ أزمة اقتصادية عالمية جاية خلال {t}، جهّز كاش',crashTxt:'مرة كل شهر الأسواق كلها بتنهار 3 أيام. اللي معاه كاش يشتري كل حاجة رخيص.',
-  chalH:'تحديات بالدقيقة',chalTxt:'تحدي واحد في المرة، 5 جوايز جواهر في اليوم. كل تحدي بيدّيك دخل نص ساعة + جوهرة.',chalGo:'ابدأ',chalLeft:'باقي النهارده: {n} جوايز',
+  chalH:'تحديات بالدقيقة',chalTxt:'تحدي واحد في المرة، 3 جوايز جواهر في اليوم. كل تحدي بيدّيك دخل نص ساعة + جوهرة.',chalGo:'ابدأ',chalLeft:'باقي النهارده: {n} جوايز',
   chal:{earn:'اكسب {v} في {t}',taps:'انقر {n} نقرة في {t}',buy:'اشتري {n} وحدة مشاريع في {t}',frenzy:'اوصل للجنون 🔥 {n} مرات في {t}'},
   chalOn:'التحدي الشغال',chalWin:'🎉 كسبت التحدي! +{v}',chalLose:'⏱️ الوقت خلص، جرّب تاني',chalCancel:'إلغاء',
   achH:'الإنجازات والألقاب',achTxt:'كل إنجاز بيدّيك جواهر ولقب. اختار لقبك وهيظهر جنب اسمك في الترتيب.',achClaim:'خد 💎 {g}',achDone:'✓',achWear:'البس اللقب',achWorn:'لقبك الحالي',achNew:'🏅 إنجاز جديد: {n}',
@@ -3413,7 +3413,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   mods:'Effects running now',noMods:'No effects running',left:'{t} left',decLog:'Your last decisions',
   seasonH:'Current season',seasonB:'Income +{i}% · taps +{t}%',seasonItems:'Season items (only sold this season)',seasonBuy:'Buy for {c}',seasonHave:'Owned ✓',seasonPerk:'Income +{p}% forever',
   crashNow:'💥 Global crash! Every market, item and project is cheap · {t} left',crashSoon:'⚠️ A global crash is coming in {t}, keep cash ready',crashTxt:'Once a month every market crashes for 3 days. Whoever has cash buys everything cheap.',
-  chalH:'Minute challenges',chalTxt:'One challenge at a time, 5 gem prizes a day. Each win pays half an hour of income + 1 gem.',chalGo:'Start',chalLeft:'Gem prizes left today: {n}',
+  chalH:'Minute challenges',chalTxt:'One challenge at a time, 3 gem prizes a day. Each win pays half an hour of income + 1 gem.',chalGo:'Start',chalLeft:'Gem prizes left today: {n}',
   chal:{earn:'Earn {v} in {t}',taps:'Tap {n} times in {t}',buy:'Buy {n} project units in {t}',frenzy:'Reach frenzy 🔥 {n} times in {t}'},
   chalOn:'Running challenge',chalWin:'🎉 Challenge won! +{v}',chalLose:'⏱️ Time is up, try again',chalCancel:'Cancel',
   achH:'Achievements & titles',achTxt:'Each achievement pays gems and a title. Pick your title and it shows next to your name on the leaderboard.',achClaim:'Claim 💎 {g}',achDone:'✓',achWear:'Wear title',achWorn:'Your title',achNew:'🏅 New achievement: {n}',
@@ -3690,7 +3690,7 @@ function uChal(box){const A=XL(),ct=$('#crashT');if(ct){const n=Date.now();let w
   if(c){const p=chalProg(c),left=Math.max(0,(c.end-Date.now())/1000);let k=cb.querySelector('.chr');if(!k||cb.dataset.k!=c.id){cb.dataset.k=c.id;cb.innerHTML='<div class="chr"><b></b><div class="prog"><div></div></div><small></small><button class="sec"></button></div>';k=cb.querySelector('.chr');
       k.querySelector('button').textContent=A.chalCancel;k.querySelector('button').addEventListener('click',()=>{S.chal=null;cb.dataset.k='';uChal(box)})}
     k.querySelector('b').textContent=chalTxt(c);setW(k.querySelector('.prog div'),Math.min(100,p/c.n*100));k.querySelector('small').textContent=(c.k=='earn'?money(p)+' / '+money(c.n):Math.floor(p)+' / '+c.n)+' · '+dur(left)}
-  else if(cb.dataset.k!='list'){cb.dataset.k='list';cb.innerHTML='';const left=EXME?EXME.chalLeft:5;cb.appendChild(H('small','note',xf(A.chalLeft,{n:Math.max(0,left)})));const g=H('div','grid');cb.appendChild(g);
+  else if(cb.dataset.k!='list'){cb.dataset.k='list';cb.innerHTML='';const left=EXME?EXME.chalLeft:3;cb.appendChild(H('small','note',xf(A.chalLeft,{n:Math.max(0,left)})));const g=H('div','grid');cb.appendChild(g);
     chalOpts().forEach((o,i)=>{const d=H('div','vcard');d.appendChild(H('b','',chalTxt(o)));const b=H('button','pri',A.chalGo);b.addEventListener('click',()=>{S.chal={...o,id:Date.now(),end:Date.now()+o.s*1000,b0:chalBase(o.k)};cb.dataset.k='';uChal(box)});d.appendChild(b);g.appendChild(d)})}}
 function chalOpts(){const r=Math.max(rate(),1),seed=Math.floor(Date.now()/36e5);const pick=(a)=>a[Math.floor(hsh(seed*7+a.length)*a.length)];
   return [{k:'earn',n:Math.ceil(r*300*1.6+clickVal()*150),s:300},{k:'taps',n:pick([120,150,180]),s:60},{k:'buy',n:pick([15,20,25]),s:180},{k:'frenzy',n:2,s:180}]}
