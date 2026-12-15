@@ -81,6 +81,8 @@ const UPD_CODE = [
     '🚨 Takeover warning', 'If a player gathers 35% or 45% of your listed company you get a notification and a warning on its card, so you can buy shares back before they hit 51%.'],
   ['ctl1', 'ctl', '👑 ترتيب المسيطرين', 'ترتيب جديد للاعبين المسيطرين على مشاريع عربية وشركات لاعبين، وشارة 👑 جنب اسمهم في الترتيب والشات. مكانها: الترتيب العام ← المسيطرين.',
     '👑 Controllers ranking', 'A new ranking of players who control Arab mega projects and other players\' companies, with a 👑 badge in the leaderboard and chat.'],
+  ['coach1', 'coach', '🎓 مستشارك الشخصي', 'لو وقفت شوية ومش عارف تعمل إيه، مستشارك هيطلعلك بنصيحة: اشتري هنا، بيع هنا وخد مكسبك، أو جمّع لحاجة أكبر — ومع كل نصيحة درس صغير في أصول التداول والتكبير.',
+    '🎓 Your personal adviser', 'If you pause and are not sure what to do next, your adviser pops up with a move: buy here, sell here and lock in your profit, or save for something bigger, each with a short trading lesson.'],
 ];
 const UPD_OLD = 5;                  // the first entries were published (without a notification) before keys existed
 let updSynced = false, updCronAt = 0;

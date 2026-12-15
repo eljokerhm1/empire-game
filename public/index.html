@@ -787,6 +787,8 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .remind{position:fixed;inset-inline:10px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:8400;max-width:520px;margin:auto;padding:12px 14px;border-radius:16px;border:1px solid var(--gold2);background:#141b2df7;box-shadow:0 12px 30px #000a;
  display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600;line-height:1.6;transform:translateY(30px);opacity:0;transition:transform .35s,opacity .35s}
 .remind.on{transform:none;opacity:1}.remind .row{justify-content:flex-end;gap:8px}.remind button{min-height:38px;padding:0 16px}
+.coach{border-color:#38bdf8}.coach .coh{font-size:13px;color:#7dd3fc}.coach .col{opacity:.8;font-weight:500;font-size:12.5px;line-height:1.55}.coach .lnk{background:none;border:0;color:#94a3b8;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;margin-inline-end:auto;padding:0 4px}
+
 </style>
 </head>
 <body class="onhome">
@@ -5668,7 +5670,7 @@ const UPX={ar:{btn:'الجديد',h:'🆕 الجديد في اللعبة',go:'�
  en:{btn:"What's new",h:"🆕 What's new in the game",go:'👉 Take me there',ok:'Got it',none:'No updates yet.',nu:'NEW',
   aH:'🆕 Announce an update (shown to all players + notification)',aArT:'Arabic title',aArB:'Arabic text',aEnT:'English title',aEnB:'English text: what is new and where',aGo:'"Take me there" opens:',aNoGo:'(no button)',aPush:'Send a notification to every device',aSend:'Publish update',aOk:'Published ✓',aList:'Published updates',aDel:'Remove'}};
 const UPGO={am:'#wAm',mega:'#wMega',ipo:'#ipoList',pauc:'#paucBox',fund:'#fundBox',ern:'#ernBox'};
-const UPGN={am:['🏗️ المشاريع العربية','🏗️ Arab mega projects'],ctl:['👑 ترتيب المسيطرين','👑 Controllers ranking'],mega:['🏙️ المشاريع العملاقة','🏙️ Mega projects'],ipo:['📈 البورصة للشركات','📈 Company listings'],pauc:['🏛️ مزاد المشاريع','🏛️ Project auction'],fund:['💼 الصناديق','💼 Funds'],ern:['📊 تقارير الأرباح','📊 Earnings'],
+const UPGN={coach:['🎓 المستشار','🎓 Adviser'],am:['🏗️ المشاريع العربية','🏗️ Arab mega projects'],ctl:['👑 ترتيب المسيطرين','👑 Controllers ranking'],mega:['🏙️ المشاريع العملاقة','🏙️ Mega projects'],ipo:['📈 البورصة للشركات','📈 Company listings'],pauc:['🏛️ مزاد المشاريع','🏛️ Project auction'],fund:['💼 الصناديق','💼 Funds'],ern:['📊 تقارير الأرباح','📊 Earnings'],
   home:['🏠 الرئيسية','🏠 Home'],biz:['💼 البيزنس','💼 Business'],mkt:['📈 البورصة','📈 Market'],co:['🏢 الشركات','🏢 Companies'],world:['🌍 العالم','🌍 World'],lux:['💎 الرفاهية','💎 Luxury'],bank:['🏦 البنك','🏦 Bank'],pm:['📬 الرسايل','📬 Inbox'],cards:['🃏 الكروت','🃏 Cards'],clan:['🛡️ التحالفات','🛡️ Clans'],evt:['🎉 الأحداث','🎉 Events'],vip:['👑 VIP','👑 VIP'],daily:['🎁 اليومي','🎁 Daily'],lb:['🏆 الترتيب','🏆 Leaderboard']};
 const UL=()=>UPX[S.lang=='en'?'en':'ar'],UPK='empire-upd-seen';let UPD=null;
 function updSeen(){return +localStorage.getItem(UPK)||0}
@@ -5685,7 +5687,7 @@ function updShow(onlyNew){if($('#updM')||!UPD)return;const A=UL(),en=S.lang=='en
   list.forEach(u=>{const c=H('div','upc'+(u.id>seen?' nu':''));const t=H('b','',en?u.en_t:u.ar_t);if(u.id>seen)t.appendChild(H('span','nut',A.nu));c.appendChild(t);c.appendChild(H('p','',en?u.en_b:u.ar_b));
     if(u.go){const g=H('button','pri',A.go);g.style.width='100%';g.addEventListener('click',()=>{close();updGo(u.go)});c.appendChild(g)}bx.appendChild(c)});
   const ok=H('button','sec',A.ok);ok.style.width='100%';ok.addEventListener('click',close);bx.appendChild(ok);d.addEventListener('click',e=>{if(e.target===d)close()});d.appendChild(bx);document.body.appendChild(d)}
-function updGo(k){if(!k)return;if(k=='upd'){updShow(false);return}
+function updGo(k){if(!k)return;if(k=='coach'){S.coachOff=0;CO_IGN=0;save();setTimeout(()=>{if(!coShow(true))toast(S.lang=='en'?'🎓 Tips are on':'🎓 النصايح اشتغلت')},300);return}if(k=='upd'){updShow(false);return}
   if(k=='ctl'){const nav=document.querySelector('.shell>nav');if(nav)nav.classList.remove('sheet');const t=document.querySelector('nav [data-t="lb"]');if(t)t.click();setTimeout(()=>{const b=document.querySelector('#lbk [data-kd="ctl"]');if(b)b.click();document.querySelector('main').scrollIntoView({block:'start',behavior:'smooth'})},400);return}
   const nav=document.querySelector('.shell>nav');if(nav)nav.classList.remove('sheet');
   const tb=document.querySelector(`nav [data-t="${k}"]`);if(tb){tb.click();document.querySelector('main').scrollIntoView({block:'start',behavior:'smooth'});return}
@@ -5733,6 +5735,65 @@ function susAdmin(){const host=$('#aShop');if(!host||$('#susBox'))return;const e
     try{if(b.dataset.susban)await adminPost('ban',{id:b.dataset.susban,ban:b.dataset.b=='1'});else if(b.dataset.sustr)await adminPost('sus/trust',{id:b.dataset.sustr})}catch(er){toast(String(er))}b.disabled=false;load()});
   load()}
 setInterval(()=>{const a=$('#aShop');if(a&&!a.hidden)susAdmin()},1500);
+// idle coach: when the player stops for a while, suggest one concrete move with a short lesson
+var CO_ACT=Date.now(),CO_LAST=0,CO_SEEN=0,CO_IGN=0,CO_CUR=null;
+const COX={ar:{h:'🎓 نصيحة من مستشارك',go:'وديني',later:'مش دلوقتي',off:'ماتظهرهاش تاني',offT:'تمام، النصايح اتقفلت. ترجّعها من «إيه الجديد» ← المستشار',
+  daily:['مكافأتك اليومية مستنياك ولسه ماخدتهاش.','📘 الدخل الثابت حتى لو صغير بيكبر مع الوقت — ماتسيبش فلوس سهلة على الأرض.'],
+  win:['سهم {n} كسبان معاك {p}% (مكسبك دلوقتي {v}). بيع جزء وخد مكسبك.','📘 خد الربح على مراحل: بيع النص وسيب النص يكمل. محدش بيفلس من مكسب أخده.'],
+  loss:['سهم {n} نازل معاك {p}%. قرّر: تستنى لو شايف إنه هيرجع، أو تقطع الخسارة وتحط الفلوس في حاجة أحسن.','📘 حدّد قبل ما تشتري إنت هتخرج عند خسارة قد إيه — وماتشتريش أكتر عشان «تعدّل السعر» وإنت مش واثق.'],
+  biz:['اشتري {n} — هيرجّع تمنه في {t} بس.','📘 قارن دايماً «فترة الاسترداد»: الأصل اللي بيرجّع فلوسه أسرع يخلّيك تشتري اللي بعده أسرع.'],
+  dip:['سهم {n} دلوقتي أقل من متوسطه بـ {p}%. ممكن تبقى فرصة شراء.','📘 اشتري وقت ما الناس خايفة وبيع وقت ما الكل طمعان — بس ماتحطش كل فلوسك في سهم واحد.'],
+  cash:['معاك {v} كاش نايم مش بيكسب حاجة. وزّعه.','📘 الكاش الواقف بيخسر قيمته. التنويع: مشاريع للدخل الثابت وأسهم للنمو.'],
+  save:['مفيش حاجة تستاهل دلوقتي. جمّع {v} عشان {n} — هتوصلها في حوالي {t}.','📘 الصبر جزء من الخطة: الشراء الغلط أوحش من إنك تستنى شوية.']},
+ en:{h:'🎓 A tip from your adviser',go:'Take me there',later:'Not now',off:"Don't show again",offT:"Tips are off. Turn them back on from What's new → Adviser",
+  daily:['Your daily reward is waiting and you have not collected it.','📘 Steady income adds up, even when it is small. Never leave easy money on the table.'],
+  win:['{n} is up {p}% for you (profit now {v}). Sell part of it and lock in your gain.','📘 Take profits in steps: sell half, let the rest run. Nobody went broke taking a profit.'],
+  loss:['{n} is down {p}% for you. Decide: hold if you think it will recover, or cut the loss and move the money somewhere better.','📘 Decide your exit before you buy, and do not keep buying more just to "average down" when you are unsure.'],
+  biz:['Buy {n}: it pays itself back in just {t}.','📘 Always compare the payback time. The asset that returns its price fastest lets you buy the next one sooner.'],
+  dip:['{n} is {p}% below its recent average. It may be a buying chance.','📘 Buy when others are scared and sell when everyone is greedy, but never put all your money in one stock.'],
+  cash:['You have {v} of idle cash that earns nothing. Put it to work.','📘 Idle cash loses value. Diversify: businesses for steady income, stocks for growth.'],
+  save:['Nothing is worth buying right now. Save {v} for {n}; you will get there in about {t}.','📘 Patience is part of the plan: a bad buy is worse than waiting a little.']}};
+function coX(){return COX[S.lang]||COX.ar}
+function coStkMk(id){for(const k of ['gulf','egypt','west','world'])if(MKT[k].list.some(x=>x[0]==id))return k;return null}
+function coStkName(id){const k=coStkMk(id);const x=k&&MKT[k].list.find(x=>x[0]==id);return x?(S.lang=='ar'?x[1]:x[2]):id}
+function coIdeas(){const out=[],r=rate(),A=coX();
+  try{if(typeof DS!='undefined'&&DS&&DS.canClaim&&tabOk('daily'))out.push({k:'daily',tg:'d',pr:9,go:()=>fsGo('daily'),t:A.daily})}catch(e){}
+  if(tabOk('mkt')){const t=tickNow();
+    for(const id in (S.stocks||{})){const h=S.stocks[id];if(!h||!h.q||!coStkMk(id))continue;const v=price(id)*h.q,g=v/h.c-1;
+      if(g>=.08)out.push({k:'win',tg:id,pr:8+g,go:()=>coStock(id),t:A.win,a:{n:coStkName(id),p:(g*100).toFixed(1),v:money(v-h.c)}});
+      else if(g<=-.15)out.push({k:'loss',tg:id,pr:6,go:()=>coStock(id),t:A.loss,a:{n:coStkName(id),p:(-g*100).toFixed(1)}})}
+    let best=null;for(const k of ['local','gulf','egypt','west','world']){const m=k=='local'?MKT[localKey()]:MKT[k];if(!m||(k!='local'&&k==localKey()))continue;
+      for(const x of m.list){const id=x[0];if(!STK[id])continue;const p=priceAt(id,t);if(S.cash<p*3)continue;let a=0;for(let j=0;j<12;j++)a+=priceAt(id,t-360+j*30);a/=12;const d=1-p/a;
+        if(d>=.08&&(!best||d>best.d))best={id,d}}}
+    if(best){const id=best.id;out.push({k:'dip',tg:id,pr:5+best.d*10,go:()=>coStock(id),t:A.dip,a:{n:coStkName(id),p:(best.d*100).toFixed(1)}})}}
+  let bb=null,nx=null;const ok=[];SLOT.forEach((b,i)=>{const o=S.own[i];if(i>0&&!S.own[i-1]&&!o)return;const c=cost(i,1);const u=o?bizRate(i)/o:b[1]*allMult()*bizF(i)*(1-slotCost(i));if(!(u>0))return;const pb=c/u;
+    if(c<=S.cash)ok.push({i,pb,c});else if(!nx||c<nx.c)nx={i,c}});
+  if(ok.length){const mn=Math.min(...ok.map(x=>x.pb));bb=ok.filter(x=>x.pb<=mn*2.5).at(-1)}
+  if(bb&&bb.pb<4*3600){const i=bb.i;out.push({k:'biz',tg:'b'+i,pr:7-Math.min(3,bb.pb/3600),go:()=>coBiz(i),t:A.biz,a:{n:bizName(i),t:ldur(Math.max(1,Math.round(bb.pb)))}})}
+  if(tabOk('mkt')&&r>0&&S.cash>netWorth()*.6&&S.cash>r*1800)out.push({k:'cash',tg:'c',pr:7.5,go:()=>fsGo('mkt'),t:A.cash,a:{v:money(S.cash)}});
+  if(!out.length&&nx&&r>0){const i=nx.i;out.push({k:'save',tg:'s'+i,pr:1,go:()=>coBiz(i),t:A.save,a:{n:bizName(i),v:money(nx.c),t:ldur(Math.max(1,Math.round((nx.c-S.cash)/r)))}})}
+  return out}
+function coFlash(el){if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('updFlash');void el.offsetWidth;el.classList.add('updFlash');setTimeout(()=>el.classList.remove('updFlash'),3200)}
+function coStock(id){const k=coStkMk(id);if(!k)return fsGo('mkt');mkt=k==localKey()?'local':k;fsGo('mkt');setTimeout(()=>{try{renderMkt()}catch(e){}coFlash(document.querySelector(`[data-pick="${id}"]`))},450)}
+function coBiz(i){fsGo('biz');setTimeout(()=>coFlash($('#b'+i)),450)}
+function coPick(force){const L=S.coL||{},now=Date.now(),all=coIdeas();let c=all.filter(x=>!(L[x.k+':'+x.tg]&&now-L[x.k+':'+x.tg]<20*60e3));if(!c.length&&force)c=all;if(!c.length)return null;c.sort((a,b)=>b.pr-a.pr);
+  const last=S.coK;const d=c.find(x=>x.k!=last)||c[0];return d}
+function coBox(){let b=$('#coach');if(b)return b;b=H('div','remind coach');b.id='coach';b.hidden=true;b.setAttribute('role','status');
+  b.innerHTML='<b class="coh"></b><span class="cot"></span><small class="col"></small><div class="row"><button class="lnk cox2"></button><button class="sec cox"></button><button class="pri cog"></button></div>';document.body.appendChild(b);
+  b.querySelector('.cog').addEventListener('click',()=>{const c=CO_CUR;coHide();CO_IGN=0;if(c)try{c.go()}catch(e){}});
+  b.querySelector('.cox').addEventListener('click',()=>{CO_IGN++;coHide()});
+  b.querySelector('.cox2').addEventListener('click',()=>{S.coachOff=1;save();coHide();toast(coX().offT)});return b}
+function coShow(force){if(!S||(S.coachOff&&!force))return false;const d=coPick(force);if(!d)return false;const A=coX(),b=coBox();CO_CUR=d;
+  b.querySelector('.coh').textContent=A.h;b.querySelector('.cot').textContent=fill(d.t[0],d.a||{});b.querySelector('.col').textContent=d.t[1];
+  b.querySelector('.cog').textContent=A.go;b.querySelector('.cox').textContent=A.later;b.querySelector('.cox2').textContent=A.off;
+  S.coK=d.k;S.coL=Object.assign({},S.coL||{});for(const k in S.coL)if(Date.now()-S.coL[k]>36e5)delete S.coL[k];S.coL[d.k+':'+d.tg]=Date.now();
+  CO_LAST=Date.now();CO_SEEN=CO_ACT;b.hidden=false;requestAnimationFrame(()=>b.classList.add('on'));return true}
+function coHide(){const b=$('#coach');if(!b)return;b.classList.remove('on');CO_CUR=null;setTimeout(()=>{if(!b.classList.contains('on'))b.hidden=true},400)}
+['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,ev=>{if(ev.target&&ev.target.closest&&ev.target.closest('#coach'))return;CO_ACT=Date.now()},{passive:true,capture:true}));
+setInterval(()=>{try{if(document.hidden||adminOn||!S||!S.tut||S.coachOff||!$('#setup').hidden)return;
+  const b=$('#coach');if(b&&!b.hidden)return;if(document.querySelector('.modal')||!$('#remind').hidden)return;
+  const now=Date.now(),gap=(window.CO_GAP||4*60e3)*(CO_IGN>=3?4:1);if(CO_SEEN==CO_ACT&&CO_LAST)return;
+  if(now-CO_ACT>=(window.CO_IDLE||70e3)&&now-CO_LAST>=gap)coShow(false)}catch(e){}},5000);
 }
 </script>
 </body>
