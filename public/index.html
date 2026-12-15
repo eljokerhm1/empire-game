@@ -12,7 +12,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>إمبراطورية الجنيه</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- the fonts load without holding up the first screen (slow mobile networks): the page shows at once and switches font when they arrive -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{color-scheme:dark;
 --bg:#070b14;--bg2:#0c1220;--ink:#eef1f7;--mute:#8d96ab;--line:#ffffff14;--line2:#ffffff24;
@@ -50,7 +53,6 @@ h1{font-size:clamp(22px,4.4vw,32px);background:var(--gg);-webkit-background-clip
 .hbtn.off{opacity:.55}
 .hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;padding-block:12px 18px;align-items:stretch}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:10px;padding-block:6px 12px}#city{height:auto;min-height:0}}
-#city .tw{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.1}}
 #ixG .ixd{animation:ixp 1.4s ease-in-out infinite}@keyframes ixp{50%{opacity:.35}}
 #city{width:100%;height:100%;min-height:240px;display:block;border-radius:var(--r);background:linear-gradient(#060b1c,#0a1430);box-shadow:0 0 0 1px var(--line2) inset,0 30px 60px -30px #000c}
 .bank{position:relative;overflow:hidden;background:linear-gradient(180deg,#141d31ee,#0d1424ee);border:1px solid var(--line2);border-radius:var(--r);padding:20px 18px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;justify-content:center;box-shadow:0 30px 60px -30px #000c}
@@ -64,12 +66,12 @@ h1{font-size:clamp(22px,4.4vw,32px);background:var(--gg);-webkit-background-clip
  background:radial-gradient(circle at 32% 28%,#fff3c4 0%,#ffd970 18%,#f5c451 42%,#d0921a 72%,#8a5a06 100%);
  color:#5b3a00;font:700 44px var(--disp);text-shadow:none;
  box-shadow:0 0 0 6px #e0a92a,0 0 0 8px #8a5a06,0 0 0 9px #ffe29a55,0 10px 0 #6d4704;
- transition:transform .08s,box-shadow .08s;user-select:none;-webkit-tap-highlight-color:transparent;animation:breathe 3.6s ease-in-out infinite}
-#coin::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 35%,#ffffff70 48%,transparent 60%);background-size:250% 100%;animation:shine 4.5s ease-in-out infinite;pointer-events:none}
+ transition:transform .08s,box-shadow .08s;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+#coin::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 35%,#ffffff70 48%,transparent 60%);transform:translateX(-110%);animation:shine 4.5s ease-in-out infinite;will-change:transform;pointer-events:none}
 #coin:active{transform:translateY(6px) scale(.98);box-shadow:0 0 0 6px #e0a92a,0 0 0 8px #8a5a06,0 0 0 9px #ffe29a55,0 4px 0 #6d4704}
 #coin.nv,#coin.nv::after{animation-play-state:paused!important}
-@keyframes breathe{50%{box-shadow:0 0 0 6px #e0a92a,0 0 0 8px #8a5a06,0 0 0 9px #ffe29a55,0 10px 0 #6d4704}}
-@keyframes shine{0%,60%{background-position:150% 0}100%{background-position:-50% 0}}
+/* the glare sweeps with transform only, so the phone's graphics chip draws it, not the main thread */
+@keyframes shine{0%,60%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
 .ripple{position:fixed;pointer-events:none;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid #ffe29a;z-index:9;animation:rip .5s ease-out forwards}
 @keyframes rip{to{transform:scale(7);opacity:0}}
 .pc{position:fixed;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f5c451 50%,#b9810f);z-index:9;animation:fly .7s cubic-bezier(.2,.7,.3,1) forwards}
@@ -388,7 +390,8 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
 .nwr{display:flex;align-items:center;gap:12px;min-height:38px}
 #newsLbl{flex:none;font-size:12px;color:#1a1205;background:var(--gg);border-radius:999px;padding:2px 10px}
 .nwin{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-#newsTrack{display:flex;gap:48px;width:max-content;white-space:nowrap;font-size:13px;color:#cfd5e2;animation:tkL 60s linear infinite}
+#newsTrack{display:flex;gap:48px;width:max-content;white-space:nowrap;font-size:13px;color:#cfd5e2;animation:tkL 60s linear infinite;will-change:transform}
+#news.nv #newsTrack{animation-play-state:paused}
 :root[dir=rtl] #newsTrack{animation-name:tkR}
 #news:hover #newsTrack{animation-play-state:paused}
 @keyframes tkL{to{transform:translateX(-50%)}}@keyframes tkR{to{transform:translateX(50%)}}
@@ -1683,7 +1686,10 @@ function icon(i){
 
 /* the city grows with what you own; the backdrop follows the region */
 const SX=[40,90,150,220,300,380,460,540,600,680,600,720,700];
-const STARS=(()=>{let r=7,o='<g fill="#fff">';const rnd=()=>(r=(r*9301+49297)%233280)/233280;for(let i=0;i<60;i++){const x=rnd()*800,y=rnd()*190,z=rnd();o+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(.5+z*1.1).toFixed(2)}" opacity="${(.25+z*.6).toFixed(2)}"></circle>`.replace('<circle ',z>.75?`<circle class="tw" style="animation-duration:${(2+rnd()*3).toFixed(1)}s" `:'<circle ')}return o+'</g>'})();
+// night stars: the twinkling ones are SVG animations, so they follow the city's own (slower) clock below
+const [STARS,STARS0]=(()=>{let r=7,o='<g fill="#fff">',o0=o;const rnd=()=>(r=(r*9301+49297)%233280)/233280;for(let i=0;i<60;i++){const x=rnd()*800,y=rnd()*190,z=rnd(),op=(.25+z*.6).toFixed(2);
+  const c=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(.5+z*1.1).toFixed(2)}" opacity="${op}"`;o0+=c+'/>';
+  o+=z>.75?c+`><animate attributeName="opacity" values="${op};.1;${op}" dur="${(2+rnd()*3).toFixed(1)}s" repeatCount="indefinite"/></circle>`:c+'/>'}return [o+'</g>',o0+'</g>']})();
 /* drawCity lives with the living-city code further down */
 
 function qkL(){return S.lang=='ar'?['الكل','بيع الكل']:['All','Sell all']}
@@ -3690,7 +3696,7 @@ function cityDay(){const h=new Date().getHours()+new Date().getMinutes()/60;retu
 function drawCity(el,own,r,re){el=el||$('#city');own=own||S.own;r=r||C().r;re=re||(S.re||[]).map(p=>p.b);const ph=cityDay(),night=ph=='night';let still=false;try{still=calm.matches}catch(e){}let g='';
   const SKY={night:['#060b1c','#16244a','#3d2c5e'],dawn:['#2b3f78','#e7a07a','#ffd6a5'],day:['#3a86ff','#79b8ff','#cfe8ff'],dusk:['#241a4a','#b4537a','#ffb067']}[ph];
   g+=`<defs><linearGradient id="sky${el.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SKY[0]}"/><stop offset=".62" stop-color="${SKY[1]}"/><stop offset="1" stop-color="${SKY[2]}"/></linearGradient><linearGradient id="sea${el.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?'#2b3f78':'#2a6fb0'}"/><stop offset="1" stop-color="${night?'#0d1428':'#123a66'}"/></linearGradient></defs><rect width="800" height="300" fill="url(#sky${el.id})"/>`;
-  if(night)g+=STARS+`<circle cx="120" cy="70" r="26" fill="#ffe9b0" opacity=".9"/><circle cx="131" cy="62" r="24" fill="${SKY[0]}" opacity=".85"/>`;
+  if(night)g+=(still?STARS0:STARS)+`<circle cx="120" cy="70" r="26" fill="#ffe9b0" opacity=".9"/><circle cx="131" cy="62" r="24" fill="${SKY[0]}" opacity=".85"/>`;
   else g+=`<circle cx="${ph=='dawn'?90:ph=='dusk'?700:640}" cy="${ph=='day'?60:150}" r="30" fill="${ph=='day'?'#fff3b0':'#ffb36b'}" opacity=".95"/>`;
   if(!night)g+=`<g fill="#fff" opacity=".75">${[[80,50,1],[420,80,1.4],[620,40,.9]].map(([x,y,s],i)=>`<g>${still?'':`<animateTransform attributeName="transform" type="translate" from="-120 0" to="920 0" dur="${70+i*25}s" begin="-${i*20}s" repeatCount="indefinite"/>`}<ellipse cx="${x-x}" cy="${y}" rx="${30*s}" ry="${10*s}"/><ellipse cx="${18*s}" cy="${y-6*s}" rx="${18*s}" ry="${10*s}"/></g>`).join('')}</g>`;
   if(r=='egypt')g+=`<path d="M210 230 L290 150 L370 230Z" fill="#d4a373" opacity=".55"/><path d="M330 230 L390 172 L450 230Z" fill="#c08a52" opacity=".5"/>`;
@@ -5180,12 +5186,19 @@ function vipEndNote(){const v=S.vipc||{},left=(v.until||0)-Date.now(),d=new Date
   if(!vipOn()||left>3*864e5||S.vipN==d)return;S.vipN=d;setTimeout(()=>toast(fill(VL().vEnd,{t:ldur(left/1000)}),7000),6000)}
 
 /* the city's SVG animations run every frame: pause them while the city is off-screen or the page is hidden */
-{const city=$('#city');let seen=true;const sync=()=>{try{if(seen&&!document.hidden)city.unpauseAnimations();else city.pauseAnimations()}catch(e){}};
+// The city's SVG animations move slowly (clouds, a plane, smoke, lights), so they run on our own clock at 20 frames a
+// second (10 on weak phones) instead of the screen's 60: the same look for a fraction of the drawing work.
+{const city=$('#city');let seen=true,ct=0,cl=0,tm=0;
+ const weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3||!!(navigator.connection&&navigator.connection.saveData),FPS=weak?10:20;
+ const step=()=>{const n=performance.now();ct+=Math.min(1,(n-cl)/1000);cl=n;try{city.setCurrentTime(ct)}catch(e){}};
+ const sync=()=>{try{city.pauseAnimations()}catch(e){}if(seen&&!document.hidden){if(!tm){cl=performance.now();tm=setInterval(step,1000/FPS)}}else{clearInterval(tm);tm=0}};
+ sync();
  if('IntersectionObserver' in window)new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting;sync()}).observe(city);
  document.addEventListener('visibilitychange',sync)}
 
 /* the coin's glow and shine repaint every frame: pause them while the coin is off-screen */
 {const coin=$('#coin');if(coin&&'IntersectionObserver' in window)new IntersectionObserver(es=>{coin.classList.toggle('nv',!es[es.length-1].isIntersecting)}).observe(coin)}
+{const nw=$('#news');if(nw&&'IntersectionObserver' in window)new IntersectionObserver(es=>{nw.classList.toggle('nv',!es[es.length-1].isIntersecting)}).observe(nw)}
 
 /* the side buttons slide mostly out of the way while the player scrolls, and come back when scrolling stops */
 {let t=0;addEventListener('scroll',()=>{const f=document.querySelector('.fside');if(!f)return;f.classList.add('away');clearTimeout(t);t=setTimeout(()=>f.classList.remove('away'),900)},{passive:true})}
@@ -6254,6 +6267,26 @@ setTimeout(()=>{try{if(localStorage.getItem('empire-pw-new')&&me&&me.id)pwDlg(tr
 {const box=$('#acOut');if(box&&box.parentNode){const b=document.createElement('button');b.type='button';b.id='acPw';b.className=box.className;b.hidden=true;b.textContent=pwT().btn;
   b.addEventListener('click',()=>pwDlg(false));box.parentNode.insertBefore(b,box);
   setInterval(()=>{b.hidden=!(typeof ACCT!='undefined'&&ACCT&&ACCT.password!==false&&!$('#acOut').hidden);b.textContent=pwT().btn},3000)}}
+
+/* ---- new-player milestones (each once per device), for the panel's new-players page ---- */
+{let MS0;try{MS0=JSON.parse(localStorage.getItem('empire-ms')||'[]')}catch(e){MS0=[]}const done=new Set(MS0);let pt=+(localStorage.getItem('empire-pt')||0);
+ const hit=k=>{if(done.has(k))return;done.add(k);evLog(k);try{localStorage.setItem('empire-ms',JSON.stringify([...done]))}catch(e){}};
+ setInterval(()=>{try{if(document.hidden||adminOn)return;pt+=10;try{localStorage.setItem('empire-pt',String(pt))}catch(e){}
+   const own=(S.own||[]).reduce((a,b)=>a+(b||0),0);
+   if(pt>=60)hit('n_1m');if(pt>=300)hit('n_5m');if(pt>=900)hit('n_15m');if(pt>=1800)hit('n_30m');
+   if(S.clicks>=10)hit('n_tap10');if(own>=1)hit('n_buy1');if(own>=10)hit('n_buy10');if((S.ups||[]).length)hit('n_up1');if(S.tut)hit('n_tut');
+   if(done.size>MS0.length&&pt<=120)evFlush(false)}catch(e){}},10000)}
+
+/* ---- how fast the game is on this device: one short report per visit, for the panel ---- */
+setTimeout(()=>{try{if(document.hidden||adminOn||sessionStorage.getItem('empire-perf'))return;sessionStorage.setItem('empire-perf','1');
+  const n=performance.getEntriesByType('navigation')[0]||{},fcp=(performance.getEntriesByName('first-contentful-paint')[0]||{}).startTime||0;
+  let fr=0,lt=0;const t0=performance.now();const f=()=>{fr++;if(performance.now()-t0<5000)requestAnimationFrame(f)};requestAnimationFrame(f);
+  let po=null;try{po=new PerformanceObserver(l=>{lt+=l.getEntries().length});po.observe({type:'longtask'})}catch(e){}
+  setTimeout(()=>{try{if(po)po.disconnect();if(document.hidden)return;const c=navigator.connection||{};
+    fetch('/api/perf',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:me&&me.id||'',
+      cores:navigator.hardwareConcurrency||0,mem:navigator.deviceMemory||0,net:c.effectiveType||'',save:!!c.saveData,mob:matchMedia('(pointer:coarse)').matches,
+      ttfb:Math.round(n.responseStart||0),fcp:Math.round(fcp),dcl:Math.round(n.domContentLoadedEventEnd||0),load:Math.round(n.loadEventEnd||0),
+      fps:Math.round(fr/((performance.now()-t0)/1000)),lt,w:innerWidth})}).catch(()=>{})}catch(e){}},5200)}catch(e){}},25000);
 }
 </script>
 </body>

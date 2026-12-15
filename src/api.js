@@ -9,6 +9,7 @@ import { adminRoute, backGrant } from './admin.js';
 import { supportRoute } from './support.js';
 import { rmRoute } from './ramadan.js';
 import { errRoute } from './errs.js';
+import { perfRoute, seenMark, seenFirst } from './growth.js';
 
 // Leaderboard API for the game (called from src/worker.js for /api/* requests).
 // Needs a D1 database bound as DB, and an ADMIN_KEY secret for the admin panel.
@@ -249,11 +250,13 @@ async function score(db, body) {
     await db.prepare(`INSERT INTO players (id, tok, name, wealth, cur, region, created, updated, src)
       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?8)`).bind(id, tok, name, Math.min(wealth, 1e6), cur, CURS[cur], now, cleanSrc(body.src)).run();
     await db.prepare('UPDATE players SET home = ?2 WHERE id = ?1').bind(id, HOME[cur] || '').run();
+    try { await seenFirst(db, id, now); } catch { /* counted later */ }
     return json({ ok: true });
   }
   if (!(await tokOk(db, id, tok, row.tok))) return json({ error: 'not_yours' }, 403);
   if (row.banned) return json({ ok: true });            // quietly ignored
   let cb = null;                                        // comeback offer for a payer back after a long break
+  try { await seenMark(db, id, row.updated, now); } catch { /* days played, for the new-players page */ }
   if (now - row.updated > 3 * 86400000) { try { cb = await backGrant(db, id, row.updated, now); } catch { /* not now */ } }
   if (now - row.updated < MIN_GAP_MS) return json({ error: 'slow_down' }, 429);
 
@@ -368,6 +371,8 @@ export async function handleApi(request, env, path) {
     if (rm) return rm;
     const er = await errRoute({ db, path, body, json, request });
     if (er) return er;
+    const pf = await perfRoute({ db, path, body, json, request });
+    if (pf) return pf;
     if (path === 'score') return await score(db, body);
     if (path === 'market/sell') return await marketSell(db, body);
     if (path === 'market/cancel') return await marketCancel(db, body);

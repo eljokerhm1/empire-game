@@ -29,3 +29,8 @@
   `accounts.tmp_until` (48 h), login answers `tmp: true` and the game asks for a new one (`auth/passwd`). Never log the temp password.
 - Offers report: panel section «of» (`admin/x/offers`) from the `feat` usage events (first_*, back_*, faq_*, sup_*, pw_*, rm_*)
   and `payments.bonus` (which offer a top-up got). New offers should log *_show/*_go/*_shop events the same way.
+- New players and speed: `src/growth.js` (tables `seen` = days a player was active, `perf` = one device report a session from
+  `POST /api/perf`; setting `growth_start` = when tracking began). The game logs first-session steps as `n_*` feat events
+  (n_1m, n_5m, n_15m, n_30m, n_tap10, n_buy1, n_buy10, n_up1, n_tut). Panel section «nw» (`admin/x/newp`). "Weak" = phone with
+  ≤4 cores or ≤3 GB memory. Speed: the city SVG is paused and stepped by our own timer (20 fps, 10 on weak devices); keep new
+  animations on transform/opacity and pause anything off-screen.

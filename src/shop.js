@@ -100,6 +100,8 @@ const UPD_CODE = [
     '🎁 First top-up offer', 'Your first top-up brings double gems, one time only. Find the packs in the Shop.'],
   ['sup1', 'sup', '🛟 الدعم الفني جوه اللعبة', 'عندك مشكلة أو اقتراح؟ دوس زرار 🛟 الدعم وابعتلنا، وهنرد عليك جوه اللعبة ويوصلك إشعار بالرد.',
     '🛟 Support in the game', 'A problem or an idea? Tap 🛟 Support and send it to us; we answer inside the game and you get a notification.'],
+  ['speed1', 'home', '⚡ اللعبة بقت أخف', 'خففنا الحركة والرسوم عشان اللعبة تبقى أسرع وتاكل بطارية أقل، خصوصاً على الموبايلات القديمة. نفس الشكل، بس أخف.',
+    '⚡ A lighter game', 'We trimmed animations and drawing so the game runs faster and uses less battery, especially on older phones. Same look, lighter.'],
 ];
 const UPD_OLD = 5;                  // the first entries were published (without a notification) before keys existed
 let updSynced = false, updCronAt = 0;

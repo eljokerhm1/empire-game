@@ -151,6 +151,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
     <button class="nav" data-s="bc">📣 الإعلانات والهدايا</button>
     <button class="nav" data-s="ac">🛡️ مكافحة الغش <span class="bd" id="bdSus"></span></button>
     <button class="nav" data-s="st">📈 الإحصائيات</button>
+    <button class="nav" data-s="nw">🌱 اللاعبين الجداد</button>
     <button class="nav" data-s="of">🎯 نجاح العروض</button>
     <button class="nav" data-s="er">🐞 أخطاء الأجهزة <span class="bd" id="bdErr"></span></button>
     <button class="nav" data-s="nt">🔔 تنبيهات موبايلي</button>
@@ -255,6 +256,17 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
           <div class="row" style="margin-top:10px"><button class="btn p" id="rmSave">احفظ</button></div></div>
         <div class="card"><h3>📊 الأرقام</h3><div class="grid" style="grid-template-columns:repeat(2,1fr);gap:8px" id="rmK"></div><h3 style="margin-top:14px">🏆 الجوايز</h3><div class="list" id="rmMs"></div></div>
       </div>
+    </section>
+
+    <!-- new players and speed -->
+    <section data-v="nw">
+      <div class="row" style="margin-bottom:10px;align-items:center"><select id="nwD"><option value="7">اللي دخلوا آخر 7 أيام</option><option value="30" selected>اللي دخلوا آخر 30 يوم</option><option value="60">اللي دخلوا آخر 60 يوم</option></select>
+        <span class="mut small" id="nwSt"></span></div>
+      <div class="grid g2" style="align-items:start">
+        <div class="card"><h3>🌱 من كل اللاعبين الجداد، وصلوا لحد فين؟</h3><div id="nwF"></div><div id="nwTip"></div></div>
+        <div class="card"><h3>⚡ سرعة اللعبة على أجهزة اللاعبين</h3><div id="nwP"></div></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>🔎 مين بيكمّل أكتر؟</h3><div class="row" style="margin-bottom:8px"><select id="nwS"><option value="0">حسب جم منين (اللينك)</option><option value="1">حسب العملة</option><option value="2">حسب قوة الجهاز</option></select></div><div style="overflow:auto"><table class="tbl" id="nwT"></table></div></div>
     </section>
 
     <!-- offers report -->
@@ -465,7 +477,7 @@ function logout(){try{localStorage.removeItem(AK)}catch(e){}KEY='';location.relo
 $('#outB').addEventListener('click',()=>{if(confirmDo('تخرج من لوحة التحكم على الجهاز ده؟'))logout()});
 
 /* ---------- navigation ---------- */
-const TITLES={of:'نجاح العروض',er:'أخطاء الأجهزة',sp:'الدعم الفني',rm:'رمضان والعيد',sc:'الأحداث المتجدولة',nt:'تنبيهات موبايلي',ov:'نظرة عامة',pl:'اللاعبين',lv:'التحكم المباشر',pay:'المدفوعات',ch:'الشات',mk:'السوق الحر',bc:'الإعلانات والهدايا',ac:'مكافحة الغش',st:'الإحصائيات',cf:'الإعدادات',lg:'سجل الأدمن'};
+const TITLES={nw:'اللاعبين الجداد والسرعة',of:'نجاح العروض',er:'أخطاء الأجهزة',sp:'الدعم الفني',rm:'رمضان والعيد',sc:'الأحداث المتجدولة',nt:'تنبيهات موبايلي',ov:'نظرة عامة',pl:'اللاعبين',lv:'التحكم المباشر',pay:'المدفوعات',ch:'الشات',mk:'السوق الحر',bc:'الإعلانات والهدايا',ac:'مكافحة الغش',st:'الإحصائيات',cf:'الإعدادات',lg:'سجل الأدمن'};
 const LOAD={};let VIEW='ov';
 function go(v){if(!TITLES[v])v='ov';VIEW=v;$$('#side .nav[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==v));$$('main section').forEach(s=>s.classList.toggle('hidden',s.dataset.v!=v));
   $('#ttl').textContent=TITLES[v];$('#side').classList.remove('on');if(location.hash!='#'+v)history.replaceState(null,'','#'+v);reload()}
@@ -872,6 +884,32 @@ LOAD.of=async()=>{const d=await api('admin/x/offers',{days:+$('#ofD').value}),e=
      <p class="small" style="margin:10px 0 0">رسايل في الفترة: ${int(d.sup.n)} (دفع ${int(d.sup.pay)} · حساب ${int(d.sup.acc)}) · «نسيت كلمة السر»: ${int(e('pw_forgot'))} · غيّروا بعد المؤقتة: ${int(e('pw_new'))}</p>
      <p class="mut small">اللي فتحوا الدعم ومابعتوش غالبًا لقوا الحل في الإجابات أو قفلوا.</p></div>`};
 $('#ofD').addEventListener('change',reload);
+
+/* ---------- new players and speed ---------- */
+let NWD=null;
+const ms2=v=>v?(v/1000).toFixed(1)+' ث':'—';
+const pc=v=>v==null?'—':v+'%';
+const DEVN={weak:'📱 جهاز ضعيف',strong:'💪 جهاز قوي','?':'❔ مش معروف'};
+LOAD.nw=async()=>{const d=NWD=await api('admin/x/newp',{days:+$('#nwD').value}),m=k=>d.ms[k]||0,r=d.ret;
+  $('#nwSt').textContent=d.start&&Date.now()-d.start<60*864e5?'العد بدأ من '+new Date(d.start).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})+'، فاللاعبين اللي دخلوا قبلها مش محسوبين. «رجعوا تاني يوم» بيحتاج يومين، و«بعد أسبوع» 8 أيام.':'';
+  $('#nwF').innerHTML=funnel([['دخلوا اللعبة',d.total],['لعبوا دقيقة',m('n_1m')],['داسوا على العملة 10 مرات',m('n_tap10')],['اشتروا أول مشروع',m('n_buy1')],['خلصوا الشرح',m('n_tut')],
+      ['لعبوا 5 دقايق',m('n_5m')],['اشتروا أول تطوير',m('n_up1')],['لعبوا 15 دقيقة',m('n_15m')],['عندهم 10 مشاريع',m('n_buy10')],['لعبوا نص ساعة',m('n_30m')]])+
+    `<div class="fun" style="margin-top:12px">${[['رجعوا تاني يوم',r.d1,r.e1],['رجعوا بعد أسبوع أو أكتر',r.d7,r.e7],['رجعوا بعد أول يوم (أي وقت)',r.back,r.e1],['عملوا حساب',d.acct,d.total],['شحنوا',d.paid,d.total]]
+      .map(([l,v,of])=>`<div class="st"><span>${l}</span><div class="br"><i style="width:${of?Math.max(v?2:0,v/of*100):0}%"></i></div><b>${int(v)} <span class="pc">${of?Math.round(v/of*100)+'% من '+int(of):'—'}</span></b></div>`).join('')}</div>`;
+  // where most of them stop
+  const steps=[['دقيقة',d.total,m('n_1m')],['أول مشروع',m('n_1m'),m('n_buy1')],['5 دقايق',m('n_buy1'),m('n_5m')],['15 دقيقة',m('n_5m'),m('n_15m')]].filter(x=>x[1]>=20);
+  const worst=steps.map(([l,a,b])=>[l,1-b/a]).sort((x,y)=>y[1]-x[1])[0];
+  $('#nwTip').innerHTML=worst&&worst[1]>.3?`<div class="tip">💡 أكبر خسارة قبل «${worst[0]}»: ${Math.round(worst[1]*100)}% من اللاعبين بيقفوا عندها. ده أول مكان يستاهل يتحسّن.</div>`:'';
+  const P=d.perf,row=(l,g)=>`<tr><td>${l}</td><td class="num">${int(g.n)}</td><td class="num">${ms2(g.fcp)} <span class="mut small">(${ms2(g.fcp75)})</span></td><td class="num">${ms2(g.load)} <span class="mut small">(${ms2(g.load75)})</span></td><td class="num">${g.fps||'—'}</td><td class="num">${pc(g.slow)}</td></tr>`;
+  $('#nwP').innerHTML=P.all.n?`<div style="overflow:auto"><table class="tbl"><tr><th></th><th>زيارات</th><th>أول ما الشاشة تظهر</th><th>تحميل كامل</th><th>فريم/ث</th><th>بيقطّع</th></tr>
+      ${row('كل الأجهزة',P.all)}${row('📱 أجهزة ضعيفة',P.weak)}${row('💪 أجهزة قوية',P.strong)}${Object.entries(P.net).filter(([,g])=>g.n).map(([k,g])=>row('📶 نت '+k,g)).join('')}</table></div>
+    <p class="mut small">الرقم الأساسي هو اللي في النص (نص الزيارات أسرع منه)، وبين القوسين: 75% من الزيارات أسرع منه. «بيقطّع» = أقل من 30 فريم في الثانية. أقل من 2.5 ثانية للظهور كويس، وأكتر من 4 ثواني ناس كتير بتقفل قبل ما تبدأ.</p>`
+    :'<div class="empty">لسه مفيش قياسات، بتبدأ توصل من أجهزة اللاعبين بعد التحديث ده.</div>';
+  nwSplit()};
+function nwSplit(){const d=NWD;if(!d)return;const sp=d.splits[+$('#nwS').value];
+  $('#nwT').innerHTML=`<tr><th>${['جم منين','العملة','الجهاز'][+$('#nwS').value]}</th><th>لاعبين</th><th>اشتروا أول مشروع</th><th>لعبوا 15 دقيقة</th><th>رجعوا تاني يوم</th><th>شحنوا</th></tr>`+
+    (sp.rows.map(r=>`<tr><td>${esc(sp.label=='dev'?DEVN[r.g]||r.g:sp.label=='cur'?String(r.g).toUpperCase():r.g)}</td><td class="num">${int(r.n)}</td><td class="num">${pc(r.buy1)}</td><td class="num">${pc(r.m15)}</td><td class="num">${pc(r.d1)}</td><td class="num">${pc(r.paid)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">مفيش</td></tr>')}
+$('#nwD').addEventListener('change',reload);$('#nwS').addEventListener('change',nwSplit);
 </script>
 </body>
 </html>

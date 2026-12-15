@@ -14,6 +14,7 @@
 import { supAdmin } from './support.js';
 import { resetPass } from './account.js';
 import { errAdmin, errCron, errCount } from './errs.js';
+import { growthAdmin, growthCron } from './growth.js';
 import { rmAdmin, rmCron, rmEidBonus, rmLive } from './ramadan.js';
 import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush } from './push.js';
 
@@ -112,7 +113,7 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin })
   await adminSetup(db);
   const op = path.slice(8), now = Date.now();
   const sx = op.startsWith('sup/') ? await supAdmin(db, op, body, json, audit) : op.startsWith('rm/') ? await rmAdmin(db, op, body, json, audit)
-    : op.startsWith('err/') ? await errAdmin(db, op, body, json, audit) : null;
+    : op.startsWith('err/') ? await errAdmin(db, op, body, json, audit) : op === 'newp' ? await growthAdmin(db, op, body, json) : null;
   if (sx) return sx;
 
   if (op === 'feed') {
@@ -481,6 +482,7 @@ export async function adminCron(db) {
   const now = Date.now();
   try { await rmCron(db, now); } catch { /* Ramadan tables not there yet */ }
   try { await errCron(db, now); } catch { /* none yet */ }
+  try { await growthCron(db, now); } catch { /* none yet */ }
   const { results } = await db.prepare('SELECT * FROM sched WHERE enabled = 1').all();
   for (const r of results) {
     for (const back of [0, -1]) {                 // today, or a window that began yesterday and is still open
