@@ -355,6 +355,7 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
 .offcard,.offrow,.offtot{background:#0b111d;border:1px solid var(--line2);border-radius:14px;padding:12px 14px}
 .offcard{display:flex;flex-direction:column;gap:10px}.offcard .prog div{background:linear-gradient(90deg,#10b981,#10b981)}
 .offrow{display:flex;justify-content:space-between;align-items:center;gap:8px}.offrow b{color:var(--g2);font-variant-numeric:tabular-nums}.offrow b.gold{color:var(--gold2)}
+.offsum{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:#0b111d;border:1px solid var(--line2);font-size:13.5px}.offsum h4{margin:0 0 2px;font-size:14px;color:var(--gold2)}.offsum .rnote{opacity:.75;font-size:12.5px}
 .offtot{text-align:center;background:linear-gradient(180deg,#0f2a22,#0b111d);border-color:#10b98155}.offtot span{display:block;color:var(--g2);font-weight:600}
 .offtot b{display:block;font:700 clamp(28px,7vw,38px) var(--disp);color:var(--g2);font-variant-numeric:tabular-nums;text-shadow:none}
 .big2{min-height:54px;font-size:17px;background:linear-gradient(135deg,#22c55e,#10b981);color:#04221a;box-shadow:none}
@@ -827,6 +828,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     <div class="offcard"><div class="row" style="justify-content:space-between"><b id="offGone"></b><b class="up1" id="offCap"></b></div><div class="prog"><div id="offBar"></div></div></div>
     <div class="offrow"><span id="offBizL"></span><b id="offBiz"></b></div>
     <div class="offrow" id="offCoRow"><span id="offCoL"></span><b class="gold" id="offCo"></b></div>
+    <div class="offsum" id="offSum" hidden></div>
     <div class="offtot"><span id="offTotL"></span><b id="offTot"></b></div>
     <button class="pri big2" id="offGo"></button>
     <button class="sec" id="offX2"></button>
@@ -3014,8 +3016,9 @@ function offShow(gone){
   $('#offTotL').textContent=A.totalP;$('#offTot').textContent='+'+money(offPend.biz+offPend.co);
   $('#offGo').textContent=A.collect;$('#offX2').textContent=fill(A.x2,{g:20});$('#offX2').hidden=!ACCT||adminOn;
   $('#offTip').textContent=offPend.hit?A.capHit+(offH()<24?' · '+A.vipUp:''):offH()<24?A.vipUp:'';
+  try{retDraw(gone)}catch(e){}
   sfx('cash');setTimeout(()=>$('#offGo').focus(),50)}
-function offCollect(x){if(!offPend)return;const v=(offPend.biz+offPend.co)*x;offPend=null;$('#offDlg').hidden=true;earn(v);update();save();burst(innerWidth/2,innerHeight/2);sfx('buy');toast('+'+money(v))}
+function offCollect(x){if(!offPend)return;retAfter();const v=(offPend.biz+offPend.co)*x;offPend=null;$('#offDlg').hidden=true;earn(v);update();save();burst(innerWidth/2,innerHeight/2);sfx('buy');toast('+'+money(v))}
 $('#offGo').addEventListener('click',()=>offCollect(1));$('#offClose').addEventListener('click',()=>offCollect(1));
 $('#offX2').addEventListener('click',async()=>{const b=$('#offX2');b.disabled=true;try{setShop(await api('shop/double',{}));offCollect(2);celebrate()}catch(e){toast(ve(e))}b.disabled=false});
 /* stages */
@@ -5791,9 +5794,29 @@ function coShow(force){if(!S||(S.coachOff&&!force))return false;const d=coPick(f
 function coHide(){const b=$('#coach');if(!b)return;b.classList.remove('on');CO_CUR=null;setTimeout(()=>{if(!b.classList.contains('on'))b.hidden=true},400)}
 ['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,ev=>{if(ev.target&&ev.target.closest&&ev.target.closest('#coach'))return;CO_ACT=Date.now()},{passive:true,capture:true}));
 setInterval(()=>{try{if(document.hidden||adminOn||!S||!S.tut||S.coachOff||!$('#setup').hidden)return;
-  const b=$('#coach');if(b&&!b.hidden)return;if(document.querySelector('.modal')||!$('#remind').hidden)return;
+  const b=$('#coach');if(b&&!b.hidden)return;if([...document.querySelectorAll('.modal,#auth,#intro,#stDlg')].some(m=>!m.hidden&&m.getClientRects().length>0)||!$('#remind').hidden)return;
   const now=Date.now(),gap=(window.CO_GAP||4*60e3)*(CO_IGN>=3?4:1);if(CO_SEEN==CO_ACT&&CO_LAST)return;
   if(now-CO_ACT>=(window.CO_IDLE||70e3)&&now-CO_LAST>=gap)coShow(false)}catch(e){}},5000);
+
+// "while you were away" summary inside the offline dialog: what the player's stocks did, then the adviser's first move
+var RET_T0=0,RET_ON=false;
+const RETX={ar:{h:'📋 اللي حصل وإنت غايب',port:'📈 أسهمك',hot:'🔥 أكتر سهم طلع في سوقك',hotN:'المرة الجاية خليك جوه السوق!',cold:'🧊 أكتر سهم نزل في سوقك',tip:'🎓 مستشارك جهّزلك أول خطوة بعد ما تجمع.',st:'سهم {n}'},
+ en:{h:'📋 While you were away',port:'📈 Your stocks',hot:'🔥 Biggest riser in your market',hotN:'Next time, be in the market!',cold:'🧊 Biggest faller in your market',tip:'🎓 Your adviser has your first move ready once you collect.',st:'{n}'}};
+function retPct(x){return '<bdi>'+(x>=0?'▲ ':'▼ ')+Math.abs(x*100).toFixed(1)+'%</bdi>'}
+function retDraw(gone){const box=$('#offSum');if(!box)return;const t0=(Date.now()-gone*1000)/20000;RET_T0=RET_T0?Math.min(RET_T0,t0):t0;
+  const A=RETX[S.lang]||RETX.ar,t=tickNow(),tA=RET_T0;if((t-tA)*20<600){box.hidden=true;RET_ON=false;return}
+  const rows=[];let dv=0,v0=0;const mv=[];
+  for(const id in (S.stocks||{})){const h=S.stocks[id];if(!h||!h.q||!STK[id])continue;const a=priceAt(id,tA),b=priceAt(id,t);dv+=h.q*(b-a);v0+=h.q*a;mv.push([id,b/a-1])}
+  const nm=id=>fill(A.st,{n:(typeof coStkName=='function'?coStkName(id):id)});
+  if(v0>0){rows.push(`<div class="offrow"><span>${A.port}</span><b class="${dv>=0?'up1':'dn1'}"><bdi>${dv>=0?'+':'−'}${money(Math.abs(dv))}</bdi> · <bdi>${retPct(dv/v0)}</bdi></b></div>`);
+    mv.sort((x,y)=>Math.abs(y[1])-Math.abs(x[1]));mv.slice(0,2).forEach(([id,c])=>rows.push(`<div class="offrow"><span>${amE(nm(id))}</span><b class="${c>=0?'up1':'dn1'}">${retPct(c)}</b></div>`))}
+  else if(tabOk('mkt')){const m=MKT[localKey()];let hi=null,lo=null;if(m)for(const x of m.list){if(!STK[x[0]])continue;const c=priceAt(x[0],t)/priceAt(x[0],tA)-1;if(!hi||c>hi[1])hi=[x[0],c];if(!lo||c<lo[1])lo=[x[0],c]}
+    if(hi&&hi[1]>0){rows.push(`<div class="offrow"><span>${A.hot}: ${amE(nm(hi[0]))}</span><b class="up1">${retPct(hi[1])}</b></div>`);rows.push(`<span class="rnote">${A.hotN}</span>`)}
+    else if(lo)rows.push(`<div class="offrow"><span>${A.cold}: ${amE(nm(lo[0]))}</span><b class="dn1">${retPct(lo[1])}</b></div>`)}
+  RET_ON=!S.coachOff&&!!S.tut;if(RET_ON)rows.push(`<span class="rnote">${A.tip}</span>`);
+  if(!rows.length){box.hidden=true;return}
+  box.innerHTML=`<h4>${A.h}</h4>`+rows.join('');box.hidden=false}
+function retAfter(){RET_T0=0;if(!RET_ON)return;RET_ON=false;const go=()=>{if([...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.getClientRects().length>0)||!$('#setup').hidden){setTimeout(go,1500);return}try{coShow(true)}catch(e){}};setTimeout(go,1800)}
 }
 </script>
 </body>

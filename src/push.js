@@ -100,6 +100,54 @@ const AMEGA_N = { ncap: ['العاصمة الإدارية الجديدة', 'the 
   alam: ['مدينة العلمين الجديدة', 'New Alamein City'], benban: ['مجمع بنبان للطاقة الشمسية', 'the Benban Solar Park'], gmetro: ['مترو القاهرة الكبرى', 'the Greater Cairo Metro'],
   horizon: ['مدينة الأفق', 'Red Sea Horizon City'], pearl: ['جزر اللؤلؤ', 'the Pearl Islands'], doha: ['مدينة الدوحة الرياضية', 'Doha Sports City'],
   duqm: ['ميناء الدقم', 'Duqm Global Port'], atlas: ['مزارع رياح الأطلس', 'the Atlas Wind Farms'], aqaba: ['منتجعات العقبة', 'the Aqaba Resorts'] };
+// weekly summary: growth of current net worth over the week and rank on the home-country board
+const WK_TXT = {
+  ar: { t: '📊 ملخص أسبوعك', up: 'ثروتك زادت {g}% الأسبوع ده، وإنت رقم {r} في {c}. كمّل كده! 💪', x: 'ثروتك بقت {x} أضعاف الأسبوع ده، وإنت رقم {r} في {c}. أداء جامد! 🔥',
+    down: 'ثروتك قلّت {g}% الأسبوع ده، وإنت رقم {r} في {c}. ادخل ومستشارك هيقولك تبدأ منين.', flat: 'ثروتك ثابتة تقريباً الأسبوع ده، وإنت رقم {r} في {c}. حرّك فلوسك عشان تطلع!',
+    first: 'إنت دلوقتي رقم {r} في {c}. كل أسبوع هنبعتلك ثروتك كبرت قد إيه.' },
+  en: { t: '📊 Your week in review', up: 'Your wealth grew {g}% this week and you are #{r} in {c}. Keep it up! 💪', x: 'Your wealth grew {x}× this week and you are #{r} in {c}. Great run! 🔥',
+    down: 'Your wealth fell {g}% this week and you are #{r} in {c}. Come back and your adviser will show you where to start.', flat: 'Your wealth barely moved this week and you are #{r} in {c}. Put your money to work to climb!',
+    first: 'You are #{r} in {c} right now. Every week we will tell you how much your wealth grew.' },
+};
+const WK_C = { eg: ['مصر', 'Egypt'], ae: ['الإمارات', 'the UAE'], sa: ['السعودية', 'Saudi Arabia'], us: ['أمريكا', 'the US'], de: ['أوروبا', 'Europe'], uk: ['بريطانيا', 'the UK'], cn: ['الصين', 'China'], in: ['الهند', 'India'] };
+function wkText(lang, p) {
+  const T = WK_TXT[lang === 'en' ? 'en' : 'ar'], g = Number(p.g), r = String(Math.max(1, Math.floor(Number(p.r) || 1)));
+  const c = (WK_C[p.h] || WK_C.eg)[lang === 'en' ? 1 : 0];
+  let b;
+  if (p.f || !isFinite(g)) b = T.first;
+  else if (g >= 1) b = T.x.replace('{x}', (1 + g >= 100 ? String(Math.round(1 + g)) : (1 + g).toFixed(1).replace(/\.0$/, '')));
+  else if (g >= 0.005) b = T.up.replace('{g}', (g * 100).toFixed(g < 0.1 ? 1 : 0));
+  else if (g <= -0.005) b = T.down.replace('{g}', (-g * 100).toFixed(-g < 0.1 ? 1 : 0));
+  else b = T.flat;
+  return { title: T.t, body: b.replace('{r}', r).replace('{c}', c) };
+}
+// Friday afternoon local time (Sunday for usd/eur), once a week per player who has notifications and played this month
+let wkReady = false;
+async function weeklyQueue(db, now) {
+  if (!wkReady) {
+    for (const col of ['wk_nw REAL NOT NULL DEFAULT 0', 'wk_t INTEGER NOT NULL DEFAULT 0'])
+      try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* already there */ }
+    wkReady = true;
+  }
+  const curs = Object.keys(TZ).filter(c => {
+    const d = new Date(now + TZ[c] * H), h = d.getUTCHours();
+    return d.getUTCDay() === (c === 'usd' || c === 'eur' ? 0 : 5) && h >= 12 && h < 21;
+  });
+  if (!curs.length) return;
+  const { results } = await db.prepare(`SELECT p.id, p.home, p.wealth, p.nw, p.wk_nw, p.wk_t,
+      (SELECT COUNT(*) FROM players q WHERE q.banned = 0 AND q.home = p.home AND q.wealth > p.wealth) AS above
+    FROM players p WHERE p.banned = 0 AND p.wk_t < ?1 AND p.updated > ?2 AND p.cur IN (${curs.map((_, i) => '?' + (i + 3)).join(',')})
+      AND EXISTS (SELECT 1 FROM push_subs s WHERE s.player = p.id AND s.pending IS NULL) LIMIT 40`)
+    .bind(now - 6 * 24 * H, now - 30 * 24 * H, ...curs).all();
+  for (const r of results) {
+    const nw = r.nw > 0 ? r.nw : r.wealth, first = !(r.wk_t > 0 && r.wk_nw > 0);
+    const msg = { k: 'w', h: r.home || 'eg', r: r.above + 1, f: first ? 1 : 0, g: first ? 0 : Math.round((nw / r.wk_nw - 1) * 10000) / 10000 };
+    await db.batch([
+      db.prepare('UPDATE push_subs SET pending = ?2, pend_at = ?3 WHERE player = ?1 AND pending IS NULL').bind(r.id, JSON.stringify(msg), now),
+      db.prepare('UPDATE players SET wk_nw = ?2, wk_t = ?3 WHERE id = ?1').bind(r.id, nw, now),
+    ]);
+  }
+}
 function evText(t, lang, p) {
   const en = lang === 'en' ? 1 : 0;
   const n = p.p != null ? (PAUC_N[p.p] || PAUC_N[0])[en] : p.m ? (AMEGA_N[p.m] || ['', ''])[en] : String(p.n || '');
@@ -179,6 +227,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
         if (p.k === 'b') msg = { title: t.title, body: String(p.t || ''), url: '/', tag: 'empire-b' };
         else if (p.k === 'u') { const x = (row.lang === 'en' ? p.en : p.ar) || ['', '']; msg = { title: '🆕 ' + String(x[0] || t.title).slice(0, 80), body: String(x[1] || '').slice(0, 200), url: '/?go=' + encodeURIComponent(/^[a-z]{1,12}$/.test(p.go || '') ? p.go : 'upd'), tag: 'empire-u' }; }
         else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : '/', tag: 'empire-e-' + p.e };
+        else if (p.k === 'w') { const w = wkText(row.lang, p); msg = { title: w.title, body: w.body, url: '/?go=lb', tag: 'empire-w' }; }
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };
         else if (typeof t[p.k] === 'string' && p.k !== 'title') msg = { title: t.title, body: t[p.k], url: '/', tag: 'empire-' + p.k };
         else msg = { title: t.title, body: t.off, url: '/', tag: 'empire-off' };
@@ -345,6 +394,7 @@ export async function pushCron(env, site) {
     }
   } catch { /* players table without VIP columns yet */ }
   if (q.length) await db.batch(q);
+  try { await weeklyQueue(db, now); } catch { /* players table not there yet */ }
   // forget messages nobody picked up within a day
   await db.prepare('UPDATE push_subs SET pending = NULL WHERE pending IS NOT NULL AND pend_at < ?1').bind(now - 24 * H).run();
 
