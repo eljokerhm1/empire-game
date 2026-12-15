@@ -665,7 +665,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .chn{background:none;border:0;padding:0;min-height:0;color:var(--gold2);font-weight:700;font-size:13px;cursor:pointer}
 .chtag{color:var(--violet);font-weight:600}.chtt{color:var(--mute);background:#ffffff0d;border-radius:99px;padding:0 6px}
 .chx{background:none;border:0;padding:0 2px;min-height:0;font-size:11px;opacity:.45;cursor:pointer}.chx:hover{opacity:1}
-.chb{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.6}
+.chb{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.6}.chtr{display:inline-block;background:none;border:0;padding:2px 0;color:#7dd3fc;font:inherit;font-size:12px;cursor:pointer;opacity:.85}.chtr.w{cursor:default;opacity:.6}
 .chform{display:flex;gap:8px}.chform input{flex:1;min-width:0}.chform button{min-width:90px}
 #intro{position:fixed;inset:0;z-index:300;background:#03060c}#intro iframe{border:0;width:100%;height:100%;display:block}
 #introSkip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));right:18px;z-index:2;background:#000a;color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:0 22px;min-height:44px;font-weight:700;backdrop-filter:blur(6px)}
@@ -1072,7 +1072,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
       <div class="subt" id="chRooms"></div>
       <div id="chList" class="chlist" aria-live="polite"></div>
       <form id="chForm" class="chform"><input id="chIn" maxlength="200" autocomplete="off" dir="auto"><button class="pri" id="chGo"></button></form>
-      <div class="row" style="justify-content:space-between;gap:8px"><p class="note" id="chNote" style="margin:0;flex:1"></p><button class="sellb" id="chUnm" hidden></button></div>
+      <div class="row" style="justify-content:space-between;gap:8px"><p class="note" id="chNote" style="margin:0;flex:1"></p><button class="sellb" id="chTrB" type="button"></button><button class="sellb" id="chUnm" hidden></button></div>
     </div>
   </section>
   <section id="t-soc" hidden>
@@ -4443,10 +4443,12 @@ exText();gSync();lockSync();
 /* ================= chat: world, continent, alliance ================= */
 Object.assign(X.ar,{tChat:'الشات',chG:'🌍 العالمي',chClan:'🛡️ التحالف',chPh:'اكتب رسالة…',chSend:'إرسال',chEmpty:'لسه مفيش رسايل هنا. ابدأ انت الكلام 👋',
  chNoClan:'انضم لتحالف الأول عشان تكلم أعضاءه.',chNeed:'سجل حساب عشان تقدر تكتب في الشات.',chSlow:'استنى ثواني قبل الرسالة الجاية',chRules:'خليك محترم: ممنوع الشتيمة والإعلانات واللينكات. اضغط على اسم أي لاعب تشوف ملفه، و🔇 تخفي رسايله.',
- chMuted:'🔇 اتخفت رسايل {n}',chUnmute:'إظهار المخفيين',chErr:'الرسالة ماتبعتتش، جرب تاني',chNew:'💬 رسايل جديدة في شات التحالف'});
+ chMuted:'🔇 اتخفت رسايل {n}',chUnmute:'إظهار المخفيين',chErr:'الرسالة ماتبعتتش، جرب تاني',chNew:'💬 رسايل جديدة في شات التحالف',
+ chTrOn:'🌐 الترجمة التلقائية: شغالة',chTrOff:'🌐 الترجمة التلقائية: مقفولة',chTrd:'🌐 مترجمة · عرض الأصل',chOrig:'🌐 الأصل · عرض الترجمة',chTrDo:'🌐 ترجم',chTrW:'🌐 بيترجم…',chTrT1:'الرسايل باللغة التانية هتتترجم لوحدها',chTrT0:'الترجمة التلقائية اتقفلت — تقدر تترجم أي رسالة بزرار «ترجم»'});
 Object.assign(X.en,{tChat:'Chat',chG:'🌍 World',chClan:'🛡️ Alliance',chPh:'Write a message…',chSend:'Send',chEmpty:'No messages here yet. Say hi 👋',
  chNoClan:'Join an alliance first to talk with its members.',chNeed:'Create an account to write in the chat.',chSlow:'Wait a few seconds before the next message',chRules:'Be respectful: no insults, ads or links. Tap a player\'s name to see their profile, and 🔇 to hide their messages.',
- chMuted:'🔇 Hiding messages from {n}',chUnmute:'Show hidden players',chErr:'Message not sent, try again',chNew:'💬 New messages in alliance chat'});
+ chMuted:'🔇 Hiding messages from {n}',chUnmute:'Show hidden players',chErr:'Message not sent, try again',chNew:'💬 New messages in alliance chat',
+ chTrOn:'🌐 Auto-translate: on',chTrOff:'🌐 Auto-translate: off',chTrd:'🌐 Translated · show original',chOrig:'🌐 Original · show translation',chTrDo:'🌐 Translate',chTrW:'🌐 Translating…',chTrT1:'Messages in the other language will be translated for you',chTrT0:'Auto-translate is off. Tap «Translate» on any message.'});
 var CONTN={asia:['🌏 آسيا','🌏 Asia'],africa:['🌍 أفريقيا','🌍 Africa'],america:['🌎 أمريكا','🌎 Americas'],europe:['🌍 أوروبا','🌍 Europe']};
 var CHCUR={aed:'asia',sar:'asia',kwd:'asia',qar:'asia',bhd:'asia',omr:'asia',egp:'africa',usd:'america',eur:'europe'};
 var chRoom='g',chMsgs={g:[],cont:[],clan:[],vip:[]},chLast={g:0,cont:0,clan:0,vip:0},chBusy={},chClanId='',chErr={},chMute=[],chSeenClan=0;
@@ -4461,10 +4463,10 @@ function chDraw(){const A=XL(),box=$('#chList');if(!box)return;chRooms();
   const near=box.scrollHeight-box.scrollTop-box.clientHeight<80,list=chMsgs[chRoom].filter(m=>!chMute.includes(m.player));
   let h='';if(chErr[chRoom]=='no_clan')h=`<p class="note">${A.chNoClan}</p>`;else if(!list.length)h=`<p class="note">${A.chEmpty}</p>`;
   else h=list.map(m=>{const mine=me&&m.player==me.id,tt=m.title&&A.T&&A.T[m.title]?A.T[m.title][1]:'';
-    return `<div class="chm${mine?' me':''}"><div class="chh"><button class="chn${m.lvl>=5?' lv5':''}" data-pf="${m.player}" dir="auto">${m.vip?'👑 ':''}${wEsc(m.name)}</button>${m.lvl?`<span class="lvb${m.lvl>=5?' hi':''}">★${m.lvl}</span>`:''}${ctlBadge(m.player)}${m.tag?`<span class="chtag">[${wEsc(m.tag)}]</span>`:''}${tt?`<span class="chtt">${wEsc(tt)}</span>`:''}<small>${chTime(m.created)}</small>${mine?'':`<button class="chx" data-mute="${m.player}" data-mn="${wEsc(m.name)}" title="🔇">🔇</button>`}${OWNER&&adminOn?`<button class="chx" data-chdel="${m.id}">🗑</button>`:''}</div><div class="chb" dir="auto">${wEsc(m.msg)}</div></div>`}).join('');
+    return `<div class="chm${mine?' me':''}"><div class="chh"><button class="chn${m.lvl>=5?' lv5':''}" data-pf="${m.player}" dir="auto">${m.vip?'👑 ':''}${wEsc(m.name)}</button>${m.lvl?`<span class="lvb${m.lvl>=5?' hi':''}">★${m.lvl}</span>`:''}${ctlBadge(m.player)}${m.tag?`<span class="chtag">[${wEsc(m.tag)}]</span>`:''}${tt?`<span class="chtt">${wEsc(tt)}</span>`:''}<small>${chTime(m.created)}</small>${mine?'':`<button class="chx" data-mute="${m.player}" data-mn="${wEsc(m.name)}" title="🔇">🔇</button>`}${OWNER&&adminOn?`<button class="chx" data-chdel="${m.id}">🗑</button>`:''}</div>${chTrBody(m,A)}</div>`}).join('');
   if(box.innerHTML!=h){box.innerHTML=h;if(near||box.dataset.r!=chRoom){box.scrollTop=box.scrollHeight;box.dataset.r=chRoom}}
   const can=!!(me&&ACCT),noClan=chRoom=='clan'&&chErr.clan=='no_clan';$('#chIn').disabled=!can||noClan;$('#chGo').disabled=!can||noClan;
-  $('#chIn').placeholder=can?A.chPh:A.chNeed;$('#chGo').textContent=A.chSend;$('#chNote').textContent=A.chRules;$('#chUnm').hidden=!chMute.length;$('#chUnm').textContent=A.chUnmute}
+  $('#chIn').placeholder=can?A.chPh:A.chNeed;$('#chGo').textContent=A.chSend;$('#chNote').textContent=A.chRules;$('#chUnm').hidden=!chMute.length;$('#chUnm').textContent=A.chUnmute;$('#chTrB').textContent=chTrOn()?A.chTrOn:A.chTrOff;chTrFetch()}
 function chAdd(room,list){if(!list||!list.length)return;const have=new Set(chMsgs[room].map(m=>m.id));
   chMsgs[room]=chMsgs[room].concat(list.filter(m=>!have.has(m.id))).slice(-150);chLast[room]=Math.max(chLast[room],...list.map(m=>m.id))}
 async function chPoll(room){room=room||chRoom;if(!me||chBusy[room])return;chBusy[room]=true;
@@ -4481,6 +4483,8 @@ $('#t-chat').addEventListener('click',async e=>{const A=XL();
   const r=e.target.closest('[data-ch]');if(r){chRoom=r.dataset.ch;chDraw();chPoll();return}
   const pf=e.target.closest('[data-pf]');if(pf){openProf(pf.dataset.pf);return}
   const mu=e.target.closest('[data-mute]');if(mu){chMute=[...new Set([...chMute,mu.dataset.mute])].slice(-200);try{localStorage.setItem('empire-mute',JSON.stringify(chMute))}catch(x){}toast(fill(A.chMuted,{n:mu.dataset.mn}));chDraw();return}
+  const tb=e.target.closest('[data-trt]');if(tb){const id=+tb.dataset.trt,k=id+':'+S.lang;evLog('chat_tr_flip');if(CHTR[k]&&(chTrOn()||CHMAN.has(id))){CHORIG.has(id)?CHORIG.delete(id):CHORIG.add(id)}else{CHMAN.add(id);CHORIG.delete(id);delete CHTRF[id]}chDraw();return}
+  if(e.target.id=='chTrB'){S.chTr=chTrOn()?0:1;save();evLog(S.chTr?'chat_tr_on':'chat_tr_off');toast(S.chTr?A.chTrT1:A.chTrT0);chDraw();return}
   if(e.target.id=='chUnm'){chMute=[];try{localStorage.removeItem('empire-mute')}catch(x){}chDraw();return}
   const del=e.target.closest('[data-chdel]');if(del&&OWNER){await fetch('/api/admin/chat/del',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:ADMIN_KEY,msg:+del.dataset.chdel})});
     Object.keys(chMsgs).forEach(k=>chMsgs[k]=chMsgs[k].filter(m=>m.id!=+del.dataset.chdel));chDraw()}});
@@ -5906,6 +5910,24 @@ function strkDraw(){const b=$('#strkChip');if(!b)return;let n=0,risk=false;
   const show=n>=1;if(b.hidden!=!show)b.hidden=!show;if(!show)return;b.querySelector('span').textContent=String(n);b.classList.toggle('risk',risk);b.title=AL_().stChip}
 $('#strkChip').addEventListener('click',()=>{evLog('streak_chip');fsGo('daily')});
 setInterval(strkDraw,5000);
+
+// chat translation: Arabic <-> English, automatic for messages in the other language; tap to see the original
+var CHTR={},CHTRP=new Set(),CHTRF={},CHORIG=new Set(),CHMAN=new Set(),chTrBusy=false;
+function chTrOn(){return !S||S.chTr!==0}
+function chLangOf(t){const a=(String(t).match(/[؀-ۿ]/g)||[]).length,l=(String(t).match(/[A-Za-z]/g)||[]).length;return a+l<2?'':a>=l?'ar':'en'}
+function chTrWant(m){const src=chLangOf(m.msg);return !!src&&src!=S.lang&&(chTrOn()||CHMAN.has(m.id))}
+function chTrBody(m,A){const src=chLangOf(m.msg),foreign=!!src&&src!=S.lang,t=CHTR[m.id+':'+S.lang];
+  if(!foreign||t==='')return `<div class="chb" dir="auto">${wEsc(m.msg)}</div>`;
+  if(!chTrWant(m))return `<div class="chb" dir="auto">${wEsc(m.msg)}</div><button class="chtr" data-trt="${m.id}">${A.chTrDo}</button>`;
+  if(t==null)return `<div class="chb" dir="auto">${wEsc(m.msg)}</div>${CHTRF[m.id]?`<button class="chtr" data-trt="${m.id}">${A.chTrDo}</button>`:`<span class="chtr w">${A.chTrW}</span>`}`;
+  const orig=CHORIG.has(m.id);
+  return `<div class="chb" dir="auto">${wEsc(orig?m.msg:t)}</div><button class="chtr" data-trt="${m.id}">${orig?A.chOrig:A.chTrd}</button>`}
+async function chTrFetch(){if(chTrBusy||!me||!ACCT)return;const now=Date.now(),L=S.lang;
+  const ids=(chMsgs[chRoom]||[]).filter(m=>!chMute.includes(m.player)&&chTrWant(m)&&CHTR[m.id+':'+L]===undefined&&!CHTRP.has(m.id)&&!(CHTRF[m.id]>now)).slice(-20).map(m=>m.id);
+  if(!ids.length)return;chTrBusy=true;ids.forEach(i=>CHTRP.add(i));
+  let got={};try{const {ok,d}=await xApi('chat/tr',{ids,to:L});got=(d&&d.tr)||{};if(!ok&&!Object.keys(got).length)ids.forEach(i=>CHTRF[i]=now+60000)}catch(e){}
+  ids.forEach(i=>{CHTRP.delete(i);if(got[i]!=null)CHTR[i+':'+L]=got[i];else if(!CHTRF[i])CHTRF[i]=now+60000});
+  chTrBusy=false;if(chOpen())chDraw()}
 }
 </script>
 </body>

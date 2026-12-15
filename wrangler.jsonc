@@ -11,5 +11,7 @@
   "keep_vars": true,
   // every minute: push notification reminders (src/push.js)
   "triggers": { "crons": ["* * * * *"] },
+  // Workers AI: chat translation (src/extra.js, chat/tr)
+  "ai": { "binding": "AI" },
   "observability": { "enabled": true }
 }

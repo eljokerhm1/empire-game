@@ -52,6 +52,28 @@ const REF_AT2 = 1e9, REF_GEMS2 = 100, REF_GEMS2I = 50;
 // Chat rooms: everyone ('g'), your continent (from your currency, so it can't be faked) and your alliance.
 const CONTINENT = { aed: 'asia', sar: 'asia', kwd: 'asia', qar: 'asia', bhd: 'asia', omr: 'asia', egp: 'africa', usd: 'america', eur: 'europe' };
 const CHAT_GAP = 3000, CHAT_KEEP = 3 * DAY, CHAT_LEN = 200, CHAT_PAGE = 60;
+// chat translation: up to TR_MAX messages per request, at most TR_DAY machine translations a day (the free allowance)
+const TR_MAX = 20, TR_DAY = 4000, TR_NAME = { ar: 'arabic', en: 'english' };
+let trReady = false;
+async function trSetup(db) {
+  if (trReady) return;
+  await db.prepare('CREATE TABLE IF NOT EXISTS chat_tr (id INTEGER NOT NULL, lang TEXT NOT NULL, txt TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (id, lang))').run();
+  trReady = true;
+}
+// mostly Arabic letters -> 'ar', mostly Latin -> 'en', no real words (emoji, numbers) -> '' (left as is)
+function trLang(t) {
+  const a = (String(t).match(/[\u0600-\u06FF]/g) || []).length, l = (String(t).match(/[A-Za-z]/g) || []).length;
+  return a + l < 2 ? '' : a >= l ? 'ar' : 'en';
+}
+async function trBudget(db, now) {
+  const day = Math.floor(now / DAY), k = 'tr_day';
+  const row = await db.prepare('SELECT value FROM settings WHERE name = ?1').bind(k).first('value');
+  let [d, n] = String(row || '0:0').split(':').map(Number);
+  if (d !== day) { d = day; n = 0; }
+  if (n >= TR_DAY) return false;
+  await db.prepare('INSERT INTO settings (name, value) VALUES (?1, ?2) ON CONFLICT(name) DO UPDATE SET value = ?2').bind(k, d + ':' + (n + 1)).run();
+  return true;
+}
 const refCode = id => id.replace(/-/g, '').slice(0, 8);
 const coPow = c => c.L + c.E / 4 + c.B * 4;
 
@@ -265,7 +287,7 @@ async function clanRanking(db, W, limit = 50) {
 }
 const clanLevel = bank => Math.max(0, Math.min(10, Math.floor(Math.log10(Math.max(1, bank))) - 5));
 
-export async function extraRoute({ db, path, method, url, body, json, player }) {
+export async function extraRoute({ db, path, method, url, body, json, player, env }) {
   const now = Date.now(), cw = weekOf(now);
   if (method === 'GET') {
     // the name behind an invite link, for the welcome card a new player sees
@@ -428,6 +450,44 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     const { results } = await db.prepare(`SELECT ch.id, ch.player, ch.name, ch.tag, ch.title, ch.vip, ch.lvl, ch.msg, ch.created FROM chat ch JOIN players p ON p.id = ch.player AND p.banned = 0
       WHERE ch.room = ?1 AND ch.id > ?2 AND ch.created > ?3 ORDER BY ch.id DESC LIMIT ${CHAT_PAGE}`).bind(room, since, now - CHAT_KEEP).all();
     return json({ ok: true, room: want, cont, list: results.reverse() });
+  }
+
+  /* ---- chat translation (Arabic <-> English), each message translated once per language and kept ---- */
+  if (path === 'chat/tr') {
+    const to = body.to === 'en' ? 'en' : 'ar';
+    const ids = (Array.isArray(body.ids) ? body.ids : []).map(v => Math.floor(Number(v) || 0)).filter(v => v > 0).slice(0, TR_MAX);
+    if (!ids.length) return json({ ok: true, tr: {} });
+    await trSetup(db);
+    const qs = ids.map((_, i) => '?' + (i + 2)).join(',');
+    const { results: have } = await db.prepare(`SELECT id, txt FROM chat_tr WHERE lang = ?1 AND id IN (${qs})`).bind(to, ...ids).all();
+    const tr = {};
+    for (const r of have) tr[r.id] = r.txt;
+    const need = ids.filter(id => tr[id] == null);
+    if (need.length) {
+      const { results: msgs } = await db.prepare(`SELECT id, msg FROM chat WHERE id IN (${need.map((_, i) => '?' + (i + 1)).join(',')})`).bind(...need).all();
+      const ai = env && env.AI, fake = env && env.TR_FAKE === '1';
+      for (const m of msgs) {
+        const from = trLang(m.msg);
+        if (!from || from === to) { tr[m.id] = ''; continue; }   // already in the reader's language, or nothing to translate
+        if (!ai && !fake) return json({ error: 'no_translator', tr }, 503);
+        if (!(await trBudget(db, now))) return json({ error: 'busy', tr }, 429);
+        let txt = '';
+        try {
+          if (fake) txt = '[' + to + '] ' + m.msg;
+          else {
+            const run = async (a, b) => String(((await ai.run('@cf/meta/m2m100-1.2b', { text: m.msg, source_lang: a, target_lang: b })) || {}).translated_text || '');
+            txt = await run(from, to);
+            if (!txt.trim()) txt = await run(TR_NAME[from], TR_NAME[to]);   // some model versions want language names
+          }
+        } catch { txt = ''; }
+        txt = chatFilter(clean(txt, CHAT_LEN * 2));
+        if (!txt.trim()) continue;                         // failed: try again next time
+        tr[m.id] = txt;
+        await db.prepare('INSERT OR REPLACE INTO chat_tr (id, lang, txt, created) VALUES (?1, ?2, ?3, ?4)').bind(m.id, to, txt, now).run();
+      }
+      if (Math.random() < 0.02) await db.prepare('DELETE FROM chat_tr WHERE created < ?1').bind(now - CHAT_KEEP).run();
+    }
+    return json({ ok: true, tr });
   }
 
   /* ---- invite a friend: both get gems once the friend reaches REF_AT ---- */

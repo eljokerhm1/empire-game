@@ -8,3 +8,6 @@
 - Use fictional brands and people only; real city and country names are fine.
 - Never put secrets (admin key, payment keys) in the code or the repo; they live in the admin panel
   (D1) or Cloudflare secrets.
+- Chat translation uses the Workers AI binding `AI` (wrangler.jsonc). `wrangler dev` cannot start with it
+  without a Cloudflare login, so for local tests copy the config without the `"ai"` line and set
+  `TR_FAKE=1` in `.dev.vars` (fake translations like "[en] text"); delete both before committing.

@@ -344,7 +344,7 @@ export async function handleApi(request, env, path) {
       if (a) return a;
       const so = await socialRoute({ db, path, method: 'POST', url, body, json, player: b => player(db, b) });
       if (so) return so;
-      const ex = await extraRoute({ db, path, method: 'POST', url, body, json, player: b => player(db, b) });
+      const ex = await extraRoute({ db, path, method: 'POST', url, body, json, player: b => player(db, b), env });
       if (ex) return ex;
       const r = await shopRoute({ db, env, path, method: 'POST', url, body, json,
         player: b => player(db, b), isAdmin: key => isAdmin(env, key) });
