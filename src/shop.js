@@ -167,15 +167,6 @@ export async function shopSetup(db) {
   for (const col of ["ext TEXT NOT NULL DEFAULT ''", "provider TEXT NOT NULL DEFAULT ''"]) {
     try { await db.prepare('ALTER TABLE payments ADD COLUMN ' + col).run(); } catch { /* exists */ }
   }
-  // one owner message for every player, 5 minutes from the first request after this deploy (sent once)
-  if (Date.now() < Date.parse('2026-12-14T12:00:00Z')) {
-    const claim = await db.prepare("INSERT OR IGNORE INTO settings (name, value) VALUES ('ann_once_1', ?1)").bind(String(Date.now())).run();
-    if (claim.meta && claim.meta.changes === 1) {
-      const now = Date.now();
-      await db.prepare("INSERT INTO announcements (id, player, name, frame, text, created, expires) VALUES (?1, 'admin', '👑', 'royal', ?2, ?3, ?4)")
-        .bind(crypto.randomUUID(), 'I Love you Jezza... When we will find parking bcuz im sleepy na', now, now + 5 * 60000).run();
-    }
-  }
   // which offer a top-up got (first, back, eid, topup), for the panel's offers report
   for (const c of ["bonus TEXT NOT NULL DEFAULT ''", 'bonus_gems INTEGER NOT NULL DEFAULT 0']) {
     try { await db.prepare('ALTER TABLE payments ADD COLUMN ' + c).run(); } catch { /* exists */ }
