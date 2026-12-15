@@ -1,0 +1,292 @@
+// Owner's control panel (public/admin.html). Every call needs the admin key; every change is written to admin_log.
+//
+//   GET  /api/live                         live game settings every game reads (event, gem bonus, maintenance, chat)
+//   POST /api/admin/x/feed     {key}       overview: live settings, latest players, payments, flags, admin actions
+//   POST /api/admin/x/players  {key, q, sort, f, off}   search and list players
+//   POST /api/admin/x/player   {key, pid}  everything about one player
+//   POST /api/admin/x/act      {key, pid, op, ...}      change one player (gems, cash gift, message, VIP, ban, ...)
+//   POST /api/admin/x/live     {key, live}              change live game settings
+//   POST /api/admin/x/chat     {key, q}                 latest chat in every room
+//   POST /api/admin/x/market   {key}                    open listings in the player market
+//   POST /api/admin/x/mass     {key, op, ...}           gems to every active player
+//   POST /api/admin/x/audit    {key}                    admin action log
+
+import { pushEvent, pushBroadcast } from './push.js';
+
+const D = 86400000;
+const VIPS = ['silver', 'gold', 'royal'];
+const LIVE0 = { ev: null, gb: null, maint: null, chatOff: false, notice: null };
+let liveCache = null, liveAt = 0;
+
+let ready = false;
+async function adminSetup(db) {
+  if (ready) return;
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS admin_log (id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER NOT NULL, op TEXT NOT NULL,
+      pid TEXT NOT NULL DEFAULT '', pname TEXT NOT NULL DEFAULT '', detail TEXT NOT NULL DEFAULT '')`),
+    db.prepare('CREATE TABLE IF NOT EXISTS admin_note (pid TEXT PRIMARY KEY, txt TEXT NOT NULL, updated INTEGER NOT NULL)'),
+  ]);
+  try { await db.prepare('ALTER TABLE players ADD COLUMN mute_until INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
+  ready = true;
+}
+
+const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f\u007f<>]/g, ' ').trim().slice(0, n);
+const num = (v, lo, hi, def = 0) => { const x = Number(v); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : def; };
+const audit = (db, op, pid, pname, detail) => db.prepare('INSERT INTO admin_log (created, op, pid, pname, detail) VALUES (?1, ?2, ?3, ?4, ?5)')
+  .bind(Date.now(), op, pid || '', pname || '', typeof detail === 'string' ? detail.slice(0, 300) : JSON.stringify(detail || {}).slice(0, 300));
+const gemLog = (db, player, delta, reason) => db.prepare('INSERT INTO gemlog (id, player, delta, reason, created) VALUES (?1, ?2, ?3, ?4, ?5)')
+  .bind(crypto.randomUUID(), player, delta, reason, Date.now());
+const all = async (db, sql, ...a) => { try { return (await db.prepare(sql).bind(...a).all()).results || []; } catch { return []; } };
+const one = async (db, sql, ...a) => { try { return await db.prepare(sql).bind(...a).first(); } catch { return null; } };
+
+// Live settings, with expired parts dropped. Cached for 20 seconds per server.
+export async function liveGet(db, fresh) {
+  const now = Date.now();
+  if (!fresh && liveCache && now - liveAt < 20000) return liveCache;
+  let v = {};
+  try { v = JSON.parse((await db.prepare("SELECT value FROM settings WHERE name = 'live'").first('value')) || '{}') || {}; } catch { v = {}; }
+  const l = { ...LIVE0, ...v };
+  if (l.ev && !(l.ev.until > now)) l.ev = null;
+  if (l.gb && !(l.gb.until > now)) l.gb = null;
+  if (l.notice && !(l.notice.until > now)) l.notice = null;
+  if (l.maint && !l.maint.on) l.maint = null;
+  liveCache = l; liveAt = now;
+  return l;
+}
+// extra gems on a purchase while a top-up bonus runs
+export async function gemBonus(db, gems) {
+  try { const l = await liveGet(db); return l.gb ? Math.floor(gems * l.gb.pct / 100) : 0; } catch { return 0; }
+}
+
+// The game's saved state, reduced to what the owner needs to see.
+function saveSummary(raw) {
+  let s;
+  try { s = JSON.parse(raw); } catch { return null; }
+  if (!s || typeof s !== 'object') return null;
+  const cnt = v => Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : 0;
+  return {
+    cash: +s.cash || 0, total: +s.total || 0, life: +s.life || 0, best: +s.best || 0, rep: +s.rep || 0, clicks: +s.clicks || 0,
+    biz: Array.isArray(s.own) ? s.own.reduce((a, b) => a + (+b || 0), 0) : 0, ups: cnt(s.ups), cos: cnt(s.cos), lux: cnt(s.lux),
+    stocks: s.stocks ? Object.values(s.stocks).filter(x => (x && (x.q || x.n || x)) > 0).length : 0,
+    uniq: cnt(s.uniq), lang: s.lang || '', cur: s.cur || '', t: +s.t || 0, size: raw.length,
+  };
+}
+
+export async function adminRoute({ db, path, method, body, json, isAdmin }) {
+  if (method === 'GET' && path === 'live') {
+    await adminSetup(db);
+    const l = await liveGet(db);
+    return json({ ev: l.ev, gb: l.gb ? { pct: l.gb.pct, until: l.gb.until } : null, maint: l.maint, chatOff: !!l.chatOff, notice: l.notice });
+  }
+  if (method !== 'POST' || !path.startsWith('admin/x/')) return null;
+  if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
+  await adminSetup(db);
+  const op = path.slice(8), now = Date.now();
+
+  if (op === 'feed') {
+    const c = async (sql, ...a) => ((await one(db, sql, ...a)) || {}).n || 0;
+    return json({
+      ok: true, live: await liveGet(db, true), now,
+      k: {
+        online: await c('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', now - 5 * 60000),
+        act1: await c('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', now - D),
+        new1: await c('SELECT COUNT(*) AS n FROM players WHERE created > ?1', now - D),
+        players: await c('SELECT COUNT(*) AS n FROM players'),
+        pend: await c("SELECT COUNT(*) AS n FROM payments WHERE status = 'pending'"),
+        sus: await c('SELECT COUNT(*) AS n FROM players WHERE ac_f > 0 AND trust = 0 AND banned = 0'),
+        rev1: await c("SELECT ROUND(COALESCE(SUM(usd), 0), 2) AS n FROM payments WHERE status IN ('approved', 'paid') AND created > ?1", now - D),
+        rev30: await c("SELECT ROUND(COALESCE(SUM(usd), 0), 2) AS n FROM payments WHERE status IN ('approved', 'paid') AND created > ?1", now - 30 * D),
+        chat1: await c('SELECT COUNT(*) AS n FROM chat WHERE created > ?1', now - D),
+        gems: await c('SELECT COALESCE(SUM(gems), 0) AS n FROM players WHERE banned = 0'),
+        banned: await c('SELECT COUNT(*) AS n FROM players WHERE banned = 1'),
+        subs: await c('SELECT COUNT(DISTINCT player) AS n FROM push_subs'),
+      },
+      joined: await all(db, 'SELECT id, name, cur, src, created FROM players ORDER BY created DESC LIMIT 8'),
+      pays: await all(db, 'SELECT id, player, player_name, gems, usd, method, status, created FROM payments ORDER BY created DESC LIMIT 8'),
+      big: await all(db, `SELECT g.player, p.name, g.delta, g.reason, g.created FROM gemlog g LEFT JOIN players p ON p.id = g.player
+        WHERE g.created > ?1 AND ABS(g.delta) >= 200 ORDER BY g.created DESC LIMIT 8`, now - 3 * D),
+      log: await all(db, 'SELECT * FROM admin_log ORDER BY id DESC LIMIT 8'),
+    });
+  }
+
+  if (op === 'players') {
+    const q = txt(body.q, 40), off = Math.floor(num(body.off, 0, 100000));
+    const SORT = { wealth: 'p.wealth DESC', nw: 'p.nw DESC', new: 'p.created DESC', seen: 'p.updated DESC', gems: 'p.gems DESC', paid: 'p.paid_gems DESC', sus: 'p.ac_t DESC' };
+    const FILT = {
+      all: '1', online: `p.updated > ${now - 5 * 60000}`, today: `p.created > ${now - D}`, act7: `p.updated > ${now - 7 * D}`,
+      banned: 'p.banned = 1', sus: 'p.ac_f > 0 AND p.trust = 0', vip: `p.vip != '' AND p.vip_until > ${now}`,
+      payers: 'p.paid_gems > 0', muted: `p.mute_until > ${now}`, acct: 'a.player IS NOT NULL', guest: 'a.player IS NULL',
+    };
+    const order = SORT[body.sort] || SORT.wealth, where = FILT[body.f] || FILT.all;
+    const binds = [];
+    let qw = '';
+    if (q) { qw = ' AND (p.name LIKE ?1 OR a.uname LIKE ?1 OR p.id LIKE ?2)'; binds.push('%' + q.replace(/[%_]/g, '') + '%', q.replace(/[%_]/g, '') + '%'); }
+    const list = await all(db, `SELECT p.id, p.name, p.cur, p.wealth, p.nw, p.gems, p.paid_gems, p.banned, p.ac_f, p.trust, p.created, p.updated, p.src,
+        CASE WHEN p.vip_until > ${now} THEN p.vip ELSE '' END AS vip, p.mute_until, a.uname
+      FROM players p LEFT JOIN accounts a ON a.player = p.id WHERE ${where}${qw} ORDER BY ${order} LIMIT 51 OFFSET ${off}`, ...binds);
+    const total = ((await one(db, `SELECT COUNT(*) AS n FROM players p LEFT JOIN accounts a ON a.player = p.id WHERE ${where}${qw}`, ...binds)) || {}).n || 0;
+    return json({ ok: true, list: list.slice(0, 50), more: list.length > 50, total });
+  }
+
+  if (op === 'player') {
+    const pid = String(body.pid || '');
+    const p = await one(db, 'SELECT * FROM players WHERE id = ?1', pid);
+    if (!p) return json({ error: 'not_found' }, 404);
+    delete p.tok;
+    for (const k of ['cos', 'city', 'intl', 'frames', 'lux', 'skins', 'skin']) if (typeof p[k] === 'string') { try { p[k] = JSON.parse(p[k]); } catch { /* keep text */ } }
+    const acc = await one(db, 'SELECT uname, email, google IS NOT NULL AS google, created, fails, lock_until FROM accounts WHERE player = ?1', pid);
+    const save = await one(db, 'SELECT data, updated FROM saves WHERE player = ?1', pid);
+    const clan = await one(db, 'SELECT c.id, c.name, c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = ?1', pid);
+    const inviter = await one(db, 'SELECT r.inviter, p.name FROM refs r JOIN players p ON p.id = r.inviter WHERE r.invitee = ?1', pid);
+    const note = await one(db, 'SELECT txt, updated FROM admin_note WHERE pid = ?1', pid);
+    return json({
+      ok: true, p, acc, clan, inviter, note,
+      save: save ? { ...saveSummary(save.data), updated: save.updated } : null,
+      daily: await one(db, 'SELECT streak, best, claimed FROM daily WHERE player = ?1', pid),
+      invited: ((await one(db, 'SELECT COUNT(*) AS n FROM refs WHERE inviter = ?1', pid)) || {}).n || 0,
+      gemlog: await all(db, 'SELECT delta, reason, created FROM gemlog WHERE player = ?1 ORDER BY created DESC LIMIT 40', pid),
+      pays: await all(db, 'SELECT id, pack, gems, usd, method, status, created FROM payments WHERE player = ?1 ORDER BY created DESC LIMIT 20', pid),
+      chat: await all(db, 'SELECT id, room, msg, created FROM chat WHERE player = ?1 ORDER BY id DESC LIMIT 25', pid),
+      inbox: ((await one(db, 'SELECT COUNT(*) AS n FROM inbox WHERE player = ?1 AND claimed = 0', pid)) || {}).n || 0,
+      subs: await all(db, 'SELECT lang, created, last_sent FROM push_subs WHERE player = ?1', pid),
+      sessions: ((await one(db, 'SELECT COUNT(*) AS n FROM sessions WHERE player = ?1', pid)) || {}).n || 0,
+      listings: await all(db, "SELECT id, kind, price, created FROM listings WHERE seller = ?1 AND status = 'open'", pid),
+      log: await all(db, 'SELECT * FROM admin_log WHERE pid = ?1 ORDER BY id DESC LIMIT 20', pid),
+    });
+  }
+
+  if (op === 'act') {
+    const pid = String(body.pid || '');
+    const p = await one(db, 'SELECT id, name, gems, nw, wealth, banned FROM players WHERE id = ?1', pid);
+    if (!p) return json({ error: 'not_found' }, 404);
+    const a = String(body.op || ''), msg = txt(body.msg, 300);
+    const done = async (detail, extra) => { await audit(db, a, pid, p.name, detail).run(); return json({ ok: true, ...(extra || {}) }); };
+    if (a === 'gems') {
+      const n = Math.trunc(num(body.n, -1e6, 1e6));
+      if (!n) return json({ error: 'bad_input' }, 400);
+      const why = txt(body.why, 60) || (n > 0 ? 'gift' : 'removed');
+      const delta = n < 0 ? -Math.min(-n, p.gems) : n;
+      await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(pid, delta), gemLog(db, pid, delta, 'admin: ' + why)]);
+      if (n > 0 && body.tell !== false) await db.prepare('INSERT INTO inbox (id, player, kind, data, created) VALUES (?1, ?2, ?3, ?4, ?5)')
+        .bind(crypto.randomUUID(), pid, 'amsg', JSON.stringify({ msg: msg || '', gems: delta }), now).run();
+      return done({ n: delta, why }, { gems: p.gems + delta });
+    }
+    if (a === 'cash') {
+      const v = num(body.amount, 0, 1e24);
+      if (!(v > 0)) return json({ error: 'bad_input' }, 400);
+      await db.batch([
+        db.prepare('INSERT INTO inbox (id, player, kind, data, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(crypto.randomUUID(), pid, 'agift', JSON.stringify({ amount: v, msg }), now),
+        db.prepare('UPDATE players SET grants = grants + ?2 WHERE id = ?1').bind(pid, v),
+      ]);
+      if (body.push) await pushEvent(db, pid, 'adm', { t: msg || '🎁' });
+      return done({ amount: v, msg });
+    }
+    if (a === 'msg') {
+      if (!msg) return json({ error: 'bad_input' }, 400);
+      await db.prepare('INSERT INTO inbox (id, player, kind, data, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(crypto.randomUUID(), pid, 'amsg', JSON.stringify({ msg }), now).run();
+      if (body.push) await pushEvent(db, pid, 'adm', { t: msg });
+      return done({ msg, push: !!body.push });
+    }
+    if (a === 'push') {
+      if (!msg) return json({ error: 'bad_input' }, 400);
+      await pushEvent(db, pid, 'adm', { t: msg });
+      return done({ msg });
+    }
+    if (a === 'boost') {
+      const x = num(body.x, 1, 10, 2), h = num(body.hours, 0, 24 * 30, 1);
+      const until = h > 0 ? now + h * 3600000 : 0;
+      await db.prepare('UPDATE players SET boost_until = ?2, boost_x = ?3 WHERE id = ?1').bind(pid, until, h > 0 ? x : 1).run();
+      return done({ x, h });
+    }
+    if (a === 'vip') {
+      const tier = VIPS.includes(body.tier) ? body.tier : '', days = num(body.days, 0, 3650, 30);
+      await db.prepare('UPDATE players SET vip = ?2, vip_until = ?3 WHERE id = ?1').bind(pid, tier, tier ? now + days * D : 0).run();
+      return done({ tier, days });
+    }
+    if (a === 'ban') {
+      await db.prepare('UPDATE players SET banned = ?2 WHERE id = ?1').bind(pid, body.on === false ? 0 : 1).run();
+      return done({ on: body.on !== false });
+    }
+    if (a === 'trust') {
+      await db.prepare('UPDATE players SET trust = ?2, ac_f = 0, ac_b = 2 WHERE id = ?1').bind(pid, body.on === false ? 0 : 1).run();
+      return done({ on: body.on !== false });
+    }
+    if (a === 'mute') {
+      const h = num(body.hours, 0, 24 * 365);
+      await db.prepare('UPDATE players SET mute_until = ?2 WHERE id = ?1').bind(pid, h > 0 ? now + h * 3600000 : 0).run();
+      return done({ h });
+    }
+    if (a === 'rename') {
+      const n = txt(body.name, 24);
+      if (!n) return json({ error: 'bad_input' }, 400);
+      await db.prepare('UPDATE players SET name = ?2 WHERE id = ?1').bind(pid, n).run();
+      return done({ from: p.name, to: n });
+    }
+    if (a === 'chatwipe') {
+      const r = await db.prepare('DELETE FROM chat WHERE player = ?1').bind(pid).run();
+      return done({ n: r.meta.changes || 0 }, { n: r.meta.changes || 0 });
+    }
+    if (a === 'kick') {
+      const r = await db.prepare('DELETE FROM sessions WHERE player = ?1').bind(pid).run();
+      return done({ n: r.meta.changes || 0 });
+    }
+    if (a === 'unlock') {
+      await db.prepare('UPDATE accounts SET fails = 0, lock_until = 0 WHERE player = ?1').bind(pid).run();
+      return done('');
+    }
+    if (a === 'note') {
+      const t = txt(body.txt, 1000);
+      if (t) await db.prepare('INSERT OR REPLACE INTO admin_note (pid, txt, updated) VALUES (?1, ?2, ?3)').bind(pid, t, now).run();
+      else await db.prepare('DELETE FROM admin_note WHERE pid = ?1').bind(pid).run();
+      return done(t.slice(0, 80));
+    }
+    return json({ error: 'bad_input' }, 400);
+  }
+
+  if (op === 'live') {
+    const cur = await liveGet(db, true), b = body.live || {}, l = { ...cur };
+    const till = h => now + num(h, 0.1, 24 * 30, 1) * 3600000;
+    if ('ev' in b) l.ev = b.ev ? { x: num(b.ev.x, 1.1, 10, 2), until: till(b.ev.hours), ar: txt(b.ev.ar, 120), en: txt(b.ev.en, 120) } : null;
+    if ('gb' in b) l.gb = b.gb ? { pct: Math.round(num(b.gb.pct, 1, 300, 20)), until: till(b.gb.hours) } : null;
+    if ('maint' in b) l.maint = b.maint ? { on: true, ar: txt(b.maint.ar, 200), en: txt(b.maint.en, 200) } : null;
+    if ('chatOff' in b) l.chatOff = !!b.chatOff;
+    if ('notice' in b) l.notice = b.notice ? { ar: txt(b.notice.ar, 160), en: txt(b.notice.en, 160), until: till(b.notice.hours) } : null;
+    await db.prepare("INSERT INTO settings (name, value) VALUES ('live', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(JSON.stringify(l)).run();
+    await audit(db, 'live', '', '', JSON.stringify(b)).run();
+    return json({ ok: true, live: await liveGet(db, true) });
+  }
+
+  if (op === 'chat') {
+    const q = txt(body.q, 40);
+    const list = q
+      ? await all(db, 'SELECT id, room, player, name, msg, created FROM chat WHERE msg LIKE ?1 OR name LIKE ?1 ORDER BY id DESC LIMIT 150', '%' + q.replace(/[%_]/g, '') + '%')
+      : await all(db, 'SELECT id, room, player, name, msg, created FROM chat ORDER BY id DESC LIMIT 150');
+    return json({ ok: true, list });
+  }
+
+  if (op === 'market') {
+    return json({ ok: true, list: await all(db, "SELECT id, seller, seller_name, kind, item, value, price, created FROM listings WHERE status = 'open' ORDER BY created DESC LIMIT 100") });
+  }
+
+  if (op === 'mass') {
+    const days = Math.floor(num(body.days, 1, 365, 7)), n = Math.trunc(num(body.n, 1, 10000));
+    if (!n) return json({ error: 'bad_input' }, 400);
+    const msg = txt(body.msg, 200), why = 'admin: all ' + (txt(body.why, 40) || 'gift');
+    const since = now - days * D;
+    await db.batch([
+      db.prepare(`INSERT INTO gemlog (id, player, delta, reason, created) SELECT lower(hex(randomblob(16))), id, ?1, ?2, ?3 FROM players WHERE banned = 0 AND updated > ?4`).bind(n, why, now, since),
+      db.prepare(`INSERT INTO inbox (id, player, kind, data, created) SELECT lower(hex(randomblob(16))), id, 'amsg', ?1, ?2 FROM players WHERE banned = 0 AND updated > ?3`)
+        .bind(JSON.stringify({ msg, gems: n }), now, since),
+    ]);
+    const r = await db.prepare('UPDATE players SET gems = gems + ?1 WHERE banned = 0 AND updated > ?2').bind(n, since).run();
+    if (body.push && msg) await pushBroadcast(db, msg);
+    await audit(db, 'mass', '', '', { n, days, msg, count: r.meta.changes || 0 }).run();
+    return json({ ok: true, count: r.meta.changes || 0 });
+  }
+
+  if (op === 'audit') {
+    const off = Math.floor(num(body.off, 0, 100000));
+    return json({ ok: true, list: await all(db, `SELECT * FROM admin_log ORDER BY id DESC LIMIT 100 OFFSET ${off}`) });
+  }
+  return json({ error: 'not_found' }, 404);
+}

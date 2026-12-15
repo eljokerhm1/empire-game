@@ -1,3 +1,4 @@
+import { liveGet } from './admin.js';
 // Alliances, weekly leagues, the weekly auction, hostile takeovers, player IPOs, cities to visit,
 // titles, achievements / battle pass / quick-challenge gems, and card & coin skins.
 //
@@ -437,6 +438,10 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     if (!room) return json({ error: want === 'clan' ? 'no_clan' : want === 'vip' ? 'no_vip' : 'bad_input' }, 400);
     if (path === 'chat/send') {
       if (!info.acc) return json({ error: 'no_account' }, 403);
+      // the owner can switch chat off for everyone, or mute one player for a while (admin panel)
+      if ((await liveGet(db)).chatOff) return json({ error: 'chat_off' }, 403);
+      const mu = await db.prepare('SELECT mute_until FROM players WHERE id = ?1').bind(me.id).first('mute_until').catch(() => 0);
+      if (mu > now) return json({ error: 'muted', until: mu }, 403);
       let msg = chatFilter(clean(String(body.msg || ''), CHAT_LEN));
       if (!msg.trim()) return json({ error: 'bad_input' }, 400);
       const last = await db.prepare('SELECT created, msg FROM chat WHERE player = ?1 ORDER BY created DESC LIMIT 1').bind(me.id).first();

@@ -252,6 +252,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
         const p = JSON.parse(row.pending);
         if (p.k === 'b') msg = { title: t.title, body: String(p.t || ''), url: '/', tag: 'empire-b' };
         else if (p.k === 'u') { const x = (row.lang === 'en' ? p.en : p.ar) || ['', '']; msg = { title: '🆕 ' + String(x[0] || t.title).slice(0, 80), body: String(x[1] || '').slice(0, 200), url: '/?go=' + encodeURIComponent(/^[a-z]{1,12}$/.test(p.go || '') ? p.go : 'upd'), tag: 'empire-u' }; }
+        else if (p.k === 'e' && p.e === 'adm') msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: '/', tag: 'empire-adm' };
         else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2'].includes(p.e) ? '/?go=share' : p.e === 'streak' ? '/?go=daily' : '/', tag: 'empire-e-' + p.e };
         else if (p.k === 'w') { const w = wkText(row.lang, p); msg = { title: w.title, body: w.body, url: '/?go=lb', tag: 'empire-w' }; }
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };

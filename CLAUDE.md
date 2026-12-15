@@ -11,3 +11,6 @@
 - Chat translation uses the Workers AI binding `AI` (wrangler.jsonc). `wrangler dev` cannot start with it
   without a Cloudflare login, so for local tests copy the config without the `"ai"` line and set
   `TR_FAKE=1` in `.dev.vars` (fake translations like "[en] text"); delete both before committing.
+- The owner's control panel is `public/admin.html` (server: `src/admin.js`, routes `admin/x/*`, all need the admin key
+  and every change is written to `admin_log`). New admin tools go there, not in the in-game admin tab.
+  Live settings (income event, top-up gem bonus, notice bar, maintenance, chat off) are read by the game from `GET /api/live`.

@@ -263,6 +263,14 @@ body:not(.onhome) .mini{display:flex;gap:8px;align-items:stretch;padding-block:2
 .lux.have button{background:transparent;color:var(--ink);border:1px solid var(--line2)}
 .gemc{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
 .gemc svg{width:18px;height:18px;filter:none}
+#lvBar{background:linear-gradient(90deg,#3a2a05,#6b4b0b,#3a2a05);color:#fff;border-block:1px solid #f2c14e55}
+#lvBar .wrap{display:flex;flex-direction:column;gap:2px;padding-block:6px;font-weight:600;font-size:13.5px;text-align:center;line-height:1.35}
+#maint{position:fixed;inset:0;z-index:99;background:#05080fee;backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px;text-align:center}
+#maint[hidden]{display:none}
+#maint .sbox{max-width:420px;align-items:center}
+#admMsg .sbox{max-width:440px;text-align:center;align-items:stretch}
+#admMsg .amt{font-size:28px;font-weight:800;color:var(--gold)}
+#admMsg p{white-space:pre-wrap;word-break:break-word}
 #ann{background:linear-gradient(90deg,#2e1065,#4c1d95,#2e1065);color:#fff;border-block:1px solid #a78bfa55}
 #ann .wrap{display:flex;gap:10px;align-items:center;padding-block:8px;font-weight:600;min-height:44px}
 #ann .who{color:var(--gold);flex:none}
@@ -854,6 +862,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
   </div>
 </div>
 <div id="chal" class="banner" hidden><div class="wrap"><span id="chalTxt"></span><button id="chalGo" data-k="accept"></button></div></div>
+<div id="lvBar" hidden><div class="wrap" id="lvBarW"></div></div>
 <header>
   <div class="wrap top">
     <button class="meb" id="meBtn" type="button"><span class="mav" id="meAv"></span><span class="mtx"><b id="meNm" dir="auto"></b><small id="meSub"></small></span></button>
@@ -1103,6 +1112,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     <div class="panel apanel">
       <h2 data-a="title"></h2>
       <p data-a="intro"></p>
+      <a class="sec" id="aPanelL" href="/admin.html" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;padding:10px 16px;margin-bottom:10px">🎛️ لوحة التحكم الكاملة / Full control panel</a>
       <form id="aLogin" class="row" hidden><input id="aKey" type="password" autocomplete="current-password" style="flex:1 1 220px"><button class="sec" data-a="login"></button></form>
       <label class="sw"><input type="checkbox" id="aOn"><span data-a="on"></span></label>
       <div id="aTools">
@@ -1314,7 +1324,7 @@ const vipX=()=>VIPX[vipOn()]||{off:8,en:0,ch:0,sk:0,fee:0};
 function FEE(){return .005*(1-vipX().fee)}
 const vipOn=()=>{const v=S.vipc||{};return v.vip&&v.until>Date.now()?v.vip:''};
 const vipBonus=()=>VIPB[vipOn()]||0;
-const boostX=()=>{const v=S.vipc||{};return v.bu>Date.now()?(v.bx||1):1};
+const boostX=()=>{const v=S.vipc||{};return (v.bu>Date.now()?(v.bx||1):1)*lvEvX()};
 const offH=()=>vipX().off+mgrOffH();
 /* global income tuning: 1 = original balance */
 var INC_K=.5;
@@ -1666,6 +1676,7 @@ function applyLang(){
   SLOT.forEach((b,i)=>$('#bt'+i).textContent=bizName(i));
   renderUps();lastTier=-1;drawCity();readChallenge();update();
   if(typeof OWNER!='undefined'&&OWNER)adminText();
+  try{lvDraw()}catch(e){}
   if(typeof bText=='function'){try{bText();renderLb()}catch(e){}}
   try{ecoLang()}catch(e){}
   try{vText();if(!$('#t-vip').hidden)vRender();showAnn()}catch(e){}
@@ -3603,6 +3614,7 @@ async function exSync(){if(!me||adminOn)return;X0();
 
 /* ---- inbox kinds from this part ---- */
 function exInbox(it){const A=XL(),a=+it.amount||0;X0();
+  if(it.kind=='agift'||it.kind=='amsg')return admInbox(it);
   if(it.kind=='clan'){S.cash+=a;earn(0);toast(xf(A.inbox.clan,{v:money(a),n:String(it.from||'')}));sfx('cash');return true}
   if(it.kind=='refund'){S.cash+=a;earn(0);toast(it.why=='outbid'?xf(A.inbox.outbid,{n:String(it.by||''),v:money(a)}):it.why=='to_failed'||it.why=='to_expired'?xf(A.inbox.toBack,{v:money(a)}):xf(A.inbox.refund,{v:money(a)}));sfx('cash');return true}
   if(it.kind=='unique'){if(!S.uniq.includes(it.u))S.uniq.push(+it.u);toast(xf(A.inbox.uniq,{n:(A.U[it.u]||['?'])[0]}));try{celebrate()}catch(e){}return true}
@@ -4498,7 +4510,7 @@ async function chPoll(room){room=room||chRoom;if(!me||chBusy[room])return;chBusy
 $('#chForm').addEventListener('submit',async e=>{e.preventDefault();const A=XL(),inp=$('#chIn'),msg=inp.value.trim();if(!msg||!me)return;
   $('#chGo').disabled=true;const {ok,d}=await xApi('chat/send',{room:chRoom,msg,since:chLast[chRoom]});$('#chGo').disabled=false;
   if(ok){inp.value='';chErr[chRoom]='';chAdd(chRoom,d.list);chDraw();$('#chList').scrollTop=1e9;sfx('click')}
-  else{toast(d&&d.error=='slow'?A.chSlow:d&&d.error=='no_account'?A.chNeed:d&&d.error=='no_clan'?A.chNoClan:A.chErr);sfx('err')}
+  else{toast(d&&d.error=='muted'?lvT().muted:d&&d.error=='chat_off'?lvT().chatOff:d&&d.error=='slow'?A.chSlow:d&&d.error=='no_account'?A.chNeed:d&&d.error=='no_clan'?A.chNoClan:A.chErr);sfx('err')}
   inp.focus()});
 $('#t-chat').addEventListener('click',async e=>{const A=XL();
   const r=e.target.closest('[data-ch]');if(r){chRoom=r.dataset.ch;chDraw();chPoll();return}
@@ -5971,6 +5983,42 @@ function gemFlowDraw(box,g,nf){const A=GFX[S.lang]||GFX.ar,c=H('div','dcard dsrc
 {const f=$('#wcFmt');if(f){const lab=()=>{const X=WCX[S.lang]||WCX.ar;f.querySelectorAll('[data-wf]').forEach(b=>{b.textContent=X[b.dataset.wf];b.classList.toggle('on',b.dataset.wf==WC_FMT)})};lab();
   f.addEventListener('click',e=>{const b=e.target.closest('[data-wf]');if(!b)return;WC_FMT=b.dataset.wf;evLog('card_'+WC_FMT);lab();wcDraw()});
   try{document.querySelector('nav [data-t="share"]').addEventListener('click',lab)}catch(e){}}}
+
+/* ---- owner's live controls (admin panel): income event, top-up bonus, notice, maintenance; and messages to one player ---- */
+var LIVE={};
+const LVX={ar:{from:'رسالة من إدارة اللعبة',gift:'هدية من إدارة اللعبة',ok:'تمام 👍',muted:'🔇 إدارة اللعبة وقفت رسايلك في الشات مؤقتًا',chatOff:'💬 الشات واقف مؤقتًا من الإدارة، راجع بعد شوية',
+  maint:'🛠️ صيانة',ev:'🚀 دخل ×{x} لكل اللاعبين · باقي {t}',gb:'🎁 +{p}% جواهر زيادة على أي شحن · باقي {t}',h:'س',m:'د'},
+ en:{from:'A message from the game team',gift:'A gift from the game team',ok:'OK 👍',muted:'🔇 The game team paused your chat messages for a while',chatOff:'💬 Chat is paused by the game team for now, try again later',
+  maint:'🛠️ Maintenance',ev:'🚀 ×{x} income for everyone · {t} left',gb:'🎁 +{p}% extra gems on every top-up · {t} left',h:'h',m:'m'}};
+function lvT(){return LVX[S.lang=='en'?'en':'ar']}
+function lvEvX(){const e=LIVE&&LIVE.ev;return e&&e.until>Date.now()?Math.max(1,Math.min(10,+e.x||1)):1}
+function lvLeft(t){const A=lvT(),m=Math.max(1,Math.round((t-Date.now())/60000));return m>=60?Math.floor(m/60)+A.h+(m%60?' '+(m%60)+A.m:''):m+A.m}
+function lvDraw(){const A=lvT(),en=S.lang=='en',now=Date.now(),L=LIVE||{},out=[];
+  if(L.ev&&L.ev.until>now){const full=fill(A.ev,{x:L.ev.x,t:lvLeft(L.ev.until)}).split(' · ');out.push(((en?L.ev.en:L.ev.ar)||full[0])+' · '+full[1])}
+  if(L.gb&&L.gb.until>now)out.push(fill(A.gb,{p:L.gb.pct,t:lvLeft(L.gb.until)}));
+  if(L.notice&&L.notice.until>now)out.push((en?L.notice.en:L.notice.ar)||'');
+  const w=$('#lvBarW');w.textContent='';out.filter(Boolean).forEach(t=>{const sp=document.createElement('span');sp.dir='auto';sp.textContent=t;w.appendChild(sp)});
+  $('#lvBar').hidden=!w.childNodes.length;
+  let m=$('#maint');const on=!!(L.maint&&L.maint.on)&&!isAdminDevice();
+  if(on&&!m){m=document.createElement('div');m.id='maint';m.innerHTML='<div class="sbox"><div style="font-size:54px">🛠️</div><h2></h2><p class="ps" dir="auto"></p></div>';document.body.appendChild(m)}
+  if(m){m.hidden=!on;if(on){m.querySelector('h2').textContent=A.maint;m.querySelector('p').textContent=(en?L.maint.en:L.maint.ar)||A.maint}}}
+async function lvLoad(){try{const r=await fetch('/api/live',{cache:'no-store'});if(r.ok){const old=lvEvX();LIVE=await r.json();lvDraw();if(lvEvX()!=old)update()}}catch(e){}}
+setTimeout(lvLoad,1500);setInterval(()=>{if(!document.hidden)lvLoad()},60000);setInterval(()=>{if(!document.hidden&&LIVE&&(LIVE.ev||LIVE.gb))lvDraw()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lvLoad()});
+/* a gift or a personal message from the owner, through the inbox */
+var ADMQ=[];
+function admInbox(it){const a=+it.amount||0,g=+it.gems||0;
+  if(it.kind=='agift'&&a>0){S.cash+=a;earn(0)}
+  if(g>0)setTimeout(()=>{try{shopMe()}catch(e){}},500);
+  ADMQ.push({gift:it.kind=='agift'||g>0,amt:it.kind=='agift'&&a>0?money(a):g>0?'+'+g+' 💎':'',msg:String(it.msg||'')});admShow();
+  try{sfx('cash')}catch(e){}return true}
+function admShow(){let m=$('#admMsg');if(m&&!m.hidden)return;const x=ADMQ.shift();if(!x)return;const A=lvT();
+  if(!m){m=document.createElement('div');m.id='admMsg';m.className='modal';m.hidden=true;m.setAttribute('role','dialog');
+    m.innerHTML='<div class="sbox"><div style="font-size:48px" class="ic"></div><h2></h2><div class="amt"></div><p dir="auto"></p><button class="sec"></button></div>';document.body.appendChild(m);
+    m.querySelector('button').addEventListener('click',()=>{m.hidden=true;setTimeout(admShow,300)})}
+  m.querySelector('.ic').textContent=x.gift?'🎁':'📩';m.querySelector('h2').textContent=x.gift?A.gift:A.from;
+  m.querySelector('.amt').textContent=x.amt;m.querySelector('.amt').hidden=!x.amt;m.querySelector('p').textContent=x.msg;m.querySelector('p').hidden=!x.msg;
+  m.querySelector('button').textContent=A.ok;m.hidden=false;if(x.gift)try{celebrate()}catch(e){}}
 }
 </script>
 </body>

@@ -5,6 +5,7 @@ import { extraSetup, extraRoute, weekOf } from './extra.js';
 import { pushRoute, pushEvent } from './push.js';
 import { featAdd, featReport } from './stats.js';
 import { feedRoute, feedCheck } from './feed.js';
+import { adminRoute } from './admin.js';
 
 // Leaderboard API for the game (called from src/worker.js for /api/* requests).
 // Needs a D1 database bound as DB, and an ADMIN_KEY secret for the admin panel.
@@ -312,6 +313,8 @@ export async function handleApi(request, env, path) {
 
   try {
     if (request.method === 'GET') {
+      const ad = await adminRoute({ db, path, method: 'GET', body: {}, json, isAdmin: () => false });
+      if (ad) return ad;
       const pu = await pushRoute({ db, path, method: 'GET', url, json });
       if (pu) return pu;
       const fe = await feedRoute({ db, path, method: 'GET', url, json });
@@ -350,6 +353,8 @@ export async function handleApi(request, env, path) {
         player: b => player(db, b), isAdmin: key => isAdmin(env, key) });
       if (r) return r;
     }
+    const ad = await adminRoute({ db, path, method: 'POST', body, json, isAdmin: key => isAdmin(env, key) });
+    if (ad) return ad;
     if (path === 'score') return await score(db, body);
     if (path === 'market/sell') return await marketSell(db, body);
     if (path === 'market/cancel') return await marketCancel(db, body);

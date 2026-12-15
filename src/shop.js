@@ -1,3 +1,4 @@
+import { gemBonus } from './admin.js';
 // Gems, VIP, chests, name frames, announcements, payment requests and redeem codes.
 // Gems are bought with real money, so every balance and every spend lives here on the server.
 //
@@ -175,11 +176,13 @@ export async function shopSetup(db) {
 async function credit(db, pay) {
   const r = await db.prepare("UPDATE payments SET status = 'approved', decided = ?2 WHERE id = ?1 AND status = 'open'").bind(pay.id, Date.now()).run();
   if (!r.meta.changes) return 0;
+  const extra = await gemBonus(db, pay.gems);
   await db.batch([
-    db.prepare('UPDATE players SET gems = gems + ?2, paid_gems = paid_gems + ?2 WHERE id = ?1').bind(pay.player, pay.gems),
+    db.prepare('UPDATE players SET gems = gems + ?2, paid_gems = paid_gems + ?3 WHERE id = ?1').bind(pay.player, pay.gems + extra, pay.gems),
     log(db, pay.player, pay.gems, 'card payment ' + pay.id),
+    ...(extra ? [log(db, pay.player, extra, 'topup bonus')] : []),
   ]);
-  return pay.gems;
+  return pay.gems + extra;
 }
 
 const uid = () => crypto.randomUUID();
@@ -288,9 +291,11 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
       const ok = body.ok === true, now = Date.now();
       const r = await db.prepare("UPDATE payments SET status = ?2, decided = ?3 WHERE id = ?1 AND status = 'pending'").bind(pay.id, ok ? 'approved' : 'rejected', now).run();
       if (!r.meta.changes) return json({ error: 'gone' }, 409);
+      const extra = ok ? await gemBonus(db, pay.gems) : 0;
       if (ok) await db.batch([
-        db.prepare('UPDATE players SET gems = gems + ?2, paid_gems = paid_gems + ?2 WHERE id = ?1').bind(pay.player, pay.gems),
+        db.prepare('UPDATE players SET gems = gems + ?2, paid_gems = paid_gems + ?3 WHERE id = ?1').bind(pay.player, pay.gems + extra, pay.gems),
         log(db, pay.player, pay.gems, 'payment ' + pay.id),
+        ...(extra ? [log(db, pay.player, extra, 'topup bonus')] : []),
       ]);
       return json({ ok: true });
     }
