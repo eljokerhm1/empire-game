@@ -11,7 +11,7 @@
 //   POST /api/admin/x/mass     {key, op, ...}           gems to every active player
 //   POST /api/admin/x/audit    {key}                    admin action log
 
-import { pushEvent, pushBroadcast } from './push.js';
+import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush } from './push.js';
 
 const D = 86400000;
 const VIPS = ['silver', 'gold', 'royal'];
@@ -25,6 +25,10 @@ async function adminSetup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS admin_log (id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER NOT NULL, op TEXT NOT NULL,
       pid TEXT NOT NULL DEFAULT '', pname TEXT NOT NULL DEFAULT '', detail TEXT NOT NULL DEFAULT '')`),
     db.prepare('CREATE TABLE IF NOT EXISTS admin_note (pid TEXT PRIMARY KEY, txt TEXT NOT NULL, updated INTEGER NOT NULL)'),
+    // scheduled live events: days = local weekdays '0'..'6' (Sunday = 0) or '' with a date for a one-time event
+    db.prepare(`CREATE TABLE IF NOT EXISTS sched (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, cfg TEXT NOT NULL, days TEXT NOT NULL DEFAULT '',
+      date TEXT NOT NULL DEFAULT '', at TEXT NOT NULL, dur REAL NOT NULL, tz REAL NOT NULL DEFAULT 0, push TEXT NOT NULL DEFAULT '',
+      enabled INTEGER NOT NULL DEFAULT 1, last TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL)`),
   ]);
   try { await db.prepare('ALTER TABLE players ADD COLUMN mute_until INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
   ready = true;
@@ -72,7 +76,7 @@ function saveSummary(raw) {
   };
 }
 
-export async function adminRoute({ db, path, method, body, json, isAdmin }) {
+export async function adminRoute({ db, path, method, body, url, json, isAdmin }) {
   if (method === 'GET' && path === 'live') {
     await adminSetup(db);
     const l = await liveGet(db);
@@ -244,16 +248,81 @@ export async function adminRoute({ db, path, method, body, json, isAdmin }) {
   }
 
   if (op === 'live') {
-    const cur = await liveGet(db, true), b = body.live || {}, l = { ...cur };
-    const till = h => now + num(h, 0.1, 24 * 30, 1) * 3600000;
-    if ('ev' in b) l.ev = b.ev ? { x: num(b.ev.x, 1.1, 10, 2), until: till(b.ev.hours), ar: txt(b.ev.ar, 120), en: txt(b.ev.en, 120) } : null;
-    if ('gb' in b) l.gb = b.gb ? { pct: Math.round(num(b.gb.pct, 1, 300, 20)), until: till(b.gb.hours) } : null;
-    if ('maint' in b) l.maint = b.maint ? { on: true, ar: txt(b.maint.ar, 200), en: txt(b.maint.en, 200) } : null;
-    if ('chatOff' in b) l.chatOff = !!b.chatOff;
-    if ('notice' in b) l.notice = b.notice ? { ar: txt(b.notice.ar, 160), en: txt(b.notice.en, 160), until: till(b.notice.hours) } : null;
-    await db.prepare("INSERT INTO settings (name, value) VALUES ('live', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(JSON.stringify(l)).run();
+    const b = body.live || {};
+    await liveSet(db, b, now);
     await audit(db, 'live', '', '', JSON.stringify(b)).run();
     return json({ ok: true, live: await liveGet(db, true) });
+  }
+
+  /* ---- the owner's phone ---- */
+  if (op === 'osub') {
+    const ok = await ownerSub(db, String((body.sub && body.sub.endpoint) || body.endpoint || ''), body.on !== false, txt(body.label, 60));
+    return ok ? json({ ok: true, devices: (await ownerDevices(db)).length }) : json({ error: 'bad_input' }, 400);
+  }
+  if (op === 'oprefs') {
+    const p = await ownerPrefs(db, body.prefs);
+    const dev = await ownerDevices(db), me = String(body.endpoint || '');
+    return json({ ok: true, prefs: p, devices: dev.map(d => ({ label: d.label, created: d.created, me: d.ep === me })) });
+  }
+  if (op === 'otest') {
+    await ownerAlert(db, 'test', '✅ التنبيهات شغالة على الجهاز ده', '/admin.html', true);
+    const sent = await ownerFlush(db, url ? url.origin : '');
+    return json({ ok: true, sent });
+  }
+
+  /* ---- scheduled events ---- */
+  if (op === 'sched/list') {
+    return json({ ok: true, list: (await all(db, 'SELECT * FROM sched ORDER BY enabled DESC, id DESC')).map(r => ({ ...r, cfg: JSON.parse(r.cfg || '{}'), push: r.push ? JSON.parse(r.push) : null, next: schedNext(r, now) })) });
+  }
+  if (op === 'sched/add') {
+    const s = body.s || {}, kind = ['ev', 'gb', 'notice'].includes(s.kind) ? s.kind : '';
+    const at = /^([01]\d|2[0-3]):[0-5]\d$/.test(s.at || '') ? s.at : '';
+    const days = [...new Set(String(s.days || '').replace(/[^0-6]/g, ''))].sort().join('');
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(s.date || '') ? s.date : '';
+    if (!kind || !at || (!days && !date)) return json({ error: 'bad_input' }, 400);
+    const c = s.cfg || {};
+    const cfg = kind === 'ev' ? { x: num(c.x, 1.1, 10, 2), ar: txt(c.ar, 120), en: txt(c.en, 120) }
+      : kind === 'gb' ? { pct: Math.round(num(c.pct, 1, 300, 20)) } : { ar: txt(c.ar, 160), en: txt(c.en, 160) };
+    if (kind === 'notice' && !cfg.ar && !cfg.en) return json({ error: 'bad_input' }, 400);
+    const push = s.push && (txt(s.push.ar, 200) || txt(s.push.en, 200)) ? JSON.stringify({ ar: txt(s.push.ar, 200), en: txt(s.push.en, 200) }) : '';
+    const dur = num(s.dur, 0.25, 24 * 14, 6), tz = num(s.tz, -12, 14, 2);
+    await db.prepare('INSERT INTO sched (kind, cfg, days, date, at, dur, tz, push, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)')
+      .bind(kind, JSON.stringify(cfg), days ? days : '', days ? '' : date, at, dur, tz, push, now).run();
+    await audit(db, 'sched', '', '', { add: kind, days, date, at, dur, cfg }).run();
+    return json({ ok: true });
+  }
+  if (op === 'sched/set') {
+    const id = Math.floor(num(body.id, 0, 1e9));
+    if (body.del) await db.prepare('DELETE FROM sched WHERE id = ?1').bind(id).run();
+    else await db.prepare('UPDATE sched SET enabled = ?2 WHERE id = ?1').bind(id, body.on ? 1 : 0).run();
+    await audit(db, 'sched', '', '', { id, del: !!body.del, on: !!body.on }).run();
+    return json({ ok: true });
+  }
+
+  /* ---- a message (and maybe gems) to one group of players ---- */
+  if (op === 'seg') {
+    const w = segWhere(String(body.seg || ''), now);
+    if (!w) return json({ error: 'bad_input' }, 400);
+    const ids = (await all(db, `SELECT p.id FROM players p WHERE p.banned = 0 AND ${w} LIMIT 20000`)).map(r => r.id);
+    const devices = ids.length ? ((await one(db, `SELECT COUNT(*) AS n FROM push_subs WHERE player IN (SELECT p.id FROM players p WHERE p.banned = 0 AND ${w})`)) || {}).n || 0 : 0;
+    if (!body.send) return json({ ok: true, players: ids.length, devices });
+    const ar = txt(body.ar, 200), en = txt(body.en, 200), gems = Math.trunc(num(body.gems, 0, 10000)), go = /^[a-z]{1,12}$/.test(body.go || '') ? body.go : '';
+    if (!ar && !en) return json({ error: 'bad_input' }, 400);
+    if (!ids.length) return json({ ok: true, players: 0, pushed: 0 });
+    const pushed = await pushSegment(db, ids, ar, en, go);
+    if (gems > 0 || body.inbox) {
+      const data = JSON.stringify({ msg: ar || en, msg_en: en || ar, ...(gems > 0 ? { gems } : {}) });
+      for (let i = 0; i < ids.length; i += 90) {
+        const part = ids.slice(i, i + 90), qs = part.map((_, j) => '?' + (j + 3)).join(',');
+        const q = [db.prepare(`INSERT INTO inbox (id, player, kind, data, created) SELECT lower(hex(randomblob(16))), id, 'amsg', ?1, ?2 FROM players WHERE id IN (${qs})`).bind(data, now, ...part)];
+        if (gems > 0) q.push(
+          db.prepare(`UPDATE players SET gems = gems + ?1 WHERE id IN (${qs.replace(/\?(\d+)/g, (m, n) => '?' + (n - 1))})`).bind(gems, ...part),
+          db.prepare(`INSERT INTO gemlog (id, player, delta, reason, created) SELECT lower(hex(randomblob(16))), id, ?1, ?2, ?3 FROM players WHERE id IN (${qs.replace(/\?(\d+)/g, (m, n) => '?' + (+n + 1))})`).bind(gems, 'admin: group ' + body.seg, now, ...part));
+        await db.batch(q);
+      }
+    }
+    await audit(db, 'seg', '', '', { seg: body.seg, n: ids.length, pushed, gems, msg: ar || en }).run();
+    return json({ ok: true, players: ids.length, pushed });
   }
 
   if (op === 'chat') {
@@ -289,4 +358,84 @@ export async function adminRoute({ db, path, method, body, json, isAdmin }) {
     return json({ ok: true, list: await all(db, `SELECT * FROM admin_log ORDER BY id DESC LIMIT 100 OFFSET ${off}`) });
   }
   return json({ error: 'not_found' }, 404);
+}
+
+// change live settings (from the panel or a schedule); until = now + hours, or the time given
+async function liveSet(db, b, now) {
+  const cur = await liveGet(db, true), l = { ...cur };
+  const till = (h, u) => u > now ? u : now + num(h, 0.1, 24 * 30, 1) * 3600000;
+  if ('ev' in b) l.ev = b.ev ? { x: num(b.ev.x, 1.1, 10, 2), until: till(b.ev.hours, b.ev.until), ar: txt(b.ev.ar, 120), en: txt(b.ev.en, 120) } : null;
+  if ('gb' in b) l.gb = b.gb ? { pct: Math.round(num(b.gb.pct, 1, 300, 20)), until: till(b.gb.hours, b.gb.until) } : null;
+  if ('maint' in b) l.maint = b.maint ? { on: true, ar: txt(b.maint.ar, 200), en: txt(b.maint.en, 200) } : null;
+  if ('chatOff' in b) l.chatOff = !!b.chatOff;
+  if ('notice' in b) l.notice = b.notice ? { ar: txt(b.notice.ar, 160), en: txt(b.notice.en, 160), until: till(b.notice.hours, b.notice.until) } : null;
+  await db.prepare("INSERT INTO settings (name, value) VALUES ('live', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(JSON.stringify(l)).run();
+  liveCache = null;
+  return l;
+}
+
+// player groups for messages; p = players
+function segWhere(seg, now) {
+  const S = {
+    all: '1',
+    away3: `p.updated BETWEEN ${now - 14 * D} AND ${now - 3 * D}`,
+    away14: `p.updated BETWEEN ${now - 60 * D} AND ${now - 14 * D}`,
+    new3: `p.created > ${now - 3 * D}`,
+    act7: `p.updated > ${now - 7 * D}`,
+    act7free: `p.updated > ${now - 7 * D} AND p.paid_gems = 0`,
+    payers: 'p.paid_gems > 0',
+    payaway: `p.paid_gems > 0 AND p.updated < ${now - 3 * D}`,
+    vipend: `p.vip != '' AND p.vip_until BETWEEN ${now - 7 * D} AND ${now + 3 * D}`,
+    egypt: "p.region = 'egypt'", gulf: "p.region = 'gulf'", west: "p.region = 'west'",
+    top100: 'p.id IN (SELECT id FROM players WHERE banned = 0 ORDER BY wealth DESC LIMIT 100)',
+    streak7: 'p.id IN (SELECT player FROM daily WHERE streak >= 7)',
+    guest: 'p.id NOT IN (SELECT player FROM accounts)',
+  };
+  return S[seg] || null;
+}
+
+// local date (YYYY-MM-DD) and weekday of a time in a fixed offset (hours)
+const localDay = (t, tz) => { const d = new Date(t + tz * 3600000); return { date: d.toISOString().slice(0, 10), wd: d.getUTCDay() }; };
+// when a schedule's window starts on a local date
+const startOn = (r, date) => Date.parse(date + 'T' + r.at + ':00Z') - r.tz * 3600000;
+// the next time it starts (for the panel), or 0
+function schedNext(r, now) {
+  if (!r.enabled) return 0;
+  if (r.date) { const s = startOn(r, r.date); return s + r.dur * 3600000 > now ? s : 0; }
+  for (let i = -1; i < 8; i++) {
+    const { date, wd } = localDay(now + i * D, r.tz);
+    if (!r.days.includes(String(wd))) continue;
+    const s = startOn(r, date);
+    if (s + r.dur * 3600000 > now && r.last !== date) return s;
+  }
+  return 0;
+}
+// every minute: start scheduled events whose window has come (once per local day each)
+export async function adminCron(db) {
+  try { await adminSetup(db); } catch { return; }
+  const now = Date.now();
+  const { results } = await db.prepare('SELECT * FROM sched WHERE enabled = 1').all();
+  for (const r of results) {
+    for (const back of [0, -1]) {                 // today, or a window that began yesterday and is still open
+      const { date, wd } = localDay(now + back * D, r.tz);
+      if (r.date ? r.date !== date : !r.days.includes(String(wd))) continue;
+      const s = startOn(r, date), e = s + r.dur * 3600000;
+      if (now < s || now >= e || r.last === date) continue;
+      const claim = await db.prepare('UPDATE sched SET last = ?2, enabled = CASE WHEN date != \'\' THEN 0 ELSE enabled END WHERE id = ?1 AND last != ?2').bind(r.id, date).run();
+      if (!claim.meta.changes) break;               // another run took it
+      const cfg = JSON.parse(r.cfg || '{}');
+      await liveSet(db, { [r.kind]: { ...cfg, until: e } }, now);
+      await audit(db, 'sched', '', '', { run: r.id, kind: r.kind, cfg }).run();
+      if (r.push) {
+        try {
+          const p = JSON.parse(r.push);
+          const ids = (await all(db, `SELECT id FROM players WHERE banned = 0 AND updated > ?1 LIMIT 20000`, now - 30 * D)).map(x => x.id);
+          await pushSegment(db, ids, p.ar, p.en, '');
+        } catch { /* push is extra */ }
+      }
+      const what = r.kind === 'ev' ? `🚀 دخل ×${cfg.x}` : r.kind === 'gb' ? `🎁 +${cfg.pct}% جواهر على الشحن` : '📌 بانر';
+      await ownerAlert(db, 'sched', `🗓️ الحدث المتجدول بدأ: ${what} لمدة ${r.dur} ساعة`, '/admin.html#lv');
+      break;
+    }
+  }
 }

@@ -23,7 +23,7 @@ import { gemBonus } from './admin.js';
 //   POST /api/admin/announce/remove {id}
 //   POST /api/admin/autopay/set   {ziina, paypalId, paypalSecret, test}  '' keeps a key, '-' deletes it
 
-import { pushBroadcast, pushUpdate } from './push.js';
+import { pushBroadcast, pushUpdate, ownerAlert } from './push.js';
 import { autoKeys, autoOn, saveAutoKeys, createCheckout, checkPaid, PayError } from './autopay.js';
 
 // Real-money packs (USD; shown converted for each currency).
@@ -173,7 +173,7 @@ export async function shopSetup(db) {
 }
 
 // Mark an open card payment paid and add the gems, once.
-async function credit(db, pay) {
+async function credit(db, pay, name) {
   const r = await db.prepare("UPDATE payments SET status = 'approved', decided = ?2 WHERE id = ?1 AND status = 'open'").bind(pay.id, Date.now()).run();
   if (!r.meta.changes) return 0;
   const extra = await gemBonus(db, pay.gems);
@@ -182,6 +182,7 @@ async function credit(db, pay) {
     log(db, pay.player, pay.gems, 'card payment ' + pay.id),
     ...(extra ? [log(db, pay.player, extra, 'topup bonus')] : []),
   ]);
+  await ownerAlert(db, 'card', `💵 دفع بالكارت: ${name || pay.player_name || '?'} · ${pay.gems} 💎 · $${pay.usd}`, '/admin.html#pay');
   return pay.gems + extra;
 }
 
@@ -368,6 +369,7 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
     if (pending >= 5) return json({ error: 'too_many' }, 429);
     await db.prepare(`INSERT INTO payments (id, player, player_name, pack, gems, usd, cur, method, ref, status, created)
       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)`).bind(uid(), p.id, p.name, pack.id, pack.gems, pack.usd, cur, m.name, ref, Date.now()).run();
+    await ownerAlert(db, 'pay', `💳 طلب شحن جديد مستني موافقتك: ${p.name} · ${pack.gems} 💎 · $${pack.usd} (${m.name})`, '/admin.html#pay');
     return json({ ok: true, ...(await me(db, p)) });
   }
 
@@ -399,7 +401,7 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
     let added = 0;
     for (const pay of results) {
       const st = await checkPaid(k, pay);
-      if (st === 'paid') added += await credit(db, pay);
+      if (st === 'paid') added += await credit(db, pay, p.name);
       else if (st === 'failed') await db.prepare("UPDATE payments SET status = 'failed', decided = ?2 WHERE id = ?1 AND status = 'open'").bind(pay.id, Date.now()).run();
     }
     return json({ ok: true, added, ...(await me(db, p)) });

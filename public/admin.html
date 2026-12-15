@@ -136,12 +136,14 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
     <button class="nav" data-s="ov">📊 نظرة عامة</button>
     <button class="nav" data-s="pl">👥 اللاعبين</button>
     <button class="nav" data-s="lv">🎛️ التحكم المباشر <span class="bd" id="bdLive"></span></button>
+    <button class="nav" data-s="sc">🗓️ الأحداث المتجدولة</button>
     <button class="nav" data-s="pay">💳 المدفوعات <span class="bd" id="bdPay"></span></button>
     <button class="nav" data-s="ch">💬 الشات</button>
     <button class="nav" data-s="mk">🛍️ السوق الحر</button>
     <button class="nav" data-s="bc">📣 الإعلانات والهدايا</button>
     <button class="nav" data-s="ac">🛡️ مكافحة الغش <span class="bd" id="bdSus"></span></button>
     <button class="nav" data-s="st">📈 الإحصائيات</button>
+    <button class="nav" data-s="nt">🔔 تنبيهات موبايلي</button>
     <button class="nav" data-s="cf">⚙️ الإعدادات</button>
     <button class="nav" data-s="lg">🧾 سجل الأدمن</button>
     <div class="sp"></div>
@@ -214,6 +216,45 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
       </div>
     </section>
 
+    <!-- scheduled events -->
+    <section data-v="sc">
+      <p class="mut" style="margin-top:0">الحدث بيشتغل لوحده في معاده ويقف لوحده بعد المدة، وبيوصلك تنبيه لما يبدأ. المواعيد بتوقيت جهازك ده.</p>
+      <div class="grid g2">
+        <div class="card"><h3>➕ حدث جديد</h3>
+          <div class="row"><label class="f grow">النوع<select id="scK"><option value="ev">🚀 دخل مضاعف</option><option value="gb">🎁 جواهر زيادة على الشحن</option><option value="notice">📌 بانر رسالة</option></select></label>
+            <label class="f grow" id="scXw">المضاعف<select id="scX"><option>1.5</option><option selected>2</option><option>3</option><option>5</option></select></label>
+            <label class="f grow hidden" id="scPw">النسبة %<input id="scP" type="number" value="25"></label></div>
+          <div id="scTw"><label class="f">نص البانر بالعربي<input id="scAr" maxlength="160" placeholder="اختياري للدخل المضاعف"></label><label class="f">بالإنجليزي<input id="scEn" class="ltr" maxlength="160"></label></div>
+          <div class="row" style="margin-top:8px"><label class="ck"><input type="radio" name="scR" value="w" checked> كل أسبوع</label><label class="ck"><input type="radio" name="scR" value="o"> مرة واحدة</label></div>
+          <div class="row" id="scDays"></div>
+          <label class="f hidden" id="scDw">اليوم<input id="scDate" type="date"></label>
+          <div class="row"><label class="f grow">يبدأ الساعة<input id="scAt" type="time" value="20:00"></label><label class="f grow">المدة (ساعات)<input id="scDur" type="number" value="4" step="0.5" min="0.25"></label></div>
+          <label class="f">إشعار للاعبين لما يبدأ (عربي، اختياري)<input id="scPa" maxlength="200" placeholder="🚀 الدخل مضاعف دلوقتي لمدة 4 ساعات، ادخل!"></label>
+          <label class="f">بالإنجليزي<input id="scPe" class="ltr" maxlength="200" placeholder="🚀 Double income for the next 4 hours, jump in!"></label>
+          <button class="btn p" id="scGo" style="margin-top:10px">ضيف للجدول</button></div>
+        <div class="card"><h3>📋 الجدول</h3><div class="list" id="scL"></div></div>
+      </div>
+    </section>
+
+    <!-- owner alerts -->
+    <section data-v="nt">
+      <div class="grid g2">
+        <div class="card"><h3>📱 الجهاز ده</h3>
+          <p id="ntSt" class="small"></p>
+          <div class="row"><button class="btn p" id="ntOn">فعّل التنبيهات على الجهاز ده</button><button class="btn r hidden" id="ntOff">وقفها على الجهاز ده</button><button class="btn" id="ntTest">ابعت تنبيه تجربة</button></div>
+          <p class="mut small">على الآيفون: ضيف اللعبة للشاشة الرئيسية (مشاركة ← إضافة إلى الشاشة الرئيسية)، افتحها من هناك، ادخل تاب الأدمن ودوس «لوحة التحكم الكاملة»، وبعدين فعّل من هنا. على أندرويد والكمبيوتر بتشتغل من المتصفح على طول.</p>
+          <h3 style="margin-top:14px">الأجهزة المفعّلة</h3><div class="list" id="ntDev"></div></div>
+        <div class="card"><h3>🛎️ ابعتلي تنبيه لما</h3>
+          <div class="grid" style="gap:10px" id="ntPrefs">
+            <label class="ck"><input type="checkbox" data-k="pay"> 💳 حد يطلب شحن يدوي ومستني موافقتك</label>
+            <label class="ck"><input type="checkbox" data-k="card"> 💵 حد يدفع بالكارت</label>
+            <label class="ck"><input type="checkbox" data-k="sus"> 🛡️ لاعب ياخد أول علامة غش</label>
+            <label class="ck"><input type="checkbox" data-k="sched"> 🗓️ حدث متجدول يبدأ</label>
+            <label class="ck"><input type="checkbox" data-k="daily"> 📊 ملخص يومي الساعة 10 الصبح (لاعبين جداد، نشطين، دخل امبارح)</label>
+          </div></div>
+      </div>
+    </section>
+
     <!-- payments -->
     <section data-v="pay">
       <div class="grid" style="gap:14px">
@@ -259,6 +300,27 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
           <label class="f">رسالة للاعبين<input id="msM" placeholder="🎁 هدية من الإدارة، شكرًا إنك معانا!"></label>
           <label class="ck"><input type="checkbox" id="msP"> ابعت الرسالة إشعار كمان</label>
           <button class="btn p" id="msGo" style="margin-top:10px">ابعت الهدية</button></div>
+        <div class="card" style="grid-column:1/-1"><h3>🎯 إشعار لفئة معينة من اللاعبين</h3>
+          <div class="grid g2">
+            <div>
+              <label class="f">الفئة<select id="sgS">
+                <option value="away3">😴 غايبين من 3 لـ 14 يوم</option><option value="away14">💤 غايبين من 14 لـ 60 يوم</option><option value="new3">🆕 جداد (آخر 3 أيام)</option>
+                <option value="act7">🟢 نشطين آخر 7 أيام</option><option value="act7free">🟢 نشطين ومادفعوش قبل كده</option><option value="payers">💳 كل اللي دفعوا</option>
+                <option value="payaway">💳 دفعوا وغايبين من 3 أيام</option><option value="vipend">👑 الـ VIP بتاعهم بيخلص أو خلص</option><option value="streak7">🔥 سلسلة دخول 7 أيام وأكتر</option>
+                <option value="top100">🏆 أغنى 100</option><option value="guest">👤 ضيوف من غير حساب</option><option value="egypt">🇪🇬 مصر</option><option value="gulf">🇦🇪 الخليج</option><option value="west">🌍 الغرب</option><option value="all">👥 الكل</option>
+              </select></label>
+              <p class="small" id="sgCnt" style="margin:8px 0"></p>
+              <label class="f">الرسالة بالعربي<textarea id="sgAr" maxlength="200" placeholder="وحشتنا! رجعلك 50 جوهرة هدية، ادخل خدها 🎁"></textarea></label>
+              <label class="f">بالإنجليزي (للي لعبتهم إنجليزي)<textarea id="sgEn" class="ltr" maxlength="200" placeholder="We miss you! 50 gems are waiting for you 🎁"></textarea></label>
+            </div>
+            <div>
+              <label class="f">هدية جواهر لكل واحد فيهم (اختياري)<input id="sgG" type="number" value="0" min="0"></label>
+              <label class="f">لما يدوس على الإشعار يروح على (اختياري)<select id="sgGo"><option value="">الرئيسية</option><option value="daily">المكافأة اليومية</option><option value="vip">المتجر / VIP</option><option value="mkt">البورصة</option><option value="share">دعوة الأصحاب</option><option value="lb">الترتيب</option><option value="chat">الشات</option></select></label>
+              <label class="ck" style="margin-top:10px"><input type="checkbox" id="sgIn" checked> كمان رسالة جوه اللعبة (عشان اللي مش مشترك في الإشعارات)</label>
+              <p class="mut small">الإشعار بيوصل للي مفعّلين الإشعارات بس، والرسالة جوه اللعبة بتوصل للكل أول ما يفتحوا.</p>
+              <button class="btn p" id="sgGoB" style="margin-top:10px">ابعت للفئة دي</button>
+            </div>
+          </div></div>
         <div class="card" style="grid-column:1/-1"><h3>🆕 إيه الجديد</h3>
           <div class="grid g2">
             <div><label class="f">العنوان بالعربي<input id="upArT" maxlength="80"></label><label class="f">الشرح بالعربي<textarea id="upArB" maxlength="300"></textarea></label></div>
@@ -343,7 +405,7 @@ function logout(){try{localStorage.removeItem(AK)}catch(e){}KEY='';location.relo
 $('#outB').addEventListener('click',()=>{if(confirmDo('تخرج من لوحة التحكم على الجهاز ده؟'))logout()});
 
 /* ---------- navigation ---------- */
-const TITLES={ov:'نظرة عامة',pl:'اللاعبين',lv:'التحكم المباشر',pay:'المدفوعات',ch:'الشات',mk:'السوق الحر',bc:'الإعلانات والهدايا',ac:'مكافحة الغش',st:'الإحصائيات',cf:'الإعدادات',lg:'سجل الأدمن'};
+const TITLES={sc:'الأحداث المتجدولة',nt:'تنبيهات موبايلي',ov:'نظرة عامة',pl:'اللاعبين',lv:'التحكم المباشر',pay:'المدفوعات',ch:'الشات',mk:'السوق الحر',bc:'الإعلانات والهدايا',ac:'مكافحة الغش',st:'الإحصائيات',cf:'الإعدادات',lg:'سجل الأدمن'};
 const LOAD={};let VIEW='ov';
 function go(v){if(!TITLES[v])v='ov';VIEW=v;$$('#side .nav[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==v));$$('main section').forEach(s=>s.classList.toggle('hidden',s.dataset.v!=v));
   $('#ttl').textContent=TITLES[v];$('#side').classList.remove('on');if(location.hash!='#'+v)history.replaceState(null,'','#'+v);reload()}
@@ -379,11 +441,13 @@ LOAD.ov=async()=>{
 };
 const STN={pending:['مستني','org'],approved:['اتوافق','grn'],paid:['اتدفع','grn'],rejected:['اترفض','red'],open:['مفتوح','blu'],failed:['فشل','red'],expired:['انتهى','']};
 const stTag=s=>{const x=STN[s]||[s,''];return `<span class="tag ${x[1]}">${esc(x[0])}</span>`};
-const OPS={gems:'💎 جواهر',cash:'💰 هدية فلوس',msg:'✉️ رسالة',push:'🔔 إشعار',boost:'⚡ بوست',vip:'👑 VIP',ban:'⛔ حظر',trust:'✅ ثقة',mute:'🔇 كتم',rename:'✏️ اسم',chatwipe:'🧹 مسح شات',kick:'🚪 خروج إجباري',unlock:'🔓 فك قفل',note:'📝 ملاحظة',live:'🎛️ تحكم مباشر',mass:'🎁 هدية للكل'};
+const OPS={gems:'💎 جواهر',cash:'💰 هدية فلوس',msg:'✉️ رسالة',push:'🔔 إشعار',boost:'⚡ بوست',vip:'👑 VIP',ban:'⛔ حظر',trust:'✅ ثقة',mute:'🔇 كتم',rename:'✏️ اسم',chatwipe:'🧹 مسح شات',kick:'🚪 خروج إجباري',unlock:'🔓 فك قفل',note:'📝 ملاحظة',live:'🎛️ تحكم مباشر',mass:'🎁 هدية للكل',sched:'🗓️ جدول الأحداث',seg:'🎯 إشعار لفئة'};
 function detail(l){let d;try{d=JSON.parse(l.detail)}catch(e){return l.detail}if(!d||typeof d!='object')return l.detail;
   switch(l.op){case 'gems':return (d.n>0?'+':'')+d.n+' 💎 '+(d.why||'');case 'cash':return big(d.amount)+(d.msg?' · '+d.msg:'');case 'msg':case 'push':return d.msg;
     case 'boost':return d.h?'×'+d.x+' لمدة '+d.h+' س':'إلغاء';case 'vip':return d.tier?d.tier+' '+d.days+' يوم':'إلغاء';case 'ban':return d.on?'حظر':'رفع الحظر';case 'trust':return d.on?'موثوق':'إلغاء الثقة';
     case 'live':return Object.entries(d).map(([k,v])=>k=='ev'?(v?'🚀 بدء دخل ×'+v.x+' لمدة '+v.hours+' س':'🚀 وقف حدث الدخل'):k=='gb'?(v?'🎁 بونص شحن +'+v.pct+'% لمدة '+v.hours+' س':'🎁 وقف بونص الشحن'):k=='notice'?(v?'📌 بانر: '+(v.ar||v.en):'📌 شيل البانر'):k=='maint'?(v?'🛠️ قفل اللعبة للصيانة':'✅ فتح اللعبة'):k=='chatOff'?(v?'💬 قفل الشات':'💬 فتح الشات'):k).join(' · ');
+    case 'seg':return (SEGN[d.seg]||d.seg)+' · '+d.n+' لاعب · '+d.pushed+' جهاز'+(d.gems?' · +'+d.gems+' 💎':'')+' · '+(d.msg||'');
+    case 'sched':return d.add?'إضافة: '+schedTxt({kind:d.add,cfg:d.cfg||{}}):d.run?'بدأ تلقائي: '+schedTxt({kind:d.kind,cfg:d.cfg||{}}):d.del?'مسح حدث':d.on?'تشغيل حدث':'إيقاف حدث';
     case 'mute':return d.h?d.h+' ساعة':'فك الكتم';case 'rename':return d.from+' ← '+d.to;case 'chatwipe':case 'kick':return d.n+'';case 'mass':return '+'+d.n+' 💎 لـ '+d.count+' لاعب';default:return l.detail}}
 
 /* ---------- players ---------- */
@@ -589,6 +653,59 @@ let lgOff=0;
 LOAD.lg=async()=>{lgOff=0;const d=await api('admin/x/audit',{off:0});$('#lgT').innerHTML=lgRows(d.list);$('#lgMore').disabled=d.list.length<100};
 const lgRows=l=>l.map(x=>`<tr><td class="small">${when(x.created)}</td><td><span class="tag gold">${esc(OPS[x.op]||x.op)}</span></td><td>${x.pid?pLink(x.pid,x.pname):'—'}</td><td class="small">${esc(detail(x))}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">لسه مفيش</td></tr>';
 $('#lgMore').addEventListener('click',async()=>{lgOff+=100;const d=await api('admin/x/audit',{off:lgOff});$('#lgT').insertAdjacentHTML('beforeend',lgRows(d.list));$('#lgMore').disabled=d.list.length<100});
+
+/* ---------- scheduled events ---------- */
+const WD=[['6','السبت'],['0','الأحد'],['1','الاتنين'],['2','التلات'],['3','الأربع'],['4','الخميس'],['5','الجمعة']];
+$('#scDays').innerHTML=WD.map(([v,l])=>`<label class="ck"><input type="checkbox" value="${v}"${v=='5'||v=='4'?' checked':''}> ${l}</label>`).join('');
+const schedTxt=r=>r.kind=='ev'?'🚀 دخل ×'+r.cfg.x:r.kind=='gb'?'🎁 +'+r.cfg.pct+'% جواهر على الشحن':'📌 بانر: '+(r.cfg.ar||r.cfg.en||'');
+function scForm(){const k=$('#scK').value;$('#scXw').classList.toggle('hidden',k!='ev');$('#scPw').classList.toggle('hidden',k!='gb');$('#scTw').classList.toggle('hidden',k=='gb');
+  const once=document.querySelector('input[name=scR]:checked').value=='o';$('#scDays').classList.toggle('hidden',once);$('#scDw').classList.toggle('hidden',!once)}
+$('#scK').addEventListener('change',scForm);$$('input[name=scR]').forEach(r=>r.addEventListener('change',scForm));scForm();
+LOAD.sc=async()=>{const d=await api('admin/x/sched/list');
+  $('#scL').innerHTML=d.list.map(r=>{const days=r.date?'مرة واحدة '+r.date:'كل '+WD.filter(([v])=>r.days.includes(v)).map(x=>x[1]).join('، ');
+    return `<div style="flex-wrap:wrap"><div style="flex:1 1 220px"><b>${esc(schedTxt(r))}</b><div class="mut small">${esc(days)} · الساعة ${esc(r.at)} · ${r.dur} ساعة${r.push?' · 🔔 بإشعار':''}</div>
+      <div class="small">${r.enabled?(r.next?(r.next<=Date.now()?'<span class="tag grn">شغال دلوقتي</span>':'<span class="tag blu">الجاي: '+esc(when(r.next))+'</span>'):'<span class="tag">مفيش معاد جاي</span>'):'<span class="tag">'+(r.date&&r.last?'خلص':'متوقف')+'</span>'}</div></div>
+      <span class="x"><button class="btn s ${r.enabled?'':'g'}" data-so="${r.id}" data-on="${r.enabled?0:1}">${r.enabled?'إيقاف':'تشغيل'}</button> <button class="btn s r" data-sd="${r.id}">مسح</button></span></div>`}).join('')||'<div class="empty">مفيش أحداث متجدولة</div>'};
+$('#scL').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sd){if(!confirmDo('تمسح الحدث ده من الجدول؟'))return;await act('admin/x/sched/set',{id:+b.dataset.sd,del:true},'اتمسح')}
+  if(b.dataset.so)await act('admin/x/sched/set',{id:+b.dataset.so,on:b.dataset.on=='1'},b.dataset.on=='1'?'اشتغل':'اتوقف');reload()});
+$('#scGo').addEventListener('click',async()=>{const k=$('#scK').value,once=document.querySelector('input[name=scR]:checked').value=='o';
+  const days=once?'':$$('#scDays input:checked').map(i=>i.value).join('');if(!once&&!days)return toast('اختار يوم واحد على الأقل');if(once&&!$('#scDate').value)return toast('اختار اليوم');
+  const s={kind:k,cfg:{x:+$('#scX').value,pct:+$('#scP').value,ar:$('#scAr').value,en:$('#scEn').value},days,date:once?$('#scDate').value:'',at:$('#scAt').value,dur:+$('#scDur').value,
+    tz:-new Date().getTimezoneOffset()/60,push:($('#scPa').value||$('#scPe').value)?{ar:$('#scPa').value,en:$('#scPe').value}:null};
+  if(k=='notice'&&!s.cfg.ar&&!s.cfg.en)return toast('اكتب نص البانر');
+  if(await act('admin/x/sched/add',{s},'✅ اتضاف للجدول')){['#scAr','#scEn','#scPa','#scPe'].forEach(x=>$(x).value='');reload()}});
+
+/* ---------- the owner's phone ---------- */
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const devName=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'📱 iPhone':/iPad/.test(u)?'📱 iPad':/Android/.test(u)?'📱 Android':/Mac/.test(u)?'💻 Mac':/Windows/.test(u)?'💻 Windows':'💻 جهاز'};
+async function mySub(){try{if(!('serviceWorker' in navigator))return null;const r=await navigator.serviceWorker.getRegistration('/');return r?await r.pushManager.getSubscription():null}catch(e){return null}}
+LOAD.nt=async()=>{const sub=await mySub();const d=await api('admin/x/oprefs',{endpoint:sub?sub.endpoint:''});
+  const on=d.devices.some(x=>x.me),can='serviceWorker' in navigator&&'PushManager' in window;
+  $('#ntSt').innerHTML=!can?'<span class="tag red">المتصفح ده مش بيدعم الإشعارات</span>':on?'<span class="tag grn">✅ التنبيهات شغالة على الجهاز ده</span>':'<span class="tag">التنبيهات مش متفعّلة على الجهاز ده</span>';
+  $('#ntOn').classList.toggle('hidden',on||!can);$('#ntOff').classList.toggle('hidden',!on);$('#ntTest').disabled=!d.devices.length;
+  $('#ntDev').innerHTML=d.devices.map(x=>`<div><span>${esc(x.label||'جهاز')}</span>${x.me?'<span class="tag grn">الجهاز ده</span>':''}<span class="x mut small">من ${ago(x.created).replace('من ','')}</span></div>`).join('')||'<div class="empty">ولا جهاز لسه</div>';
+  $$('#ntPrefs input').forEach(i=>i.checked=!!d.prefs[i.dataset.k])};
+$('#ntOn').addEventListener('click',async()=>{try{
+  if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')return toast('لازم تسمح بالإشعارات من المتصفح');
+  const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub){const {key}=await (await fetch('/api/push/key')).json();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)})}
+  if(await act('admin/x/osub',{sub:sub.toJSON(),on:true,label:devName()},'✅ التنبيهات اتفعّلت')){await api('admin/x/oprefs',{prefs:{tz:-new Date().getTimezoneOffset()/60}});reload()}
+}catch(e){toast('⚠️ ماقدرتش أفعّل التنبيهات: '+(e.message||e))}});
+$('#ntOff').addEventListener('click',async()=>{const sub=await mySub();if(sub&&await act('admin/x/osub',{endpoint:sub.endpoint,on:false},'اتوقفت على الجهاز ده'))reload()});
+$('#ntTest').addEventListener('click',async()=>{const d=await act('admin/x/otest',{},false);if(d)toast(d.sent?'✅ اتبعت لـ '+d.sent+' جهاز، المفروض يوصل خلال ثواني':'⚠️ ماوصلش لأي جهاز')});
+$('#ntPrefs').addEventListener('change',e=>{const i=e.target.closest('input[data-k]');if(i)act('admin/x/oprefs',{prefs:{[i.dataset.k]:i.checked,tz:-new Date().getTimezoneOffset()/60}},'✅ اتحفظ')});
+
+/* ---------- message to a group ---------- */
+const SEGN={};$$('#sgS option').forEach(o=>SEGN[o.value]=o.textContent);
+let sgT=0;async function sgCount(){$('#sgCnt').textContent='...';try{const d=await api('admin/x/seg',{seg:$('#sgS').value});$('#sgCnt').innerHTML=`<b>${int(d.players)}</b> لاعب في الفئة دي، منهم <b>${int(d.devices)}</b> جهاز مشترك في الإشعارات`}catch(e){$('#sgCnt').textContent=''}}
+$('#sgS').addEventListener('change',sgCount);
+$('#sgGoB').addEventListener('click',async()=>{const ar=$('#sgAr').value.trim(),en=$('#sgEn').value.trim(),g=+$('#sgG').value||0;if(!ar&&!en)return toast('اكتب الرسالة');
+  if(!confirmDo(`تبعت الرسالة دي لفئة "${SEGN[$('#sgS').value]}"${g?` ومعاها ${g} 💎 لكل واحد`:''}؟`))return;
+  const d=await act('admin/x/seg',{seg:$('#sgS').value,ar,en,gems:g,go:$('#sgGo').value,inbox:$('#sgIn').checked,send:true},false);
+  if(d){toast(`✅ اتبعتت لـ ${int(d.players)} لاعب (${int(d.pushed)} جهاز)`);$('#sgAr').value='';$('#sgEn').value=''}});
+const bcLoad=LOAD.bc;LOAD.bc=async()=>{sgCount();await bcLoad()};
 
 boot();
 </script>

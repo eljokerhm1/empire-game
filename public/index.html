@@ -1112,7 +1112,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     <div class="panel apanel">
       <h2 data-a="title"></h2>
       <p data-a="intro"></p>
-      <a class="sec" id="aPanelL" href="/admin.html" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;padding:10px 16px;margin-bottom:10px">🎛️ لوحة التحكم الكاملة / Full control panel</a>
+      <a class="sec" id="aPanelL" href="/admin.html" style="display:inline-block;text-decoration:none;padding:10px 16px;margin-bottom:10px">🎛️ لوحة التحكم الكاملة / Full control panel</a>
       <form id="aLogin" class="row" hidden><input id="aKey" type="password" autocomplete="current-password" style="flex:1 1 220px"><button class="sec" data-a="login"></button></form>
       <label class="sw"><input type="checkbox" id="aOn"><span data-a="on"></span></label>
       <div id="aTools">
@@ -6010,7 +6010,7 @@ var ADMQ=[];
 function admInbox(it){const a=+it.amount||0,g=+it.gems||0;
   if(it.kind=='agift'&&a>0){S.cash+=a;earn(0)}
   if(g>0)setTimeout(()=>{try{shopMe()}catch(e){}},500);
-  ADMQ.push({gift:it.kind=='agift'||g>0,amt:it.kind=='agift'&&a>0?money(a):g>0?'+'+g+' 💎':'',msg:String(it.msg||'')});admShow();
+  ADMQ.push({gift:it.kind=='agift'||g>0,amt:it.kind=='agift'&&a>0?money(a):g>0?'+'+g+' 💎':'',msg:String((S.lang=='en'&&it.msg_en)||it.msg||'')});admShow();
   try{sfx('cash')}catch(e){}return true}
 function admShow(){let m=$('#admMsg');if(m&&!m.hidden)return;const x=ADMQ.shift();if(!x)return;const A=lvT();
   if(!m){m=document.createElement('div');m.id='admMsg';m.className='modal';m.hidden=true;m.setAttribute('role','dialog');

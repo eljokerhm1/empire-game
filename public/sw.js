@@ -34,7 +34,12 @@ self.addEventListener('notificationclick', e => {
   const url = (e.notification.data && e.notification.data.url) || '/';
   e.waitUntil((async () => {
     const all = await clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const sp = new URL(url, location.origin).searchParams, go = sp.get('go'), pn = sp.get('pn');
+    const u = new URL(url, location.origin), sp = u.searchParams, go = sp.get('go'), pn = sp.get('pn');
+    // the owner's alerts open the control panel, not the game
+    if (u.pathname !== '/') {
+      for (const c of all) if (new URL(c.url).pathname === u.pathname && 'focus' in c) { if ('navigate' in c) await c.navigate(u.href).catch(() => {}); return c.focus(); }
+      return clients.openWindow(u.href);
+    }
     for (const c of all) if (new URL(c.url).origin === location.origin && 'focus' in c) { if (go || pn) c.postMessage({ go, pn }); return c.focus(); }
     return clients.openWindow(url);
   })());

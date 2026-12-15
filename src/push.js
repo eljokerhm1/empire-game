@@ -244,6 +244,9 @@ export async function pushRoute({ db, path, method, body, url, json }) {
 
   if (method === 'GET' && path === 'push/msg') {
     const ep = url.searchParams.get('ep') || '';
+    // the owner's own alerts (admin panel) come first; this phone may also be subscribed as a player
+    const om = await ownerMsg(db, ep);
+    if (om) return json(om);
     const row = await db.prepare('SELECT lang, pending, player FROM push_subs WHERE ep = ?1').bind(ep).first();
     const t = TXT[row && row.lang === 'en' ? 'en' : 'ar'];
     let msg = { title: t.title, body: t.off, url: '/', tag: 'empire' };
@@ -251,6 +254,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
       try {
         const p = JSON.parse(row.pending);
         if (p.k === 'b') msg = { title: t.title, body: String(p.t || ''), url: '/', tag: 'empire-b' };
+        else if (p.k === 's') msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: /^[a-z]{1,12}$/.test(p.go || '') ? '/?go=' + p.go : '/', tag: 'empire-s' };
         else if (p.k === 'u') { const x = (row.lang === 'en' ? p.en : p.ar) || ['', '']; msg = { title: '🆕 ' + String(x[0] || t.title).slice(0, 80), body: String(x[1] || '').slice(0, 200), url: '/?go=' + encodeURIComponent(/^[a-z]{1,12}$/.test(p.go || '') ? p.go : 'upd'), tag: 'empire-u' }; }
         else if (p.k === 'e' && p.e === 'adm') msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: '/', tag: 'empire-adm' };
         else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2'].includes(p.e) ? '/?go=share' : p.e === 'streak' ? '/?go=daily' : '/', tag: 'empire-e-' + p.e };
@@ -262,7 +266,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
       await db.prepare('UPDATE push_subs SET pending = NULL WHERE ep = ?1').bind(ep).run();
       // count it for the dashboard, and mark the link so the game can count the open
       let kind = 'rem';
-      try { const p = JSON.parse(row.pending); kind = p.k === 'e' ? 'e' : ['w', 'u', 'b', 'test'].includes(p.k) ? p.k : 'rem'; } catch { /* reminder */ }
+      try { const p = JSON.parse(row.pending); kind = p.k === 'e' ? 'e' : ['w', 'u', 'b', 's', 'test'].includes(p.k) ? p.k : 'rem'; } catch { /* reminder */ }
       if (kind !== 'test') {
         await featAdd(db, row.player, { ['ps_' + kind]: 1 });
         msg.url += (msg.url.includes('?') ? '&' : '?') + 'pn=' + kind;
@@ -430,6 +434,7 @@ export async function pushCron(env, site) {
   if (q.length) await db.batch(q);
   try { await weeklyQueue(db, now); } catch { /* players table not there yet */ }
   try { await streakRisk(db, now); } catch { /* daily table not there yet */ }
+  try { await ownerCron(db, site, now); } catch { /* owner alerts are extra */ }
   // forget messages nobody picked up within a day
   await db.prepare('UPDATE push_subs SET pending = NULL WHERE pending IS NOT NULL AND pend_at < ?1').bind(now - 24 * H).run();
 
@@ -445,4 +450,127 @@ export async function pushCron(env, site) {
     if (gone) await db.prepare('DELETE FROM push_subs WHERE ep = ?1').bind(ep).run();
     else await db.prepare('UPDATE push_subs SET sent_at = ?2, last_sent = ?2 WHERE ep = ?1').bind(ep, now).run();
   }
+}
+
+/* ---------- the owner's own phone (admin panel alerts) ----------
+   Kept apart from push_subs: one phone can be both the owner's and a player's device. */
+export const OWNER_KINDS = ['pay', 'card', 'sus', 'daily', 'sched'];
+const OWNER_DEF = { pay: 1, card: 1, sus: 1, daily: 1, sched: 1, tz: 2 };
+let ownerReady = false;
+async function ownerSetup(db) {
+  if (ownerReady) return;
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS owner_subs (ep TEXT PRIMARY KEY, created INTEGER NOT NULL, pending INTEGER NOT NULL DEFAULT 0, label TEXT NOT NULL DEFAULT '')"),
+    db.prepare(`CREATE TABLE IF NOT EXISTS owner_q (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, t TEXT NOT NULL, url TEXT NOT NULL,
+      created INTEGER NOT NULL, sent INTEGER NOT NULL DEFAULT 0)`),
+    db.prepare('CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)'),
+  ]);
+  ownerReady = true;
+}
+export async function ownerPrefs(db, set) {
+  await ownerSetup(db);
+  let p = {};
+  try { p = JSON.parse((await db.prepare("SELECT value FROM settings WHERE name = 'oalert'").first('value')) || '{}') || {}; } catch { p = {}; }
+  p = { ...OWNER_DEF, ...p };
+  if (set && typeof set === 'object') {
+    for (const k of OWNER_KINDS) if (k in set) p[k] = set[k] ? 1 : 0;
+    if ('tz' in set) p.tz = Math.max(-12, Math.min(14, Number(set.tz) || 0));
+    await db.prepare("INSERT INTO settings (name, value) VALUES ('oalert', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(JSON.stringify(p)).run();
+  }
+  return p;
+}
+export async function ownerSub(db, ep, on, label) {
+  await ownerSetup(db);
+  if (!EP_RE.test(ep) || ep.length > 1000) return false;
+  if (on) await db.prepare('INSERT INTO owner_subs (ep, created, label) VALUES (?1, ?2, ?3) ON CONFLICT(ep) DO UPDATE SET label = ?3').bind(ep, Date.now(), String(label || '').slice(0, 60)).run();
+  else await db.prepare('DELETE FROM owner_subs WHERE ep = ?1').bind(ep).run();
+  return true;
+}
+export async function ownerDevices(db) {
+  await ownerSetup(db);
+  return (await db.prepare('SELECT ep, created, label FROM owner_subs ORDER BY created').all()).results || [];
+}
+// queue one alert for the owner's phones (sent by the cron within a minute); never fails the caller
+export async function ownerAlert(db, kind, text, url, force) {
+  try {
+    await ownerSetup(db);
+    if (!force && !(await ownerPrefs(db))[kind]) return;
+    const n = await db.prepare('SELECT COUNT(*) AS n FROM owner_subs').first('n');
+    if (!n) return;
+    await db.prepare('INSERT INTO owner_q (kind, t, url, created) VALUES (?1, ?2, ?3, ?4)').bind(kind, String(text).slice(0, 200), url || '/admin.html', Date.now()).run();
+  } catch { /* alerts are extra */ }
+}
+async function ownerMsg(db, ep) {
+  try {
+    await ownerSetup(db);
+    const r = await db.prepare('SELECT pending FROM owner_subs WHERE ep = ?1').bind(ep).first();
+    if (!r || !r.pending) return null;
+    await db.prepare('UPDATE owner_subs SET pending = 0 WHERE ep = ?1').bind(ep).run();
+    const m = JSON.parse((await db.prepare("SELECT value FROM settings WHERE name = 'omsg'").first('value')) || 'null');
+    return m ? { title: m.title, body: m.body, url: m.url, tag: 'empire-owner-' + m.at } : null;
+  } catch { return null; }
+}
+// yesterday in numbers, once a day at 10:00 in the owner's time zone
+async function ownerDaily(db, now, p) {
+  const tz = (Number(p.tz) || 0) * H, local = new Date(now + tz), day = local.toISOString().slice(0, 10);
+  if (local.getUTCHours() < 10) return;
+  const last = await db.prepare("SELECT value FROM settings WHERE name = 'odaily'").first('value');
+  if (last === day) return;
+  await db.prepare("INSERT INTO settings (name, value) VALUES ('odaily', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(day).run();
+  const end = Math.floor((now + tz) / (24 * H)) * 24 * H - tz, start = end - 24 * H;
+  const c = async (sql, ...a) => { try { return (await db.prepare(sql).bind(...a).first('n')) || 0; } catch { return 0; } };
+  const nw = await c('SELECT COUNT(*) AS n FROM players WHERE created BETWEEN ?1 AND ?2', start, end);
+  const act = await c('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', start);
+  const usd = await c("SELECT ROUND(COALESCE(SUM(usd), 0), 2) AS n FROM payments WHERE status IN ('approved', 'paid') AND created BETWEEN ?1 AND ?2", start, end);
+  const pend = await c("SELECT COUNT(*) AS n FROM payments WHERE status = 'pending'");
+  await ownerAlert(db, 'daily', `📊 امبارح: ${nw} لاعب جديد · ${act} نشط · دخل $${usd}` + (pend ? ` · ⏳ ${pend} طلب شحن مستني` : ''), '/admin.html#ov');
+}
+export async function ownerCron(db, site, now) {
+  await ownerSetup(db);
+  const subs = await ownerDevices(db);
+  if (!subs.length) return;
+  const p = await ownerPrefs(db);
+  if (p.daily) await ownerDaily(db, now, p);
+  await ownerFlush(db, site);
+}
+// send what is queued now (also used by the panel's test button)
+export async function ownerFlush(db, site) {
+  await ownerSetup(db);
+  const { results: q } = await db.prepare('SELECT id, t, url FROM owner_q WHERE sent = 0 ORDER BY id LIMIT 20').all();
+  if (!q.length) return 0;
+  const now = Date.now();
+  const m = q.length === 1 ? { title: '🛎️ لوحة التحكم', body: q[0].t, url: q[0].url }
+    : { title: `🛎️ ${q.length} تنبيهات جديدة`, body: q.map(r => r.t).join('\n').slice(0, 400), url: q[0].url };
+  await db.batch([
+    db.prepare("INSERT INTO settings (name, value) VALUES ('omsg', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(JSON.stringify({ ...m, at: now })),
+    db.prepare(`UPDATE owner_q SET sent = 1 WHERE id IN (${q.map(r => r.id).join(',')})`),
+    db.prepare('UPDATE owner_subs SET pending = 1'),
+    db.prepare('DELETE FROM owner_q WHERE created < ?1').bind(now - 30 * 24 * H),
+  ]);
+  const v = await vapid(db);
+  let sent = 0;
+  for (const { ep } of await ownerDevices(db)) {
+    try {
+      const r = await fetch(ep, { method: 'POST', headers: { TTL: '86400', Urgency: 'high', Authorization: await vapidAuth(v, ep, site), 'Content-Length': '0' } });
+      if (r.status === 404 || r.status === 410) await db.prepare('DELETE FROM owner_subs WHERE ep = ?1').bind(ep).run();
+      else if (r.ok) sent++;
+    } catch { /* next time */ }
+  }
+  return sent;
+}
+// a message to a group of players: each device gets the text in its own language
+export async function pushSegment(db, ids, ar, en, go) {
+  await pushSetup(db);
+  if (!ids.length) return 0;
+  const now = Date.now(), pa = JSON.stringify({ k: 's', t: ar || en, go: go || '' }), pe = JSON.stringify({ k: 's', t: en || ar, go: go || '' });
+  let n = 0;
+  for (let i = 0; i < ids.length; i += 90) {
+    const part = ids.slice(i, i + 90), qs = part.map((_, j) => '?' + (j + 3)).join(',');
+    const r = await db.batch([
+      db.prepare(`UPDATE push_subs SET pending = ?1, pend_at = ?2 WHERE lang = 'en' AND player IN (${qs})`).bind(pe, now, ...part),
+      db.prepare(`UPDATE push_subs SET pending = ?1, pend_at = ?2 WHERE lang != 'en' AND player IN (${qs})`).bind(pa, now, ...part),
+    ]);
+    n += r.reduce((a, x) => a + ((x.meta && x.meta.changes) || 0), 0);
+  }
+  return n;
 }

@@ -2,7 +2,7 @@ import { shopSetup, shopRoute, vipLevel, openChest, CHESTS, log as gemLog } from
 import { accountSetup, accountRoute, tokOk } from './account.js';
 import { socialSetup, socialRoute } from './social.js';
 import { extraSetup, extraRoute, weekOf } from './extra.js';
-import { pushRoute, pushEvent } from './push.js';
+import { pushRoute, pushEvent, ownerAlert } from './push.js';
 import { featAdd, featReport } from './stats.js';
 import { feedRoute, feedCheck } from './feed.js';
 import { adminRoute } from './admin.js';
@@ -279,6 +279,8 @@ async function score(db, body) {
   try { io = JSON.parse(row.intl || '{}'); } catch { /* none */ }
   await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0, home = ?7, nmk = ?8, ${acSql}
     WHERE id = ?1`).bind(id, name, w2, cur, CURS[cur], now, HOME[cur] || '', nmkOf(cur, io), acB, ...acArgs).run();
+  // the owner hears about a player's first suspicious jump (later ones only show in the panel)
+  if (acArgs.length && !row.ac_f) await ownerAlert(db, 'sus', `🛡️ علامة غش جديدة: ${name} (ثروته قفزت ×${Math.round(Math.pow(10, acArgs[0] + 0)).toLocaleString('en-US')} فوق الطبيعي)`, '/admin.html#ac');
   const nw = Number(body.nw);
   if (Number.isFinite(nw) && nw >= 0) await db.prepare('UPDATE players SET nw = ?2 WHERE id = ?1').bind(id, Math.min(nw, Math.max(w2, row.wealth) * 1.5)).run();
   // a prize waiting from last week's growth board goes back once with this answer
@@ -313,7 +315,7 @@ export async function handleApi(request, env, path) {
 
   try {
     if (request.method === 'GET') {
-      const ad = await adminRoute({ db, path, method: 'GET', body: {}, json, isAdmin: () => false });
+      const ad = await adminRoute({ db, path, method: 'GET', body: {}, url, json, isAdmin: () => false });
       if (ad) return ad;
       const pu = await pushRoute({ db, path, method: 'GET', url, json });
       if (pu) return pu;
@@ -353,7 +355,7 @@ export async function handleApi(request, env, path) {
         player: b => player(db, b), isAdmin: key => isAdmin(env, key) });
       if (r) return r;
     }
-    const ad = await adminRoute({ db, path, method: 'POST', body, json, isAdmin: key => isAdmin(env, key) });
+    const ad = await adminRoute({ db, path, method: 'POST', body, url, json, isAdmin: key => isAdmin(env, key) });
     if (ad) return ad;
     if (path === 'score') return await score(db, body);
     if (path === 'market/sell') return await marketSell(db, body);

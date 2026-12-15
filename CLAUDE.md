@@ -13,4 +13,6 @@
   `TR_FAKE=1` in `.dev.vars` (fake translations like "[en] text"); delete both before committing.
 - The owner's control panel is `public/admin.html` (server: `src/admin.js`, routes `admin/x/*`, all need the admin key
   and every change is written to `admin_log`). New admin tools go there, not in the in-game admin tab.
-  Live settings (income event, top-up gem bonus, notice bar, maintenance, chat off) are read by the game from `GET /api/live`.
+  Live settings (income event, top-up gem bonus, notice bar, maintenance, chat off) are read by the game from `GET /api/live`;
+  scheduled events (table `sched`) start them from the cron (`adminCron`). Owner phone alerts: `ownerAlert(db, kind, text, url)`
+  in src/push.js (own tables `owner_subs`/`owner_q`, kinds in `OWNER_KINDS`).
