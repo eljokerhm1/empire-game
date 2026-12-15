@@ -2,7 +2,8 @@ import { shopSetup, shopRoute, vipLevel, openChest, CHESTS, log as gemLog } from
 import { accountSetup, accountRoute, tokOk } from './account.js';
 import { socialSetup, socialRoute } from './social.js';
 import { extraSetup, extraRoute, weekOf } from './extra.js';
-import { pushRoute } from './push.js';
+import { pushRoute, pushEvent } from './push.js';
+import { featAdd, featReport } from './stats.js';
 import { feedRoute, feedCheck } from './feed.js';
 
 // Leaderboard API for the game (called from src/worker.js for /api/* requests).
@@ -285,6 +286,15 @@ async function score(db, body) {
   if (pend && (await db.prepare("UPDATE players SET gw_res = '' WHERE id = ?1 AND gw_res = ?2").bind(id, pend).run()).meta.changes) {
     try { gwr = JSON.parse(pend); } catch { /* none */ }
   }
+  // invited friend reached a reward step (a million, a billion): tell the inviter their gems are waiting
+  for (const [at, e] of [[1e6, 'refr'], [1e9, 'refr2']]) {
+    if (row.wealth < at && w2 >= at) {
+      try {
+        const inv = await db.prepare('SELECT inviter FROM refs WHERE invitee = ?1').bind(id).first('inviter');
+        if (inv) { await pushEvent(db, inv, e, { n: name }); await featAdd(db, inv, { [e === 'refr' ? 'ref_r1' : 'ref_r2']: 1 }); }
+      } catch { /* invites are extra */ }
+    }
+  }
   // a new stage or a place in the top 3 shows up in everyone's live feed (never fails the score update)
   try { await feedCheck(db, id); } catch { /* the feed is extra */ }
   return json(gwr ? { ok: true, gwr } : { ok: true });
@@ -393,7 +403,9 @@ export async function handleApi(request, env, path) {
         FROM players p LEFT JOIN (SELECT player, SUM(usd) AS usd FROM payments WHERE status IN ('approved', 'paid') GROUP BY player) m ON m.player = p.id
         GROUP BY s ORDER BY n DESC LIMIT 20`, now - 7 * D, now - 9 * D, now - 2 * D, D);
       const recent = await all('SELECT name, cur, created FROM players ORDER BY created DESC LIMIT 6');
-      return json({ ok: true, st, regions, days, rev, top, recent, srcs, today: Math.floor((now + tz) / D) });
+      let feat = null;
+      try { feat = await featReport(db, now); } catch { /* none yet */ }
+      return json({ ok: true, st, regions, days, rev, top, recent, srcs, feat, today: Math.floor((now + tz) / D) });
     }
     // players the anti-cheat marked: the owner bans them or marks them as trusted (no more checks)
     if (path === 'admin/sus/list') {

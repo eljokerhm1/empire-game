@@ -85,6 +85,8 @@ const UPD_CODE = [
     '🎓 Your personal adviser', 'If you pause and are not sure what to do next, your adviser pops up with a move: buy here, sell here and lock in your profit, or save for something bigger, each with a short trading lesson.'],
   ['ret1', 'lb', '📋 ملخص رجوعك وملخص أسبوعك', 'لما ترجع اللعبة بعد غياب هتلاقي ملخص باللي حصل لأسهمك وأكتر سهم طلع في سوقك، ومستشارك يجهّزلك أول خطوة. وكل جمعة هيوصلك إشعار بثروتك كبرت قد إيه وترتيبك في بلدك.',
     '📋 Return and weekly summaries', 'When you come back after a break you will see what your stocks did and your market\'s biggest mover, and your adviser will have your first move ready. Every week a notification tells you how much your wealth grew and your rank in your country.'],
+  ['ref2', 'share', '🤝 دعوة الصحاب بقت أحسن', 'دلوقتي لما صاحبك يوصل مليار هتاخد 100 جوهرة كمان، وهيوصلك إشعار أول ما يدخل وأول ما مكافأتك تجهز. وفي زرار مشاركة جديد. مكانها: ادعي صحابك.',
+    '🤝 Better friend invites', 'When your friend reaches a billion you now get 100 more gems, and you get a notification when they join and when your reward is ready. There is a new share button too.'],
 ];
 const UPD_OLD = 5;                  // the first entries were published (without a notification) before keys existed
 let updSynced = false, updCronAt = 0;

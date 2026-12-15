@@ -356,6 +356,7 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
 .offcard{display:flex;flex-direction:column;gap:10px}.offcard .prog div{background:linear-gradient(90deg,#10b981,#10b981)}
 .offrow{display:flex;justify-content:space-between;align-items:center;gap:8px}.offrow b{color:var(--g2);font-variant-numeric:tabular-nums}.offrow b.gold{color:var(--gold2)}
 .offsum{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:#0b111d;border:1px solid var(--line2);font-size:13.5px}.offsum h4{margin:0 0 2px;font-size:14px;color:var(--gold2)}.offsum .rnote{opacity:.75;font-size:12.5px}
+.dsrc tr.fg td{font-weight:800;color:var(--gold2);padding-top:12px}.dsrc tr.fr td{opacity:.75;font-size:12px}
 .offtot{text-align:center;background:linear-gradient(180deg,#0f2a22,#0b111d);border-color:#10b98155}.offtot span{display:block;color:var(--g2);font-weight:600}
 .offtot b{display:block;font:700 clamp(28px,7vw,38px) var(--disp);color:var(--g2);font-variant-numeric:tabular-nums;text-shadow:none}
 .big2{min-height:54px;font-size:17px;background:linear-gradient(135deg,#22c55e,#10b981);color:#04221a;box-shadow:none}
@@ -4191,7 +4192,8 @@ Object.assign(X.ar,{tWorld:'العالم',gCo:'الشركات والعالم',wH
  unlT:'اتفتح قسم جديد: {t}',refH:'🤝 ادعي صحابك واكسبوا سوا',refP:'لما صاحبك يسجل حساب من لينكك وثروته توصل {v}، انت وهو كل واحد ياخد {g} جوهرة 💎',
  refCopy:'انسخ اللينك',refWa:'ابعت على واتساب',refClaim:'استلم المكافأة 💎',refNone:'لسه مفيش حد سجل من لينكك.',refNeed:'سجل حساب الأول عشان يبقى ليك لينك دعوة.',
  refGot:'🎉 خدت {g} جوهرة من الدعوات!',refBy:'جيت بدعوة من {n}',refJoined:'🤝 اتسجلت إنك جاي بدعوة من صاحبك. أول ما ثروتك توصل {v} هتاخدوا جواهر انتو الاتنين',
- refDone:'✓ وصل',refWait:'⏳ لسه',refPaid:'✓ استلمت',refShare:'العب معايا «إمبراطورية الثروة» 👑 ابني إمبراطوريتك من الصفر، ولما توصل لأول مليون هناخد جواهر احنا الاتنين:',
+ refDone:'✓ وصل',refDone2:'✓ وصل مليار',refPaid2:'✓ خد المكافأتين',refSh:'📤 شارك',refP2:'🚀 ولما يوصل {v}: {g} جوهرة كمان ليك و{h} ليه.',
+ wcH:'🤝 {n} عازمك!',wcP:'ابني إمبراطوريتك من الصفر. لما توصل أول {v} هتاخد إنت و{n} {g} جوهرة 💎 كل واحد، ولما توصل {w} هتاخد {h} كمان.',wcAcc:'اعمل حساب عشان مكافأتك تتحسب.',wcGo:'يلا نبدأ',wcMake:'اعمل حساب',refWait:'⏳ لسه',refPaid:'✓ استلمت',refShare:'العب معايا «إمبراطورية الثروة» 👑 ابني إمبراطوريتك من الصفر، ولما توصل لأول مليون هناخد جواهر احنا الاتنين:',
  instH:'📲 ثبّت اللعبة على موبايلك',instP:'افتحها زي أي تطبيق من الشاشة الرئيسية، من غير متصفح.',instBtn:'ثبّت دلوقتي',instDone:'✓ اللعبة متثبتة على جهازك',
  instIos:'على الآيفون: اضغط زر المشاركة ⬆️ في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».',instOther:'من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة للشاشة الرئيسية».',
  accH:'⚙️ حسابك وخصوصيتك',privL:'سياسة الخصوصية',termsL:'شروط الاستخدام',delBtn:'امسح حسابي',delSure:'متأكد؟ اضغط تاني وهيتمسح كل حاجة نهائياً',delOk:'اتمسح حسابك. مع السلامة 👋',delNeed:'مفيش حساب على السيرفر لسه',
@@ -4204,7 +4206,8 @@ Object.assign(X.en,{tWorld:'World',gCo:'Companies & world',wH:'🌍 Going global
  unlT:'New section unlocked: {t}',refH:'🤝 Invite friends, earn together',refP:'When a friend signs up from your link and reaches {v}, you each get {g} gems 💎',
  refCopy:'Copy link',refWa:'Send on WhatsApp',refClaim:'Claim reward 💎',refNone:'Nobody has joined from your link yet.',refNeed:'Create an account first to get your invite link.',
  refGot:'🎉 You got {g} gems from invites!',refBy:'Invited by {n}',refJoined:'🤝 You joined from a friend\'s invite. Reach {v} and you both get gems',
- refDone:'✓ Reached',refWait:'⏳ Not yet',refPaid:'✓ Claimed',refShare:'Play «Wealth Empire» with me 👑 Build your empire from zero. When you hit your first million we both get gems:',
+ refDone:'✓ Reached',refDone2:'✓ Reached a billion',refPaid2:'✓ Both rewards claimed',refSh:'📤 Share',refP2:'🚀 And when they reach {v}: {g} more gems for you and {h} for them.',
+ wcH:'🤝 {n} invited you!',wcP:'Build your empire from zero. When you reach your first {v}, you and {n} each get {g} gems 💎. At {w} you get {h} more.',wcAcc:'Create an account so your reward counts.',wcGo:'Let\'s start',wcMake:'Create account',refWait:'⏳ Not yet',refPaid:'✓ Claimed',refShare:'Play «Wealth Empire» with me 👑 Build your empire from zero. When you hit your first million we both get gems:',
  instH:'📲 Install the game on your phone',instP:'Open it like any app from your home screen, without the browser.',instBtn:'Install now',instDone:'✓ The game is installed on this device',
  instIos:'On iPhone: tap Share ⬆️ in Safari, then «Add to Home Screen».',instOther:'From the browser menu (⋮) pick «Install app» or «Add to Home screen».',
  accH:'⚙️ Your account & privacy',privL:'Privacy policy',termsL:'Terms of use',delBtn:'Delete my account',delSure:'Sure? Tap again and everything is deleted for good',delOk:'Your account was deleted. Bye 👋',delNeed:'No account on the server yet',
@@ -4398,12 +4401,15 @@ function refDraw(){const A=XL(),box=$('#refBox');if(!box)return;
   $('#refP').textContent=fill(A.refP,{v:money(refD?refD.at:1e6),g:refD?refD.gems:50});
   if(!refD){box.innerHTML=`<p class="note">${A.refNeed}</p>`;return}
   const L2=refLink(),wa='https://wa.me/?text='+encodeURIComponent(A.refShare+' '+L2);
-  box.innerHTML=`<input id="refUrl" readonly dir="ltr" value="${wEsc(L2)}"><div class="row"><button class="pri" id="refCp">${A.refCopy}</button><a class="sec wabtn" href="${wa}" target="_blank" rel="noopener">${A.refWa}</a></div>`+
+  box.innerHTML=`<input id="refUrl" readonly dir="ltr" value="${wEsc(L2)}"><div class="row"><button class="pri" id="refCp">${A.refCopy}</button><a class="sec wabtn" id="refWaB" href="${wa}" target="_blank" rel="noopener">${A.refWa}</a>${navigator.share?`<button class="sec" id="refSh">${A.refSh}</button>`:''}</div>`+
+    (refD.gems2?`<p class="note">${fill(A.refP2,{v:money(refD.at2),g:refD.gems2,h:refD.gems2i})}</p>`:'')+
     (refD.inviter?`<p class="note">🤝 ${fill(A.refBy,{n:wEsc(refD.inviter.name)})} · ${refD.inviter.paid?A.refPaid:refD.inviter.ready?A.refDone:A.refWait}</p>`:'')+
-    (refD.list.length?`<ol class="wlb">${refD.list.map(r=>`<li><b dir="auto">${wEsc(r.name)}</b><span>${r.paid?A.refPaid:r.done?A.refDone:A.refWait}</span></li>`).join('')}</ol>`:`<p class="note">${A.refNone}</p>`)+
-    (refD.ready?`<button class="pri" id="refClaim">${A.refClaim} (${refD.ready*refD.gems})</button>`:'')}
+    (refD.list.length?`<ol class="wlb">${refD.list.map(r=>`<li><b dir="auto">${wEsc(r.name)}</b><span>${r.done2?(r.paid2?A.refPaid2:A.refDone2):r.paid?A.refPaid:r.done?A.refDone:A.refWait}</span></li>`).join('')}</ol>`:`<p class="note">${A.refNone}</p>`)+
+    (refD.ready?`<button class="pri" id="refClaim">${A.refClaim} (${refD.readyGems!=null?refD.readyGems:refD.ready*refD.gems})</button>`:'')}
 $('#t-share').addEventListener('click',async e=>{
-  if(e.target.id=='refCp'){copyText(refLink(),$('#refUrl'),L().copied);return}
+  if(e.target.id=='refCp'){evLog('ref_copy');copyText(refLink(),$('#refUrl'),L().copied);return}
+  if(e.target.id=='refWaB'){evLog('ref_wa');return}
+  if(e.target.id=='refSh'){evLog('ref_share');try{await navigator.share({title:gameName(),text:XL().refShare,url:refLink()})}catch(x){}return}
   if(e.target.id=='refClaim'){e.target.disabled=true;const {ok,d}=await xApi('ref/claim');if(ok){toast(fill(XL().refGot,{g:d.got}));sfx('level');try{shopMe()}catch(x){}}refLoad();return}
   if(e.target.id=='delAcc'){delAcc(e.target);return}});
 navB('share').addEventListener('click',()=>{refLoad();instSync()});
@@ -4530,6 +4536,7 @@ async function aStats(){if(!OWNER)return;fetch('/api/auth/config',{cache:'no-sto
     d.srcs.forEach(r=>{const tr=H('tr','');const c0=H('td','');c0.appendChild(H('b','',(SRCI[r.s]||'🔗')+' '+(L.srcN[r.s]||r.s)));const br=H('div','dtr');const f=H('div','');setW(f,Math.max(3,r.n/mx*100));br.appendChild(f);c0.appendChild(br);tr.appendChild(c0);
       [nf(r.n),nf(r.n7||0),nf(r.a7||0),r.rb?Math.round(r.rk/r.rb*100)+'%':'—',nf(r.payers||0),'$'+nf(Math.round((r.usd||0)*100)/100)].forEach(v=>tr.appendChild(H('td','',v)));tb.appendChild(tr)});
     const wr=H('div','dscroll');wr.appendChild(tb);sc.appendChild(wr);box.appendChild(sc)}
+  if(d.feat)try{featDraw(box,d.feat,nf)}catch(e){}
   clearTimeout(aStT);aStT=setTimeout(()=>{if(!$('#aDash').hidden&&document.visibilityState=='visible'&&$('#aDash').offsetParent)aStats()},60000)}
 $('#aStGo').addEventListener('click',aStats);
 /* ad source (first visit) + Meta / TikTok pixels */
@@ -4904,7 +4911,7 @@ function quickDraw(){const box=$('#quick');if(!box)return;const u=useMap(),main=
   const h=`<b>${US().quick}</b><div>${top.map(t=>`<button data-qt="${t}">${gLabel(t).replace(/[<&]/g,'')}</button>`).join('')}</div>`;
   if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}box.hidden=false}
 $('#quick').addEventListener('click',e=>{const b=e.target.closest('[data-qt]');if(b)fsGo(b.dataset.qt)});
-document.querySelectorAll('.shell>nav [data-t]').forEach(b=>b.addEventListener('click',()=>useTrack(b.dataset.t)));
+document.querySelectorAll('.shell>nav [data-t]').forEach(b=>b.addEventListener('click',()=>{useTrack(b.dataset.t);evLog('tab_'+b.dataset.t)}));
 // a reminder every few minutes of play about a page that was never opened (or not for 3 days)
 let remPlay=0,remShowT=0;
 function remPick(){const now=Date.now(),seen=S.useT||{},last=S.remL||{};
@@ -5683,12 +5690,12 @@ async function updLoad(){try{UPD=(await (await fetch('/api/updates',{cache:'no-s
   if(localStorage.getItem(UPK)==null){const old=UPD.filter(u=>Date.now()-u.created>14*864e5);localStorage.setItem(UPK,String(old.reduce((m,u)=>Math.max(m,u.id),0)))}
   updDot();if(!UPD.some(u=>u.id>updSeen()))return;
   let n=0;const tryShow=()=>{if(++n>20)return;const busy=!S.tut||[...document.querySelectorAll('.modal,#auth,#setup,#intro')].some(m=>!m.hidden&&m.offsetParent!==null);if(busy){setTimeout(tryShow,6000);return}updShow(true)};setTimeout(tryShow,4000)}
-function updShow(onlyNew){if($('#updM')||!UPD)return;const A=UL(),en=S.lang=='en',seen=updSeen();let list=UPD.filter(u=>!onlyNew||u.id>seen);if(!list.length)list=UPD.slice(0,10);
+function updShow(onlyNew){if($('#updM')||!UPD)return;evLog(onlyNew?'upd_auto':'upd_open');const A=UL(),en=S.lang=='en',seen=updSeen();let list=UPD.filter(u=>!onlyNew||u.id>seen);if(!list.length)list=UPD.slice(0,10);
   const d=H('div','modal');d.id='updM';d.style.zIndex='10030';const bx=H('div','sbox resbox');bx.style.maxHeight='80vh';bx.style.overflow='auto';bx.appendChild(H('h2','',A.h));
   const close=()=>{localStorage.setItem(UPK,String(Math.max(seen,updMax())));updDot();d.remove()};
   if(!list.length)bx.appendChild(H('p','note',A.none));
   list.forEach(u=>{const c=H('div','upc'+(u.id>seen?' nu':''));const t=H('b','',en?u.en_t:u.ar_t);if(u.id>seen)t.appendChild(H('span','nut',A.nu));c.appendChild(t);c.appendChild(H('p','',en?u.en_b:u.ar_b));
-    if(u.go){const g=H('button','pri',A.go);g.style.width='100%';g.addEventListener('click',()=>{close();updGo(u.go)});c.appendChild(g)}bx.appendChild(c)});
+    if(u.go){const g=H('button','pri',A.go);g.style.width='100%';g.addEventListener('click',()=>{close();evLog('upd_go');updGo(u.go)});c.appendChild(g)}bx.appendChild(c)});
   const ok=H('button','sec',A.ok);ok.style.width='100%';ok.addEventListener('click',close);bx.appendChild(ok);d.addEventListener('click',e=>{if(e.target===d)close()});d.appendChild(bx);document.body.appendChild(d)}
 function updGo(k){if(!k)return;if(k=='coach'){S.coachOff=0;CO_IGN=0;save();setTimeout(()=>{if(!coShow(true))toast(S.lang=='en'?'🎓 Tips are on':'🎓 النصايح اشتغلت')},300);return}if(k=='upd'){updShow(false);return}
   if(k=='ctl'){const nav=document.querySelector('.shell>nav');if(nav)nav.classList.remove('sheet');const t=document.querySelector('nav [data-t="lb"]');if(t)t.click();setTimeout(()=>{const b=document.querySelector('#lbk [data-kd="ctl"]');if(b)b.click();document.querySelector('main').scrollIntoView({block:'start',behavior:'smooth'})},400);return}
@@ -5697,7 +5704,8 @@ function updGo(k){if(!k)return;if(k=='coach'){S.coachOff=0;CO_IGN=0;save();setTi
   const el=UPGO[k]&&$(UPGO[k]);if(!el)return;const sec=el.closest('section');const b=sec&&document.querySelector(`nav [data-t="${sec.id.slice(2)}"]`);if(b)b.click();
   setTimeout(()=>{el.scrollIntoView({block:'start',behavior:'smooth'});el.classList.remove('updFlash');void el.offsetWidth;el.classList.add('updFlash');setTimeout(()=>el.classList.remove('updFlash'),3200)},700)}
 {const L=$('#updL');if(L)L.textContent=UL().btn;const b=$('#updBtn');if(b)b.addEventListener('click',()=>{if(UPD)updShow(false);else updLoad().then(()=>updShow(false))})}
-try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)updGo(String(e.data.go))})}catch(e){}
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(!e.data)return;if(e.data.pn&&/^[a-z]{1,8}$/.test(e.data.pn))evLog('po_'+e.data.pn);if(e.data.go)updGo(String(e.data.go))})}catch(e){}
+{const q=new URLSearchParams(location.search),pn=q.get('pn');if(pn&&/^[a-z]{1,8}$/.test(pn)){evLog('po_'+pn);q.delete('pn');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}}}
 {const q=new URLSearchParams(location.search),g=q.get('go');if(g&&/^[a-z]{1,12}$/.test(g)){q.delete('go');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}
   if(g=='upd')localStorage.setItem(UPK,localStorage.getItem(UPK)||'0');setTimeout(()=>updGo(g),3000)}}
 setTimeout(updLoad,1500);
@@ -5783,14 +5791,14 @@ function coPick(force){const L=S.coL||{},now=Date.now(),all=coIdeas();let c=all.
   const last=S.coK;const d=c.find(x=>x.k!=last)||c[0];return d}
 function coBox(){let b=$('#coach');if(b)return b;b=H('div','remind coach');b.id='coach';b.hidden=true;b.setAttribute('role','status');
   b.innerHTML='<b class="coh"></b><span class="cot"></span><small class="col"></small><div class="row"><button class="lnk cox2"></button><button class="sec cox"></button><button class="pri cog"></button></div>';document.body.appendChild(b);
-  b.querySelector('.cog').addEventListener('click',()=>{const c=CO_CUR;coHide();CO_IGN=0;if(c)try{c.go()}catch(e){}});
-  b.querySelector('.cox').addEventListener('click',()=>{CO_IGN++;coHide()});
-  b.querySelector('.cox2').addEventListener('click',()=>{S.coachOff=1;save();coHide();toast(coX().offT)});return b}
+  b.querySelector('.cog').addEventListener('click',()=>{const c=CO_CUR;evLog('co_go');if(c)evLog('co_go_'+c.k);coHide();CO_IGN=0;if(c)try{c.go()}catch(e){}});
+  b.querySelector('.cox').addEventListener('click',()=>{evLog('co_later');CO_IGN++;coHide()});
+  b.querySelector('.cox2').addEventListener('click',()=>{evLog('co_off');S.coachOff=1;save();coHide();toast(coX().offT)});return b}
 function coShow(force){if(!S||(S.coachOff&&!force))return false;const d=coPick(force);if(!d)return false;const A=coX(),b=coBox();CO_CUR=d;
   b.querySelector('.coh').textContent=A.h;b.querySelector('.cot').textContent=fill(d.t[0],d.a||{});b.querySelector('.col').textContent=d.t[1];
   b.querySelector('.cog').textContent=A.go;b.querySelector('.cox').textContent=A.later;b.querySelector('.cox2').textContent=A.off;
   S.coK=d.k;S.coL=Object.assign({},S.coL||{});for(const k in S.coL)if(Date.now()-S.coL[k]>36e5)delete S.coL[k];S.coL[d.k+':'+d.tg]=Date.now();
-  CO_LAST=Date.now();CO_SEEN=CO_ACT;b.hidden=false;requestAnimationFrame(()=>b.classList.add('on'));return true}
+  evLog('co_show');CO_LAST=Date.now();CO_SEEN=CO_ACT;b.hidden=false;requestAnimationFrame(()=>b.classList.add('on'));return true}
 function coHide(){const b=$('#coach');if(!b)return;b.classList.remove('on');CO_CUR=null;setTimeout(()=>{if(!b.classList.contains('on'))b.hidden=true},400)}
 ['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,ev=>{if(ev.target&&ev.target.closest&&ev.target.closest('#coach'))return;CO_ACT=Date.now()},{passive:true,capture:true}));
 setInterval(()=>{try{if(document.hidden||adminOn||!S||!S.tut||S.coachOff||!$('#setup').hidden)return;
@@ -5816,7 +5824,58 @@ function retDraw(gone){const box=$('#offSum');if(!box)return;const t0=(Date.now(
   RET_ON=!S.coachOff&&!!S.tut;if(RET_ON)rows.push(`<span class="rnote">${A.tip}</span>`);
   if(!rows.length){box.hidden=true;return}
   box.innerHTML=`<h4>${A.h}</h4>`+rows.join('');box.hidden=false}
-function retAfter(){RET_T0=0;if(!RET_ON)return;RET_ON=false;const go=()=>{if([...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.getClientRects().length>0)||!$('#setup').hidden){setTimeout(go,1500);return}try{coShow(true)}catch(e){}};setTimeout(go,1800)}
+function retAfter(){if(!$('#offSum').hidden)evLog('ret_show');RET_T0=0;if(!RET_ON)return;RET_ON=false;const go=()=>{if([...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.getClientRects().length>0)||!$('#setup').hidden){setTimeout(go,1500);return}try{coShow(true)}catch(e){}};setTimeout(go,1800)}
+
+// feature usage counts for the owner's dashboard: batched, sent about once a minute and when the page is hidden
+var EVQ=window.EVQ||{},EVN=window.EVN||0;
+function evLog(k){if(!/^[a-z0-9_]{2,24}$/.test(k))return;EVQ=EVQ||{};EVN=EVN||0;EVQ[k]=(EVQ[k]||0)+1;EVN++}
+function evFlush(beacon){try{if(!EVN||!me||!me.id||!me.token||adminOn)return}catch(e){return}const ev=EVQ;EVQ={};EVN=0;const body=JSON.stringify({id:me.id,token:me.token,ev});
+  try{if(beacon&&navigator.sendBeacon&&navigator.sendBeacon('/api/ev/log',new Blob([body],{type:'application/json'})))return}catch(e){}
+  fetch('/api/ev/log',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true}).catch(()=>{})}
+setInterval(()=>evFlush(false),60000);addEventListener('visibilitychange',()=>{if(document.hidden)evFlush(true)});
+// welcome card for a player who opened a friend's invite link (once)
+async function refWelcome(){let c='';try{c=localStorage.getItem('empire-ref')||'';if(!c||localStorage.getItem('empire-ref-w'))return}catch(e){return}
+  const busy=()=>!$('#setup').hidden||(()=>{const i=$('#intro');return !!(i&&!i.hidden)})()||[...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.getClientRects().length>0)||!(S&&S.tut);
+  if(busy()){setTimeout(refWelcome,4000);return}
+  let d;try{const r=await fetch('/api/ref/who?c='+encodeURIComponent(c));if(!r.ok){try{localStorage.setItem('empire-ref-w','1')}catch(e){}return}d=await r.json()}catch(e){setTimeout(refWelcome,15000);return}
+  if(busy()){setTimeout(refWelcome,4000);return}
+  try{localStorage.setItem('empire-ref-w','1')}catch(e){}evLog('ref_welcome');
+  const A=XL(),m=H('div','modal'),bx=H('div','sbox resbox');m.style.zIndex=10030;m.id='refWM';
+  const n=String(d.name||'').slice(0,24);
+  bx.append(H('h2','',fill(A.wcH,{n})),H('p','',fill(A.wcP,{n,v:money(d.at),g:d.gems,w:money(d.at2),h:d.gems2})));
+  if(!ACCT)bx.appendChild(H('p','note',A.wcAcc));
+  const row=H('div','row');row.style.justifyContent='flex-end';row.style.gap='8px';
+  const go=H('button',ACCT?'pri':'sec',A.wcGo);go.addEventListener('click',()=>m.remove());row.appendChild(go);
+  if(!ACCT){const mk=H('button','pri',A.wcMake);mk.addEventListener('click',()=>{m.remove();evLog('ref_acc');try{showAuth()}catch(e){}});row.appendChild(mk)}
+  bx.appendChild(row);m.appendChild(bx);m.addEventListener('click',e=>{if(e.target===m)m.remove()});document.body.appendChild(m)}
+setTimeout(refWelcome,5000);
+// owner's dashboard: feature usage table
+const FTX={ar:{h:'📊 استخدام المميزات',c:['الميزة','النهارده','لاعيبة','7 أيام','لاعيبة'],subs:'📲 أجهزة مفعّل عليها الإشعارات: {n} ({p} لاعب)',
+  g:{co:'🎓 المستشار',ret:'📋 ملخص الرجوع',push:'🔔 الإشعارات',ref:'🤝 الدعوات',upd:'🆕 إيه الجديد',tab:'🗂️ الأقسام (أكتر فتح)'},
+  k:{co_show:'ظهرت نصيحة',co_go:'داس «وديني»',co_later:'داس «مش دلوقتي»',co_off:'قفل النصايح',ret_show:'شاف الملخص',ps_w:'اتبعت: أسبوعي',po_w:'اتفتح: أسبوعي',ps_u:'اتبعت: تحديثات',po_u:'اتفتح: تحديثات',ps_e:'اتبعت: أحداث',po_e:'اتفتح: أحداث',ps_rem:'اتبعت: تذكير',po_rem:'اتفتح: تذكير',ps_b:'اتبعت: رسالة منك',po_b:'اتفتح: رسالة منك',
+   ref_copy:'نسخ اللينك',ref_wa:'بعت واتساب',ref_share:'شارك',ref_welcome:'صاحب فتح اللينك',ref_acc:'عمل حساب من الترحيب',ref_join:'صاحب انضم',ref_r1:'صاحب وصل مليون',ref_r2:'صاحب وصل مليار',ref_claim:'خد جواهر الدعوة',upd_auto:'ظهرت لوحدها',upd_open:'فتحها بنفسه',upd_go:'داس «روح جرّبها»'},
+  rate:'نسبة الضغط',open:'نسبة الفتح',none:'لسه مفيش أرقام — هتبدأ تظهر أول ما اللاعيبة يلعبوا.'},
+ en:{h:'📊 Feature usage',c:['Feature','Today','Players','7 days','Players'],subs:'📲 Devices with notifications on: {n} ({p} players)',
+  g:{co:'🎓 Adviser',ret:'📋 Return summary',push:'🔔 Notifications',ref:'🤝 Invites',upd:'🆕 What\'s new',tab:'🗂️ Sections (most opened)'},
+  k:{co_show:'Tip shown',co_go:'Tapped "Take me there"',co_later:'Tapped "Not now"',co_off:'Turned tips off',ret_show:'Saw the summary',ps_w:'Sent: weekly',po_w:'Opened: weekly',ps_u:'Sent: updates',po_u:'Opened: updates',ps_e:'Sent: events',po_e:'Opened: events',ps_rem:'Sent: reminders',po_rem:'Opened: reminders',ps_b:'Sent: your message',po_b:'Opened: your message',
+   ref_copy:'Copied link',ref_wa:'Sent on WhatsApp',ref_share:'Shared',ref_welcome:'Friend opened a link',ref_acc:'Made account from welcome',ref_join:'Friend joined',ref_r1:'Friend reached a million',ref_r2:'Friend reached a billion',ref_claim:'Claimed invite gems',upd_auto:'Shown automatically',upd_open:'Opened by player',upd_go:'Tapped "Try it"'},
+  rate:'Tap rate',open:'Open rate',none:'No numbers yet. They appear once players start playing.'}};
+function featDraw(box,f,nf){const A=FTX[S.lang]||FTX.ar,c=H('div','dcard dsrc');c.appendChild(H('h3','',A.h));
+  c.appendChild(H('p','note',fill(A.subs,{n:nf(f.subs||0),p:nf(f.subP||0)})));
+  const M={};(f.list||[]).forEach(r=>M[r.k]=r);if(!(f.list||[]).length){c.appendChild(H('p','note',A.none));box.appendChild(c);return}
+  const tb=H('table','');const hd=H('tr','');A.c.forEach(x=>hd.appendChild(H('th','',x)));tb.appendChild(hd);
+  const row=(lab,r,cls)=>{const tr=H('tr',cls||'');tr.appendChild(H('td','',lab));const z=r||{};[z.n1||0,z.u1||0,z.n7||0,z.u7||0].forEach(v=>tr.appendChild(H('td','',typeof v=='string'?v:nf(v))));tb.appendChild(tr)};
+  const grp=t=>{const tr=H('tr','fg');const td=H('td','',t);td.colSpan=5;tr.appendChild(td);tb.appendChild(tr)};
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+  const ratio=(lab,a,b)=>{const tr=H('tr','fr');tr.appendChild(H('td','',lab));const x=M[a]||{},y=M[b]||{};[pct(x.n1||0,y.n1||0),'',pct(x.n7||0,y.n7||0),''].forEach(v=>tr.appendChild(H('td','',v)));tb.appendChild(tr)};
+  grp(A.g.co);['co_show','co_go','co_later','co_off'].forEach(k=>row(A.k[k],M[k]));ratio(A.rate,'co_go','co_show');
+  grp(A.g.ret);row(A.k.ret_show,M.ret_show);
+  grp(A.g.push);['w','u','e','rem','b'].forEach(k=>{if(!M['ps_'+k]&&!M['po_'+k])return;row(A.k['ps_'+k],M['ps_'+k]);row(A.k['po_'+k],M['po_'+k]);ratio(A.open,'po_'+k,'ps_'+k)});
+  grp(A.g.ref);['ref_copy','ref_wa','ref_share','ref_welcome','ref_acc','ref_join','ref_r1','ref_r2','ref_claim'].forEach(k=>row(A.k[k],M[k]));
+  grp(A.g.upd);['upd_auto','upd_open','upd_go'].forEach(k=>row(A.k[k],M[k]));
+  const tabs=(f.list||[]).filter(r=>r.k.startsWith('tab_')).sort((a,b)=>b.u7-a.u7).slice(0,12);
+  if(tabs.length){grp(A.g.tab);tabs.forEach(r=>{const t=r.k.slice(4);let nm=t;try{nm=gLabel(t)||t}catch(e){}row(nm,r)})}
+  const wr=H('div','dscroll');wr.appendChild(tb);c.appendChild(wr);box.appendChild(c)}
 }
 </script>
 </body>

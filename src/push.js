@@ -9,6 +9,8 @@
 // A cron trigger (every minute) queues reminders for players who have been away and sends
 // queued notifications, a few dozen per run (Workers limit outgoing requests per invocation).
 
+import { featAdd } from './stats.js';
+
 const H = 3600000;
 const EV = ['chest', 'con', 'en'];
 // reminder series for players who are away: [time away, message]
@@ -56,6 +58,9 @@ const TXT = {
     ev_to: '⚔️ {by} بدأ استحواذ عدائي على شركتك {n}! ادخل دافع عنها.',
     ev_tow: '🚨 {by} جمع {q}% من أسهم شركتك {n}! لو وصل 51% هيسيطر عليها. اشتري أسهمك تاني دلوقتي.',
     ev_rumor: '🗣️ في إشاعة بتنزّل سهم شركتك {n} في البورصة لمدة ساعتين.',
+    ev_refj: '🤝 صاحبك {n} دخل اللعبة من لينك دعوتك! لما يوصل أول مليون هتاخدوا الاتنين جواهر 💎',
+    ev_refr: '💎 صاحبك {n} وصل أول مليون! جواهر الدعوة مستنياك، ادخل خدها.',
+    ev_refr2: '💎 صاحبك {n} بقى مليونير بالمليار! مكافأة الدعوة الكبيرة مستنياك.',
   },
   en: {
     title: '👑 Your empire',
@@ -89,6 +94,9 @@ const TXT = {
     ev_to: '⚔️ {by} started a hostile takeover of your company {n}! Come and defend it.',
     ev_tow: '🚨 {by} now holds {q}% of your company {n}! At 51% they take control. Buy your shares back now.',
     ev_rumor: '🗣️ A rumour is dragging your listed stock {n} down for 2 hours.',
+    ev_refj: '🤝 Your friend {n} joined from your invite link! When they reach their first million you both get gems 💎',
+    ev_refr: '💎 Your friend {n} reached their first million! Your invite gems are waiting.',
+    ev_refr2: '💎 Your friend {n} reached a billion! Your big invite reward is waiting.',
   },
 };
 
@@ -218,7 +226,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
 
   if (method === 'GET' && path === 'push/msg') {
     const ep = url.searchParams.get('ep') || '';
-    const row = await db.prepare('SELECT lang, pending FROM push_subs WHERE ep = ?1').bind(ep).first();
+    const row = await db.prepare('SELECT lang, pending, player FROM push_subs WHERE ep = ?1').bind(ep).first();
     const t = TXT[row && row.lang === 'en' ? 'en' : 'ar'];
     let msg = { title: t.title, body: t.off, url: '/', tag: 'empire' };
     if (row && row.pending) {
@@ -226,13 +234,20 @@ export async function pushRoute({ db, path, method, body, url, json }) {
         const p = JSON.parse(row.pending);
         if (p.k === 'b') msg = { title: t.title, body: String(p.t || ''), url: '/', tag: 'empire-b' };
         else if (p.k === 'u') { const x = (row.lang === 'en' ? p.en : p.ar) || ['', '']; msg = { title: '🆕 ' + String(x[0] || t.title).slice(0, 80), body: String(x[1] || '').slice(0, 200), url: '/?go=' + encodeURIComponent(/^[a-z]{1,12}$/.test(p.go || '') ? p.go : 'upd'), tag: 'empire-u' }; }
-        else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : '/', tag: 'empire-e-' + p.e };
+        else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2'].includes(p.e) ? '/?go=share' : '/', tag: 'empire-e-' + p.e };
         else if (p.k === 'w') { const w = wkText(row.lang, p); msg = { title: w.title, body: w.body, url: '/?go=lb', tag: 'empire-w' }; }
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };
         else if (typeof t[p.k] === 'string' && p.k !== 'title') msg = { title: t.title, body: t[p.k], url: '/', tag: 'empire-' + p.k };
         else msg = { title: t.title, body: t.off, url: '/', tag: 'empire-off' };
       } catch { /* keep the default */ }
       await db.prepare('UPDATE push_subs SET pending = NULL WHERE ep = ?1').bind(ep).run();
+      // count it for the dashboard, and mark the link so the game can count the open
+      let kind = 'rem';
+      try { const p = JSON.parse(row.pending); kind = p.k === 'e' ? 'e' : ['w', 'u', 'b', 'test'].includes(p.k) ? p.k : 'rem'; } catch { /* reminder */ }
+      if (kind !== 'test') {
+        await featAdd(db, row.player, { ['ps_' + kind]: 1 });
+        msg.url += (msg.url.includes('?') ? '&' : '?') + 'pn=' + kind;
+      }
     }
     return json(msg);
   }

@@ -34,8 +34,8 @@ self.addEventListener('notificationclick', e => {
   const url = (e.notification.data && e.notification.data.url) || '/';
   e.waitUntil((async () => {
     const all = await clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const go = new URL(url, location.origin).searchParams.get('go');
-    for (const c of all) if (new URL(c.url).origin === location.origin && 'focus' in c) { if (go) c.postMessage({ go }); return c.focus(); }
+    const sp = new URL(url, location.origin).searchParams, go = sp.get('go'), pn = sp.get('pn');
+    for (const c of all) if (new URL(c.url).origin === location.origin && 'focus' in c) { if (go || pn) c.postMessage({ go, pn }); return c.focus(); }
     return clients.openWindow(url);
   })());
 });

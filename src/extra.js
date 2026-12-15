@@ -24,6 +24,7 @@
 import { vipLevel, openChest, CHESTS } from './shop.js';
 import { nmkOf } from './api.js';
 import { pushEvent } from './push.js';
+import { featAdd } from './stats.js';
 const DAY = 86400000, WEEK = 7 * DAY;
 export const weekOf = t => Math.floor((t - 4 * DAY) / WEEK);          // weeks start Monday 00:00 UTC
 const dayOf = t => Math.floor((t + 4 * 3600000) / DAY);
@@ -46,6 +47,8 @@ const coInvested = (s, L, E = 0, B = 0) => SECTOR_COST[s] * ((Math.pow(1.35, L) 
 // International expansion: the markets a player can open companies in, and the referral rules.
 const MARKETS = ['ae', 'sa', 'eg', 'us', 'uk', 'cn', 'in', 'de'];
 const REF_GEMS = 50, REF_AT = 1e6, REF_MAX = 20, REF_WINDOW = 7 * DAY;
+// second step: when the friend reaches a billion the inviter gets REF_GEMS2 and the friend REF_GEMS2I more
+const REF_AT2 = 1e9, REF_GEMS2 = 100, REF_GEMS2I = 50;
 // Chat rooms: everyone ('g'), your continent (from your currency, so it can't be faked) and your alliance.
 const CONTINENT = { aed: 'asia', sar: 'asia', kwd: 'asia', qar: 'asia', bhd: 'asia', omr: 'asia', egp: 'africa', usd: 'america', eur: 'europe' };
 const CHAT_GAP = 3000, CHAT_KEEP = 3 * DAY, CHAT_LEN = 200, CHAT_PAGE = 60;
@@ -141,6 +144,8 @@ export async function extraSetup(db) {
     try { await db.prepare('ALTER TABLE ipos ADD COLUMN ' + col).run(); } catch { /* exists */ }
   }
   try { await db.prepare('ALTER TABLE chat ADD COLUMN lvl INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
+  for (const col of ['paid_i2 INTEGER NOT NULL DEFAULT 0', 'paid_r2 INTEGER NOT NULL DEFAULT 0'])
+    try { await db.prepare('ALTER TABLE refs ADD COLUMN ' + col).run(); } catch { /* exists */ }
   for (const col of ['dep_d INTEGER NOT NULL DEFAULT 0', 'dep_a REAL NOT NULL DEFAULT 0']) {
     try { await db.prepare('ALTER TABLE clan_members ADD COLUMN ' + col).run(); } catch { /* exists */ }
   }
@@ -263,6 +268,14 @@ const clanLevel = bank => Math.max(0, Math.min(10, Math.floor(Math.log10(Math.ma
 export async function extraRoute({ db, path, method, url, body, json, player }) {
   const now = Date.now(), cw = weekOf(now);
   if (method === 'GET') {
+    // the name behind an invite link, for the welcome card a new player sees
+    if (path === 'ref/who') {
+      const code = String(url.searchParams.get('c') || '').toLowerCase();
+      if (!/^[0-9a-f]{8}$/.test(code)) return json({ error: 'bad_input' }, 400);
+      const { results } = await db.prepare("SELECT name FROM players WHERE banned = 0 AND substr(replace(id, '-', ''), 1, 8) = ?1 LIMIT 2").bind(code).all();
+      if (results.length !== 1) return json({ error: 'not_found' }, 404);
+      return json({ name: results[0].name, gems: REF_GEMS, at: REF_AT, gems2: REF_GEMS2I, at2: REF_AT2 });
+    }
     if (path === 'ex/city') {
       const id = url.searchParams.get('id') || '';
       if (!ID_RE.test(id)) return json({ error: 'bad_id' }, 400);
@@ -361,11 +374,17 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     return json({ s: out });
   }
 
-  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat)\//.test(path);
+  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev)\//.test(path);
   if (!known) return null;
   const me = await player(body);
   if (!me) return json({ error: 'not_yours' }, 403);
   if (me.banned) return json({ error: 'banned' }, 403);
+
+  /* ---- feature usage counts from the game (owner's dashboard) ---- */
+  if (path === 'ev/log') {
+    if (body.ev && typeof body.ev === 'object') await featAdd(db, me.id, body.ev);
+    return json({ ok: true });
+  }
 
   /* ---- sync & me ---- */
   if (path === 'ex/sync') {
@@ -426,33 +445,50 @@ export async function extraRoute({ db, path, method, url, body, json, player }) 
     if (await db.prepare('SELECT 1 AS a FROM refs WHERE invitee = ?1 AND inviter = ?2').bind(inviter, me.id).first('a')) return json({ error: 'self' }, 400);
     const n = await db.prepare('SELECT COUNT(*) AS n FROM refs WHERE inviter = ?1').bind(inviter).first('n');
     if (n >= REF_MAX) return json({ error: 'limit' }, 429);
-    await db.prepare('INSERT OR IGNORE INTO refs (invitee, inviter, created) VALUES (?1, ?2, ?3)').bind(me.id, inviter, now).run();
+    const ins = await db.prepare('INSERT OR IGNORE INTO refs (invitee, inviter, created) VALUES (?1, ?2, ?3)').bind(me.id, inviter, now).run();
+    if (ins.meta.changes) {
+      await pushEvent(db, inviter, 'refj', { n: me.name });
+      await featAdd(db, inviter, { ref_join: 1 });
+    }
     return json({ ok: true });
   }
   if (path === 'ref/state' || path === 'ref/claim') {
-    const { results } = await db.prepare(`SELECT r.invitee, r.paid_r, p.name, p.wealth, p.banned FROM refs r JOIN players p ON p.id = r.invitee
+    const { results } = await db.prepare(`SELECT r.invitee, r.paid_r, r.paid_r2, p.name, p.wealth, p.banned FROM refs r JOIN players p ON p.id = r.invitee
       WHERE r.inviter = ?1 ORDER BY r.created DESC LIMIT ${REF_MAX}`).bind(me.id).all();
-    const mine = await db.prepare(`SELECT r.inviter, r.paid_i, p.name FROM refs r JOIN players p ON p.id = r.inviter WHERE r.invitee = ?1`).bind(me.id).first();
+    const mine = await db.prepare(`SELECT r.inviter, r.paid_i, r.paid_i2, p.name FROM refs r JOIN players p ON p.id = r.inviter WHERE r.invitee = ?1`).bind(me.id).first();
     const ready = results.filter(r => !r.paid_r && !r.banned && r.wealth >= REF_AT);
+    const ready2 = results.filter(r => !r.paid_r2 && !r.banned && r.wealth >= REF_AT2);
     const meReady = !!(mine && !mine.paid_i && me.wealth >= REF_AT);
+    const meReady2 = !!(mine && !mine.paid_i2 && me.wealth >= REF_AT2);
+    const readyGems = ready.length * REF_GEMS + ready2.length * REF_GEMS2 + (meReady ? REF_GEMS : 0) + (meReady2 ? REF_GEMS2I : 0);
     if (path === 'ref/claim') {
       let gems = 0;
       for (const r of ready) {
         const u = await db.prepare('UPDATE refs SET paid_r = 1 WHERE invitee = ?1 AND inviter = ?2 AND paid_r = 0').bind(r.invitee, me.id).run();
         if (u.meta.changes) gems += REF_GEMS;
       }
+      for (const r of ready2) {
+        const u = await db.prepare('UPDATE refs SET paid_r2 = 1 WHERE invitee = ?1 AND inviter = ?2 AND paid_r2 = 0').bind(r.invitee, me.id).run();
+        if (u.meta.changes) gems += REF_GEMS2;
+      }
       if (meReady) {
         const u = await db.prepare('UPDATE refs SET paid_i = 1 WHERE invitee = ?1 AND paid_i = 0').bind(me.id).run();
         if (u.meta.changes) gems += REF_GEMS;
       }
+      if (meReady2) {
+        const u = await db.prepare('UPDATE refs SET paid_i2 = 1 WHERE invitee = ?1 AND paid_i2 = 0').bind(me.id).run();
+        if (u.meta.changes) gems += REF_GEMS2I;
+      }
       if (!gems) return json({ error: 'nothing' }, 409);
+      await featAdd(db, me.id, { ref_claim: 1 });
       await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(me.id, gems), gemLog(db, me.id, gems, 'referral')]);
       const g = await db.prepare('SELECT gems FROM players WHERE id = ?1').bind(me.id).first('gems');
       return json({ ok: true, got: gems, gems: g });
     }
-    return json({ code: refCode(me.id), gems: REF_GEMS, at: REF_AT, max: REF_MAX,
-      list: results.map(r => ({ name: r.name, done: r.wealth >= REF_AT, paid: !!r.paid_r })),
-      ready: ready.length + (meReady ? 1 : 0), inviter: mine ? { name: mine.name, paid: !!mine.paid_i, ready: meReady } : null });
+    return json({ code: refCode(me.id), gems: REF_GEMS, at: REF_AT, max: REF_MAX, gems2: REF_GEMS2, gems2i: REF_GEMS2I, at2: REF_AT2,
+      list: results.map(r => ({ name: r.name, done: r.wealth >= REF_AT, paid: !!r.paid_r, done2: r.wealth >= REF_AT2, paid2: !!r.paid_r2 })),
+      ready: ready.length + ready2.length + (meReady ? 1 : 0) + (meReady2 ? 1 : 0), readyGems,
+      inviter: mine ? { name: mine.name, paid: !!mine.paid_i, ready: meReady || meReady2, paid2: !!mine.paid_i2 } : null });
   }
 
   /* ---- delete my account and everything tied to it ---- */
