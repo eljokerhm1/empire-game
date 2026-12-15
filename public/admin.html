@@ -76,6 +76,7 @@ label.ck input{width:auto}
 .empty{padding:26px;text-align:center;color:var(--mut)}
 .list>div{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .list>div:first-child{border-top:0}
+.list>div.tk.on{background:var(--pan2);border-radius:10px;padding-inline:8px}
 .list .x{margin-inline-start:auto;white-space:nowrap}
 .pname{font-weight:600;cursor:pointer}.pname:hover{color:var(--gold)}
 .bars{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:6px}
@@ -136,7 +137,9 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
     <button class="nav" data-s="ov">📊 نظرة عامة</button>
     <button class="nav" data-s="pl">👥 اللاعبين</button>
     <button class="nav" data-s="lv">🎛️ التحكم المباشر <span class="bd" id="bdLive"></span></button>
+    <button class="nav" data-s="sp">🛟 الدعم الفني <span class="bd" id="bdSup"></span></button>
     <button class="nav" data-s="sc">🗓️ الأحداث المتجدولة</button>
+    <button class="nav" data-s="rm">🌙 رمضان والعيد</button>
     <button class="nav" data-s="pay">💳 المدفوعات <span class="bd" id="bdPay"></span></button>
     <button class="nav" data-s="ch">💬 الشات</button>
     <button class="nav" data-s="mk">🛍️ السوق الحر</button>
@@ -213,6 +216,33 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
         <div class="card livec"><h3>💬 الشات العام</h3><div class="st" id="lvCh"></div>
           <p class="mut small">لو فيه مشكلة أو سبام، تقدر تقفل إرسال الرسايل للكل لحد ما ترجع تفتحه.</p>
           <div class="row"><button class="btn r" id="chOff">اقفل الشات</button><button class="btn g" id="chOn">افتح الشات</button></div></div>
+        <div class="card livec"><h3>🎁 عرض أول شحنة</h3><div class="st" id="lvFo"></div>
+          <p class="mut small">اللاعب اللي عمره ما شحن بياخد جواهر زيادة بالنسبة دي على أول شحنة بس (100% = ضعف). بيظهرله بانر في المتجر ورسالة مرة واحدة بعد 8 دقايق لعب. لو فيه بونص شحن أو عيد أعلى، الأعلى بس اللي بيتحسب.</p>
+          <div class="row"><label class="f grow">النسبة %<input id="foP" type="number" value="100" min="10" max="300"></label></div>
+          <div class="row" style="margin-top:10px"><button class="btn p" id="foGo">شغّله / احفظ النسبة</button><button class="btn r" id="foStop">وقفه</button></div></div>
+      </div>
+    </section>
+
+    <!-- support -->
+    <section data-v="sp">
+      <div class="row" style="margin-bottom:10px"><select id="spF"><option value="open">📥 مستنية رد</option><option value="ans">✅ اترد عليها</option><option value="closed">🔒 مقفولة</option><option value="all">الكل</option></select><span class="mut small" id="spSum"></span></div>
+      <div class="grid g2" style="align-items:start">
+        <div class="card"><div class="list" id="spL"></div></div>
+        <div class="card" id="spT"><div class="empty">اختار رسالة من القايمة</div></div>
+      </div>
+    </section>
+
+    <!-- ramadan -->
+    <section data-v="rm">
+      <p class="mut" style="margin-top:0">كل يوم في رمضان اللاعب بياخد هدية على الإفطار (بتوقيت بلده حسب عملته)، وجوايز كبيرة عند 10 و20 و30 يوم، وفي العيد عيدية وجواهر زيادة على الشحن. إعلان البداية والعيد وتذكير الإفطار بيتبعتوا لوحدهم. <b>التواريخ تقريبية حسب الرؤية، ظبطها لما تتأكد.</b></p>
+      <div class="grid g2" style="align-items:start">
+        <div class="card"><h3>⚙️ الإعدادات</h3><div class="st" id="rmSt"></div>
+          <label class="ck" style="margin:8px 0"><input type="checkbox" id="rmOn"> الحدث شغال</label>
+          <div class="row"><label class="f grow">أول يوم رمضان<input id="rmS" type="date"></label><label class="f grow">آخر يوم رمضان<input id="rmE" type="date"></label><label class="f grow">أيام العيد<input id="rmEid" type="number" min="1" max="5"></label></div>
+          <div class="row"><label class="f grow">💎 هدية الإفطار<input id="rmG" type="number" min="0" max="100"></label><label class="f grow">💰 فلوس (ساعات دخل)<input id="rmC" type="number" min="0" max="24"></label></div>
+          <div class="row"><label class="f grow">💎 العيدية<input id="rmEG" type="number" min="0" max="1000"></label><label class="f grow">💰 فلوس العيدية (ساعات)<input id="rmEC" type="number" min="0" max="48"></label><label class="f grow">🎁 جواهر زيادة على الشحن في العيد %<input id="rmEB" type="number" min="0" max="200"></label></div>
+          <div class="row" style="margin-top:10px"><button class="btn p" id="rmSave">احفظ</button></div></div>
+        <div class="card"><h3>📊 الأرقام</h3><div class="grid" style="grid-template-columns:repeat(2,1fr);gap:8px" id="rmK"></div><h3 style="margin-top:14px">🏆 الجوايز</h3><div class="list" id="rmMs"></div></div>
       </div>
     </section>
 
@@ -250,6 +280,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
             <label class="ck"><input type="checkbox" data-k="card"> 💵 حد يدفع بالكارت</label>
             <label class="ck"><input type="checkbox" data-k="sus"> 🛡️ لاعب ياخد أول علامة غش</label>
             <label class="ck"><input type="checkbox" data-k="sched"> 🗓️ حدث متجدول يبدأ</label>
+            <label class="ck"><input type="checkbox" data-k="sup"> 🛟 لاعب يبعت رسالة للدعم الفني</label>
             <label class="ck"><input type="checkbox" data-k="daily"> 📊 ملخص يومي الساعة 10 الصبح (لاعبين جداد، نشطين، دخل امبارح)</label>
           </div></div>
       </div>
@@ -405,7 +436,7 @@ function logout(){try{localStorage.removeItem(AK)}catch(e){}KEY='';location.relo
 $('#outB').addEventListener('click',()=>{if(confirmDo('تخرج من لوحة التحكم على الجهاز ده؟'))logout()});
 
 /* ---------- navigation ---------- */
-const TITLES={sc:'الأحداث المتجدولة',nt:'تنبيهات موبايلي',ov:'نظرة عامة',pl:'اللاعبين',lv:'التحكم المباشر',pay:'المدفوعات',ch:'الشات',mk:'السوق الحر',bc:'الإعلانات والهدايا',ac:'مكافحة الغش',st:'الإحصائيات',cf:'الإعدادات',lg:'سجل الأدمن'};
+const TITLES={sp:'الدعم الفني',rm:'رمضان والعيد',sc:'الأحداث المتجدولة',nt:'تنبيهات موبايلي',ov:'نظرة عامة',pl:'اللاعبين',lv:'التحكم المباشر',pay:'المدفوعات',ch:'الشات',mk:'السوق الحر',bc:'الإعلانات والهدايا',ac:'مكافحة الغش',st:'الإحصائيات',cf:'الإعدادات',lg:'سجل الأدمن'};
 const LOAD={};let VIEW='ov';
 function go(v){if(!TITLES[v])v='ov';VIEW=v;$$('#side .nav[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==v));$$('main section').forEach(s=>s.classList.toggle('hidden',s.dataset.v!=v));
   $('#ttl').textContent=TITLES[v];$('#side').classList.remove('on');if(location.hash!='#'+v)history.replaceState(null,'','#'+v);reload()}
@@ -417,7 +448,7 @@ document.addEventListener('click',e=>{if($('#side').classList.contains('on')&&!e
 $('#refB').addEventListener('click',reload);
 function start(){$('#app').classList.remove('hidden');go(location.hash.slice(1)||'ov');setInterval(()=>{if(!document.hidden&&['ov'].includes(VIEW)&&!$('#drw').classList.contains('on'))reload()},60000);badges()}
 async function badges(){try{const d=await api('admin/x/feed');setBadges(d)}catch(e){}}
-function setBadges(d){$('#bdPay').textContent=d.k.pend||'';$('#bdSus').textContent=d.k.sus||'';const l=d.live||{};$('#bdLive').textContent=(l.ev?1:0)+(l.gb?1:0)+(l.maint?1:0)+(l.notice?1:0)+(l.chatOff?1:0)||''}
+function setBadges(d){$('#bdPay').textContent=d.k.pend||'';$('#bdSup').textContent=d.k.sup||'';$('#bdSus').textContent=d.k.sus||'';const l=d.live||{};$('#bdLive').textContent=(l.ev?1:0)+(l.gb?1:0)+(l.maint?1:0)+(l.notice?1:0)+(l.chatOff?1:0)||''}
 
 /* ---------- overview ---------- */
 function bars(el,lbl,rows,today,cls,fmt){const m=new Map(rows.map(r=>[r.d,+r.n||0]));const ds=[...Array(14)].map((_,i)=>today-13+i);const mx=Math.max(1,...ds.map(d=>m.get(d)||0));
@@ -441,13 +472,14 @@ LOAD.ov=async()=>{
 };
 const STN={pending:['مستني','org'],approved:['اتوافق','grn'],paid:['اتدفع','grn'],rejected:['اترفض','red'],open:['مفتوح','blu'],failed:['فشل','red'],expired:['انتهى','']};
 const stTag=s=>{const x=STN[s]||[s,''];return `<span class="tag ${x[1]}">${esc(x[0])}</span>`};
-const OPS={gems:'💎 جواهر',cash:'💰 هدية فلوس',msg:'✉️ رسالة',push:'🔔 إشعار',boost:'⚡ بوست',vip:'👑 VIP',ban:'⛔ حظر',trust:'✅ ثقة',mute:'🔇 كتم',rename:'✏️ اسم',chatwipe:'🧹 مسح شات',kick:'🚪 خروج إجباري',unlock:'🔓 فك قفل',note:'📝 ملاحظة',live:'🎛️ تحكم مباشر',mass:'🎁 هدية للكل',sched:'🗓️ جدول الأحداث',seg:'🎯 إشعار لفئة'};
+const OPS={gems:'💎 جواهر',cash:'💰 هدية فلوس',msg:'✉️ رسالة',push:'🔔 إشعار',boost:'⚡ بوست',vip:'👑 VIP',ban:'⛔ حظر',trust:'✅ ثقة',mute:'🔇 كتم',rename:'✏️ اسم',chatwipe:'🧹 مسح شات',kick:'🚪 خروج إجباري',unlock:'🔓 فك قفل',note:'📝 ملاحظة',live:'🎛️ تحكم مباشر',mass:'🎁 هدية للكل',sched:'🗓️ جدول الأحداث',seg:'🎯 إشعار لفئة',sup:'🛟 رد دعم',rm:'🌙 رمضان'};
 function detail(l){let d;try{d=JSON.parse(l.detail)}catch(e){return l.detail}if(!d||typeof d!='object')return l.detail;
   switch(l.op){case 'gems':return (d.n>0?'+':'')+d.n+' 💎 '+(d.why||'');case 'cash':return big(d.amount)+(d.msg?' · '+d.msg:'');case 'msg':case 'push':return d.msg;
     case 'boost':return d.h?'×'+d.x+' لمدة '+d.h+' س':'إلغاء';case 'vip':return d.tier?d.tier+' '+d.days+' يوم':'إلغاء';case 'ban':return d.on?'حظر':'رفع الحظر';case 'trust':return d.on?'موثوق':'إلغاء الثقة';
-    case 'live':return Object.entries(d).map(([k,v])=>k=='ev'?(v?'🚀 بدء دخل ×'+v.x+' لمدة '+v.hours+' س':'🚀 وقف حدث الدخل'):k=='gb'?(v?'🎁 بونص شحن +'+v.pct+'% لمدة '+v.hours+' س':'🎁 وقف بونص الشحن'):k=='notice'?(v?'📌 بانر: '+(v.ar||v.en):'📌 شيل البانر'):k=='maint'?(v?'🛠️ قفل اللعبة للصيانة':'✅ فتح اللعبة'):k=='chatOff'?(v?'💬 قفل الشات':'💬 فتح الشات'):k).join(' · ');
+    case 'live':return Object.entries(d).map(([k,v])=>k=='first'?(v&&v.on?'🎁 عرض أول شحنة +'+v.pct+'%':'🎁 وقف عرض أول شحنة'):k=='ev'?(v?'🚀 بدء دخل ×'+v.x+' لمدة '+v.hours+' س':'🚀 وقف حدث الدخل'):k=='gb'?(v?'🎁 بونص شحن +'+v.pct+'% لمدة '+v.hours+' س':'🎁 وقف بونص الشحن'):k=='notice'?(v?'📌 بانر: '+(v.ar||v.en):'📌 شيل البانر'):k=='maint'?(v?'🛠️ قفل اللعبة للصيانة':'✅ فتح اللعبة'):k=='chatOff'?(v?'💬 قفل الشات':'💬 فتح الشات'):k).join(' · ');
     case 'seg':return (SEGN[d.seg]||d.seg)+' · '+d.n+' لاعب · '+d.pushed+' جهاز'+(d.gems?' · +'+d.gems+' 💎':'')+' · '+(d.msg||'');
     case 'sched':return d.add?'إضافة: '+schedTxt({kind:d.add,cfg:d.cfg||{}}):d.run?'بدأ تلقائي: '+schedTxt({kind:d.kind,cfg:d.cfg||{}}):d.del?'مسح حدث':d.on?'تشغيل حدث':'إيقاف حدث';
+    case 'sup':return (d.close?'🔒 قفل · ':'')+(d.msg||'');case 'rm':return (d.on?'شغال':'واقف')+' · '+d.start+' ← '+d.end;
     case 'mute':return d.h?d.h+' ساعة':'فك الكتم';case 'rename':return d.from+' ← '+d.to;case 'chatwipe':case 'kick':return d.n+'';case 'mass':return '+'+d.n+' 💎 لـ '+d.count+' لاعب';default:return l.detail}}
 
 /* ---------- players ---------- */
@@ -563,6 +595,7 @@ function drawLive(l){LV=l||{};
   $('#lvGb').innerHTML=l.gb?`<span class="tag grn">+${l.gb.pct}% · ينتهي ${ago(l.gb.until)}</span>`:'<span class="tag">مش شغال</span>';
   $('#lvNt').innerHTML=l.notice?`<span class="tag blu">ظاهر · لحد ${ago(l.notice.until)}</span> <span class="small">${esc(l.notice.ar)}</span>`:'<span class="tag">مفيش</span>';
   $('#lvMt').innerHTML=l.maint?'<span class="tag red">اللعبة مقفولة دلوقتي</span>':'<span class="tag grn">اللعبة شغالة عادي</span>';
+  $('#lvFo').innerHTML=l.first&&l.first.on?`<span class="tag grn">شغال · +${l.first.pct}% على أول شحنة</span>`:'<span class="tag">مش شغال</span>';if(l.first&&l.first.on)$('#foP').value=l.first.pct;
   $('#lvCh').innerHTML=l.chatOff?'<span class="tag red">الشات مقفول</span>':'<span class="tag grn">الشات شغال</span>';
   $('#bdLive').textContent=(l.ev?1:0)+(l.gb?1:0)+(l.maint?1:0)+(l.notice?1:0)+(l.chatOff?1:0)||''}
 LOAD.lv=async()=>{const d=await api('admin/x/feed');drawLive(d.live)};
@@ -575,6 +608,8 @@ $('#ntGo').addEventListener('click',()=>{if(!$('#ntAr').value&&!$('#ntEn').value
 $('#ntStop').addEventListener('click',()=>setLive({notice:null},'البانر اتشال'));
 $('#mtGo').addEventListener('click',()=>{if(!confirmDo('تقفل اللعبة على كل اللاعبين؟'))return;setLive({maint:{ar:$('#mtAr').value||'🛠️ بنحسّن اللعبة، راجعين خلال دقائق',en:$('#mtEn').value||'🛠️ We are improving the game, back in a few minutes'}},'🛠️ اللعبة اتقفلت')});
 $('#mtStop').addEventListener('click',()=>setLive({maint:null},'✅ اللعبة اتفتحت'));
+$('#foGo').addEventListener('click',()=>{const pct=+$('#foP').value;if(!(pct>=10&&pct<=300))return toast('النسبة من 10 لـ 300');setLive({first:{on:true,pct}},'🎁 عرض أول شحنة شغال')});
+$('#foStop').addEventListener('click',()=>setLive({first:{on:false,pct:+$('#foP').value||100}},'عرض أول شحنة وقف'));
 $('#chOff').addEventListener('click',()=>setLive({chatOff:true},'الشات اتقفل'));$('#chOn').addEventListener('click',()=>setLive({chatOff:false},'الشات اتفتح'));
 
 /* ---------- payments ---------- */
@@ -628,7 +663,7 @@ $('#acT').addEventListener('click',async e=>{const b=e.target.closest('button');
 /* ---------- stats ---------- */
 const FEATN={tab_:'فتح تاب ',co_:'المستشار: ',ref_:'الدعوات: ',card_:'صورة الإمبراطورية: ',chat_tr_:'ترجمة الشات: ',streak_:'سلسلة الدخول: ',upd_:'إيه الجديد: ',ps_:'إشعار اتبعت: ',po_:'إشعار اتفتح: ',ret_:'ملخص الرجوع: '};
 const featName=k=>{for(const p in FEATN)if(k.startsWith(p))return FEATN[p]+k.slice(p.length);return k};
-const GEMN={bought:'💳 شراء',vipday:'👑 هدية VIP اليومية',chestprize:'🎁 جوايز الصناديق',rescue:'🔥 إنقاذ السلسلة',spin:'🎡 العجلة',passbuy:'🎫 شراء الباس',daily:'📅 المكافأة اليومية',mission:'✅ المهام',chal:'⚡ التحديات',admin:'🛠️ منك انت',ref:'👥 الدعوات',code:'🎟️ أكواد',gift:'🎁 هدايا',chest:'📦 فتح صناديق',vip:'👑 شراء VIP',topup:'🎁 بونص الشحن',ipo:'📈 طرح الشركات',referral:'👥 الدعوات',streak:'🔥 مكافآت السلسلة'};
+const GEMN={bought:'💳 شراء',vipday:'👑 هدية VIP اليومية',chestprize:'🎁 جوايز الصناديق',rescue:'🔥 إنقاذ السلسلة',spin:'🎡 العجلة',passbuy:'🎫 شراء الباس',daily:'📅 المكافأة اليومية',mission:'✅ المهام',chal:'⚡ التحديات',admin:'🛠️ منك انت',ref:'👥 الدعوات',code:'🎟️ أكواد',gift:'🎁 هدايا',chest:'📦 فتح صناديق',vip:'👑 شراء VIP',topup:'🎁 بونص الشحن',ipo:'📈 طرح الشركات',referral:'👥 الدعوات',streak:'🔥 مكافآت السلسلة',first:'🎁 هدية أول شحنة',eid:'🎉 العيد (عيدية وبونص شحن)',ramadan:'🌙 هدايا وجوايز رمضان'};
 LOAD.st=async()=>{const s=await api('admin/stats',{tz:-new Date().getTimezoneOffset()/60}),t=s.st;
   const ret=t.retB?Math.round(t.retK/t.retB*100)+'%':'—';
   $('#stK').innerHTML=[['👥 لاعبين',int(t.players)],['👤 عندهم حساب',int(t.accounts)],['🟢 نشطين 7 أيام',int(t.act7)],['🆕 جداد 7 أيام',int(t.new7)],['🔁 رجعوا تاني يوم',ret,'good'],['🤝 دعوات',int(t.refs)],['💵 إجمالي الدخل','$'+t.paid,'gold'],['🧾 عمليات دفع',int(t.paidN)]]
@@ -708,6 +743,45 @@ $('#sgGoB').addEventListener('click',async()=>{const ar=$('#sgAr').value.trim(),
 const bcLoad=LOAD.bc;LOAD.bc=async()=>{sgCount();await bcLoad()};
 
 boot();
+
+/* ---------- support ---------- */
+const SPC={bug:'🐞 مشكلة',pay:'💳 دفع',acc:'🔐 حساب',idea:'💡 اقتراح',report:'🚩 بلاغ',other:'💬 تاني'};
+const SPS={open:['مستنية رد','org'],ans:['اترد عليها','grn'],closed:['مقفولة','']};
+const SPQ=['أهلًا بيك 👋 شكرًا إنك كلمتنا، بنراجع المشكلة وهنرد عليك قريب.','✅ اتحلت، جرّب تاني وقولنا لو لسه فيه حاجة.','💳 راجعنا الدفع واتضافت الجواهر لحسابك، اعمل تحديث للصفحة.','💡 فكرة حلوة جدًا، سجلناها وهنفكر فيها في التحديثات الجاية 🙏','🚩 شكرًا على البلاغ، اتعامل معاه.'];
+let SPID=0;
+LOAD.sp=async()=>{const d=await api('admin/x/sup/list',{f:$('#spF').value});$('#bdSup').textContent=d.unread||'';
+  $('#spSum').textContent=int(d.open)+' مستنية رد'+(d.unread?' · '+int(d.unread)+' جديدة':'');
+  $('#spL').innerHTML=d.list.map(t=>`<div class="tk${t.id==SPID?' on':''}" data-tk="${t.id}" style="cursor:pointer;flex-wrap:wrap">${t.a_new?'<span class="tag red">جديد</span>':''}<b dir="auto">${esc(t.name||'?')}</b><span class="tag">${esc(SPC[t.cat]||t.cat)}</span>${stTag2(t.status)}<span class="x mut small">${ago(t.updated)}</span>
+    <div class="mut small" dir="auto" style="flex-basis:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.last||'')}</div></div>`).join('')||'<div class="empty">مفيش رسايل هنا 🎉</div>';
+  if(SPID)spOpen(SPID)};
+const stTag2=s=>{const x=SPS[s]||[s,''];return `<span class="tag ${x[1]}">${esc(x[0])}</span>`};
+$('#spF').addEventListener('change',()=>{SPID=0;$('#spT').innerHTML='<div class="empty">اختار رسالة من القايمة</div>';reload()});
+$('#spL').addEventListener('click',e=>{const r=e.target.closest('[data-tk]');if(!r||e.target.closest('[data-pid]'))return;SPID=+r.dataset.tk;$$('#spL [data-tk]').forEach(x=>x.classList.toggle('on',x==r));spOpen(SPID);badges()});
+async function spOpen(id){let d;try{d=await api('admin/x/sup/get',{t:id})}catch(e){$('#spT').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
+  const t=d.t,p=d.p||{},i=t.info||{};
+  $('#spT').innerHTML=`<h3 style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pLink(t.player,t.name)}<span class="tag">${esc(SPC[t.cat]||t.cat)}</span>${stTag2(t.status)}</h3>
+    <p class="mut small">${esc((p.cur||'').toUpperCase())} · ثروة ${money(p.wealth||0,p.cur)} · ${int(p.gems||0)} 💎${p.paid_gems?' · دافع ('+int(p.paid_gems)+')':''}${p.banned?' · <b style="color:var(--red)">محظور</b>':''}<br>
+    <span class="ltr" style="direction:ltr;unicode-bidi:isolate">${esc([i.lang,i.scr,i.tab].filter(Boolean).join(' · '))}</span><br><span class="ltr" style="font-size:11px">${esc(i.ua||'')}</span></p>
+    <div style="display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;margin:10px 0" id="spM">${t.msgs.map(m=>`<div style="align-self:${m.who=='a'?'flex-end':'flex-start'};max-width:85%;padding:8px 12px;border-radius:12px;background:${m.who=='a'?'#f2c14e22':'var(--pan2)'};white-space:pre-wrap"><div class="mut small">${m.who=='a'?'🛟 انت':'👤 اللاعب'} · ${ago(m.created)}</div><span dir="auto">${esc(m.txt)}</span></div>`).join('')}</div>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:6px">${SPQ.map((q,k)=>`<button class="btn s" data-q="${k}">${esc(q.slice(0,22))}…</button>`).join('')}</div>
+    <textarea id="spR" rows="3" maxlength="1500" style="width:100%" placeholder="ردك على اللاعب، هيوصله إشعار"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn p" id="spSend">ابعت الرد</button><button class="btn" id="spSC">ابعت واقفل</button><button class="btn r" id="spClose">اقفل من غير رد</button></div>`;
+  const m=$('#spM');m.scrollTop=m.scrollHeight}
+$('#spT').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.q){$('#spR').value=SPQ[+b.dataset.q];$('#spR').focus();return}
+  const close=b.id!='spSend',text=$('#spR').value.trim();if(b.id!='spClose'&&!text)return toast('اكتب الرد');
+  if(await act('admin/x/sup/reply',{t:SPID,text:b.id=='spClose'?'':text,close},close?'🔒 اتقفلت':'✅ الرد اتبعت'))reload()});
+
+/* ---------- ramadan ---------- */
+const RPH={pre:['لسه مابدأش','blu'],rm:['شغال: رمضان','gold'],eid:['شغال: العيد','grn'],off:['خلص / بره المواعيد','']};
+LOAD.rm=async()=>{const d=await api('admin/x/rm/get');const c=d.cfg,p=d.phase,s=d.st||{};
+  $('#rmOn').checked=!!c.on;$('#rmS').value=c.start;$('#rmE').value=c.end;$('#rmEid').value=c.eid;$('#rmG').value=c.gems;$('#rmC').value=c.cashH;$('#rmEG').value=c.eidGems;$('#rmEC').value=c.eidCashH;$('#rmEB').value=c.eidGb;
+  const x=RPH[p.phase]||[p.phase,''];$('#rmSt').innerHTML=`<span class="tag ${c.on?x[1]:'red'}">${c.on?x[0]:'متوقف'}</span>`+(p.phase=='rm'?` <span class="tag">يوم ${p.dayNo} من ${p.days}</span>`:'');
+  $('#rmK').innerHTML=[['👥 لاعبين شاركوا',s.players],['🎁 هدايا اتاخدت',s.gifts],['📅 خدوا النهارده',s.today],['🎉 خدوا العيدية',s.eid],['🏅 كملوا 10',s.m10],['🏅 كملوا 20',s.m20],['🏆 كملوا 30',s.m30]]
+    .map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${int(b||0)}</b></div>`).join('');
+  $('#rmMs').innerHTML=Object.entries(d.ms).map(([n,m])=>`<div><b>${n} يوم</b><span>+${m.gems} 💎${m.boost?` · دخل ×${m.boost} لمدة ${m.hours} س`:''}${m.frame?' · 🌙 إطار الهلال':''}</span></div>`).join('')};
+$('#rmSave').addEventListener('click',async()=>{const cfg={on:$('#rmOn').checked,start:$('#rmS').value,end:$('#rmE').value,eid:+$('#rmEid').value,gems:+$('#rmG').value,cashH:+$('#rmC').value,eidGems:+$('#rmEG').value,eidCashH:+$('#rmEC').value,eidGb:+$('#rmEB').value};
+  if(!cfg.start||!cfg.end||cfg.end<cfg.start)return toast('راجع التواريخ');if(await act('admin/x/rm/set',{cfg},'🌙 اتحفظ'))reload()});
 </script>
 </body>
 </html>

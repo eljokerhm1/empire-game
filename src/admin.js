@@ -11,11 +11,13 @@
 //   POST /api/admin/x/mass     {key, op, ...}           gems to every active player
 //   POST /api/admin/x/audit    {key}                    admin action log
 
+import { supAdmin } from './support.js';
+import { rmAdmin, rmCron, rmEidBonus, rmLive } from './ramadan.js';
 import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush } from './push.js';
 
 const D = 86400000;
 const VIPS = ['silver', 'gold', 'royal'];
-const LIVE0 = { ev: null, gb: null, maint: null, chatOff: false, notice: null };
+const LIVE0 = { ev: null, gb: null, maint: null, chatOff: false, notice: null, first: { on: true, pct: 100 } };
 let liveCache = null, liveAt = 0;
 
 let ready = false;
@@ -57,9 +59,20 @@ export async function liveGet(db, fresh) {
   liveCache = l; liveAt = now;
   return l;
 }
-// extra gems on a purchase while a top-up bonus runs
-export async function gemBonus(db, gems) {
-  try { const l = await liveGet(db); return l.gb ? Math.floor(gems * l.gb.pct / 100) : 0; } catch { return 0; }
+// extra gems on a purchase: the biggest of a top-up bonus event, the Eid bonus, and the first top-up offer
+// (a player who never bought gems before); n = gems, why = the gem log reason
+export async function gemBonus(db, gems, player) {
+  try {
+    const l = await liveGet(db);
+    let pct = l.gb ? l.gb.pct : 0, why = 'topup bonus';
+    const e = await rmEidBonus(db);
+    if (e > pct) { pct = e; why = 'eid bonus'; }
+    if (player && l.first && l.first.on && l.first.pct > pct) {
+      const pg = await db.prepare('SELECT paid_gems FROM players WHERE id = ?1').bind(player).first('paid_gems');
+      if (!pg) { pct = l.first.pct; why = 'first bonus'; }
+    }
+    return { n: Math.floor(gems * pct / 100), why };
+  } catch { return { n: 0, why: '' }; }
 }
 
 // The game's saved state, reduced to what the owner needs to see.
@@ -80,12 +93,17 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin })
   if (method === 'GET' && path === 'live') {
     await adminSetup(db);
     const l = await liveGet(db);
-    return json({ ev: l.ev, gb: l.gb ? { pct: l.gb.pct, until: l.gb.until } : null, maint: l.maint, chatOff: !!l.chatOff, notice: l.notice });
+    let rm = null;
+    try { rm = await rmLive(db); } catch { /* no settings yet */ }
+    return json({ ev: l.ev, gb: l.gb ? { pct: l.gb.pct, until: l.gb.until } : null, maint: l.maint, chatOff: !!l.chatOff, notice: l.notice,
+      first: l.first && l.first.on ? { pct: l.first.pct } : null, rm });
   }
   if (method !== 'POST' || !path.startsWith('admin/x/')) return null;
   if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
   await adminSetup(db);
   const op = path.slice(8), now = Date.now();
+  const sx = op.startsWith('sup/') ? await supAdmin(db, op, body, json, audit) : op.startsWith('rm/') ? await rmAdmin(db, op, body, json, audit) : null;
+  if (sx) return sx;
 
   if (op === 'feed') {
     const c = async (sql, ...a) => ((await one(db, sql, ...a)) || {}).n || 0;
@@ -104,6 +122,7 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin })
         gems: await c('SELECT COALESCE(SUM(gems), 0) AS n FROM players WHERE banned = 0'),
         banned: await c('SELECT COUNT(*) AS n FROM players WHERE banned = 1'),
         subs: await c('SELECT COUNT(DISTINCT player) AS n FROM push_subs'),
+        sup: await c('SELECT COUNT(*) AS n FROM tickets WHERE a_new = 1'),
       },
       joined: await all(db, 'SELECT id, name, cur, src, created FROM players ORDER BY created DESC LIMIT 8'),
       pays: await all(db, 'SELECT id, player, player_name, gems, usd, method, status, created FROM payments ORDER BY created DESC LIMIT 8'),
@@ -369,6 +388,7 @@ async function liveSet(db, b, now) {
   if ('maint' in b) l.maint = b.maint ? { on: true, ar: txt(b.maint.ar, 200), en: txt(b.maint.en, 200) } : null;
   if ('chatOff' in b) l.chatOff = !!b.chatOff;
   if ('notice' in b) l.notice = b.notice ? { ar: txt(b.notice.ar, 160), en: txt(b.notice.en, 160), until: till(b.notice.hours, b.notice.until) } : null;
+  if ('first' in b) l.first = { on: !!(b.first && b.first.on), pct: Math.round(num(b.first && b.first.pct, 10, 300, 100)) };
   await db.prepare("INSERT INTO settings (name, value) VALUES ('live', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(JSON.stringify(l)).run();
   liveCache = null;
   return l;
@@ -414,6 +434,7 @@ function schedNext(r, now) {
 export async function adminCron(db) {
   try { await adminSetup(db); } catch { return; }
   const now = Date.now();
+  try { await rmCron(db, now); } catch { /* Ramadan tables not there yet */ }
   const { results } = await db.prepare('SELECT * FROM sched WHERE enabled = 1').all();
   for (const r of results) {
     for (const back of [0, -1]) {                 // today, or a window that began yesterday and is still open

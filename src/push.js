@@ -256,7 +256,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
         if (p.k === 'b') msg = { title: t.title, body: String(p.t || ''), url: '/', tag: 'empire-b' };
         else if (p.k === 's') msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: /^[a-z]{1,12}$/.test(p.go || '') ? '/?go=' + p.go : '/', tag: 'empire-s' };
         else if (p.k === 'u') { const x = (row.lang === 'en' ? p.en : p.ar) || ['', '']; msg = { title: '🆕 ' + String(x[0] || t.title).slice(0, 80), body: String(x[1] || '').slice(0, 200), url: '/?go=' + encodeURIComponent(/^[a-z]{1,12}$/.test(p.go || '') ? p.go : 'upd'), tag: 'empire-u' }; }
-        else if (p.k === 'e' && p.e === 'adm') msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: '/', tag: 'empire-adm' };
+        else if (p.k === 'e' && (p.e === 'adm' || p.e === 'sup')) msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: p.e === 'sup' ? '/?go=sup' : '/', tag: 'empire-' + p.e };
         else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2'].includes(p.e) ? '/?go=share' : p.e === 'streak' ? '/?go=daily' : '/', tag: 'empire-e-' + p.e };
         else if (p.k === 'w') { const w = wkText(row.lang, p); msg = { title: w.title, body: w.body, url: '/?go=lb', tag: 'empire-w' }; }
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };
@@ -454,8 +454,8 @@ export async function pushCron(env, site) {
 
 /* ---------- the owner's own phone (admin panel alerts) ----------
    Kept apart from push_subs: one phone can be both the owner's and a player's device. */
-export const OWNER_KINDS = ['pay', 'card', 'sus', 'daily', 'sched'];
-const OWNER_DEF = { pay: 1, card: 1, sus: 1, daily: 1, sched: 1, tz: 2 };
+export const OWNER_KINDS = ['pay', 'card', 'sus', 'daily', 'sched', 'sup'];
+const OWNER_DEF = { pay: 1, card: 1, sus: 1, daily: 1, sched: 1, sup: 1, tz: 2 };
 let ownerReady = false;
 async function ownerSetup(db) {
   if (ownerReady) return;

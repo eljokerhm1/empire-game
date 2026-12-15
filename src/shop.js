@@ -51,6 +51,8 @@ export const CHESTS = {
   gold: { gems: 400, odds: [[35, { cash: 12 }], [20, { cash: 24 }], [25, { boost: 2, hours: 12 }], [15, { lux: [3, 7, 10, 14, 20] }], [5, { gems: 1200 }]] },
 };
 export const FRAMES = { fire: 150, neon: 200, diamond: 300, royal: 600 };
+// frames won in events: worn when owned, never sold
+const PRIZE_FRAMES = ['hilal'];
 // economy update (lower late-game multipliers): 50 gems for everyone who was already playing
 const GIFTS = { econ1: { gems: 50, before: Date.parse('2026-12-14T16:00:00Z') } };
 const OFFLINE_X2_GEMS = 20;
@@ -94,6 +96,10 @@ const UPD_CODE = [
     '🌐 Chat translation', 'Chat now translates by itself: Arabic messages show in English for you and the other way round. Tap «show original» to see the original words, or turn auto-translate off below the chat.'],
   ['card2', 'card', '📸 صورة إمبراطوريتي', 'صورة جاهزة بثروتك وترتيبك وسلسلتك 🔥، بمقاس بوست أو ستوري للحالة. فيها لينك دعوتك، فأي صاحب يدخل منها بتكسبوا جواهر. مكانها: ملفك ← صورة إمبراطوريتي.',
     '📸 My empire card', 'A ready image with your wealth, rank and streak 🔥, as a post or a story. It carries your invite link, so friends who join from it earn you gems. Find it in your profile.'],
+  ['first1', 'vip', '🎁 عرض أول شحنة', 'أول شحنة ليك بتاخد فيها ضعف الجواهر، مرة واحدة بس. الباقات في المتجر.',
+    '🎁 First top-up offer', 'Your first top-up brings double gems, one time only. Find the packs in the Shop.'],
+  ['sup1', 'sup', '🛟 الدعم الفني جوه اللعبة', 'عندك مشكلة أو اقتراح؟ دوس زرار 🛟 الدعم وابعتلنا، وهنرد عليك جوه اللعبة ويوصلك إشعار بالرد.',
+    '🛟 Support in the game', 'A problem or an idea? Tap 🛟 Support and send it to us; we answer inside the game and you get a notification.'],
 ];
 const UPD_OLD = 5;                  // the first entries were published (without a notification) before keys existed
 let updSynced = false, updCronAt = 0;
@@ -176,11 +182,11 @@ export async function shopSetup(db) {
 async function credit(db, pay, name) {
   const r = await db.prepare("UPDATE payments SET status = 'approved', decided = ?2 WHERE id = ?1 AND status = 'open'").bind(pay.id, Date.now()).run();
   if (!r.meta.changes) return 0;
-  const extra = await gemBonus(db, pay.gems);
+  const bx = await gemBonus(db, pay.gems, pay.player), extra = bx.n;
   await db.batch([
     db.prepare('UPDATE players SET gems = gems + ?2, paid_gems = paid_gems + ?3 WHERE id = ?1').bind(pay.player, pay.gems + extra, pay.gems),
     log(db, pay.player, pay.gems, 'card payment ' + pay.id),
-    ...(extra ? [log(db, pay.player, extra, 'topup bonus')] : []),
+    ...(extra ? [log(db, pay.player, extra, bx.why)] : []),
   ]);
   await ownerAlert(db, 'card', `💵 دفع بالكارت: ${name || pay.player_name || '?'} · ${pay.gems} 💎 · $${pay.usd}`, '/admin.html#pay');
   return pay.gems + extra;
@@ -292,11 +298,11 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
       const ok = body.ok === true, now = Date.now();
       const r = await db.prepare("UPDATE payments SET status = ?2, decided = ?3 WHERE id = ?1 AND status = 'pending'").bind(pay.id, ok ? 'approved' : 'rejected', now).run();
       if (!r.meta.changes) return json({ error: 'gone' }, 409);
-      const extra = ok ? await gemBonus(db, pay.gems) : 0;
+      const bx = ok ? await gemBonus(db, pay.gems, pay.player) : { n: 0 }, extra = bx.n;
       if (ok) await db.batch([
         db.prepare('UPDATE players SET gems = gems + ?2, paid_gems = paid_gems + ?3 WHERE id = ?1').bind(pay.player, pay.gems + extra, pay.gems),
         log(db, pay.player, pay.gems, 'payment ' + pay.id),
-        ...(extra ? [log(db, pay.player, extra, 'topup bonus')] : []),
+        ...(extra ? [log(db, pay.player, extra, bx.why)] : []),
       ]);
       return json({ ok: true });
     }
@@ -481,7 +487,7 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
     const f = String(body.frame || '');
     const row = await db.prepare('SELECT frames FROM players WHERE id = ?1').bind(p.id).first();
     const owned = JSON.parse(row.frames || '[]');
-    if (f && !(f in FRAMES)) return json({ error: 'bad_input' }, 400);
+    if (f && !(f in FRAMES) && !(PRIZE_FRAMES.includes(f) && owned.includes(f))) return json({ error: 'bad_input' }, 400);
     if (f && !owned.includes(f)) {
       if (!(await spend(db, p.id, FRAMES[f], 'frame ' + f))) return json({ error: 'no_gems' }, 402);
       owned.push(f);

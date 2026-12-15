@@ -4,7 +4,7 @@
   (new unique key, `go` place, Arabic + English title and text, each text under 200 characters,
   saying what changed and where to find it). The deploy adds it to the in-game "What's new" list
   by itself, and the cron sends one notification for the new entries (daytime in Cairo, at most
-  once every 20 hours). Valid `go` values: a tab name, or am, mega, ipo, pauc, fund, ern, ctl, coach, card.
+  once every 20 hours). Valid `go` values: a tab name, or am, mega, ipo, pauc, fund, ern, ctl, coach, card, sup, rm.
 - Use fictional brands and people only; real city and country names are fine.
 - Never put secrets (admin key, payment keys) in the code or the repo; they live in the admin panel
   (D1) or Cloudflare secrets.
@@ -16,3 +16,7 @@
   Live settings (income event, top-up gem bonus, notice bar, maintenance, chat off) are read by the game from `GET /api/live`;
   scheduled events (table `sched`) start them from the cron (`adminCron`). Owner phone alerts: `ownerAlert(db, kind, text, url)`
   in src/push.js (own tables `owner_subs`/`owner_q`, kinds in `OWNER_KINDS`).
+- Support tickets: `src/support.js` (player routes `sup/*`, owner side `admin/x/sup/*`, section «sp» in the panel).
+  Ramadan/Eid event: `src/ramadan.js` (dates and gifts in settings 'ramadan', set from the panel's «rm» section; `rmCron` sends
+  the start, Eid and iftar notices). First top-up offer: live setting `first` {on, pct}; all top-up bonuses go through `gemBonus` in src/admin.js
+  (the highest of: timed bonus, Eid bonus, first top-up).

@@ -263,6 +263,36 @@ body:not(.onhome) .mini{display:flex;gap:8px;align-items:stretch;padding-block:2
 .lux.have button{background:transparent;color:var(--ink);border:1px solid var(--line2)}
 .gemc{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
 .gemc svg{width:18px;height:18px;filter:none}
+.fobn{background:linear-gradient(90deg,#3b0764,#7c2d12);border:1px solid #f5c45188;border-radius:var(--r);padding:12px 14px;margin-bottom:12px;font-weight:700;text-align:center;color:#fde68a}
+.foex{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#fde68a;margin:-2px 0 6px}
+#supDlg .sbox{max-width:520px;max-height:88vh;overflow:auto}
+.suphd{display:flex;align-items:center;gap:10px}.suphd h2{flex:1;margin:0}
+.supl{display:flex;flex-direction:column;gap:8px}
+.supt{display:flex;flex-direction:column;gap:3px;text-align:start;padding:11px 13px;border-radius:12px;border:1px solid var(--line2);background:#0e1526;color:inherit;cursor:pointer;position:relative}
+.supt small{color:var(--mut)}.supt .p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.supt .nd{position:absolute;top:10px;inset-inline-end:10px;width:9px;height:9px;border-radius:50%;background:#ef4444}
+.supst{font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 8px;align-self:flex-start}
+.supst.open{background:#f59e0b22;color:#fbbf24}.supst.ans{background:#22c55e22;color:#4ade80}.supst.closed{background:#64748b33;color:#94a3b8}
+.supcats{display:flex;flex-wrap:wrap;gap:6px}.supcats button{border-radius:99px;padding:6px 12px;border:1px solid var(--line2);background:#0e1526;color:inherit;cursor:pointer}
+.supcats button.on{border-color:var(--gold);color:var(--gold)}
+.supm{max-width:85%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-break:break-word}
+.supm.p{align-self:flex-end;background:#1e3a5f}.supm.a{align-self:flex-start;background:#3b2f0b;border:1px solid #f5c45155}
+.supm small{display:block;color:var(--mut);font-size:11px;margin-bottom:2px}
+.suprow{display:flex;gap:8px}.suprow textarea{flex:1}
+.rmbox{position:relative;max-width:860px;margin:0 auto 10px;border-radius:var(--r);border:1px solid #fbbf2466;background:radial-gradient(120% 140% at 85% 0%,#1d3b2a 0%,#0f1a2e 55%,#140f2a 100%);padding:14px 16px 14px;overflow:hidden}
+.rmbox .lan{position:absolute;top:-4px;inset-inline-start:14px;font-size:22px;letter-spacing:10px;opacity:.9;pointer-events:none}
+.rmbox .moon{position:absolute;top:6px;inset-inline-end:14px;font-size:30px;filter:drop-shadow(0 0 10px #fde68a88);pointer-events:none}
+.rmbox h3{margin:18px 0 2px;color:#fde68a;font-size:18px}
+.rmbox .sub{color:#cbd5e1;font-size:13px}
+.rmbox .go{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:0;font-weight:800;font-size:15px;cursor:pointer;color:#1a1300;background:linear-gradient(90deg,#fbbf24,#fde68a,#fbbf24);box-shadow:0 0 18px #fbbf2466;animation:rmPulse 1.6s ease-in-out infinite}
+.rmbox .go:disabled{animation:none;opacity:.55;box-shadow:none;cursor:default}
+@keyframes rmPulse{50%{box-shadow:0 0 28px #fbbf24aa}}
+.rmbox .wait{margin-top:10px;padding:10px;border-radius:12px;background:#ffffff0d;text-align:center;font-weight:700;color:#e2e8f0;font-size:14px}
+.rmprog{margin-top:12px}.rmprog .bar{position:relative;height:10px;border-radius:99px;background:#ffffff14;overflow:visible}
+.rmprog .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#34d399,#fde68a)}
+.rmprog .mk{position:absolute;top:50%;transform:translate(50%,-50%);font-size:15px}
+.rmprog .mkl{display:flex;justify-content:space-between;gap:6px;margin-top:8px;font-size:11.5px;color:#cbd5e1;flex-wrap:wrap}
+.rmprog .mkl span.ok{color:#4ade80}
 #lvBar{background:linear-gradient(90deg,#3a2a05,#6b4b0b,#3a2a05);color:#fff;border-block:1px solid #f2c14e55}
 #lvBar .wrap{display:flex;flex-direction:column;gap:2px;padding-block:6px;font-weight:600;font-size:13.5px;text-align:center;line-height:1.35}
 #maint{position:fixed;inset:0;z-index:99;background:#05080fee;backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px;text-align:center}
@@ -288,6 +318,7 @@ body:not(.onhome) .mini{display:flex;gap:8px;align-items:stretch;padding-block:2
 .fr-fire{background:linear-gradient(90deg,#ff7a18,#ff3d5a);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .fr-neon{color:#22d3ee!important;text-shadow:none}
 .fr-diamond{background:linear-gradient(90deg,#7dd3fc,#c7d2fe,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.fr-hilal{background:linear-gradient(90deg,#fde68a,#34d399,#fde68a);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .fr-royal{background:linear-gradient(90deg,#c084fc,#f5c451);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .vb{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:0 8px;margin-inline-start:6px;vertical-align:middle;color:#111}
 .biz .bpd{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}.biz .bpd[hidden]{display:none}
@@ -926,6 +957,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
   <button role="tab" data-t="chat" aria-selected="false"><i class="ti"></i><span data-x="tChat"></span></button>
   <button role="tab" data-t="clan" aria-selected="false"><i class="ti"></i><span data-x="tClan"></span></button>
   <button role="tab" data-t="share" aria-selected="false"><i class="ti"></i><span data-k="tShare"></span></button>
+  <button type="button" id="supBtn" class="updb"><i class="ti">🛟</i><span id="supL"></span><b class="updDot" id="supDot" hidden></b></button>
   <button type="button" id="updBtn" class="updb"><i class="ti">🆕</i><span id="updL"></span><b class="updDot" id="updDot" hidden></b></button>
   <button role="tab" data-t="admin" aria-selected="false" class="adm" id="admTab" hidden><i class="ti"></i><span>Admin</span></button>
 </div></nav>
@@ -936,6 +968,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     <div id="chests" class="chests"></div>
     <div id="hmis" class="hmis" hidden></div>
     <div id="quick" class="quick" hidden></div>
+    <div id="rmBox" class="rmbox" hidden></div>
     <button id="vday" class="vday" hidden></button>
     <div id="adr" class="adr" hidden></div>
     <div id="appBar" class="appbar" hidden><div class="abi">📲</div><div class="abt"><b id="abT"></b><small id="abS"></small></div><div class="abb"><button class="pri" id="abInst"></button><button class="sec" id="abNot"></button></div><button class="abx" id="abX" aria-label="Close">✕</button></div>
@@ -2444,7 +2477,7 @@ function renderLb(){
     const li=document.createElement('li');if(p.id==me.id)li.className='me';
     const rk=document.createElement('span');rk.className='rk';rk.textContent=i+1;
     const nm=document.createElement('span');nm.className='nm';const nmT=document.createElement('span');nmT.textContent=String(p.name);
-    if(/^(fire|neon|diamond|royal)$/.test(p.frame||''))nmT.className='fr-'+p.frame;nm.appendChild(nmT);
+    if(/^(fire|neon|diamond|royal|hilal)$/.test(p.frame||''))nmT.className='fr-'+p.frame;nm.appendChild(nmT);
     if(/^(silver|gold|royal)$/.test(p.vip||'')){const vb=document.createElement('span');vb.className='vb '+p.vip;vb.textContent='VIP';nm.appendChild(vb)}
     if(p.lvl>0){const lb=document.createElement('span');lb.className='lvb'+(p.lvl>=5?' hi':'');lb.textContent='★'+p.lvl;nm.appendChild(lb)}
     try{exLbDecor(nm,p)}catch(e){}
@@ -2461,7 +2494,7 @@ function ctlLbRender(d){const A=BL(),en=S.lang=='en';lbEndT();
   const ol=$('#lbList');ol.textContent='';
   d.players.forEach((p,i)=>{const li=document.createElement('li');if(p.id==me.id)li.className='me';
     const rk=H('span','rk',String(i+1)),nm=H('span','nm'),nmT=H('span','',String(p.name));
-    if(/^(fire|neon|diamond|royal)$/.test(p.frame||''))nmT.className='fr-'+p.frame;nm.appendChild(nmT);
+    if(/^(fire|neon|diamond|royal|hilal)$/.test(p.frame||''))nmT.className='fr-'+p.frame;nm.appendChild(nmT);
     if(/^(silver|gold|royal)$/.test(p.vip||'')){const vb=H('span','vb '+p.vip,'VIP');nm.appendChild(vb)}
     const am=(p.am||[]).map(id=>{const x=amDef(id);return x?(AMFL[x[1]]?AMFL[x[1]]+' ':'')+(en?x[4]:x[3]):id}),co=(p.co||[]).map(String),sp=en?', ':'، ';
     const sm=H('small','',(p.id==me.id?A.you+' · ':'')+[am.length?'🏗️ '+am.join(sp):'',co.length?'🏢 '+co.join(sp):''].filter(Boolean).join(' · '));nm.appendChild(sm);
@@ -2629,7 +2662,7 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   chestT:{bronze:'خزنة برونزية',silver:'خزنة فضية',gold:'خزنة ذهبية'},open:'افتح بـ {g} 💎',odds:'الاحتمالات:',
   rw:{cash:'فلوس = دخل {h} ساعة',boost:'مضاعف دخل ×{x} لمدة {h} ساعة',lux:'قطعة فاخرة من المتجر',gems:'{g} جوهرة'},
   won:{cash:'ربحت {v}!',boost:'ربحت مضاعف ×{x} لمدة {h} ساعة!',lux:'ربحت {n}!',gems:'ربحت {g} جوهرة!'},
-  frameN:{fire:'إطار النار',neon:'إطار النيون',diamond:'إطار الألماس',royal:'الإطار الملكي'},frameNone:'بدون إطار',wear:'البس',wearing:'تلبسه الآن',buyF:'اشترِ بـ {g} 💎',frameNote:'الإطار يظهر على اسمك في الترتيب العام وفي الإعلانات.',
+  frameN:{fire:'إطار النار',neon:'إطار النيون',diamond:'إطار الألماس',royal:'الإطار الملكي',hilal:'🌙 إطار الهلال (جايزة رمضان)'},frameNone:'بدون إطار',wear:'البس',wearing:'تلبسه الآن',buyF:'اشترِ بـ {g} 💎',frameNote:'الإطار يظهر على اسمك في الترتيب العام وفي الإعلانات.',
   annH:'إعلان يظهر لكل اللاعبين 24 ساعة',annPh:'اكتب رسالتك (120 حرفاً)',annGo:'انشر بـ {g} 💎',annOk:'تم نشر إعلانك!',annNow:'الإعلانات الحالية',annNone:'لا توجد إعلانات الآن.',
   e:{no_gems:'جواهرك لا تكفي',not_yours:'حسابك لم يتسجّل بعد، العب دقيقة وجرّب',bad_code:'الكود غير صحيح أو انتهى',code_used:'استخدمت هذا الكود من قبل',have_better:'عندك VIP أعلى بالفعل',slow_down:'انتظر قليلاً قبل إعلان جديد',too_many:'عندك 5 طلبات قيد المراجعة',bad_input:'تأكد من البيانات',banned:'حسابك موقوف',provider_error:'شركة الدفع رفضت الطلب، جرّب طريقة تانية',provider_down:'شركة الدفع لا ترد الآن، جرّب بعد قليل'},
   aPayH:'طلبات شحن الجواهر',aNoPay:'لا توجد طلبات.',approve:'موافقة',reject:'رفض',aMethH:'طرق الدفع',aMethNote:'تظهر للاعبين عند الشحن. اكتب الاسم (مثلاً: تحويل بنكي، Ziina، PayPal) والتفاصيل (رقم الحساب أو الرابط وأي تعليمات).',
@@ -2644,7 +2677,7 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   chestT:{bronze:'Bronze chest',silver:'Silver chest',gold:'Gold chest'},open:'Open for {g} 💎',odds:'Odds:',
   rw:{cash:'Money = {h} h of income',boost:'Income ×{x} for {h} h',lux:'A luxury item from the shop',gems:'{g} gems'},
   won:{cash:'You won {v}!',boost:'You won a ×{x} boost for {h} h!',lux:'You won {n}!',gems:'You won {g} gems!'},
-  frameN:{fire:'Fire frame',neon:'Neon frame',diamond:'Diamond frame',royal:'Royal frame'},frameNone:'No frame',wear:'Wear',wearing:'Wearing',buyF:'Buy for {g} 💎',frameNote:'Your frame shows on your name on the leaderboard and in announcements.',
+  frameN:{fire:'Fire frame',neon:'Neon frame',diamond:'Diamond frame',royal:'Royal frame',hilal:'🌙 Crescent frame (Ramadan prize)'},frameNone:'No frame',wear:'Wear',wearing:'Wearing',buyF:'Buy for {g} 💎',frameNote:'Your frame shows on your name on the leaderboard and in announcements.',
   annH:'An announcement every player sees for 24 hours',annPh:'Write your message (120 characters)',annGo:'Post for {g} 💎',annOk:'Your announcement is live!',annNow:'Current announcements',annNone:'No announcements right now.',
   e:{no_gems:'Not enough gems',not_yours:'Your account is not registered yet, play a minute and try again',bad_code:'Code is wrong or used up',code_used:'You already used this code',have_better:'You already have a higher VIP',slow_down:'Wait a bit before another announcement',too_many:'You have 5 requests being checked',bad_input:'Check what you entered',banned:'Your account is suspended',provider_error:'The payment company refused, try another method',provider_down:'The payment company is not answering, try again shortly'},
   aPayH:'Gem purchase requests',aNoPay:'No requests.',approve:'Approve',reject:'Reject',aMethH:'Payment methods',aMethNote:'Players see these when buying gems. Enter the name (e.g. Bank transfer, Ziina, PayPal) and the details (account number or link, plus any instructions).',
@@ -2680,7 +2713,7 @@ async function vRender(){
     if(payPack){const pk=cfg.packs.find(x=>x.id==payPack);
       const au=cfg.auto||{},anyAuto=au.ziina||au.paypal;
       body.innerHTML=`<div class="panel"><h2></h2><div id="pauto"></div><b></b><div id="pmeth" class="subt"></div><div class="pbox" id="pdet"></div><button class="sec" id="pcopy"></button><label for="pref"></label><input id="pref" maxlength="120"><div class="row"><button class="pri" id="psend"></button><button class="sec" id="pback"></button></div></div>`;
-      body.querySelector('h2').textContent=fill(VL().payH,{p:realPrice(pk.usd),g:pk.gems});body.querySelector('b').textContent=anyAuto?VL().manualH:VL().payPick;
+      body.querySelector('h2').textContent=fill(VL().payH,{p:realPrice(pk.usd),g:pk.gems})+(foOk()?' '+fill(foT().pay,{g:foGems(pk.gems).toLocaleString('en')}):'');body.querySelector('b').textContent=anyAuto?VL().manualH:VL().payPick;
       if(anyAuto){const box=$('#pauto'),h=document.createElement('p');h.textContent=VL().autoH+(cfg.test?' — '+VL().testMode:'');box.appendChild(h);
         [['ziina',VL().payZiina,(pk.usd*3.6725).toFixed(2)+(S.lang=='ar'?' درهم':' AED')],['paypal',VL().payPaypal,S.lang=='ar'?pk.usd.toFixed(2)+' دولار':'$'+pk.usd.toFixed(2)]].forEach(([pv,lbl,pr])=>{if(!au[pv])return;
           const b=document.createElement('button');b.className='pri';b.style.cssText='width:100%;margin-bottom:8px';b.textContent=fill(lbl,{p:pr});
@@ -2697,13 +2730,14 @@ async function vRender(){
       $('#psend').addEventListener('click',async()=>{const ref=$('#pref').value.trim();if(ref.length<3){toast(VL().e.bad_input);return}pxEv('pay',payPack);
         try{setShop(await api('shop/pay',{pack:pk.id,method:pick,ref,cur:S.cur}));payPack=null;toast(VL().payDone);vRender()}catch(e){toast(ve(e))}});
       return}
-    body.innerHTML=`<div class="grid" id="packs"></div><p class="note"></p><div class="panel" style="margin-top:12px"><h2></h2><div class="row"><input id="rc" maxlength="13" style="flex:1 1 200px;text-transform:uppercase"><button class="sec" id="rcGo"></button></div></div><h2 style="margin:16px 0 8px;font-size:26px;color:var(--g2)"></h2><div id="reqs" class="lb"></div>`;
+    body.innerHTML=`${foOk()?'<div class="fobn" id="foBn"></div>':''}<div class="grid" id="packs"></div><p class="note"></p><div class="panel" style="margin-top:12px"><h2></h2><div class="row"><input id="rc" maxlength="13" style="flex:1 1 200px;text-transform:uppercase"><button class="sec" id="rcGo"></button></div></div><h2 style="margin:16px 0 8px;font-size:26px;color:var(--g2)"></h2><div id="reqs" class="lb"></div>`;
     cfg.packs.forEach((pk,i)=>{const c=document.createElement('div');c.className='vcard';const best=Math.round((pk.gems/pk.usd)/(cfg.packs[0].gems/cfg.packs[0].usd)*100-100);
       c.innerHTML=`<h3 class="gemc">${GEM}<span></span></h3><span class="gp"></span><small></small><button></button>`;
       c.querySelector('h3 span').textContent=pk.gems.toLocaleString('en');c.querySelector('.gp').textContent=realPrice(pk.usd);
       c.querySelector('small').textContent=best>0?'+'+best+'%':'';c.querySelector('button').textContent=VL().buyPack;
+      if(foOk()){const x=document.createElement('em');x.className='foex';x.textContent=fill(foT().extra,{g:foGems(pk.gems).toLocaleString('en')});c.insertBefore(x,c.querySelector('button'))}
       c.querySelector('button').addEventListener('click',()=>{payPack=pk.id;vRender()});$('#packs').appendChild(c)});
-    body.querySelector('.note').textContent=VL().approx;
+    body.querySelector('.note').textContent=VL().approx;if($('#foBn'))$('#foBn').textContent=foBanner();
     body.querySelectorAll('h2')[0].textContent=VL().codeH;$('#rc').placeholder=VL().codePh;$('#rcGo').textContent=VL().codeGo;
     $('#rcGo').addEventListener('click',async()=>{try{const d=await api('shop/redeem',{code:$('#rc').value.trim()});setShop(d);toast(fill(VL().codeOk,{g:d.gems}))}catch(e){toast(ve(e))}});
     body.querySelectorAll('h2')[1].textContent=VL().myReq;
@@ -2740,7 +2774,7 @@ async function vRender(){
   }
   if(vt=='frame'){
     body.innerHTML='<p class="note"></p><div class="grid" id="frs"></div>';body.querySelector('.note').textContent=VL().frameNote;
-    [['',0],...Object.entries(cfg.frames)].forEach(([k,price])=>{const c=document.createElement('div');c.className='vcard'+(SH.frame==k?' on':'');
+    [['',0],...Object.entries(cfg.frames),...((SH.frames||[]).includes('hilal')?[['hilal',0]]:[])].forEach(([k,price])=>{const c=document.createElement('div');c.className='vcard'+(SH.frame==k?' on':'');
       c.innerHTML='<h3></h3><span class="gp"></span><button></button>';const h=c.querySelector('h3');h.textContent=lbName();if(k)h.className='fr-'+k;
       c.querySelector('.gp').textContent=k?VL().frameN[k]:VL().frameNone;const owned=!k||SH.frames.includes(k),b=c.querySelector('button');
       b.textContent=SH.frame==k?VL().wearing:owned?VL().wear:fill(VL().buyF,{g:price});b.disabled=SH.frame==k||(!owned&&g<price);
@@ -2758,7 +2792,7 @@ async function vRender(){
 let ANN=[],annI=0;
 async function loadAnn(){try{ANN=(await api('announcements')).list||[];{const ad=ANN.filter(a=>a.adm);if(ad.length)ANN=ad}annI=0;showAnn();if(vt=='ann'&&!$('#t-vip').hidden)drawAnnList()}catch(e){}}
 function showAnn(){ANN=ANN.filter(a=>!a.expires||a.expires>Date.now());const a=ANN[annI%Math.max(ANN.length,1)];$('#ann').hidden=!a;if(!a)return;
-  const w=$('#annWho');w.textContent=String(a.name)+':';w.className='who'+(/^(fire|neon|diamond|royal)$/.test(a.frame)?' fr-'+a.frame:'');$('#annTxt').textContent=String(a.text)}
+  const w=$('#annWho');w.textContent=String(a.name)+':';w.className='who'+(/^(fire|neon|diamond|royal|hilal)$/.test(a.frame)?' fr-'+a.frame:'');$('#annTxt').textContent=String(a.text)}
 function drawAnnList(){const box=$('#annList');if(!box)return;box.textContent='';if(!ANN.length){box.textContent=VL().annNone;return}
   ANN.forEach(a=>{const d=document.createElement('div');d.className='preq';const t=document.createElement('span');t.textContent=String(a.name)+': '+String(a.text);d.appendChild(t);
     if(OWNER){const x=document.createElement('button');x.className='sellb';x.textContent=VL().remove;x.addEventListener('click',async()=>{await fetch('/api/admin/announce/remove',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:ADMIN_KEY,id:a.id})});loadAnn()});d.appendChild(x)}
@@ -5751,7 +5785,7 @@ function updShow(onlyNew){if($('#updM')||!UPD)return;evLog(onlyNew?'upd_auto':'u
   list.forEach(u=>{const c=H('div','upc'+(u.id>seen?' nu':''));const t=H('b','',en?u.en_t:u.ar_t);if(u.id>seen)t.appendChild(H('span','nut',A.nu));c.appendChild(t);c.appendChild(H('p','',en?u.en_b:u.ar_b));
     if(u.go){const g=H('button','pri',A.go);g.style.width='100%';g.addEventListener('click',()=>{close();evLog('upd_go');updGo(u.go)});c.appendChild(g)}bx.appendChild(c)});
   const ok=H('button','sec',A.ok);ok.style.width='100%';ok.addEventListener('click',close);bx.appendChild(ok);d.addEventListener('click',e=>{if(e.target===d)close()});d.appendChild(bx);document.body.appendChild(d)}
-function updGo(k){if(!k)return;if(k=='coach'){S.coachOff=0;CO_IGN=0;save();setTimeout(()=>{if(!coShow(true))toast(S.lang=='en'?'🎓 Tips are on':'🎓 النصايح اشتغلت')},300);return}if(k=='upd'){updShow(false);return}
+function updGo(k){if(!k)return;if(k=='sup'){supOpen();return}if(k=='rm'){const nav=document.querySelector('.shell>nav');if(nav)nav.classList.remove('sheet');const t=document.querySelector('nav [data-t="home"]');if(t)t.click();setTimeout(()=>{const b=$('#rmBox');if(b&&!b.hidden)b.scrollIntoView({block:'center',behavior:'smooth'})},400);return}if(k=='coach'){S.coachOff=0;CO_IGN=0;save();setTimeout(()=>{if(!coShow(true))toast(S.lang=='en'?'🎓 Tips are on':'🎓 النصايح اشتغلت')},300);return}if(k=='upd'){updShow(false);return}
   if(k=='ctl'){const nav=document.querySelector('.shell>nav');if(nav)nav.classList.remove('sheet');const t=document.querySelector('nav [data-t="lb"]');if(t)t.click();setTimeout(()=>{const b=document.querySelector('#lbk [data-kd="ctl"]');if(b)b.click();document.querySelector('main').scrollIntoView({block:'start',behavior:'smooth'})},400);return}
   const nav=document.querySelector('.shell>nav');if(nav)nav.classList.remove('sheet');
   const tb=document.querySelector(`nav [data-t="${k}"]`);if(tb){tb.click();document.querySelector('main').scrollIntoView({block:'start',behavior:'smooth'});return}
@@ -5997,12 +6031,13 @@ function lvDraw(){const A=lvT(),en=S.lang=='en',now=Date.now(),L=LIVE||{},out=[]
   if(L.ev&&L.ev.until>now){const full=fill(A.ev,{x:L.ev.x,t:lvLeft(L.ev.until)}).split(' · ');out.push(((en?L.ev.en:L.ev.ar)||full[0])+' · '+full[1])}
   if(L.gb&&L.gb.until>now)out.push(fill(A.gb,{p:L.gb.pct,t:lvLeft(L.gb.until)}));
   if(L.notice&&L.notice.until>now)out.push((en?L.notice.en:L.notice.ar)||'');
+  if(L.rm&&L.rm.phase=='rm')out.push(rmT().bar);if(L.rm&&L.rm.phase=='eid')out.push(fill(rmT().barEid,{p:L.rm.eidGb}));
   const w=$('#lvBarW');w.textContent='';out.filter(Boolean).forEach(t=>{const sp=document.createElement('span');sp.dir='auto';sp.textContent=t;w.appendChild(sp)});
   $('#lvBar').hidden=!w.childNodes.length;
   let m=$('#maint');const on=!!(L.maint&&L.maint.on)&&!isAdminDevice();
   if(on&&!m){m=document.createElement('div');m.id='maint';m.innerHTML='<div class="sbox"><div style="font-size:54px">🛠️</div><h2></h2><p class="ps" dir="auto"></p></div>';document.body.appendChild(m)}
   if(m){m.hidden=!on;if(on){m.querySelector('h2').textContent=A.maint;m.querySelector('p').textContent=(en?L.maint.en:L.maint.ar)||A.maint}}}
-async function lvLoad(){try{const r=await fetch('/api/live',{cache:'no-store'});if(r.ok){const old=lvEvX();LIVE=await r.json();lvDraw();if(lvEvX()!=old)update()}}catch(e){}}
+async function lvLoad(){try{const r=await fetch('/api/live',{cache:'no-store'});if(r.ok){const old=lvEvX();LIVE=await r.json();lvDraw();if(lvEvX()!=old)update();rmLoad()}}catch(e){}}
 setTimeout(lvLoad,1500);setInterval(()=>{if(!document.hidden)lvLoad()},60000);setInterval(()=>{if(!document.hidden&&LIVE&&(LIVE.ev||LIVE.gb))lvDraw()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)lvLoad()});
 /* a gift or a personal message from the owner, through the inbox */
@@ -6019,6 +6054,107 @@ function admShow(){let m=$('#admMsg');if(m&&!m.hidden)return;const x=ADMQ.shift(
   m.querySelector('.ic').textContent=x.gift?'🎁':'📩';m.querySelector('h2').textContent=x.gift?A.gift:A.from;
   m.querySelector('.amt').textContent=x.amt;m.querySelector('.amt').hidden=!x.amt;m.querySelector('p').textContent=x.msg;m.querySelector('p').hidden=!x.msg;
   m.querySelector('button').textContent=A.ok;m.hidden=false;if(x.gift)try{celebrate()}catch(e){}}
+
+/* ---- first top-up offer: more gems on a player's first purchase (the server adds them) ---- */
+const FOX={ar:{bn:'🎁 عرض أول شحنة: هتاخد ضعف الجواهر على أول شحنة بس!',bnP:'🎁 عرض أول شحنة: +{p}% جواهر زيادة على أول شحنة بس!',extra:'+{g} 💎 هدية أول شحنة',pay:'· 🎁 ومعاها +{g} 💎 هدية',
+  popT:'عرض لمرة واحدة بس!',popB:'أول شحنة ليك هتاخد فيها ضعف الجواهر 🔥\nيعني باقة {g} 💎 هتوصلك {d} 💎',popBP:'أول شحنة ليك هتاخد فيها +{p}% جواهر زيادة 🔥\nيعني باقة {g} 💎 هتوصلك {d} 💎',popGo:'شوف الباقات',popNo:'بعدين'},
+ en:{bn:'🎁 First top-up offer: double gems on your first top-up only!',bnP:'🎁 First top-up offer: +{p}% extra gems on your first top-up only!',extra:'+{g} 💎 first top-up gift',pay:'· 🎁 plus +{g} 💎 gift',
+  popT:'A one-time offer!',popB:'Your first top-up gets double gems 🔥\nThe {g} 💎 pack brings you {d} 💎',popBP:'Your first top-up gets +{p}% extra gems 🔥\nThe {g} 💎 pack brings you {d} 💎',popGo:'See the packs',popNo:'Later'}};
+function foT(){return FOX[S.lang=='en'?'en':'ar']}
+function foPct(){const f=LIVE&&LIVE.first;return f?Math.max(0,+f.pct||0):0}
+function foOk(){return !!(foPct()&&typeof SH!='undefined'&&SH&&!SH.paid&&!adminOn)}
+function foGems(g){return Math.floor(g*foPct()/100)}
+function foBanner(){const p=foPct();return p==100?foT().bn:fill(foT().bnP,{p})}
+function miniModal(id,icon,title,body,btns){let m=$('#'+id);
+  if(!m){m=document.createElement('div');m.id=id;m.className='modal';m.hidden=true;m.setAttribute('role','dialog');
+    m.innerHTML='<div class="sbox" style="max-width:440px;text-align:center;align-items:stretch"><div style="font-size:48px" class="ic"></div><h2></h2><p dir="auto" style="white-space:pre-wrap"></p><div class="row" style="justify-content:center"></div></div>';document.body.appendChild(m)}
+  m.querySelector('.ic').textContent=icon;m.querySelector('h2').textContent=title;m.querySelector('p').textContent=body;const r=m.querySelector('.row');r.textContent='';
+  btns.forEach(([t,cls,fn])=>{const b=document.createElement('button');b.className=cls;b.textContent=t;b.addEventListener('click',()=>{m.hidden=true;if(fn)fn()});r.appendChild(b)});m.hidden=false;return m}
+const FO_T0=Date.now();
+setInterval(()=>{try{if(!foOk()||document.hidden||!S.tut||Date.now()-FO_T0<8*60000)return;if(localStorage.getItem('empire-first-pop'))return;
+  if([...document.querySelectorAll('.modal,#auth,#intro,#stDlg')].some(m=>!m.hidden&&m.getClientRects().length>0))return;
+  localStorage.setItem('empire-first-pop','1');const A=foT(),p=foPct(),g=550;evLog('first_show');
+  miniModal('foDlg','🎁',A.popT,fill(p==100?A.popB:A.popBP,{p,g,d:(g+foGems(g)).toLocaleString('en')}),[[A.popGo,'pri',()=>{evLog('first_go');updGo('vip')}],[A.popNo,'sec',null]])}catch(e){}},30000);
+
+/* ---- support: tickets to the game team, answered in the game ---- */
+const SPX={ar:{btn:'الدعم',h:'🛟 الدعم الفني',sub:'عندك مشكلة أو اقتراح؟ ابعتلنا وهنرد عليك هنا في اللعبة، وهيوصلك إشعار لما نرد.',nw:'✍️ رسالة جديدة',
+  cats:{bug:'🐞 مشكلة في اللعبة',pay:'💳 مشكلة في الدفع',acc:'🔐 حسابي',idea:'💡 اقتراح',report:'🚩 بلاغ عن لاعب',other:'💬 حاجة تانية'},pick:'الموضوع إيه؟',ph:'اكتب بالتفصيل، ولو مشكلة قولنا حصلت إزاي…',
+  send:'ابعت',sent:'✅ وصلتنا، هنرد عليك قريب',st:{open:'مستنية الرد',ans:'اترد عليها',closed:'مقفولة'},you:'انت',team:'🛟 فريق الدعم',rep:'اكتب ردك…',none:'مفيش رسايل لسه',back:'→ رجوع',x:'✕',
+  e:{too_short:'اكتب تفاصيل أكتر شوية',too_many:'بعت رسايل كتير النهارده، جرّب بكرة',too_many_open:'عندك 3 رسايل مستنية الرد، استنى نرد عليهم الأول',off:'مفيش اتصال، جرّب تاني'}},
+ en:{btn:'Support',h:'🛟 Support',sub:'A problem or an idea? Send it to us and we will answer here in the game, with a notification when we reply.',nw:'✍️ New message',
+  cats:{bug:'🐞 Game problem',pay:'💳 Payment problem',acc:'🔐 My account',idea:'💡 Idea',report:'🚩 Report a player',other:'💬 Something else'},pick:'What is it about?',ph:'Write the details; for a problem, tell us how it happened…',
+  send:'Send',sent:'✅ Got it, we will answer soon',st:{open:'Waiting for an answer',ans:'Answered',closed:'Closed'},you:'You',team:'🛟 Support team',rep:'Write your reply…',none:'No messages yet',back:'← Back',x:'✕',
+  e:{too_short:'Please write a bit more',too_many:'Too many messages today, try tomorrow',too_many_open:'You have 3 messages waiting for an answer; wait for our reply first',off:'No connection, try again'}}};
+function spT(){return SPX[S.lang=='en'?'en':'ar']}
+var SUP=null,SUPV='list',SUPT=0,SUPC='bug';
+function supDot(n){const d=$('#supDot');if(d)d.hidden=!n}
+async function supN(){if(!me||adminOn)return;try{if(!localStorage.getItem('empire-sup'))return}catch(e){return}const {ok,d}=await xApi('sup/n');if(ok)supDot(d.n)}
+async function supLoad(){const {ok,d}=await xApi('sup/list');if(ok){SUP=d.list;supDot(d.n)}return ok}
+function supDlg(){let m=$('#supDlg');if(m)return m;m=document.createElement('div');m.id='supDlg';m.className='modal';m.hidden=true;m.setAttribute('role','dialog');
+  m.innerHTML='<div class="sbox"></div>';document.body.appendChild(m);
+  m.addEventListener('click',async e=>{const A=spT(),b=e.target.closest('button');if(e.target==m){m.hidden=true;return}if(!b)return;
+    if(b.dataset.sx){m.hidden=true;return}
+    if(b.dataset.sv){SUPV=b.dataset.sv;if(b.dataset.st)SUPT=+b.dataset.st;supDraw();if(SUPV=='t'){const t=(SUP||[]).find(x=>x.id==SUPT);if(t&&t.p_new){t.p_new=0;xApi('sup/seen',{t:SUPT});supDot((SUP||[]).some(x=>x.p_new))}}return}
+    if(b.dataset.sc){SUPC=b.dataset.sc;m.querySelectorAll('[data-sc]').forEach(x=>x.classList.toggle('on',x==b));return}
+    if(b.id=='supSend'){const txt=$('#supTx').value.trim();b.disabled=true;
+      const {ok,d}=SUPV=='new'?await xApi('sup/new',{cat:SUPC,text:txt,info:{lang:S.lang,cur:S.cur,ua:navigator.userAgent.slice(0,150),scr:innerWidth+'x'+innerHeight,tab:(document.querySelector('nav [aria-selected="true"]')||{}).dataset?.t||''}}):await xApi('sup/reply',{t:SUPT,text:txt});
+      b.disabled=false;if(!ok){toast(A.e[d.error]||A.e.off);return}
+      try{localStorage.setItem('empire-sup','1')}catch(er){}if(SUPV=='new'){toast(A.sent);SUPT=d.t;evLog('sup_new')}SUPV='t';await supLoad();supDraw()}});
+  return m}
+function supDraw(){const A=spT(),m=supDlg(),box=m.querySelector('.sbox'),E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const when=t=>dateStr(t)+' '+timeStr(t);
+  if(SUPV=='new'){box.innerHTML=`<div class="suphd"><button class="sec" data-sv="list">${A.back}</button><h2>${A.nw}</h2></div><b>${A.pick}</b>
+    <div class="supcats">${Object.entries(A.cats).map(([k,l])=>`<button data-sc="${k}" class="${k==SUPC?'on':''}">${E(l)}</button>`).join('')}</div>
+    <textarea id="supTx" rows="5" maxlength="800" placeholder="${E(A.ph)}"></textarea><button class="pri" id="supSend">${A.send}</button>`;setTimeout(()=>$('#supTx')?.focus(),50);return}
+  if(SUPV=='t'){const t=(SUP||[]).find(x=>x.id==SUPT);if(!t){SUPV='list';return supDraw()}
+    box.innerHTML=`<div class="suphd"><button class="sec" data-sv="list">${A.back}</button><h2 style="font-size:18px">${E(A.cats[t.cat]||t.cat)}</h2><span class="supst ${t.status}">${E(A.st[t.status]||t.status)}</span></div>
+      <div class="supl">${t.msgs.map(x=>`<div class="supm ${x.who}"><small>${x.who=='a'?A.team:A.you} · ${when(x.created)}</small><span dir="auto">${E(x.txt)}</span></div>`).join('')}</div>
+      <div class="suprow"><textarea id="supTx" rows="2" maxlength="800" placeholder="${E(A.rep)}"></textarea></div><button class="pri" id="supSend">${A.send}</button>`;
+    const l=box.querySelector('.supl');setTimeout(()=>{box.scrollTop=box.scrollHeight},30);return}
+  box.innerHTML=`<div class="suphd"><h2>${A.h}</h2><button class="sec x" data-sx="1">${A.x}</button></div><p class="ps">${A.sub}</p><button class="pri" data-sv="new">${A.nw}</button>
+    <div class="supl">${(SUP||[]).map(t=>{const last=t.msgs[t.msgs.length-1]||{};return `<button class="supt" data-sv="t" data-st="${t.id}">${t.p_new?'<i class="nd"></i>':''}<b>${E(A.cats[t.cat]||t.cat)}</b><span class="supst ${t.status}">${E(A.st[t.status]||t.status)}</span><span class="p" dir="auto">${E(last.txt||'')}</span><small>${when(t.updated)}</small></button>`}).join('')||`<p class="ps">${A.none}</p>`}</div>`}
+async function supOpen(){if(!me){toast(spT().e.off);return}const m=supDlg();SUPV='list';SUP=SUP||[];supDraw();m.hidden=false;evLog('sup_open');if(await supLoad())supDraw()}
+{const L=$('#supL');if(L)L.textContent=spT().btn;const b=$('#supBtn');if(b)b.addEventListener('click',()=>{const nav=document.querySelector('.shell>nav');if(nav)nav.classList.remove('sheet');supOpen()})}
+setTimeout(supN,6000);setInterval(()=>{if(!document.hidden)supN()},180000);
+
+/* ---- Ramadan: iftar gift each evening, prizes at 10/20/30 days, Eid gift ---- */
+const RMX={ar:{h:'هدية الإفطار',d:'يوم {d} من رمضان',take:'🎁 خد هدية الإفطار',took:'✅ خدت هدية النهارده، استنى بكرة على الإفطار',wait:'🕰️ بتفتح على الإفطار الساعة {h} · باقي {t}',
+  pre:'🌙 حدث رمضان جاي بعد {n} يوم: هدية كل يوم على الإفطار وجوايز كبيرة',prog:'{n} من {t} يوم',ms:{10:'10 أيام: {g} 💎',20:'20 يوم: {g} 💎 + دخل ×2',30:'30 يوم: {g} 💎 + 🌙 إطار الهلال'},
+  got:'🌙 تقبّل الله! +{g} 💎 و {v}',gotMs:'🏆 كمّلت {n} يوم! خدت الجايزة الكبيرة',eidH:'🎉 عيد سعيد!',eidT:'عيديتك: {g} 💎 + {v}',eidTake:'🎉 خد العيدية',eidTook:'✅ خدت عيديتك، كل سنة وانت طيب',
+  eidGb:'🎁 +{p}% جواهر على أي شحن أيام العيد',bar:'🌙 رمضان كريم · هدية كل يوم على الإفطار',barEid:'🎉 عيد سعيد · +{p}% جواهر على أي شحن',frame:'🌙 كسبت إطار الهلال! تقدر تلبسه من المتجر ← الإطارات',
+  e:{not_yet:'لسه بدري، استنى الإفطار',taken:'خدتها خلاص النهارده',not_now:'الحدث مش شغال دلوقتي',off:'مفيش اتصال، جرّب تاني'}},
+ en:{h:'Iftar gift',d:'Day {d} of Ramadan',take:'🎁 Take the iftar gift',took:'✅ You took today’s gift; come back tomorrow at iftar',wait:'🕰️ Opens at iftar, {h} · {t} left',
+  pre:'🌙 The Ramadan event starts in {n} days: a gift every evening at iftar and big prizes',prog:'{n} of {t} days',ms:{10:'10 days: {g} 💎',20:'20 days: {g} 💎 + ×2 income',30:'30 days: {g} 💎 + 🌙 Crescent frame'},
+  got:'🌙 +{g} 💎 and {v}',gotMs:'🏆 {n} days done! You got the big prize',eidH:'🎉 Eid Mubarak!',eidT:'Your Eid gift: {g} 💎 + {v}',eidTake:'🎉 Take the Eid gift',eidTook:'✅ You took your Eid gift. Happy Eid!',
+  eidGb:'🎁 +{p}% gems on every top-up during Eid',bar:'🌙 Ramadan Kareem · a gift every evening at iftar',barEid:'🎉 Eid Mubarak · +{p}% gems on every top-up',frame:'🌙 You won the Crescent frame! Wear it from Shop → Frames',
+  e:{not_yet:'Too early, wait for iftar',taken:'Already taken today',not_now:'The event is not running now',off:'No connection, try again'}}};
+function rmT(){return RMX[S.lang=='en'?'en':'ar']}
+var RM=null,RMBUSY=0,RMAT=0;
+async function rmLoad(){const L=LIVE&&LIVE.rm;if(!L||!me||adminOn){RM=null;rmDraw();return}
+  if(L.phase=='pre'&&(Date.parse(L.start)-Date.now())/864e5>5){RM={phase:'pre',start:L.start};rmDraw();return}
+  if(Date.now()-RMAT<50000&&RM&&RM.phase!='pre')return rmDraw();RMAT=Date.now();
+  const {ok,d}=await xApi('rm/state');if(ok){RM=d;rmDraw()}}
+function rmLeft(t){const m=Math.max(1,Math.round((t-Date.now())/60000)),A=lvT();return m>=60?Math.floor(m/60)+A.h+(m%60?' '+(m%60)+A.m:''):m+A.m}
+function rmDraw(){const b=$('#rmBox');if(!b)return;const A=rmT(),r=RM;document.body.classList.toggle('rmd',!!(r&&(r.phase=='rm'||r.phase=='eid')));
+  if(!r||r.phase=='off'||(r.phase=='pre'&&(!r.start||(Date.parse(r.start)-Date.now())/864e5>5))){b.hidden=true;return}b.hidden=false;
+  const E=v=>String(v).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),cash=h=>money(rate()*h*3600);
+  let h=`<div class="lan">🏮🏮</div><div class="moon">🌙</div>`;
+  if(r.phase=='pre'){b.innerHTML=h+`<h3>${A.h}</h3><div class="sub">${fill(A.pre,{n:Math.max(1,Math.ceil((Date.parse(r.start)-Date.now())/864e5))})}</div>`;return}
+  if(r.phase=='eid'){b.innerHTML=h+`<h3>${A.eidH}</h3><div class="sub">${fill(A.eidT,{g:r.eidGems,v:cash(r.eidCashH)})}</div><div class="sub" style="margin-top:4px">${fill(A.eidGb,{p:r.eidGb})}</div>`+
+    (r.eidTook?`<div class="wait">${A.eidTook}</div>`:`<button class="go" data-rm="eid">${A.eidTake}</button>`);return}
+  const t=r.days||30,n=Math.min(r.n,t),pct=n/t*100,ms=r.ms||{};
+  h+=`<h3>${A.h}</h3><div class="sub">${fill(A.d,{d:r.dayNo})} · ${fill(A.prog,{n,t})}</div>`;
+  h+=r.took?`<div class="wait">${A.took}</div>`:r.open?`<button class="go" data-rm="iftar">${A.take}</button>`:`<div class="wait">${fill(A.wait,{h:new Date(r.opensAt).toLocaleTimeString(S.lang=='en'?'en-US':'ar-EG',{hour:'numeric',minute:'2-digit'}),t:rmLeft(r.opensAt)})}</div>`;
+  h+=`<div class="rmprog"><div class="bar"><div class="fill" style="width:${pct}%"></div>${Object.keys(ms).map(k=>`<span class="mk" style="inset-inline-start:calc(${k/t*100}% - 8px)">${n>=k?'✅':'🎁'}</span>`).join('')}</div>
+    <div class="mkl">${Object.entries(ms).map(([k,v])=>`<span class="${n>=k?'ok':''}">${E(fill(A.ms[k]||k,{g:v.gems}))}</span>`).join('')}</div></div>`;
+  b.innerHTML=h}
+$('#rmBox').addEventListener('click',async e=>{const btn=e.target.closest('[data-rm]');if(!btn||RMBUSY)return;RMBUSY=1;btn.disabled=true;const A=rmT(),k=btn.dataset.rm;
+  const {ok,d}=await xApi('rm/'+k);RMBUSY=0;
+  if(!ok){toast(A.e[d.error]||A.e.off);btn.disabled=false;RMAT=0;rmLoad();return}
+  const g=d.got||{},v=rate()*(g.cashH||0)*3600;if(v>0)earn(v);RM=d;RMAT=Date.now();rmDraw();try{shopMe()}catch(er){}evLog('rm_'+k);
+  toast(k=='eid'?fill(A.eidT,{g:g.gems,v:money(v)}):fill(A.got,{g:g.gems,v:money(v)}),6000);try{celebrate();sfx('level')}catch(er){}
+  if(g.ms){setTimeout(()=>toast(fill(A.gotMs,{n:d.n}),6000),2500);if(g.ms.frame)setTimeout(()=>toast(A.frame,8000),6000)}update();save()});
+setInterval(()=>{if(!document.hidden&&RM&&RM.phase=='rm'){if(!RM.took&&!RM.open&&RM.opensAt<=Date.now()){RMAT=0;rmLoad()}else rmDraw()}},30000);
 }
 </script>
 </body>
