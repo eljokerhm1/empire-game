@@ -454,8 +454,8 @@ export async function pushCron(env, site) {
 
 /* ---------- the owner's own phone (admin panel alerts) ----------
    Kept apart from push_subs: one phone can be both the owner's and a player's device. */
-export const OWNER_KINDS = ['pay', 'card', 'sus', 'daily', 'sched', 'sup'];
-const OWNER_DEF = { pay: 1, card: 1, sus: 1, daily: 1, sched: 1, sup: 1, tz: 2 };
+export const OWNER_KINDS = ['pay', 'card', 'sus', 'daily', 'sched', 'sup', 'back', 'err'];
+const OWNER_DEF = { pay: 1, card: 1, sus: 1, daily: 1, sched: 1, sup: 1, back: 0, err: 1, tz: 2 };
 let ownerReady = false;
 async function ownerSetup(db) {
   if (ownerReady) return;

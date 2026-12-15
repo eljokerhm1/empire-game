@@ -20,3 +20,8 @@
   Ramadan/Eid event: `src/ramadan.js` (dates and gifts in settings 'ramadan', set from the panel's «rm» section; `rmCron` sends
   the start, Eid and iftar notices). First top-up offer: live setting `first` {on, pct}; all top-up bonuses go through `gemBonus` in src/admin.js
   (the highest of: timed bonus, Eid bonus, first top-up).
+- Comeback offer: live setting `back` {on, pct, days, hours}; `backGrant` (src/admin.js) runs from score() for a payer back after `days`
+  (columns players.cb_until/cb_pct/cb_at, once a month), and `gemBonus` uses it once. Not announced in UPD_CODE on purpose
+  (telling everyone "leave and come back for a bonus" would reward leaving).
+- Device errors: the first `<script>` in public/index.html reports uncaught errors to `POST /api/err` (src/errs.js), grouped by
+  message + place; the panel's «er» section lists them. index.html has two `<script>` blocks now: syntax-check each of them.

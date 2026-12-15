@@ -148,7 +148,8 @@ export async function shopSetup(db) {
   if (ready) return;
   for (const col of ["gems INTEGER NOT NULL DEFAULT 0", "vip TEXT NOT NULL DEFAULT ''", 'vip_until INTEGER NOT NULL DEFAULT 0',
     "frame TEXT NOT NULL DEFAULT ''", "frames TEXT NOT NULL DEFAULT '[]'", 'boost_until INTEGER NOT NULL DEFAULT 0', 'boost_x REAL NOT NULL DEFAULT 1',
-    "vip_day TEXT NOT NULL DEFAULT ''", 'paid_gems INTEGER NOT NULL DEFAULT 0']) {
+    "vip_day TEXT NOT NULL DEFAULT ''", 'paid_gems INTEGER NOT NULL DEFAULT 0',
+    'cb_until INTEGER NOT NULL DEFAULT 0', 'cb_pct INTEGER NOT NULL DEFAULT 0', 'cb_at INTEGER NOT NULL DEFAULT 0']) {
     try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* exists */ }
   }
   await db.batch([
@@ -182,7 +183,7 @@ export async function shopSetup(db) {
 async function credit(db, pay, name) {
   const r = await db.prepare("UPDATE payments SET status = 'approved', decided = ?2 WHERE id = ?1 AND status = 'open'").bind(pay.id, Date.now()).run();
   if (!r.meta.changes) return 0;
-  const bx = await gemBonus(db, pay.gems, pay.player), extra = bx.n;
+  const bx = await gemBonus(db, pay.gems, pay.player, pay.created), extra = bx.n;
   await db.batch([
     db.prepare('UPDATE players SET gems = gems + ?2, paid_gems = paid_gems + ?3 WHERE id = ?1').bind(pay.player, pay.gems + extra, pay.gems),
     log(db, pay.player, pay.gems, 'card payment ' + pay.id),
@@ -217,7 +218,7 @@ async function methods(db) {
 }
 
 async function me(db, p) {
-  const row = await db.prepare('SELECT gems, vip, vip_until, frame, frames, boost_until, boost_x, vip_day, paid_gems FROM players WHERE id = ?1').bind(p.id).first();
+  const row = await db.prepare('SELECT gems, vip, vip_until, frame, frames, boost_until, boost_x, vip_day, paid_gems, cb_until, cb_pct FROM players WHERE id = ?1').bind(p.id).first();
   const { results } = await db.prepare('SELECT id, pack, gems, usd, cur, method, status, created FROM payments WHERE player = ?1 ORDER BY created DESC LIMIT 10').bind(p.id).all();
   const now = Date.now();
   const vipOn = row.vip && row.vip_until > now;
@@ -226,6 +227,7 @@ async function me(db, p) {
     vip_day: vipOn && row.vip_day !== dayKey(now), lvl: vipLevel(row.paid_gems), paid: row.paid_gems,
     frame: row.frame, frames: JSON.parse(row.frames || '[]'),
     boost_until: row.boost_until > now ? row.boost_until : 0, boost_x: row.boost_until > now ? row.boost_x : 1,
+    cb: row.cb_until > now ? { until: row.cb_until, pct: row.cb_pct } : null,
     payments: results,
   };
 }
@@ -298,7 +300,7 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
       const ok = body.ok === true, now = Date.now();
       const r = await db.prepare("UPDATE payments SET status = ?2, decided = ?3 WHERE id = ?1 AND status = 'pending'").bind(pay.id, ok ? 'approved' : 'rejected', now).run();
       if (!r.meta.changes) return json({ error: 'gone' }, 409);
-      const bx = ok ? await gemBonus(db, pay.gems, pay.player) : { n: 0 }, extra = bx.n;
+      const bx = ok ? await gemBonus(db, pay.gems, pay.player, pay.created) : { n: 0 }, extra = bx.n;
       if (ok) await db.batch([
         db.prepare('UPDATE players SET gems = gems + ?2, paid_gems = paid_gems + ?3 WHERE id = ?1').bind(pay.player, pay.gems + extra, pay.gems),
         log(db, pay.player, pay.gems, 'payment ' + pay.id),

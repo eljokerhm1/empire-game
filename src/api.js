@@ -5,9 +5,10 @@ import { extraSetup, extraRoute, weekOf } from './extra.js';
 import { pushRoute, pushEvent, ownerAlert } from './push.js';
 import { featAdd, featReport } from './stats.js';
 import { feedRoute, feedCheck } from './feed.js';
-import { adminRoute } from './admin.js';
+import { adminRoute, backGrant } from './admin.js';
 import { supportRoute } from './support.js';
 import { rmRoute } from './ramadan.js';
+import { errRoute } from './errs.js';
 
 // Leaderboard API for the game (called from src/worker.js for /api/* requests).
 // Needs a D1 database bound as DB, and an ADMIN_KEY secret for the admin panel.
@@ -252,6 +253,8 @@ async function score(db, body) {
   }
   if (!(await tokOk(db, id, tok, row.tok))) return json({ error: 'not_yours' }, 403);
   if (row.banned) return json({ ok: true });            // quietly ignored
+  let cb = null;                                        // comeback offer for a payer back after a long break
+  if (now - row.updated > 3 * 86400000) { try { cb = await backGrant(db, id, row.updated, now); } catch { /* not now */ } }
   if (now - row.updated < MIN_GAP_MS) return json({ error: 'slow_down' }, 429);
 
   const minutes = Math.min((now - row.updated) / 60000, 600);
@@ -302,7 +305,7 @@ async function score(db, body) {
   }
   // a new stage or a place in the top 3 shows up in everyone's live feed (never fails the score update)
   try { await feedCheck(db, id); } catch { /* the feed is extra */ }
-  return json(gwr ? { ok: true, gwr } : { ok: true });
+  return json({ ok: true, ...(gwr ? { gwr } : {}), ...(cb ? { cb } : {}) });
 }
 
 export async function handleApi(request, env, path) {
@@ -363,6 +366,8 @@ export async function handleApi(request, env, path) {
     if (su) return su;
     const rm = await rmRoute({ db, path, body, json, player: b => player(db, b) });
     if (rm) return rm;
+    const er = await errRoute({ db, path, body, json, request });
+    if (er) return er;
     if (path === 'score') return await score(db, body);
     if (path === 'market/sell') return await marketSell(db, body);
     if (path === 'market/cancel') return await marketCancel(db, body);

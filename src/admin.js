@@ -12,12 +12,13 @@
 //   POST /api/admin/x/audit    {key}                    admin action log
 
 import { supAdmin } from './support.js';
+import { errAdmin, errCron, errCount } from './errs.js';
 import { rmAdmin, rmCron, rmEidBonus, rmLive } from './ramadan.js';
 import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush } from './push.js';
 
 const D = 86400000;
 const VIPS = ['silver', 'gold', 'royal'];
-const LIVE0 = { ev: null, gb: null, maint: null, chatOff: false, notice: null, first: { on: true, pct: 100 } };
+const LIVE0 = { ev: null, gb: null, maint: null, chatOff: false, notice: null, first: { on: true, pct: 100 }, back: { on: true, pct: 50, days: 10, hours: 24 } };
 let liveCache = null, liveAt = 0;
 
 let ready = false;
@@ -61,16 +62,23 @@ export async function liveGet(db, fresh) {
 }
 // extra gems on a purchase: the biggest of a top-up bonus event, the Eid bonus, and the first top-up offer
 // (a player who never bought gems before); n = gems, why = the gem log reason
-export async function gemBonus(db, gems, player) {
+export async function gemBonus(db, gems, player, at) {
   try {
     const l = await liveGet(db);
     let pct = l.gb ? l.gb.pct : 0, why = 'topup bonus';
     const e = await rmEidBonus(db);
     if (e > pct) { pct = e; why = 'eid bonus'; }
+    // the comeback offer counts for a top-up asked for while it ran (a manual one may be approved later), once
+    let back = false;
+    if (player) {
+      const r = await one(db, 'SELECT cb_until, cb_pct FROM players WHERE id = ?1', player);
+      if (r && r.cb_until && r.cb_until >= (at || Date.now()) && r.cb_pct > pct) { pct = r.cb_pct; why = 'back bonus'; back = true; }
+    }
     if (player && l.first && l.first.on && l.first.pct > pct) {
       const pg = await db.prepare('SELECT paid_gems FROM players WHERE id = ?1').bind(player).first('paid_gems');
-      if (!pg) { pct = l.first.pct; why = 'first bonus'; }
+      if (!pg) { pct = l.first.pct; why = 'first bonus'; back = false; }
     }
+    if (back) await db.prepare('UPDATE players SET cb_until = 0 WHERE id = ?1').bind(player).run();
     return { n: Math.floor(gems * pct / 100), why };
   } catch { return { n: 0, why: '' }; }
 }
@@ -102,7 +110,8 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin })
   if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
   await adminSetup(db);
   const op = path.slice(8), now = Date.now();
-  const sx = op.startsWith('sup/') ? await supAdmin(db, op, body, json, audit) : op.startsWith('rm/') ? await rmAdmin(db, op, body, json, audit) : null;
+  const sx = op.startsWith('sup/') ? await supAdmin(db, op, body, json, audit) : op.startsWith('rm/') ? await rmAdmin(db, op, body, json, audit)
+    : op.startsWith('err/') ? await errAdmin(db, op, body, json, audit) : null;
   if (sx) return sx;
 
   if (op === 'feed') {
@@ -123,6 +132,7 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin })
         banned: await c('SELECT COUNT(*) AS n FROM players WHERE banned = 1'),
         subs: await c('SELECT COUNT(DISTINCT player) AS n FROM push_subs'),
         sup: await c('SELECT COUNT(*) AS n FROM tickets WHERE a_new = 1'),
+        err: await errCount(db),
       },
       joined: await all(db, 'SELECT id, name, cur, src, created FROM players ORDER BY created DESC LIMIT 8'),
       pays: await all(db, 'SELECT id, player, player_name, gems, usd, method, status, created FROM payments ORDER BY created DESC LIMIT 8'),
@@ -388,6 +398,8 @@ async function liveSet(db, b, now) {
   if ('maint' in b) l.maint = b.maint ? { on: true, ar: txt(b.maint.ar, 200), en: txt(b.maint.en, 200) } : null;
   if ('chatOff' in b) l.chatOff = !!b.chatOff;
   if ('notice' in b) l.notice = b.notice ? { ar: txt(b.notice.ar, 160), en: txt(b.notice.en, 160), until: till(b.notice.hours, b.notice.until) } : null;
+  if ('back' in b) l.back = { on: !!(b.back && b.back.on), pct: Math.round(num(b.back && b.back.pct, 10, 300, 50)),
+    days: Math.round(num(b.back && b.back.days, 3, 90, 10)), hours: Math.round(num(b.back && b.back.hours, 1, 168, 24)) };
   if ('first' in b) l.first = { on: !!(b.first && b.first.on), pct: Math.round(num(b.first && b.first.pct, 10, 300, 100)) };
   await db.prepare("INSERT INTO settings (name, value) VALUES ('live', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(JSON.stringify(l)).run();
   liveCache = null;
@@ -435,6 +447,7 @@ export async function adminCron(db) {
   try { await adminSetup(db); } catch { return; }
   const now = Date.now();
   try { await rmCron(db, now); } catch { /* Ramadan tables not there yet */ }
+  try { await errCron(db, now); } catch { /* none yet */ }
   const { results } = await db.prepare('SELECT * FROM sched WHERE enabled = 1').all();
   for (const r of results) {
     for (const back of [0, -1]) {                 // today, or a window that began yesterday and is still open
@@ -459,4 +472,24 @@ export async function adminCron(db) {
       break;
     }
   }
+}
+
+// comeback offer: a player who paid before and comes back after `days` away gets +pct% gems on one top-up for `hours`
+// (at most once a month). Called from score() before it updates the player's last-seen time.
+let cbReady = false;
+export async function backGrant(db, id, lastSeen, now) {
+  const l = await liveGet(db), b = l.back;
+  if (!b || !b.on || now - lastSeen < b.days * 86400000) return null;
+  if (!cbReady) {
+    for (const c of ['cb_until INTEGER NOT NULL DEFAULT 0', 'cb_pct INTEGER NOT NULL DEFAULT 0', 'cb_at INTEGER NOT NULL DEFAULT 0']) {
+      try { await db.prepare('ALTER TABLE players ADD COLUMN ' + c).run(); } catch { /* exists */ }
+    }
+    cbReady = true;
+  }
+  const r = await db.prepare('UPDATE players SET cb_until = ?2, cb_pct = ?3, cb_at = ?4 WHERE id = ?1 AND paid_gems > 0 AND cb_at < ?5')
+    .bind(id, now + b.hours * 3600000, b.pct, now, now - 30 * 86400000).run();
+  if (!r.meta.changes) return null;
+  const p = await db.prepare('SELECT name FROM players WHERE id = ?1').bind(id).first();
+  await ownerAlert(db, 'back', `👋 ${p ? p.name : '?'} رجع بعد ${Math.round((now - lastSeen) / 86400000)} يوم، وخد عرض الرجوع +${b.pct}%`, '/admin.html#pl');
+  return { pct: b.pct, until: now + b.hours * 3600000 };
 }
