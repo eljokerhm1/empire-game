@@ -202,3 +202,5 @@
 - Moved players: the head script sets `empire-moved` after a migration; `mvTick()` asks them (max 3 times, 20 h apart, 30 days) to install
   the game from the new address (`instGo()`).
 - Note: `fill()` in index.html only replaces one-letter placeholders ({n}, {g} …).
+- Email: support@wealth-empires.com is a Cloudflare Email Routing rule that forwards to the owner's inbox (set in Cloudflare, not in
+  the repo); it is the contact line at the end of privacy.html and terms.html.
