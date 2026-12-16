@@ -26,6 +26,7 @@ import { vipLevel, openChest, CHESTS } from './shop.js';
 import { nmkOf } from './api.js';
 import { pushEvent } from './push.js';
 import { featAdd } from './stats.js';
+import { TAP_ITEMS, TAP_AUTO, tapPrices } from './tap.js';
 const DAY = 86400000, WEEK = 7 * DAY;
 export const weekOf = t => Math.floor((t - 4 * DAY) / WEEK);          // weeks start Monday 00:00 UTC
 const dayOf = t => Math.floor((t + 4 * 3600000) / DAY);
@@ -127,8 +128,6 @@ const PASS_FREE = { 5: 2, 10: 3, 15: 3, 20: 5, 25: 5, 30: 10 };
 const PASS_PREM = { 3: 5, 8: 10, 13: 10, 18: 15, 23: 20, 28: 30 };
 const PASS_SKINS = { 15: 'card_aurora', 30: 'coin_fire' };
 const PASS_GEMS = 300, CHAL_PER_DAY = 3;
-// tap power bought with gems: [gems, minutes]; 'off' is the once-a-day half-price offer shown after a lot of tapping
-export const TAP_ITEMS = { x2: [20, 30], off: [10, 30], a1h: [30, 60], a1d: [200, 1440] };
 export const SKINS = { card_metal: 150, card_emerald: 250, card_ruby: 250, card_diamond: 500, coin_silver: 100, coin_emerald: 200, coin_diamond: 400 };
 
 let ready = false;
@@ -187,6 +186,7 @@ export async function extraSetup(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS friends (a TEXT NOT NULL, b TEXT NOT NULL, st TEXT NOT NULL, by TEXT NOT NULL, created INTEGER NOT NULL,
     PRIMARY KEY (a, b))`).run();
   try { await db.prepare('CREATE INDEX IF NOT EXISTS friends_b ON friends (b)').run(); } catch { /* exists */ }
+  try { await db.prepare('ALTER TABLE players ADD COLUMN atap_u INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
   for (const col of ['dep_d INTEGER NOT NULL DEFAULT 0', 'dep_a REAL NOT NULL DEFAULT 0', 'ch_ok INTEGER NOT NULL DEFAULT 0']) {
     try { await db.prepare('ALTER TABLE clan_members ADD COLUMN ' + col).run(); } catch { /* exists */ }
   }
@@ -697,7 +697,11 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
   }
   if (path === 'gem/buy') {
     let cost, key, skin = '', min = 0;
-    if (body.kind === 'tap' && Object.hasOwn(TAP_ITEMS, body.key)) { [cost, min] = TAP_ITEMS[body.key]; key = body.key === 'off' ? 'tapoff:' + dayOf(now) : 'tap:' + body.key + ':' + now; }
+    // tap power: prices from the admin panel; the free try once per player, the half-price offer once a day
+    if (body.kind === 'tap' && Object.hasOwn(TAP_ITEMS, body.key)) {
+      const k = body.key; min = TAP_ITEMS[k][1]; cost = k === 'trial' ? 0 : (await tapPrices(db))[k];
+      key = k === 'trial' ? 'taptrial' : k === 'off' ? 'tapoff:' + dayOf(now) : 'tap:' + k + ':' + now;
+    }
     else if (body.kind === 'pass') { cost = PASS_GEMS; key = 'pass:' + monthOf(now) + ':buy'; }
     else if (body.kind === 'skin' && SKINS[body.key]) { cost = SKINS[body.key]; skin = body.key; key = 'skin:' + skin; }
     else return json({ error: 'bad_input' }, 400);
@@ -705,12 +709,15 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     if (have) return json({ error: 'claimed' }, 409);
     const r = await db.prepare('UPDATE players SET gems = gems - ?2 WHERE id = ?1 AND gems >= ?2').bind(me.id, cost).run();
     if (!r.meta.changes) return json({ error: 'no_gems' }, 402);
-    const st = [gemLog(db, me.id, -cost, key), db.prepare('INSERT OR IGNORE INTO claims (player, key, created) VALUES (?1, ?2, ?3)').bind(me.id, key, now)];
+    const st = [db.prepare('INSERT OR IGNORE INTO claims (player, key, created) VALUES (?1, ?2, ?3)').bind(me.id, key, now)];
+    if (cost) st.push(gemLog(db, me.id, -cost, key));
+    // the auto-tapper's end is kept here too, so the cron can tell the player when it runs out
+    if (body.kind === 'tap' && TAP_AUTO.includes(body.key)) st.push(db.prepare('UPDATE players SET atap_u = MAX(atap_u, ?2) + ?3 WHERE id = ?1').bind(me.id, now, min * 60000));
     if (skin) st.push(db.prepare(`UPDATE players SET skins = json_insert(skins, '$[#]', ?2) WHERE id = ?1 AND NOT EXISTS
       (SELECT 1 FROM json_each(players.skins) WHERE value = ?2)`).bind(me.id, skin));
     await db.batch(st);
-    const g = await db.prepare('SELECT gems, skins FROM players WHERE id = ?1').bind(me.id).first();
-    return json({ ok: true, gems: g.gems, skins: JSON.parse(g.skins || '[]'), min });
+    const g = await db.prepare('SELECT gems, skins, atap_u FROM players WHERE id = ?1').bind(me.id).first();
+    return json({ ok: true, gems: g.gems, skins: JSON.parse(g.skins || '[]'), min, until: g.atap_u || 0 });
   }
   if (path === 'gem/wear') {
     const p = await db.prepare('SELECT skins FROM players WHERE id = ?1').bind(me.id).first();

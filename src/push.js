@@ -61,6 +61,7 @@ const TXT = {
     ev_rumor: '🗣️ في إشاعة بتنزّل سهم شركتك {n} في البورصة لمدة ساعتين.',
     ev_streak: '🔥 سلسلة دخولك {q} يوم هتضيع! استلم مكافأة النهارده قبل ما اليوم يخلص.',
     ev_frq: '👥 {n} بعتلك طلب صداقة! افتح «أصحابي» واقبله',
+    ev_atap: '🤖 مساعد الضغط خلص شغله! ادخل شوف كسبلك قد إيه، وجدّده لو عايزه يكمّل',
     ev_fra: '👥 {n} قبل طلب صداقتك! تقدروا تتكلموا خاص دلوقتي 💬',
     ev_refj: '🤝 صاحبك {n} دخل اللعبة من لينك دعوتك! لما يوصل أول مليون هتاخدوا الاتنين جواهر 💎',
     ev_refr: '💎 صاحبك {n} وصل أول مليون! جواهر الدعوة مستنياك، ادخل خدها.',
@@ -101,6 +102,7 @@ const TXT = {
     ev_rumor: '🗣️ A rumour is dragging your listed stock {n} down for 2 hours.',
     ev_streak: '🔥 Your {q}-day login streak is about to break! Claim today\'s reward before the day ends.',
     ev_frq: '👥 {n} sent you a friend request! Open «My friends» to accept',
+    ev_atap: '🤖 Your auto-tapper finished! Come see what it earned, and renew it if you want more',
     ev_fra: '👥 {n} accepted your friend request! You can chat privately now 💬',
     ev_refj: '🤝 Your friend {n} joined from your invite link! When they reach their first million you both get gems 💎',
     ev_refr: '💎 Your friend {n} reached their first million! Your invite gems are waiting.',
@@ -370,6 +372,15 @@ async function auctionWarn(db, now) {
   for (const r of results) if (r.player !== a.top_player) await pushEvent(db, r.player, 'pend', { p: a.item });
 }
 
+// the auto-tapper ran out: players who are not in the game right now get a note (players in the game see it there)
+async function atapDone(db, now) {
+  let rows = [];
+  try { rows = (await db.prepare('SELECT id, updated FROM players WHERE atap_u > 0 AND atap_u <= ?1 LIMIT 100').bind(now).all()).results || []; } catch { return; }
+  if (!rows.length) return;
+  for (const r of rows) if (!(r.updated > now - 3 * 60000)) await pushEvent(db, r.id, 'atap');
+  await db.prepare(`UPDATE players SET atap_u = 0 WHERE id IN (${rows.map(() => '?').join(',')}) AND atap_u <= ${now}`).bind(...rows.map(r => r.id)).run();
+}
+
 export async function pushCron(env, site) {
   const db = env.DB;
   if (!db) return;
@@ -383,6 +394,7 @@ export async function pushCron(env, site) {
   try {
     await db.prepare('CREATE TABLE IF NOT EXISTS push_ev (id INTEGER PRIMARY KEY AUTOINCREMENT, player TEXT NOT NULL, data TEXT NOT NULL, created INTEGER NOT NULL)').run();
     await auctionWarn(db, now);
+    await atapDone(db, now);
     const { results: evs } = await db.prepare('SELECT e.id, e.player, e.data, e.created, p.cur FROM push_ev e LEFT JOIN players p ON p.id = e.player ORDER BY e.id LIMIT 200').all();
     const done = [];
     for (const ev of evs) {

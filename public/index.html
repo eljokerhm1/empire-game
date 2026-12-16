@@ -904,6 +904,10 @@ nav button[aria-selected=true]{background:#ffffff0d;color:var(--ink);border-colo
 .tpo button small{display:block;color:var(--mute);font-weight:400;font-size:12px;margin-top:2px}.tpo .gp{white-space:nowrap;flex-shrink:0;display:flex;align-items:center;gap:4px}.tpo .gp svg{width:16px;height:16px;flex-shrink:0}
 #coin.auto{animation:atap .5s ease-in-out infinite}@keyframes atap{50%{transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){#coin.auto{animation:none}}
+.goldc{position:fixed;z-index:9000;width:64px;height:64px;border-radius:50%;border:2px solid #f5c451;background:radial-gradient(circle at 35% 30%,#fff3c4,#f5c451 45%,#b7791f);font-size:34px;line-height:1;
+ box-shadow:0 0 0 6px #f5c45133,0 8px 24px #0008;animation:goldf 1.6s ease-in-out infinite;cursor:pointer;transition:opacity .4s,transform .4s}
+.goldc.out{opacity:0;transform:scale(.4)}@keyframes goldf{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@media (prefers-reduced-motion:reduce){.goldc{animation:none}}
 </style>
 </head>
 <body class="onhome">
@@ -6560,21 +6564,24 @@ const TPWT={ar:{btn:'🚀 قوة الضغط',h:'🚀 قوة الضغط',sub:'ز�
   a1h:'🤖 مساعد الضغط · ساعة',a1d:'🤖 مساعد الضغط · يوم كامل',aS:'ضغطتين في الثانية من غير طاقة، وبيكمّل بنص السرعة وانت قافل اللعبة',
   on2:'👆 ×2 · {t}',onA:'🤖 {t}',got2:'👆 ضغطتك بقت ×2 لمدة {m} دقيقة',gotA:'🤖 مساعد الضغط اشتغل! هيفضل لحد {t}',close:'إقفل',busy:'استنى ثانية...',noAd:'مفيش إعلان متاح دلوقتي',
   offH:'إيدك سريعة النهارده!',offB:'ضغطت {n} ضغطة في الجلسة دي. ضاعف أرباح الضغط ×2 لمدة 30 دقيقة بـ {g} جواهر بس بدل {o} (عرض النهارده بس).',offGo:'💎 ضاعفها بـ {g}',offNo:'مش دلوقتي',
-  away:'🤖 مساعد الضغط اشتغل وانت مش موجود وكسبلك {v}',nogems:'جواهرك مش كفاية، اشحن جواهر من المتجر'},
+  away:'🤖 مساعد الضغط اشتغل وانت مش موجود وكسبلك {v}',tr:'🎁 جرّب مساعد الضغط ببلاش',trS:'10 دقايق هدية، مرة واحدة بس',free:'ببلاش',trUsed:'انت جرّبت مساعد الضغط قبل كده',
+  trH:'طاقتك خلصت؟',trB:'خلّي مساعد الضغط يضغط مكانك 10 دقايق ببلاش، من غير طاقة. هدية لمرة واحدة 🎁',trGo:'🤖 جرّبه ببلاش',done:'🤖 مساعد الضغط خلص. تحب تجدّده؟',renew:'جدّد',nogems:'جواهرك مش كفاية، اشحن جواهر من المتجر'},
  en:{btn:'🚀 Tap power',h:'🚀 Tap power',sub:'Earn more from each tap, or let the helper tap for you.',ad:'🎬 Watch an ad',adS:'Taps ×2 for 10 minutes, free',x2:'👆 Taps ×2',x2S:'Each tap earns ×2 for 30 minutes',
   a1h:'🤖 Auto-tapper · 1 hour',a1d:'🤖 Auto-tapper · 1 day',aS:'Two taps a second, no energy needed, and half speed while the game is closed',
   on2:'👆 ×2 · {t}',onA:'🤖 {t}',got2:'👆 Your taps are ×2 for {m} minutes',gotA:'🤖 Auto-tapper is on! It runs until {t}',close:'Close',busy:'One moment...',noAd:'No ad available right now',
   offH:'Fast fingers today!',offB:'You tapped {n} times this session. Double your tap earnings for 30 minutes for only {g} gems instead of {o} (today only).',offGo:'💎 Double it for {g}',offNo:'Not now',
-  away:'🤖 The auto-tapper worked while you were away and earned {v}',nogems:'Not enough gems, get more in the shop'}};
+  away:'🤖 The auto-tapper worked while you were away and earned {v}',tr:'🎁 Try the auto-tapper free',trS:'10 minutes as a gift, one time only',free:'Free',trUsed:'You already tried the auto-tapper',
+  trH:'Out of energy?',trB:'Let the auto-tapper tap for you for 10 minutes, free and with no energy. A one-time gift 🎁',trGo:'🤖 Try it free',done:'🤖 The auto-tapper finished. Renew it?',renew:'Renew',nogems:'Not enough gems, get more in the shop'}};
 const TW=()=>TPWT[S.lang=='en'?'en':'ar'];
-const TP_ITEMS={x2:[20,30],off:[10,30],a1h:[30,60],a1d:[200,1440]},ATAP_PS=2;
+const TP_ITEMS={x2:[20,30],off:[10,30],a1h:[30,60],a1d:[200,1440],trial:[0,10]},ATAP_PS=2;
+const tpPrice=k=>{const v=LIVE&&LIVE.tap&&+LIVE.tap[k];return v>0?v:TP_ITEMS[k][0]};
 const tapX2Left=()=>{const n=Date.now();let u=0;for(const x of S.mods||[])if(x.k=='tap'&&x.m>=2&&x.u>u)u=x.u;return Math.max(0,u-n)};
 let tpBusy=false;
 async function tpBuy(k,cb){if(tpBusy)return;const A=TW();tpBusy=true;try{
   const {ok,d}=await xApi('gem/buy',{kind:'tap',key:k});
-  if(!ok){toast(d.error=='no_gems'?A.nogems:xErr(d));sfx('err');if(d.error=='no_gems')setTimeout(()=>{try{updGo('vip')}catch(e){}},900);return}
-  evLog('tap_buy_'+k);const m=+d.min||TP_ITEMS[k][1];
-  if(k=='a1h'||k=='a1d'){const n=Date.now();S.atap=Math.max(S.atap||0,n)+m*60000;if(!(S.atapT>0)||S.atapT<n-5000)S.atapT=n;toast(fill(A.gotA,{t:new Date(S.atap).toLocaleString(S.lang=='en'?'en':'ar-EG',{weekday:'short',hour:'numeric',minute:'2-digit'})}))}
+  if(!ok){if(k=='trial'&&d.error=='claimed'){S.atrial=1;save();toast(A.trUsed);tpwDraw();cb&&cb();return}toast(d.error=='no_gems'?A.nogems:xErr(d));sfx('err');if(d.error=='no_gems')setTimeout(()=>{try{updGo('vip')}catch(e){}},900);return}
+  evLog('tap_buy_'+k);const m=+d.min||TP_ITEMS[k][1];if(k=='trial')S.atrial=1;
+  if(k=='a1h'||k=='a1d'||k=='trial'){const n=Date.now();S.atap=Math.max(S.atap||0,n)+m*60000;if(+d.until>S.atap&&+d.until<n+3e8)S.atap=+d.until;if(!(S.atapT>0)||S.atapT<n-5000)S.atapT=n;toast(fill(A.gotA,{t:new Date(S.atap).toLocaleString(S.lang=='en'?'en':'ar-EG',{weekday:'short',hour:'numeric',minute:'2-digit'})}))}
   else{addMod('tap',2,m);toast(fill(A.got2,{m}))}
   try{celebrate()}catch(e){}save();shopMe();tpwDraw();cb&&cb()}finally{tpBusy=false}}
 function tpOpen(){const A=TW();let m=$('#tpDlg');
@@ -6582,10 +6589,11 @@ function tpOpen(){const A=TW();let m=$('#tpDlg');
   m.textContent='';const bx=H('div','sbox');bx.appendChild(H('h2','',A.h));bx.appendChild(H('p','',A.sub));const o=H('div','tpo');
   const add=(t,sub,price,fn)=>{const b=H('button','sec');const l=H('span');l.appendChild(H('b','',t));l.appendChild(H('small','',sub));b.appendChild(l);
     const g=H('span','gp');if(price!=null){g.innerHTML=GEM;g.appendChild(document.createTextNode(String(price)))}else g.textContent='▶';b.appendChild(g);b.addEventListener('click',fn);o.appendChild(b);return b};
+  if(!S.atrial){const b=add(A.tr,A.trS,null,()=>tpBuy('trial',()=>m.hidden=true));b.className='pri';b.querySelector('.gp').textContent=A.free}
   if(adsOn||adSkipLeft()>0)add(A.ad,A.adS,null,()=>{if(!adReady()){toast(A.noAd);return}m.hidden=true;adPlay('reward_tap',()=>{adGrant('tap');tpwDraw()})});
-  add(A.x2,A.x2S,TP_ITEMS.x2[0],()=>tpBuy('x2',()=>m.hidden=true));
-  add(A.a1h,A.aS,TP_ITEMS.a1h[0],()=>tpBuy('a1h',()=>m.hidden=true));
-  add(A.a1d,A.aS,TP_ITEMS.a1d[0],()=>tpBuy('a1d',()=>m.hidden=true));
+  add(A.x2,A.x2S,tpPrice('x2'),()=>tpBuy('x2',()=>m.hidden=true));
+  add(A.a1h,A.aS,tpPrice('a1h'),()=>tpBuy('a1h',()=>m.hidden=true));
+  add(A.a1d,A.aS,tpPrice('a1d'),()=>tpBuy('a1d',()=>m.hidden=true));
   bx.appendChild(o);const c=H('button','sec',A.close);c.addEventListener('click',()=>m.hidden=true);bx.appendChild(c);m.appendChild(bx);m.hidden=false;evLog('tap_open')}
 $('#tpwB').addEventListener('click',tpOpen);
 function tpwDraw(){const A=TW(),n=Date.now(),b=$('#tpwB'),st=$('#tpwS');if(!b)return;
@@ -6597,17 +6605,43 @@ function tpwDraw(){const A=TW(),n=Date.now(),b=$('#tpwB'),st=$('#tpwS');if(!b)re
 let atapAway=0;
 function atapTick(){if(!(S.atap>0))return;const n=Date.now(),end=Math.min(n,S.atap),t0=S.atapT>0?S.atapT:end;
   if(end>t0){const dt=end-t0,away=dt>5000,v=clickVal()*ATAP_PS*dt/1000*(away?.5:1);if(v>0&&isFinite(v)){earn(v);if(away)atapAway+=v}}
-  S.atapT=n;if(n>=S.atap){S.atap=0;S.atapT=0}}
-setInterval(()=>{try{if(adminOn)return;atapTick();if(atapAway>0&&!document.hidden){toast(fill(TW().away,{v:money(atapAway)}),5000);atapAway=0}if(!document.hidden)tpwDraw()}catch(e){}},1000);
+  S.atapT=n;if(n>=S.atap){S.atap=0;S.atapT=0;atapEnded=true}}
+let atapEnded=false;
+setInterval(()=>{try{if(adminOn)return;atapTick();if(atapAway>0&&!document.hidden){toast(fill(TW().away,{v:money(atapAway)}),5000);atapAway=0}
+  if(atapEnded&&!document.hidden&&!$('#tpDlg:not([hidden])')){atapEnded=false;const A=TW();setTimeout(()=>{if([...document.querySelectorAll('.modal')].some(m=>!m.hidden))return;miniModal('tpEnd','🤖',A.done,'',[[A.renew,'pri',tpOpen],[A.close,'sec',null]])},2500)}if(!document.hidden)tpwDraw()}catch(e){}},1000);
 // the half-price offer: once a day, after a lot of tapping in one session, when nothing else is open
 let tpSess=0;const TP_OFF_N=150;
 $('#coin').addEventListener('click',()=>{if(adminOn)return;tpSess++;if(tpSess!==TP_OFF_N&&!(tpSess>TP_OFF_N&&tpSess%100==0))return;
   const day=Math.floor((Date.now()+4*36e5)/864e5);let last=0;try{last=+localStorage.getItem('empire-tapoff')||0}catch(e){}
   if(last===day||tapX2Left()>0||!S.tut)return;
   setTimeout(()=>{if([...document.querySelectorAll('.modal,#setup,#auth,#adet,#cmg')].some(m=>!m.hidden&&m.getClientRects().length>0))return;
-    try{localStorage.setItem('empire-tapoff',String(day))}catch(e){}const A=TW(),g=TP_ITEMS.off[0];evLog('tapoff_show');
-    miniModal('tpOff','🔥',A.offH,fill(A.offB,{n:tpSess.toLocaleString('en'),g,o:TP_ITEMS.x2[0]}),[[fill(A.offGo,{g}),'pri',()=>{evLog('tapoff_go');tpBuy('off')}],[A.offNo,'sec',null]])},1200)});
+    try{localStorage.setItem('empire-tapoff',String(day))}catch(e){}const A=TW(),g=tpPrice('off');evLog('tapoff_show');
+    miniModal('tpOff','🔥',A.offH,fill(A.offB,{n:tpSess.toLocaleString('en'),g,o:tpPrice('x2')}),[[fill(A.offGo,{g}),'pri',()=>{evLog('tapoff_go');tpBuy('off')}],[A.offNo,'sec',null]])},1200)});
 tpwDraw();
+
+/* ---- free try of the auto-tapper: offered once, the first time tap energy runs out ---- */
+{const ee=enEmpty;enEmpty=function(){ee();if(S.atrial||S.atrialAsk||adminOn||!S.tut||(S.atap||0)>Date.now())return;S.atrialAsk=1;save();const A=TW();evLog('taptrial_show');
+  setTimeout(()=>{if([...document.querySelectorAll('.modal')].some(m=>!m.hidden))return;miniModal('tpTr','🤖',A.trH,A.trB,[[A.trGo,'pri',()=>{evLog('taptrial_go');tpBuy('trial')}],[TW().offNo,'sec',null]])},600)}}
+
+/* ---- golden coin: now and then, while tapping, a gold coin floats up for a few seconds; catch it for a prize ---- */
+const GOLDT={ar:{got:'🪙 مسكت العملة الذهبية!',cash:'+{v}',tap:'ضغطتك ×3 لمدة 3 دقايق',inc:'دخلك ×2 لمدة 5 دقايق',dbl:'🎬 ضاعفها بإعلان',take:'خُد',dblB:'اتفرج على إعلان قصير وخد الضعف: {v}',lbl:'عملة ذهبية، دوس عليها'},
+ en:{got:'🪙 You caught the golden coin!',cash:'+{v}',tap:'Taps ×3 for 3 minutes',inc:'Income ×2 for 5 minutes',dbl:'🎬 Double it with an ad',take:'Take it',dblB:'Watch a short ad to double it: {v}',lbl:'Golden coin, tap it'}};
+const GT=()=>GOLDT[S.lang=='en'?'en':'ar'];
+const GOLD_DAY=6,GOLD_GAP=80;let goldN=0,goldEl=null;
+function goldSt(){const d=Math.floor((Date.now()+4*36e5)/864e5);if(!S.gold||S.gold.d!==d)S.gold={d,n:0};return S.gold}
+function goldSpawn(){if(goldEl)return;const g=goldSt();if(g.n>=GOLD_DAY)return;g.n++;goldN=0;evLog('gold_show');
+  const b=document.createElement('button');b.className='goldc';b.setAttribute('aria-label',GT().lbl);b.textContent='🪙';
+  b.style.left=(12+Math.random()*66)+'%';b.style.top=(28+Math.random()*40)+'%';document.body.appendChild(b);goldEl=b;
+  const gone=setTimeout(()=>{b.classList.add('out');setTimeout(()=>{b.remove();if(goldEl===b)goldEl=null},400)},6000);
+  b.addEventListener('click',e=>{e.stopPropagation();clearTimeout(gone);b.remove();goldEl=null;goldHit()},{once:true})}
+function goldHit(){const A=GT(),r=Math.random();evLog('gold_hit');try{sfx('level')}catch(e){}try{celebrate()}catch(e){}
+  if(r<.7){const v=Math.max(rate(),.5)*60*(5+Math.floor(Math.random()*11))+clickVal()*40;earn(v);update();save();
+    if(adReady()&&!adminOn){miniModal('goldDlg','🪙',A.got,fill(A.dblB,{v:money(v)}),[[A.dbl,'pri',()=>{evLog('gold_ad');adPlay('reward_gold',()=>{earn(v);update();save();toast(fill(AVL().got,{r:money(v)}));try{celebrate()}catch(e){}})}],[A.take,'sec',null]])}
+    else toast(A.got+' '+fill(A.cash,{v:money(v)}),4000)}
+  else if(r<.88){addMod('tap',3,3);toast(A.got+' '+A.tap,4000);save()}
+  else{addMod('inc',2,5);toast(A.got+' '+A.inc,4000);update();save()}
+  try{tpwDraw()}catch(e){}}
+$('#coin').addEventListener('click',()=>{if(adminOn||!S.tut||goldEl)return;goldN++;if(goldN>=GOLD_GAP&&Math.random()<1/120)goldSpawn()});
 }
 </script>
 </body>

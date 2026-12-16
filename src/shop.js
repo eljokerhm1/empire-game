@@ -104,6 +104,7 @@ const UPD_CODE = [
     '👥 Friends and private chat', 'Add any player as a friend from their profile, see who is online, chat privately 💬 or support them 🤝. Find them in Community → My friends.'],
   ['today1', 'lb', '🔥 أبطال اليوم', 'ترتيب جديد كل يوم حسب نسبة نموك من أول النهارده، فأي حد يقدر يطلع الأول. وكمان بقيت تشوف عدد المتصلين دلوقتي 🟢.',
     '🔥 Today\'s champions', 'A new board every day, ranked by how much you grew since the day started, so anyone can top it. You can also see how many players are online 🟢.'],
+  ['tapp2', 'home', '🪙 العملة الذهبية', 'وانت بتضغط ممكن تظهر عملة ذهبية لثواني، امسكها وخد جايزة! وكمان جرّب مساعد الضغط 10 دقايق ببلاش من «قوة الضغط».', '🪙 The golden coin', 'While you tap, a golden coin may show up for a few seconds. Catch it for a prize! You can also try the auto-tapper free for 10 minutes in «Tap power».'],
   ['tapp1', 'home', '🚀 قوة الضغط', 'تحت زرار الضغط: اتفرج على إعلان وخد ضغطة ×2، أو شغّل مساعد الضغط بالجواهر يضغط مكانك ضغطتين في الثانية حتى وانت قافل اللعبة.', '🚀 Tap power', 'Under the tap button: watch an ad for ×2 taps, or use gems for the auto-tapper, which taps twice a second for you even while the game is closed.'],
   ['reft1', 'share', '🎁 بونص الدعوات', 'ادعي صحابك واكسب أكتر: 3 أصحاب يوصلوا مليون = +20 💎 زيادة، و10 أصحاب = +100 💎، فوق جواهر كل دعوة.',
     '🎁 Invite bonuses', 'Invite more, earn more: 3 friends who reach a million = +20 💎 extra, 10 friends = +100 💎, on top of each invite\'s gems.'],

@@ -925,8 +925,23 @@ LOAD.of=async()=>{const d=await api('admin/x/offers',{days:+$('#ofD').value}),e=
      <p class="mut small">رمضان: ${int(e('rm_iftar'))} لاعب خد هدية الإفطار · ${int(e('rm_eid'))} خد العيدية</p></div>
    <div class="card"><h3>🛟 الدعم والأسئلة الشائعة</h3>${funnel([['فتحوا الدعم',e('sup_open')],['قروا إجابة',['bug','pay','acc','idea','report'].reduce((a,k)=>Math.max(a,e('faq_'+k)),0)],['بعتوا رسالة',e('sup_new')]])}
      <p class="small" style="margin:10px 0 0">رسايل في الفترة: ${int(d.sup.n)} (دفع ${int(d.sup.pay)} · حساب ${int(d.sup.acc)}) · «نسيت كلمة السر»: ${int(e('pw_forgot'))} · غيّروا بعد المؤقتة: ${int(e('pw_new'))}</p>
-     <p class="mut small">اللي فتحوا الدعم ومابعتوش غالبًا لقوا الحل في الإجابات أو قفلوا.</p></div>`};
+     <p class="mut small">اللي فتحوا الدعم ومابعتوش غالبًا لقوا الحل في الإجابات أو قفلوا.</p></div>`;
+  try{tapDraw(await api('admin/x/tap',{days:+$('#ofD').value}))}catch(e){}};
 $('#ofD').addEventListener('change',reload);
+/* tap power: prices the owner sets, and what sold */
+const TAPN={x2:'👆 ضغطة ×2 (30 دقيقة)',off:'🔥 عرض الضغط اليومي (30 دقيقة)',a1h:'🤖 مساعد الضغط · ساعة',a1d:'🤖 مساعد الضغط · يوم'};
+function tapDraw(d){let c=$('#tapCard');if(!c){c=document.createElement('div');c.className='card';c.id='tapCard';$('#ofG').appendChild(c)}
+  const e=k=>(d.ev[k]||{}).u||0,tot=Object.values(d.sold).reduce((a,r)=>a+(+r.g||0),0);
+  c.innerHTML=`<h3>🚀 قوة الضغط</h3>
+   <table class="small" style="width:100%"><tr><th style="text-align:start">الحاجة</th><th>السعر 💎</th><th>اتباع</th><th>لاعبين</th><th>جواهر</th></tr>
+   ${Object.keys(TAPN).map(k=>{const r=d.sold[k]||{};return `<tr><td>${esc(TAPN[k])}</td><td><input type="number" min="1" max="5000" data-tp="${k}" value="${+d.prices[k]}" style="width:80px"></td><td>${int(r.n)}</td><td>${int(r.u)}</td><td>${int(r.g)}</td></tr>`}).join('')}</table>
+   <div class="row" style="margin-top:8px;align-items:center"><button class="btn pri" id="tapSave">💾 احفظ الأسعار</button><span class="mut small">السعر الجديد بيوصل للاعبين خلال دقيقة تقريبًا.</span></div>
+   <p class="small" style="margin:10px 0 0">💎 اتصرف على قوة الضغط: ${int(tot)} جوهرة · 🎁 جرّبوا المساعد ببلاش: ${int(d.trial)} لاعب (عُرض على ${int(e('taptrial_show'))})</p>
+   ${funnel([['فتحوا «قوة الضغط»',e('tap_open')],['شافوا عرض الضغط اليومي',e('tapoff_show')],['اشتروا العرض',(d.sold.off||{}).u||0]])}
+   <p class="mut small">🪙 العملة الذهبية: ظهرت لـ ${int(e('gold_show'))} لاعب، ومسكها ${int(e('gold_hit'))}، وضاعفها بإعلان ${int(e('gold_ad'))}.</p>`;
+  $('#tapSave').onclick=async()=>{const prices={};c.querySelectorAll('[data-tp]').forEach(i=>prices[i.dataset.tp]=+i.value);
+    if(prices.off>=prices.x2&&!confirm('سعر العرض اليومي مش أرخص من سعر «ضغطة ×2». تحفظ كده؟'))return;
+    try{tapDraw(await api('admin/x/tap/set',{prices,days:+$('#ofD').value}));toast('اتحفظت الأسعار ✅')}catch(x){toast('في سعر غلط: لازم كل سعر من 1 لـ 5000')}}}
 
 /* ---------- new players and speed ---------- */
 let NWD=null;

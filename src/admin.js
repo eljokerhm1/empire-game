@@ -16,6 +16,7 @@ import { resetPass } from './account.js';
 import { errAdmin, errCron, errCount } from './errs.js';
 import { growthAdmin, growthCron } from './growth.js';
 import { bkAdmin, bkAge } from './backup.js';
+import { tapPrices, tapPricesSet } from './tap.js';
 import { rmAdmin, rmCron, rmEidBonus, rmLive } from './ramadan.js';
 import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush } from './push.js';
 
@@ -111,7 +112,7 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin, p
     let pay = true;
     try { if (payOn) pay = await payOn(); } catch { /* keep it on */ }
     return json({ ev: l.ev, gb: l.gb ? { pct: l.gb.pct, until: l.gb.until } : null, maint: l.maint, off: l.off || [], pay, chatOff: !!l.chatOff, notice: l.notice,
-      first: l.first && l.first.on ? { pct: l.first.pct } : null, rm });
+      first: l.first && l.first.on ? { pct: l.first.pct } : null, rm, tap: await tapPrices(db).catch(() => null) });
   }
   if (method !== 'POST' || !path.startsWith('admin/x/')) return null;
   if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
@@ -226,6 +227,23 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin, p
       WHERE p.cb_at > ?1 AND m.status IN ('approved', 'paid') AND m.created > p.cb_at AND m.created < p.cb_at + 30 * ?2`, from, D) || {};
     const sup = await one(db, `SELECT COUNT(*) AS n, SUM(cat = 'acc') AS acc, SUM(cat = 'pay') AS pay FROM tickets WHERE created > ?1`, from) || {};
     return json({ ok: true, days, ev, pay, firstNew, back: { got: back.n || 0, used: back.used || 0, buyers30: backBuy.u || 0, usd30: backBuy.usd || 0 }, sup });
+  }
+  // tap power: prices and what sold (gems spent per item, buyers, free tries, golden coins)
+  if (op === 'tap' || op === 'tap/set') {
+    if (op === 'tap/set') {
+      const p = await tapPricesSet(db, body.prices);
+      if (!p) return json({ error: 'bad_input' }, 400);
+      await audit(db, 'tap', '', '', p).run();
+    }
+    const days = [7, 30, 60].includes(Number(body.days)) ? Number(body.days) : 30, from = now - days * D, d0 = Math.floor(from / D);
+    const rows = await all(db, `SELECT CASE WHEN reason LIKE 'tapoff:%' THEN 'off' ELSE substr(reason, 5, instr(substr(reason, 5), ':') - 1) END AS k,
+      COUNT(*) AS n, COUNT(DISTINCT player) AS u, -SUM(delta) AS g FROM gemlog WHERE created > ?1 AND (reason LIKE 'tap:%' OR reason LIKE 'tapoff:%') GROUP BY k`, from);
+    const sold = {};
+    for (const r of rows) sold[r.k] = { n: r.n || 0, u: r.u || 0, g: r.g || 0 };
+    const trial = ((await one(db, "SELECT COUNT(*) AS n FROM claims WHERE key = 'taptrial' AND created > ?1", from)) || {}).n || 0;
+    const ev = {};
+    for (const r of await all(db, "SELECT k, COUNT(DISTINCT p) AS u, SUM(n) AS n FROM feat WHERE d >= ?1 AND (k LIKE 'tap%' OR k LIKE 'gold_%') GROUP BY k", d0)) ev[r.k] = { u: r.u || 0, n: r.n || 0 };
+    return json({ ok: true, days, prices: await tapPrices(db, true), sold, trial, ev });
   }
   if (op === 'act') {
     const pid = String(body.pid || '');

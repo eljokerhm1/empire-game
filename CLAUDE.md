@@ -72,6 +72,9 @@
 
 ## Tap power (tapp1)
 - `#tpw` under the tap bars: «🚀 قوة الضغط» opens `#tpDlg`. Options: a rewarded ad (`adGrant('tap')` = addMod('tap',2,10), shown only when ads are on or a VIP skip is left; also a `data-ad="tap"` button on the home ad card), ×2 taps 30 min, auto-tapper 1 h / 1 day.
-- Gems are taken by the server: `gem/buy {kind:'tap', key}` with `TAP_ITEMS` in src/extra.js ([gems, minutes]; client copy `TP_ITEMS` must match). Claims key `tap:<key>:<ms>`; the half-price `off` uses `tapoff:<day>` so it works once a day.
+- Gems are taken by the server: `gem/buy {kind:'tap', key}`. Defaults in src/tap.js `TAP_ITEMS` ([gems, minutes]); the owner sets prices in the admin panel (Offers view, «🚀 قوة الضغط» card → `admin/x/tap/set`, settings 'tap_prices'). The game reads them from `/api/live` `tap` (`tpPrice(k)`); minutes stay fixed. `admin/x/tap` = prices + sales from gemlog + funnel from feat.
+- Free try: key 'trial' (10 min, 0 gems, claims 'taptrial', once per player). Offered in the dialog while `!S.atrial`, and in a pop-up the first time tap energy runs out (`S.atrialAsk`).
+- `players.atap_u` = auto-tapper end (set on buy). push.js `atapDone` in the cron sends `ev_atap` to players not online when it ends, then zeroes it. In the game a «جدّد» pop-up shows when it ends.
+- Golden coin (`goldSpawn`): after 80+ taps since the last one, 1/120 chance per tap, max 6 a day (`S.gold`). 70% cash (with an optional rewarded-ad double), 18% taps ×3 3 min, 12% income ×2 5 min. Events gold_show/gold_hit/gold_ad. Claims key `tap:<key>:<ms>`; the half-price `off` uses `tapoff:<day>` so it works once a day.
 - Auto-tapper: `S.atap` (end ms) / `S.atapT` (last credit). `atapTick` each second credits `clickVal()*2` per second; gaps over 5 s (closed/hidden) get half. No energy, no vault/missions/combo.
 - Offer: after 150 taps in one session (then every 100 more), once a day (localStorage `empire-tapoff`), only when no ×2 tap boost is on and no window is open.
