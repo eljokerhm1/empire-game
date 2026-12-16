@@ -123,6 +123,10 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
 .fun .st b{text-align:end}.fun .pc{color:var(--mut);font-size:12px}
 .tip{margin-top:10px;padding:9px 11px;border-radius:10px;background:#f2c14e14;border:1px solid #f2c14e44;font-size:13px}
 .ofbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.ofi{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
+.gobar{height:8px;border-radius:9px;background:var(--pan2);overflow:hidden;margin-top:8px}.gobar i{display:block;height:100%;width:0;background:var(--grn);transition:width .4s}
+.goi{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid var(--line)}.goi:last-child{border-bottom:0}
+.goi .gs{font-size:18px;line-height:1.2;width:22px;text-align:center}.goi .gt{flex:1;min-width:0}.goi .gt b{display:block}.goi .gt span{color:var(--mut);font-size:12.5px}
+.goi .btn{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -141,6 +145,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
   <aside id="side">
     <div class="brand"><img src="/icon-192.png" alt=""><div>إمبراطورية الثروة<small>لوحة التحكم</small></div></div>
     <button class="nav" data-s="ov">📊 نظرة عامة</button>
+    <button class="nav" data-s="go">🚀 جاهزية الإطلاق <span class="bd" id="bdGo"></span></button>
     <button class="nav" data-s="pl">👥 اللاعبين</button>
     <button class="nav" data-s="lv">🎛️ التحكم المباشر <span class="bd" id="bdLive"></span></button>
     <button class="nav" data-s="sp">🛟 الدعم الفني <span class="bd" id="bdSup"></span></button>
@@ -370,6 +375,12 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
       <div class="card"><div id="chL"></div></div>
     </section>
 
+    <section data-v="go">
+      <div class="card"><h3>🚀 جاهزية الإطلاق <small id="goSum"></small></h3>
+        <p class="small mut">قبل ما تبدأ الإعلانات المدفوعة: كل سطر بيقولك الحاجة جاهزة ولا لأ، وزرار يوديك للمكان اللي تظبطها منه. ❌ = لازم قبل الإطلاق، ⚠️ = يُفضّل.</p>
+        <div class="gobar"><i id="goBar"></i></div></div>
+      <div class="card"><div id="goL"></div></div>
+    </section>
     <section data-v="wd">
       <div class="card"><h3>🩺 المراقب</h3>
         <p class="small">كل ساعة بيفحص اللعبة: أخطاء الأجهزة والسيرفر، الدفع والإشعارات، محاولات الاختراق (تخمين مفتاح الأدمن وكلمات سر اللاعيبة)، والغش (ثروة بتكبر أسرع من الطبيعي، جواهر من غير شحن، ضغط أوتوماتيك، مشاكل الشات).
@@ -463,7 +474,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
         <div class="row" style="margin-top:8px"><button class="btn p" id="bkGo">💾 نزّل نسخة احتياطية</button><span class="mut small" id="bkPr"></span></div></div>
       <div class="grid g2">
         <div class="card"><h3>🔐 دخول جوجل</h3><label class="f">Google OAuth client ID<input id="cfG" class="ltr"></label><button class="btn p" data-cf="google" style="margin-top:10px">حفظ</button></div>
-        <div class="card"><h3>📊 Cloudflare Web Analytics</h3><label class="f">Beacon token<input id="cfB" class="ltr"></label><button class="btn p" data-cf="cfb" style="margin-top:10px">حفظ</button></div>
+        <div class="card"><h3>📊 Cloudflare Web Analytics</h3><label class="f">Beacon token (أو الصق كود Cloudflare كله)<input id="cfB" class="ltr"></label><button class="btn p" data-cf="cfb" style="margin-top:10px">حفظ</button></div>
         <div class="card"><h3>📢 إعلانات AdSense</h3><label class="f">Client (ca-pub-...)<input id="cfA" class="ltr"></label><label class="ck"><input type="checkbox" id="cfAt"> إعلانات تجريبية</label><button class="btn p" data-cf="ads" style="margin-top:10px">حفظ</button></div>
         <div class="card"><h3>🎯 بيكسل الإعلانات</h3><label class="f">Meta pixel ID<input id="cfM" class="ltr"></label><label class="f">TikTok pixel ID<input id="cfT" class="ltr"></label><button class="btn p" data-cf="px" style="margin-top:10px">حفظ</button></div>
       </div>
@@ -517,7 +528,7 @@ function logout(){try{localStorage.removeItem(AK)}catch(e){}KEY='';location.relo
 $('#outB').addEventListener('click',()=>{if(confirmDo('تخرج من لوحة التحكم على الجهاز ده؟'))logout()});
 
 /* ---------- navigation ---------- */
-const TITLES={wd:'المراقب',ai:'الذكاء الاصطناعي',nw:'اللاعبين الجداد والسرعة',of:'نجاح العروض',er:'أخطاء الأجهزة',sp:'الدعم الفني',rm:'رمضان والعيد',sc:'الأحداث المتجدولة',nt:'تنبيهات موبايلي',ov:'نظرة عامة',pl:'اللاعبين',lv:'التحكم المباشر',pay:'المدفوعات',ch:'الشات',mk:'السوق الحر',bc:'الإعلانات والهدايا',ac:'مكافحة الغش',st:'الإحصائيات',cf:'الإعدادات',lg:'سجل الأدمن'};
+const TITLES={go:'جاهزية الإطلاق',wd:'المراقب',ai:'الذكاء الاصطناعي',nw:'اللاعبين الجداد والسرعة',of:'نجاح العروض',er:'أخطاء الأجهزة',sp:'الدعم الفني',rm:'رمضان والعيد',sc:'الأحداث المتجدولة',nt:'تنبيهات موبايلي',ov:'نظرة عامة',pl:'اللاعبين',lv:'التحكم المباشر',pay:'المدفوعات',ch:'الشات',mk:'السوق الحر',bc:'الإعلانات والهدايا',ac:'مكافحة الغش',st:'الإحصائيات',cf:'الإعدادات',lg:'سجل الأدمن'};
 const LOAD={};let VIEW='ov';
 function go(v){if(!TITLES[v])v='ov';VIEW=v;$$('#side .nav[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==v));$$('main section').forEach(s=>s.classList.toggle('hidden',s.dataset.v!=v));
   $('#ttl').textContent=TITLES[v];$('#side').classList.remove('on');if(location.hash!='#'+v)history.replaceState(null,'','#'+v);reload()}
@@ -842,7 +853,7 @@ $('#bkGo').addEventListener('click',async()=>{const b=$('#bkGo'),pr=$('#bkPr');b
   catch(e){pr.textContent='';toast('النسخة ماكملتش، جرّب تاني')}b.disabled=false});
 LOAD.cf=async()=>{try{const d=await api('admin/x/feed');bkDraw(d.bk)}catch(e){}const c=await (await fetch('/api/auth/config',{cache:'no-store'})).json();$('#cfG').value=c.google||'';$('#cfB').value=c.cfb||'';$('#cfA').value=(c.ads&&c.ads.client)||'';$('#cfAt').checked=!!(c.ads&&c.ads.test);$('#cfM').value=(c.px&&c.px.meta)||'';$('#cfT').value=(c.px&&c.px.tt)||''};
 $('section[data-v="cf"]').addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(!b)return;const k=b.dataset.cf;
-  if(k=='google')act('admin/google/set',{clientId:$('#cfG').value.trim()},'✅ اتحفظ');if(k=='cfb')act('admin/cfb/set',{token:$('#cfB').value.trim()},'✅ اتحفظ');
+  if(k=='google')act('admin/google/set',{clientId:$('#cfG').value.trim()},'✅ اتحفظ');if(k=='cfb'){let v=$('#cfB').value.trim();const m=v.match(/"token"\s*:\s*"([\w-]{16,64})"/);if(m){v=m[1];$('#cfB').value=v}act('admin/cfb/set',{token:v},'✅ اتحفظ')}
   if(k=='ads')act('admin/ads/set',{client:$('#cfA').value.trim(),test:$('#cfAt').checked},'✅ اتحفظ');if(k=='px')act('admin/pixels/set',{meta:$('#cfM').value.trim(),tt:$('#cfT').value.trim()},'✅ اتحفظ')});
 
 /* ---------- audit ---------- */
@@ -1063,6 +1074,39 @@ function nwSplit(){const d=NWD;if(!d)return;const sp=d.splits[+$('#nwS').value];
   $('#nwT').innerHTML=`<tr><th>${['جم منين','العملة','الجهاز'][+$('#nwS').value]}</th><th>لاعبين</th><th>اشتروا أول مشروع</th><th>لعبوا 15 دقيقة</th><th>رجعوا تاني يوم</th><th>شحنوا</th></tr>`+
     (sp.rows.map(r=>`<tr><td>${esc(sp.label=='dev'?DEVN[r.g]||r.g:sp.label=='cur'?String(r.g).toUpperCase():r.g)}</td><td class="num">${int(r.n)}</td><td class="num">${pc(r.buy1)}</td><td class="num">${pc(r.m15)}</td><td class="num">${pc(r.d1)}</td><td class="num">${pc(r.paid)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">مفيش</td></tr>')}
 $('#nwD').addEventListener('change',reload);$('#nwS').addEventListener('change',nwSplit);
+
+/* launch checklist */
+async function goHas(u,re){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)return false;return re?re.test(await r.text()):true}catch(e){return false}}
+LOAD.go=async()=>{const [d,pv,tm,at]=await Promise.all([api('admin/x/ready',{}),goHas('/privacy.html'),goHas('/terms.html'),goHas('/ads.txt',/pub-\d+/)]);const r=d.r,now=d.now,L=[];
+  const add=(st,t,b,v,lbl)=>L.push({st,t,b,v,lbl});
+  const host=location.host,wk=/workers\.dev$|localhost|127\.0\.0\.1/.test(host);
+  add(wk?'bad':'ok','🌐 الدومين',wk?`اللعبة لسه على <span class="ltr">${esc(host)}</span>. اشتري دومين باسم اللعبة واربطه من Cloudflare: <span class="ltr">Workers → empire-game → Settings → Domains &amp; Routes → Add custom domain</span>. الإعلانات وAdSense بيثقوا في الدومين الخاص أكتر.`:`اللعبة شغالة على ${esc(host)} 👌`);
+  const pays=r.pay.manual+(r.pay.ziina?1:0)+(r.pay.paypal?1:0);
+  add(!pays?'bad':r.pay.test?'warn':r.pay.off?'warn':'ok','💳 طرق الدفع',!pays?'مفيش ولا طريقة دفع متظبطة، فالشحن ظاهر للاعيبة «تحت الصيانة». ضيف تحويل يدوي أو مفاتيح Ziina / PayPal.':r.pay.test?'الدفع الأوتوماتيك لسه في وضع التجربة: الفلوس مش هتتحصّل بجد. شيل علامة «تجربة» قبل الإطلاق.':r.pay.off?'الشحن مقفول «تحت الصيانة» من التحكم المباشر.':`جاهز: ${[r.pay.manual?r.pay.manual+' طريقة يدوي':'',r.pay.ziina?'Ziina':'',r.pay.paypal?'PayPal':''].filter(Boolean).join(' + ')}.`,r.pay.off&&pays&&!r.pay.test?'lv':'pay','ظبّط');
+  add(!r.ads.client?'warn':r.ads.test?'bad':'ok','📢 إعلانات AdSense',!r.ads.client?'لسه مفيش رقم ناشر (ca-pub-…). الإعلانات المكافئة مش هتشتغل لحد ما تحطه.':r.ads.test?'الإعلانات في الوضع التجريبي: مش هتكسب منها. شيل «إعلانات تجريبية» بعد موافقة جوجل.':`شغالة بالحساب ${esc(r.ads.client)}.`,'cf','ظبّط');
+  if(r.ads.client)add(at?'ok':'bad','📄 ملف ads.txt',at?'جوجل هيلاقي ملف ads.txt على الدومين.':'ملف /ads.txt مش بيرجع رقم الناشر. اتأكد إن الرقم مكتوب صح (ca-pub- وبعده أرقام).','cf','افتح');
+  add(pv&&tm?'ok':'bad','⚖️ سياسة الخصوصية والشروط',pv&&tm?'الصفحتين موجودين (/privacy.html و /terms.html): جوجل وبوابات الدفع بيطلبوهم.':'صفحة الخصوصية أو الشروط مش موجودة: AdSense وبوابات الدفع بيرفضوا من غيرهم.');
+  add(r.ai.bound?(r.ai.guard?'ok':'warn'):'bad','🤖 الذكاء الاصطناعي',!r.ai.bound?'ربط Workers AI مش شغال: حارس الشات والجريدة والمترجم هيشتغلوا بالقواعد البسيطة بس.':r.ai.guard?'شغال: حارس الشات والجريدة والمراقب.':'حارس الشات مقفول. يُفضّل تشغله قبل ما الناس تكتر.','ai','افتح');
+  const cronOk=r.cron&&now-r.cron<3*3600e3;
+  add(cronOk?'ok':'bad','⏱️ المهام الأوتوماتيك (Cron)',cronOk?'شغالة: الإشعارات والمزادات والجريدة والمراقب بيتنفذوا لوحدهم.':'المراقب ماشتغلش من أكتر من 3 ساعات: اتأكد إن الـ Cron Trigger متفعّل في Cloudflare.','wd','افتح');
+  add(r.vapid?'ok':'warn','🔔 إشعارات اللاعيبة',r.vapid?`جاهزة، ${int(r.subs)} لاعب مفعّلها.`:'مفاتيح الإشعارات هتتعمل لوحدها أول ما أول لاعب يفعّلها.');
+  add(r.owner?'ok':'warn','📱 تنبيهات على موبايلك',r.owner?`${int(r.owner)} جهاز بيستقبل تنبيهات (دفع، تذاكر، غش، أعطال).`:'موبايلك مش مسجّل لتنبيهات اللوحة: مش هتعرف بالدفع والمشاكل أول بأول.','nt','فعّل');
+  add(r.oids?'ok':'warn','👤 حسابك في اللعبة',r.oids?'حساب لعبتك مربوط باللوحة (زرار الأدمن بيظهرلك انت بس).':'افتح اللعبة من موبايلك وادخل مفتاح الأدمن مرة عشان حسابك يتربط.');
+  const bkD=r.bk?Math.floor((now-r.bk)/864e5):-1;
+  add(r.bk&&bkD<=7?'ok':'warn','💾 النسخة الاحتياطية',r.bk?(bkD<=7?`آخر نسخة من ${bkD} يوم.`:`آخر نسخة من ${bkD} يوم: نزّل نسخة جديدة قبل الإطلاق.`):'لسه ما نزلتش ولا نسخة احتياطية.','cf','نزّل');
+  add(r.keyLen>=24?'ok':'warn','🔑 مفتاح الأدمن',r.keyLen>=24?'المفتاح طويل كفاية.':'مفتاح الأدمن قصير (أقل من 24 حرف). غيّره لحاجة أطول من إعدادات Cloudflare (ADMIN_KEY).');
+  add(r.maint?'bad':r.off.length?'warn':'ok','🛠️ الصيانة',r.maint?'اللعبة كلها في وضع الصيانة دلوقتي!':r.off.length?`فيه أقسام مقفولة تحت الصيانة: ${r.off.map(esc).join('، ')}.`:'مفيش أقسام مقفولة.','lv','افتح');
+  add(r.err?'warn':'ok','🐞 أخطاء الأجهزة',r.err?`${int(r.err)} خطأ جديد ظاهر على أكتر من جهاز.`:'مفيش أخطاء جديدة.','er','شوف');
+  add(r.wd?'warn':'ok','🩺 تقارير المراقب',r.wd?`${int(r.wd)} تقرير مهم لسه ما اتقراش.`:'مفيش حاجة مهمة مستنياك.','wd','اقرا');
+  add(r.pend?'warn':'ok','⏳ مدفوعات مستنية',r.pend?`${int(r.pend)} طلب شحن مستني موافقتك.`:'مفيش طلبات مستنية.','pay','راجع');
+  add(r.sup?'warn':'ok','🛟 الدعم الفني',r.sup?`${int(r.sup)} تذكرة جديدة لسه ما اتردش عليها.`:'كل التذاكر متردّ عليها.','sp','رد');
+  add(r.google?'ok':'warn','🔐 دخول جوجل',r.google?'متظبط.':'اختياري: دخول بجوجل بيسهّل التسجيل ويقلل الحسابات اللي بتضيع.','cf','ظبّط');
+  const ok=L.filter(x=>x.st=='ok').length,bad=L.filter(x=>x.st=='bad').length;
+  $('#goSum').textContent=`${ok} من ${L.length} جاهز`+(bad?` · ${bad} لازم`:'');$('#goBar').style.width=Math.round(ok/L.length*100)+'%';$('#bdGo').textContent=bad||'';
+  const ord={bad:0,warn:1,ok:2};L.sort((a,b)=>ord[a.st]-ord[b.st]);
+  $('#goL').innerHTML=L.map(x=>`<div class="goi"><div class="gs">${x.st=='ok'?'✅':x.st=='bad'?'❌':'⚠️'}</div><div class="gt"><b>${x.t}</b><span>${x.b}</span></div>${x.v&&x.st!='ok'?`<button class="btn" data-gov="${x.v}">${x.lbl||'افتح'}</button>`:''}</div>`).join('');
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gov]');if(b)go(b.dataset.gov)});
 </script>
 </body>
 </html>

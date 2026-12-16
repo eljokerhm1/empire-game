@@ -19,6 +19,7 @@ import { errAdmin, errCron, errCount } from './errs.js';
 import { growthAdmin, growthCron } from './growth.js';
 import { bkAdmin, bkAge } from './backup.js';
 import { tapPrices, tapPricesSet } from './tap.js';
+import { autoKeys, autoOn } from './autopay.js';
 import { rmAdmin, rmCron, rmEidBonus, rmLive } from './ramadan.js';
 import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush, ownerReport, pushAll } from './push.js';
 
@@ -124,6 +125,33 @@ export async function adminRoute({ db, env, path, method, body, url, json, isAdm
     : /^(ai|mod|paper)(\/|$)/.test(op) ? await aiAdmin(env, db, op, body, json, audit) : op.startsWith('wd/') ? await wdAdmin(env, db, op, body, json, audit)
     : op.startsWith('err/') ? await errAdmin(db, op, body, json, audit) : op === 'newp' ? await growthAdmin(db, op, body, json) : op === 'bk' ? await bkAdmin(db, body, json, audit) : null;
   if (sx) return sx;
+
+  // launch checklist: what is set up and what still needs the owner (domain and legal pages are checked by the panel itself)
+  if (op === 'ready') {
+    const sv = async n => { try { return (await db.prepare('SELECT value FROM settings WHERE name = ?1').bind(n).first('value')) || ''; } catch { return ''; } };
+    const c = async (sql, ...a) => { try { return ((await one(db, sql, ...a)) || {}).n || 0; } catch { return 0; } };
+    let pm = []; try { pm = JSON.parse((await sv('pay_methods')) || '[]'); } catch { pm = []; }
+    const ak = await autoKeys(env, db).catch(() => ({})), ao = autoOn(ak);
+    const live = await liveGet(db, true);
+    let ai = {}; try { ai = JSON.parse((await sv('ai_cfg')) || '{}'); } catch { ai = {}; }
+    const key = String(env.ADMIN_KEY || (await sv('admin_key')) || '').trim();
+    let oids = []; try { oids = JSON.parse((await sv('owner_ids')) || '[]'); } catch { oids = []; }
+    const wdAt = +(await sv('wd_at')) || 0;
+    return json({ ok: true, now, r: {
+      pay: { manual: Array.isArray(pm) ? pm.length : 0, ziina: ao.ziina, paypal: ao.paypal, test: !!ak.test, off: (live.off || []).includes('pay') },
+      ads: { client: await sv('ads_client'), test: (await sv('ads_test')) === '1' },
+      google: !!(env.GOOGLE_CLIENT_ID || await sv('google_client_id')),
+      ai: { bound: !!env.AI, guard: ai.guard !== false && ai.guard !== 0, paper: ai.paper !== false && ai.paper !== 0 },
+      cron: wdAt, vapid: !!(await sv('vapid')), subs: await c('SELECT COUNT(DISTINCT player) AS n FROM push_subs'),
+      owner: await ownerDevices(db).then(x => Array.isArray(x) ? x.length : (+x || 0)).catch(() => 0), oids: Array.isArray(oids) ? oids.length : 0,
+      bk: await bkAge(db), err: await errCount(db), keyLen: key.length,
+      pend: await c("SELECT COUNT(*) AS n FROM payments WHERE status = 'pending'"),
+      maint: !!(live.maint && (live.maint.on || live.maint === true)), off: (live.off || []).filter(x => x !== 'pay'),
+      wd: await c("SELECT COUNT(*) AS n FROM wd_rep WHERE seen = 0 AND lvl = 'hi'"),
+      sup: await c('SELECT COUNT(*) AS n FROM tickets WHERE a_new = 1'),
+      players: await c('SELECT COUNT(*) AS n FROM players'),
+    } });
+  }
 
   if (op === 'feed') {
     const c = async (sql, ...a) => ((await one(db, sql, ...a)) || {}).n || 0;

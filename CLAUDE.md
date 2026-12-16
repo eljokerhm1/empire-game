@@ -137,3 +137,26 @@
   tap bots, chat holds. A finding repeats at most every 12 h (settings 'wd_seen'). Report (`wd_rep`) written by the model in three parts
   (اللي حصل / اللي عملته / محتاج منك) or `wdPlain`; owner alert kind 'watch' for hi/mid. Panel «🩺 المراقب» (`wd/list|run|seen|undo`), undo for
   blocks and flags.
+
+## Paper mentions (paper2)
+- `paperFacts(db, now, ids)` also fills `ids` (player id → name) for every player a fact is about; it is never sent to the model.
+  After the paper is stored, `paperNamed` sends `ev_paper` («your name is in the paper», opens `/?go=paper` → `paperOpen`) to each
+  one whose whole name appears in the final text (max 20), once per day's paper (settings 'paper_pn' = day; a remake sends nothing).
+
+## Launch checklist (panel «go»)
+- `admin/x/ready`: payments (manual / Ziina / PayPal, test mode, top-ups off), AdSense client + test flag, Google login, AI binding,
+  cron alive (watchdog's 'wd_at' < 3 h), VAPID, owner phones, owner game account, backup age, admin key length, maintenance, errors,
+  unread watchdog reports, pending top-ups, new tickets. The page itself checks the domain (workers.dev = not yet), /privacy.html,
+  /terms.html and /ads.txt. Each line links to the section that fixes it.
+
+## First load
+- The game page has a weak ETag (file version + language, src/og.js) and answers 304, so a repeat visit downloads ~300 bytes.
+- sw.js: the game page is network-first, but when the network takes over 4 s it opens the saved copy (the new one is saved for next time).
+- `/api/auth/config` is fetched once (`cfgGet()`).
+
+## Alliance war (cwar1, src/cwar.js)
+- `cwarCron` (every minute, one settings read; works when settings 'cwar_w' != this week): settles last week, then pairs alliances
+  with CW_MIN (3)+ members by power (1v2, 3v4…) into `clan_war`. Score = average weekly growth % of members who joined before the
+  week started (no play = 0, one member capped at CW_CAP ×). Winner's members get CW_GEMS (15) 💎 (claims 'cwar:<w>', gemlog
+  'clan war <w>'), `clans.cw_won` +1. Push ev_cwgo / ev_cwwin / ev_cwlose open `/?go=clan`. `clan/mine` returns `war` (`cwarState`);
+  card `cwDraw` in «my alliance».

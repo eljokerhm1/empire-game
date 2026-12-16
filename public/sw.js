@@ -10,13 +10,22 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/') || /\.(mp4|m4a)$/.test(url.pathname)) return;
-  e.respondWith(fetch(req).then(res => {
+  const net = fetch(req).then(res => {
     if (res.ok && (req.mode === 'navigate' || /\.(png|webmanifest|html)$/.test(url.pathname))) {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(req.mode === 'navigate' && url.pathname === '/' ? '/' : req, copy));
     }
     return res;
-  }).catch(async () => (await caches.match(req, { ignoreSearch: req.mode === 'navigate' })) || (req.mode === 'navigate' ? caches.match('/') : Response.error())));
+  });
+  const old = async () => (await caches.match(req, { ignoreSearch: req.mode === 'navigate' })) || (req.mode === 'navigate' ? caches.match('/') : null);
+  if (req.mode !== 'navigate' || url.pathname !== '/') { e.respondWith(net.catch(async () => (await old()) || Response.error())); return; }
+  e.waitUntil(net.catch(() => {}));
+  e.respondWith(new Promise(done => {
+    let over = false;
+    const slow = setTimeout(async () => { const c = await old(); if (c && !over) { over = true; done(c); } }, 4000);
+    net.then(r => { if (!over) { over = true; clearTimeout(slow); done(r); } },
+      async () => { if (over) return; over = true; clearTimeout(slow); done((await old()) || Response.error()); });
+  }));
 });
 
 // Push: the server sends an empty push; ask it what to show, then show it.

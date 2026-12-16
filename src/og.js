@@ -27,9 +27,14 @@ export function ogLang(request, url) {
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 export async function ogPage(request, env, url) {
-  const res = await env.ASSETS.fetch(request);
+  const res = await env.ASSETS.fetch(new Request(request.url, { method: 'GET', headers: { 'accept-encoding': request.headers.get('accept-encoding') || '' } }));
   if (!res.ok || !(res.headers.get('content-type') || '').includes('text/html')) return res;
   const lang = ogLang(request, url), t = OG[lang], img = `${url.origin}/og-${lang}.jpg`;
+  const fe = String(res.headers.get('etag') || '').replace(/^W\//, '').replace(/"/g, '');
+  const tag = fe ? `W/"${fe}-${lang}"` : '';
+  if (tag && (request.headers.get('if-none-match') || '').split(',').map(s => s.trim()).includes(tag)) {
+    return new Response(null, { status: 304, headers: { etag: tag, vary: 'Accept-Language', 'cache-control': 'no-cache' } });
+  }
   const tags = [
     ['name', 'description', t.desc], ['property', 'og:type', 'website'], ['property', 'og:site_name', t.site],
     ['property', 'og:title', t.title], ['property', 'og:description', t.desc], ['property', 'og:url', url.origin + '/'],
@@ -41,6 +46,7 @@ export async function ogPage(request, env, url) {
   const out = new HTMLRewriter().on('head', { element(e) { e.append(tags, { html: true }); } }).transform(res);
   const h = new Headers(out.headers);
   h.delete('etag');
+  if (tag) h.set('etag', tag);
   h.set('vary', 'Accept-Language');
   h.set('cache-control', 'no-cache');
   return new Response(out.body, { status: out.status, headers: h });

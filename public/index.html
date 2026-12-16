@@ -940,6 +940,9 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .ppbox{max-width:520px;text-align:start}.ppbox .ppdate{color:var(--mute);margin-top:-6px}
 .ppa{padding:12px 0;border-top:1px solid var(--line2)}.ppa h3{margin:0 0 4px;font-size:16px}.ppa p{margin:0;color:var(--mute);line-height:1.6}
 .ppa.lead h3{font-size:19px;color:var(--gold,#f5c451)}
+.cwvs{display:flex;align-items:stretch;gap:8px;margin:6px 0 8px}.cwvs .cws{flex:1;min-width:0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.cwvs .cws b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cwvs .cws.lead{border-color:rgba(47,209,139,.55)}.cwvs .cwg{font-size:12px;opacity:.85}
+.cwvs .cwx{align-self:center;font-weight:800;opacity:.6;font-size:12px}.cwbar{height:8px;border-radius:9px;background:rgba(255,93,108,.45);overflow:hidden;margin-bottom:8px}.cwbar i{display:block;height:100%;background:#2fd18b}
 </style>
 </head>
 <body class="onhome">
@@ -1378,6 +1381,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 </script>
 <script>
 {
+function cfgGet(){return window.__cfgP||(window.__cfgP=fetch('/api/auth/config',{cache:'no-store'}).then(r=>r.json()).catch(e=>{window.__cfgP=null;throw e}))}
 const LINK=/^https?:/.test(location.origin)?location.origin+'/':'https://example.com/';
 const KEY='egp-empire-v1';
 const $=s=>document.querySelector(s);
@@ -3063,7 +3067,7 @@ $('#acOut').addEventListener('click',async()=>{await cloudPush(true);try{await p
   try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY);localStorage.removeItem(KEY+'-mode')}catch(e){}location.reload()});
 $('#acMake').addEventListener('click',()=>{$('#setup').hidden=true;showAuth()});
 async function authInit(){
-  try{const c=await (await fetch('/api/auth/config',{cache:'no-store'})).json();GCID=c.google||'';cfbLoad(c.cfb);pxLoad(c.px)}catch(e){}
+  try{const c=await cfgGet();GCID=c.google||'';cfbLoad(c.cfb);pxLoad(c.px)}catch(e){}
   let d;try{d=await post('auth/me',{id:me.id,token:me.token})}catch(e){acctBox();return}
   if(d&&d.reset>(S.rs||0)&&!adminOn){rsDo(d.reset);return}
   ACCT=d.account;acctBox();
@@ -3578,6 +3582,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   mg:{off:['مدير الغياب','يزوّد ساعات أرباح الغياب ونسبتها'],biz:['مدير المشاريع','بيشتري المشاريع الأوفر لوحده بجزء من الكاش'],trd:['مدير التداول','بيشتري لما السعر ينزل ويبيع بربح، بالقواعد اللي تحددها']},
   mgOff:'+{h} ساعة غياب · أرباح ×{x}',mgBiz:'بيصرف لحد {p}% من الكاش',mgTrd:'ميزانية {p}% من الكاش لكل صفقة',dip:'يشتري لما ينزل',tp:'يبيع بربح',mk:'السوق',bot:'صفقات المدير',botBuy:'🤖 المدير اشترى {n}',botSell:'🤖 المدير باع {n} بربح {v}',
   clanNone:'مش في تحالف لسه. اعمل تحالف أو انضم لواحد، والتحالف الأول كل أسبوع بياخد جايزة.',cName:'اسم التحالف',cTag:'الرمز (2-5 حروف)',cEmb:'الشعار',cMake:'اعمل التحالف ({c})',cJoin:'انضم',cLeave:'اخرج من التحالف',cBank:'خزنة التحالف',cLvl:'مستوى {n} · دخل +{n}% لكل الأعضاء',cRank:'ترتيب الأسبوع #{n}',
+  cwT:'⚔️ حرب التحالفات',cwTx:'كل أسبوع تحالفك بيتقابل مع تحالف قريب منه في القوة. اللي متوسط نمو ثروة أعضائه أعلى بيكسب، وكل عضو فيه ياخد {g} 💎.',cwMe:'تحالفك',cwOp:'الخصم',cwG:'نمو {g}% · {n} عضو',cwEnd:'الحرب بتخلص بعد {t}',cwLead:'🔥 انتو متقدمين! حافظوا على الفرق',cwBehind:'💪 انتو متأخرين: كل واحد يكبّر ثروته ويستثمر',cwTie:'متعادلين لحد دلوقتي',cwNone:'الحرب للتحالفات اللي فيها {n} أعضاء أو أكتر من أول الأسبوع. التحالف الجديد يدخل الحرب من الأسبوع الجاي.',cwWait:'مالقيناش خصم الأسبوع ده. هتدخلوا الحرب الأسبوع الجاي.',cwWon:'🏆 الأسبوع اللي فات كسبتوا {o} ({a}% ضد {b}%)',cwLost:'الأسبوع اللي فات خسرتوا قدام {o} ({a}% ضد {b}%)',cwDraw:'الأسبوع اللي فات اتعادلتوا مع {o}',cwWins:'🏅 مرات الفوز: {n}',
   chT:'🎯 تحدي التحالف اليومي',chTx:'لو {n} أعضاء حطّوا في الخزنة النهارده 1% من ثروتهم على الأقل، كل واحد فيهم ياخد {g} 💎 + مكافأة {b}% من اللي حطه.',chP:'{d}/{n} أعضاء كمّلوا',chMe:'إنت: حط {v} على الأقل في الخزنة علشان تتحسب',chIn:'✅ إنت اتحسبت النهارده',chGo:'استلم {g} 💎 + المكافأة',chGot:'✓ استلمت مكافأة النهارده. تحدي جديد بكرة',chSolo:'🎯 التحدي اليومي بيبدأ لما التحالف يبقى فيه 3 أعضاء. ادعي صحابك!',chWin:'🎯 +{g} 💎 و +{v}',chToday:'ساهم النهارده',cSup:'🤝 ادعم',
   cDep:'حط في الخزنة',cGive:'ابعت',cKick:'اطرد',cMem:'الأعضاء ({n}/{m})',cScore:'أرباح الأسبوع',cGiven:'ساهم بـ',cPrize:'🏆 تحالفك كان الأول الأسبوع اللي فات! خد {g} 💎',cFull:'التحالف مليان',cOwner:'👑 القائد',cList:'ترتيب التحالفات هذا الأسبوع',cMembers:'{n} عضو',cPower:'القوة',
   lgH:'الدوري الأسبوعي',lgTxt:'اكسب أكتر من اللي في دوريك. أول {n} بيطلعوا للدوري الأعلى، وآخر {n} بينزلوا. وكل أسبوع الأوائل بياخدوا جواهر وخزن، وكل ما الدوري يعلى الجوايز تكبر.',lgT:['برونزي','فضي','ذهبي','ماسي','أسطوري'],lgEnds:'بيخلص خلال {t}',lgYou:'ترتيبك #{r} من {n} · أرباحك {v}',lgNone:'لسه مالكش أرباح الأسبوع ده',lgUp:'منطقة الصعود',lgDown:'منطقة الهبوط',
@@ -3643,6 +3648,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   mg:{off:['Away manager','More hours and more money while you are away'],biz:['Projects manager','Buys the best-value projects with part of your cash'],trd:['Trading manager','Buys dips and sells at a profit, by your rules']},
   mgOff:'+{h}h away · earnings ×{x}',mgBiz:'Spends up to {p}% of cash',mgTrd:'Budget {p}% of cash per trade',dip:'Buy after a drop of',tp:'Sell at a profit of',mk:'Market',bot:'Manager trades',botBuy:'🤖 Manager bought {n}',botSell:'🤖 Manager sold {n} for a {v} profit',
   clanNone:'You are not in an alliance yet. Make one or join one; the top alliance each week wins a prize.',cName:'Alliance name',cTag:'Tag (2-5 letters)',cEmb:'Emblem',cMake:'Create alliance ({c})',cJoin:'Join',cLeave:'Leave alliance',cBank:'Alliance vault',cLvl:'Level {n} · income +{n}% for every member',cRank:'Week rank #{n}',
+  cwT:'⚔️ Alliance war',cwTx:'Every week your alliance meets one of similar power. The side whose members grow their wealth more on average wins, and each of its members gets {g} 💎.',cwMe:'Your alliance',cwOp:'Rival',cwG:'growth {g}% · {n} members',cwEnd:'The war ends in {t}',cwLead:'🔥 You are ahead! Hold the lead',cwBehind:'💪 You are behind: everyone grow your wealth and invest',cwTie:'Level so far',cwNone:'The war is for alliances with {n}+ members from the start of the week. A new alliance joins next week.',cwWait:'No rival this week. You will join the war next week.',cwWon:'🏆 Last week you beat {o} ({a}% vs {b}%)',cwLost:'Last week you lost to {o} ({a}% vs {b}%)',cwDraw:'Last week you drew with {o}',cwWins:'🏅 Wars won: {n}',
   chT:'🎯 Daily alliance challenge',chTx:'If {n} members each put at least 1% of their wealth in the vault today, each of them gets {g} 💎 plus a {b}% bonus on what they put in.',chP:'{d}/{n} members done',chMe:'You: put at least {v} in the vault to count',chIn:'✅ You count today',chGo:'Collect {g} 💎 + bonus',chGot:'✓ Today\'s reward collected. New challenge tomorrow',chSolo:'🎯 The daily challenge starts once the alliance has 3 members. Invite your friends!',chWin:'🎯 +{g} 💎 and +{v}',chToday:'Gave today',cSup:'🤝 Support',
   cDep:'Put in the vault',cGive:'Give',cKick:'Kick',cMem:'Members ({n}/{m})',cScore:'Earned this week',cGiven:'Gave',cPrize:'🏆 Your alliance was #1 last week! Claim {g} 💎',cFull:'Alliance is full',cOwner:'👑 Leader',cList:'Alliance ranking this week',cMembers:'{n} members',cPower:'Power',
   lgH:'Weekly league',lgTxt:'Earn more than the others in your league. The top {n} move up, the bottom {n} move down. Every week the leaders win gems and chests, and higher leagues pay more.',lgT:['Bronze','Silver','Gold','Diamond','Legend'],lgEnds:'Ends in {t}',lgYou:'You are #{r} of {n} · earned {v}',lgNone:'No earnings this week yet',lgUp:'Promotion zone',lgDown:'Relegation zone',
@@ -4001,6 +4007,7 @@ async function rMine(box){const A=XL();box.textContent='…';if(!ACCT){box.textC
     else if(!ch.ok){cp.appendChild(H('p','note',xf(A.chMe,{v:money(Math.max(1,ch.min-ch.dep))})));$('#cnD').value=Math.max(1,ch.min-ch.dep).toLocaleString('en')}
     else if(ch.n>=ch.need){const b=H('button','pri',xf(A.chGo,{g:ch.gems}));b.id='cnCh';cp.appendChild(b)}
     else cp.appendChild(H('p','note',A.chIn))}}
+  if(d.war)cwDraw(box,d.war,d.members.length);
   const ml=panel(box,xf(A.cMem,{n:d.members.length,m:d.max}));d.members.forEach(m=>{const row=H('div','brow');const n=H('span','',(m.id==c.owner?'👑 ':'')+m.name+(m.title&&A.T[m.title]?' · '+A.T[m.title][1]:''));n.dir='auto';row.appendChild(n);
     row.appendChild(H('small','note',(m.today?'✅ '+A.chToday+' · ':'')+A.cScore+' '+money(+m.score||0)+' · '+A.cGiven+' '+money(+m.given||0)));
     if(m.id!=me.id){const sp=H('button','sec',A.cSup);sp.dataset.cs=m.id;row.appendChild(sp)}
@@ -5251,7 +5258,7 @@ $('#adr').addEventListener('click',e=>{if(e.target.closest('[data-adt]')){adOpen
   if(k=='chest'&&!chList().some(c=>c.u>Date.now())){toast(A.noChest);return}
   adPlay('reward_'+k,()=>{adGrant(k);adOpenCard=false})});
 setInterval(()=>{if(!document.hidden&&(adsOn||adSkipLeft())&&!$('#t-home').hidden)advDraw()},1000);
-fetch('/api/auth/config',{cache:'no-store'}).then(r=>r.json()).then(c=>{adsInit(c.ads);if(OWNER){$('#adsIn').value=c.ads?.client||'';$('#adsTest').checked=!!c.ads?.test}}).catch(()=>{});
+cfgGet().then(c=>{adsInit(c.ads);if(OWNER){$('#adsIn').value=c.ads?.client||'';$('#adsTest').checked=!!c.ads?.test}}).catch(()=>{});
 $('#adsGo').addEventListener('click',async()=>{try{const d=await adminPost('ads/set',{client:$('#adsIn').value.trim(),test:$('#adsTest').checked});$('#adsIn').value=d.ads.client;toast(VL().saved)}catch(e){toast(VL().e.bad_input)}});
 
 /* ---- phone calls can offer a rewarded ad (bigger reward than the home card: 20 minutes of income) ---- */
@@ -6880,7 +6887,20 @@ function paperOpen(){if(!PAPER)return;const L=S.lang=='en'?'en':'ar',T=PPT[L];ev
   (PAPER[L]||[]).forEach((x,i)=>{const a=H('article','ppa'+(i?'':' lead'));a.appendChild(H('h3','',x.h));a.appendChild(H('p','',x.b));a.querySelectorAll('h3,p').forEach(e=>e.dir='auto');bx.appendChild(a)});
   const row=H('div','row');const c=H('button','pri',T.close);c.addEventListener('click',()=>m.hidden=true);row.appendChild(c);bx.appendChild(row);m.appendChild(bx);m.hidden=false}
 $('#paperC').addEventListener('click',paperOpen);
+{const ug=updGo;updGo=function(k){if(k=='paper'){const t=document.querySelector('nav [data-t="home"]');if(t)t.click();(PAPER?Promise.resolve():paperLoad()).then(()=>setTimeout(paperOpen,300));return}return ug.apply(this,arguments)}}
 setTimeout(paperLoad,2500);setInterval(()=>{if(!document.hidden)paperLoad()},30*60000);
+
+/* weekly alliance war (cwar1): the card in «my alliance» */
+function cwDraw(box,w,n){const A=XL(),p=panel(box,A.cwT);p.classList.add('cwp');
+  if(w.war){const x=w.war,m=x.me.g,o=x.op.g;
+    const vs=H('div','cwvs');[[x.me,A.cwMe,m>=o&&m>0],[x.op,A.cwOp,o>m]].forEach(([s,l,lead],i)=>{const c=H('div','cws'+(lead?' lead':''));c.appendChild(H('small','note',l));const nm=H('b','',s.name);nm.dir='auto';c.appendChild(nm);c.appendChild(H('span','cwg',xf(A.cwG,{g:s.g,n:s.n})));vs.appendChild(c);if(!i)vs.appendChild(H('span','cwx','VS'))});p.appendChild(vs);
+    const bar=H('div','cwbar'),t=m+o,f=H('i','');f.style.width=(t>0?Math.round(m/t*100):50)+'%';bar.appendChild(f);p.appendChild(bar);
+    p.appendChild(H('b',m>o?'up1':'',m>o?A.cwLead:o>m?A.cwBehind:A.cwTie));
+    const e=H('small','note cwend','');e.dataset.end=x.end;e.textContent=xf(A.cwEnd,{t:ldur(Math.max(0,(x.end-Date.now())/1000))});p.appendChild(e)}
+  else p.appendChild(H('p','note',n<w.min?xf(A.cwNone,{n:w.min}):A.cwWait));
+  p.appendChild(H('p','note',xf(A.cwTx,{g:w.gems})));
+  if(w.last){const l=w.last;p.appendChild(H('b',l.won?'gold':'',xf(l.won?A.cwWon:l.tie?A.cwDraw:A.cwLost,{o:l.op,a:l.me,b:l.them})))}
+  if(w.wins)p.appendChild(H('small','note',xf(A.cwWins,{n:w.wins})))}
 }
 </script>
 </body>

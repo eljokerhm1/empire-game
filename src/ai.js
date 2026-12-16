@@ -8,7 +8,7 @@
 // Settings: 'ai_cfg' {guard, paper, sup, mute} (1/0), 'ai_use' {d, guard, paper, sup} = calls today.
 // Local tests: TR_FAKE=1 gives fake answers (no binding needed).
 
-import { ownerAlert } from './push.js';
+import { ownerAlert, pushEvent } from './push.js';
 
 export const AI_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const AI_BACKUP = '@cf/meta/llama-3.1-8b-instruct';
@@ -143,25 +143,27 @@ function big(n) {
 const money = (n, cur) => big(n) + ' ' + String(cur || 'usd').toUpperCase();
 const dayNow4 = t => Math.floor((t + 4 * H) / D);        // the game's "today" for today's champions (UTC+4)
 
-export async function paperFacts(db, now) {
+export async function paperFacts(db, now, ids) {
   const f = {};
+  const who = (id, name) => { if (ids && id && name) ids.set(id, nm(name)); };
   const q = async (sql, ...b) => { try { return (await db.prepare(sql).bind(...b).all()).results || []; } catch { return []; } };
-  f.richest = (await q('SELECT name, wealth, cur FROM players WHERE banned = 0 ORDER BY wealth DESC LIMIT 3')).map(r => ({ name: nm(r.name), money: money(r.wealth, r.cur) }));
-  f.climbers = (await q(`SELECT name, wealth / gd_base - 1 AS g FROM players WHERE banned = 0 AND gd_d = ?1 AND gd_base > 1000 AND wealth > gd_base * 1.05
-    ORDER BY wealth / gd_base DESC LIMIT 3`, dayNow4(now))).map(r => ({ name: nm(r.name), grew: '+' + Math.round(r.g * 100) + '%' }));
-  f.takeovers = (await q("SELECT attacker_name, target_name, co FROM takeovers WHERE status = 'won' AND updated > ?1 ORDER BY value DESC LIMIT 3", now - D))
-    .map(r => ({ winner: nm(r.attacker_name), from: nm(r.target_name), company: nm(r.co) }));
-  f.new_listings = (await q('SELECT owner_name, name FROM ipos WHERE created > ?1 ORDER BY base DESC LIMIT 3', now - D)).map(r => ({ owner: nm(r.owner_name), company: nm(r.name) }));
+  f.richest = (await q('SELECT id, name, wealth, cur FROM players WHERE banned = 0 ORDER BY wealth DESC LIMIT 3')).map(r => (who(r.id, r.name), { name: nm(r.name), money: money(r.wealth, r.cur) }));
+  f.climbers = (await q(`SELECT id, name, wealth / gd_base - 1 AS g FROM players WHERE banned = 0 AND gd_d = ?1 AND gd_base > 1000 AND wealth > gd_base * 1.05
+    ORDER BY wealth / gd_base DESC LIMIT 3`, dayNow4(now))).map(r => (who(r.id, r.name), { name: nm(r.name), grew: '+' + Math.round(r.g * 100) + '%' }));
+  f.takeovers = (await q("SELECT attacker, attacker_name, target, target_name, co FROM takeovers WHERE status = 'won' AND updated > ?1 ORDER BY value DESC LIMIT 3", now - D))
+    .map(r => (who(r.attacker, r.attacker_name), who(r.target, r.target_name), { winner: nm(r.attacker_name), from: nm(r.target_name), company: nm(r.co) }));
+  f.new_listings = (await q('SELECT owner, owner_name, name FROM ipos WHERE created > ?1 ORDER BY base DESC LIMIT 3', now - D)).map(r => (who(r.owner, r.owner_name), { owner: nm(r.owner_name), company: nm(r.name) }));
   const st = (await q("SELECT COUNT(*) AS n, MAX(amount) AS top FROM social WHERE kind = 'steal_ok' AND created > ?1", now - D))[0] || {};
-  const top = st.top ? (await q("SELECT actor_name, amount FROM social WHERE kind = 'steal_ok' AND created > ?1 ORDER BY amount DESC LIMIT 1", now - D))[0] : null;
+  const top = st.top ? (await q("SELECT actor, actor_name, amount FROM social WHERE kind = 'steal_ok' AND created > ?1 ORDER BY amount DESC LIMIT 1", now - D))[0] : null;
+  if (top) who(top.actor, top.actor_name);
   if (st.n) f.thefts = { count: st.n, biggest_by: top ? nm(top.actor_name) : '' };
-  const gf = (await q("SELECT actor_name, amount FROM social WHERE kind = 'gift' AND created > ?1 ORDER BY amount DESC LIMIT 1", now - D))[0];
-  if (gf) f.biggest_gift_by = nm(gf.actor_name);
+  const gf = (await q("SELECT actor, actor_name, amount FROM social WHERE kind = 'gift' AND created > ?1 ORDER BY amount DESC LIMIT 1", now - D))[0];
+  if (gf) { f.biggest_gift_by = nm(gf.actor_name); who(gf.actor, gf.actor_name); }
   const clan = (await q('SELECT name, tag FROM clans ORDER BY bank DESC LIMIT 1'))[0];
   if (clan) f.richest_alliance = nm(clan.name) + (clan.tag ? ' [' + nm(clan.tag) + ']' : '');
-  f.tap_cup_leaders = (await q(`SELECT name, tp_s, tp_lg FROM players p WHERE banned = 0 AND tp_s > 0 AND tp_w = (SELECT MAX(tp_w) FROM players)
+  f.tap_cup_leaders = (await q(`SELECT id, name, tp_s, tp_lg FROM players p WHERE banned = 0 AND tp_s > 0 AND tp_w = (SELECT MAX(tp_w) FROM players)
     AND tp_s = (SELECT MAX(tp_s) FROM players x WHERE x.tp_w = p.tp_w AND x.tp_lg = p.tp_lg) LIMIT 3`))
-    .map(r => ({ name: nm(r.name), league: ['beginners', 'pros', 'giants'][r.tp_lg] || 'beginners', points: r.tp_s }));
+    .map(r => (who(r.id, r.name), { name: nm(r.name), league: ['beginners', 'pros', 'giants'][r.tp_lg] || 'beginners', points: r.tp_s }));
   const c = (await q('SELECT SUM(created > ?1) AS fresh, SUM(updated > ?1) AS active FROM players WHERE banned = 0', now - D))[0] || {};
   f.players_today = { new: c.fresh || 0, active: c.active || 0 };
   for (const k of Object.keys(f)) if (Array.isArray(f[k]) && !f[k].length) delete f[k];
@@ -219,7 +221,8 @@ export async function paperMake(env, db, now, force) {
   await aiSetup(db);
   const day = cairoDay(now);
   if (!force && await db.prepare('SELECT 1 AS a FROM paper WHERE day = ?1').bind(day).first('a')) return null;
-  const f = await paperFacts(db, now);
+  const ids = new Map();
+  const f = await paperFacts(db, now, ids);
   let p = null, src = 'ai';
   if ((await aiCfg(db)).paper) {
     if (fake(env)) { const x = paperPlain(f); p = { ar: x.ar.map(i => ({ ...i, h: '[ai] ' + i.h })), en: x.en.map(i => ({ ...i, h: '[ai] ' + i.h })) }; }
@@ -230,7 +233,26 @@ export async function paperMake(env, db, now, force) {
   await db.prepare(`INSERT INTO paper (day, ar, en, src, facts, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
     ON CONFLICT (day) DO UPDATE SET ar = ?2, en = ?3, src = ?4, facts = ?5, created = ?6, hidden = 0`)
     .bind(day, JSON.stringify(p.ar), JSON.stringify(p.en), src, JSON.stringify(f), now).run();
-  return { day, ...p, src };
+  const named = await paperNamed(db, day, ids, p);
+  return { day, ...p, src, named };
+}
+// «your name is in the paper!»: one note to each player the stories name, once per day's paper (a remake by the owner sends nothing new)
+async function paperNamed(db, day, ids, p) {
+  const text = [...p.ar, ...p.en].map(i => i.h + ' ' + i.b).join('\n');
+  const sent = await db.prepare("SELECT value FROM settings WHERE name = 'paper_pn'").first('value');
+  if (Number(sent) === day) return 0;
+  await db.prepare("INSERT INTO settings (name, value) VALUES ('paper_pn', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(String(day)).run();
+  let n = 0;
+  for (const [id, name] of ids) {
+    const nmx = String(name).trim();
+    if (nmx.length < 3) continue;
+    // the whole name, not part of a longer word ("Ali" must not match "Alia")
+    const esc = nmx.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (!new RegExp('(^|[^\\p{L}\\p{N}])' + esc + '($|[^\\p{L}\\p{N}])', 'u').test(text)) continue;
+    await pushEvent(db, id, 'paper', {});
+    if (++n >= 20) break;
+  }
+  return n;
 }
 // from the cron: once a day after PAPER_HOUR Cairo time
 export async function paperCron(env) {

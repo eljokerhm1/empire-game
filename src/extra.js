@@ -24,6 +24,7 @@ import { liveGet } from './admin.js';
 
 import { vipLevel, openChest, CHESTS } from './shop.js';
 import { chatGuard } from './ai.js';
+import { cwarState } from './cwar.js';
 import { nmkOf } from './api.js';
 import { pushEvent } from './push.js';
 import { featAdd } from './stats.js';
@@ -1020,7 +1021,9 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     const ch = need ? { need, n: results.filter(m => chOk(m, d)).length, gems: CH_GEMS, bonus: CH_BONUS,
       min: Math.ceil(Math.max(1, (meRow.wealth || 0) * CH_DEP)), dep: meRow.dep_d === d ? meRow.dep_a : 0, ok: chOk(meRow, d), got: !!got } : null;
     for (const m of results) { m.today = chOk(m, d); delete m.dep_d; delete m.dep_a; delete m.ch_ok; }
-    return json({ ch, clan: { id: mine.clan, name: mine.name, tag: mine.tag, emblem: mine.emblem, bank: mine.bank, owner: mine.owner, level: clanLevel(mine.bank), rank },
+    let war = null;
+    try { war = await cwarState(db, mine.clan); } catch { /* the war card is extra */ }
+    return json({ ch, war, clan: { id: mine.clan, name: mine.name, tag: mine.tag, emblem: mine.emblem, bank: mine.bank, owner: mine.owner, level: clanLevel(mine.bank), rank },
       members: results, prize: !!prize, prizeGems: CLAN_PRIZE, max: CLAN_MAX });
   }
   if (path === 'clan/create') {
