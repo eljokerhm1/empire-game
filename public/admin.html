@@ -147,7 +147,9 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
     <button class="nav" data-s="sc">🗓️ الأحداث المتجدولة</button>
     <button class="nav" data-s="rm">🌙 رمضان والعيد</button>
     <button class="nav" data-s="pay">💳 المدفوعات <span class="bd" id="bdPay"></span></button>
-    <button class="nav" data-s="ch">💬 الشات</button>
+    <button class="nav" data-s="ch">💬 الشات <span class="bd" id="bdMod"></span></button>
+    <button class="nav" data-s="wd">🩺 المراقب <span class="bd" id="bdWd"></span></button>
+    <button class="nav" data-s="ai">🤖 الذكاء الاصطناعي</button>
     <button class="nav" data-s="mk">🛍️ السوق الحر</button>
     <button class="nav" data-s="bc">📣 الإعلانات والهدايا</button>
     <button class="nav" data-s="ac">🛡️ مكافحة الغش <span class="bd" id="bdSus"></span></button>
@@ -331,6 +333,8 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
             <label class="ck"><input type="checkbox" data-k="sched"> 🗓️ حدث متجدول يبدأ</label>
             <label class="ck"><input type="checkbox" data-k="sup"> 🛟 لاعب يبعت رسالة للدعم الفني</label>
             <label class="ck"><input type="checkbox" data-k="err"> 🐞 خطأ في اللعبة يظهر عند 3 أجهزة</label>
+            <label class="ck"><input type="checkbox" data-k="mod"> 🛡️ حارس الشات يكتم لاعب بعد رسايل مخالفة</label>
+            <label class="ck"><input type="checkbox" data-k="watch"> 🩺 المراقب يلاقي مشكلة (خطأ، عطل، اختراق، غش) ويكتب تقرير</label>
             <label class="ck"><input type="checkbox" data-k="back"> 👋 لاعب دافع يرجع بعد غياب وياخد عرض الرجوع</label>
             <label class="ck"><input type="checkbox" data-k="daily"> 📊 تقرير كل ليلة الساعة 11:30 (الدخل، النشطين، الجداد، اللي رجعوا، الجواهر، الإعلانات)</label>
             <div class="row" style="margin:4px 0 8px"><button class="btn" id="orShow">👀 اعرض تقرير النهارده</button><button class="btn" id="orSend">📲 ابعته لموبايلي دلوقتي</button></div><pre id="orTxt" class="small" style="white-space:pre-wrap;margin:0" hidden></pre>
@@ -361,8 +365,25 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
 
     <!-- chat -->
     <section data-v="ch">
+      <div class="card" style="margin-bottom:12px" id="modC"><h3>🛡️ حارس الشات</h3><div id="modL" class="mut small">...</div></div>
       <div class="card" style="margin-bottom:12px"><div class="row"><input id="chq" class="grow" placeholder="ابحث في الرسايل أو الأسماء"><label class="ck"><input type="checkbox" id="chAuto" checked> تحديث تلقائي</label></div></div>
       <div class="card"><div id="chL"></div></div>
+    </section>
+
+    <section data-v="wd">
+      <div class="card"><h3>🩺 المراقب</h3>
+        <p class="small">كل ساعة بيفحص اللعبة: أخطاء الأجهزة والسيرفر، الدفع والإشعارات، محاولات الاختراق (تخمين مفتاح الأدمن وكلمات سر اللاعيبة)، والغش (ثروة بتكبر أسرع من الطبيعي، جواهر من غير شحن، ضغط أوتوماتيك، مشاكل الشات).
+        بيحل لوحده الحاجات الآمنة بس: يأكد مدفوعات الكارت المعلقة، يقفل عنوان بيخمّن مفتاح الأدمن، يحط الغشاشين في قايمة الغش عشان تقرر انت، ويكتب الجريدة لو ماطلعتش. وبعدها يبعتلك تنبيه ويسيبلك تقرير هنا.</p>
+        <div class="row" style="align-items:center"><button class="btn p" id="wdRun">🔍 افحص دلوقتي</button><span class="mut small" id="wdSt"></span></div></div>
+      <div id="wdL"></div>
+    </section>
+
+    <section data-v="ai">
+      <div class="grid g2" style="align-items:start">
+        <div class="card" id="aiC"><div class="empty">...</div></div>
+        <div class="card"><h3>📰 جريدة الإمبراطورية</h3><p class="mut small">بتتكتب لوحدها كل يوم الساعة 6 المغرب بتوقيت القاهرة من أحداث اللعبة الحقيقية، وبتظهر للاعيبة في الرئيسية.</p>
+          <div class="row" style="margin:8px 0"><button class="btn p" id="ppMake">📰 اكتب جريدة النهارده دلوقتي</button></div><div id="ppL"></div></div>
+      </div>
     </section>
 
     <!-- market -->
@@ -496,7 +517,7 @@ function logout(){try{localStorage.removeItem(AK)}catch(e){}KEY='';location.relo
 $('#outB').addEventListener('click',()=>{if(confirmDo('تخرج من لوحة التحكم على الجهاز ده؟'))logout()});
 
 /* ---------- navigation ---------- */
-const TITLES={nw:'اللاعبين الجداد والسرعة',of:'نجاح العروض',er:'أخطاء الأجهزة',sp:'الدعم الفني',rm:'رمضان والعيد',sc:'الأحداث المتجدولة',nt:'تنبيهات موبايلي',ov:'نظرة عامة',pl:'اللاعبين',lv:'التحكم المباشر',pay:'المدفوعات',ch:'الشات',mk:'السوق الحر',bc:'الإعلانات والهدايا',ac:'مكافحة الغش',st:'الإحصائيات',cf:'الإعدادات',lg:'سجل الأدمن'};
+const TITLES={wd:'المراقب',ai:'الذكاء الاصطناعي',nw:'اللاعبين الجداد والسرعة',of:'نجاح العروض',er:'أخطاء الأجهزة',sp:'الدعم الفني',rm:'رمضان والعيد',sc:'الأحداث المتجدولة',nt:'تنبيهات موبايلي',ov:'نظرة عامة',pl:'اللاعبين',lv:'التحكم المباشر',pay:'المدفوعات',ch:'الشات',mk:'السوق الحر',bc:'الإعلانات والهدايا',ac:'مكافحة الغش',st:'الإحصائيات',cf:'الإعدادات',lg:'سجل الأدمن'};
 const LOAD={};let VIEW='ov';
 function go(v){if(!TITLES[v])v='ov';VIEW=v;$$('#side .nav[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==v));$$('main section').forEach(s=>s.classList.toggle('hidden',s.dataset.v!=v));
   $('#ttl').textContent=TITLES[v];$('#side').classList.remove('on');if(location.hash!='#'+v)history.replaceState(null,'','#'+v);reload()}
@@ -717,6 +738,49 @@ LOAD.ch=async()=>{const d=await api('admin/x/chat',{q:$('#chq').value.trim()});
 $('#chL').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.cd){if(await act('admin/chat/del',{msg:+b.dataset.cd},'🗑 اتمسحت'))b.closest('.chat-m').remove()}
   if(b.dataset.mu&&confirmDo('تكتمه في الشات 24 ساعة؟'))act('admin/x/act',{pid:b.dataset.mu,op:'mute',hours:24},'🔇 اتكتم 24 ساعة')});
+/* chat guard: held messages */
+const MODK={insult:'🤬 شتيمة',scam:'💸 نصب أو بيع برا اللعبة',contact:'📞 تواصل برا اللعبة'},MODS={open:'',pub:'✅ اتنشرت',del:'🗑 اتمسحت'};
+async function modLoad(){const d=await api('admin/x/mod/list',{});const open=d.list.filter(m=>m.st=='open');$('#bdMod').textContent=open.length||'';
+  const wk=Object.entries(d.week||{}).map(([k,n])=>(MODK[k]||k)+' '+int(n)).join(' · ');
+  $('#modL').innerHTML=`<p class="small">بيمسك الرسايل المخالفة قبل ما تتنشر ويحطها هنا. ${wk?'آخر 7 أيام: '+wk:''}</p>`+(d.list.map(m=>`<div class="chat-m"><div class="b">${pLink(m.player,m.name)} <span class="tag">${esc(MODK[m.kind]||m.kind)}</span> <span class="mut small">${ago(m.created)} · ${m.src=='ai'?'🤖 الذكاء الاصطناعي':'📏 قاعدة'}${m.why?' · '+esc(m.why):''}</span><p dir="auto">${esc(m.msg)}</p></div>
+    ${m.st=='open'?`<button class="btn s g" data-mo="${m.id}" data-a="pub" title="مفيهاش حاجة، انشرها">✅</button><button class="btn s" data-mo="${m.id}" data-a="mute" title="امسحها واكتمه 24 ساعة">🔇</button><button class="btn s r" data-mo="${m.id}" data-a="del" title="امسحها">🗑</button>`:`<span class="mut small">${MODS[m.st]||''}</span>`}</div>`).join('')||'<div class="empty">مفيش رسايل متوقفة 👌</div>')}
+$('#modL').addEventListener('click',async e=>{const b=e.target.closest('[data-mo]');if(!b)return;
+  if(await act('admin/x/mod/do',{id:+b.dataset.mo,act:b.dataset.a,hours:24},b.dataset.a=='pub'?'✅ اتنشرت':b.dataset.a=='mute'?'🔇 اتكتم 24 ساعة':'🗑 اتمسحت'))modLoad()});
+{const lc=LOAD.ch;LOAD.ch=async()=>{try{await modLoad()}catch(e){}return lc()}}
+/* AI settings + daily paper */
+const AIK=[['guard','🛡️ حارس الشات','يمسك الشتايم والنصب والأرقام واللينكات اللي برا اللعبة قبل ما تتنشر'],['mute','🔇 كتم تلقائي','3 رسايل مخالفة في 24 ساعة = كتم ساعة'],['paper','📰 الجريدة اليومية','لو قفلتها، الجريدة بتتكتب من قالب ثابت من غير ذكاء اصطناعي'],['sup','🛟 مساعد الدعم الفني','زرار «🤖 اكتبلي رد» في رسايل الدعم']];
+LOAD.ai=async()=>{const [c,pp]=await Promise.all([api('admin/x/ai/cfg',{}),api('admin/x/paper',{})]);
+  const u=k=>`${int(c.use[k]||0)} / ${int(c.budget[k])}`;
+  $('#aiC').innerHTML=`<h3>🤖 الذكاء الاصطناعي</h3><p class="small">${c.on?'✅ شغال':'⚠️ مش متوصل (الـ AI binding مش موجود)'} · الموديل: <span class="ltr">${esc(c.model)}</span></p>
+   <div class="grid" style="gap:10px;margin:10px 0">${AIK.map(([k,t,h])=>`<label class="ck"><input type="checkbox" data-ai="${k}" ${c.cfg[k]?'checked':''}> <b>${t}</b> <span class="mut small">${h}</span></label>`).join('')}</div>
+   <button class="btn p" id="aiSave">💾 احفظ</button>
+   <p class="small" style="margin-top:12px">استخدام النهارده (الحد اليومي): حارس الشات ${u('guard')} · الجريدة ${u('paper')} · الدعم ${u('sup')}</p>
+   <p class="mut small">الحارس مابيبعتش للذكاء الاصطناعي غير الرسايل المشكوك فيها بس. ولو الحد اليومي خلص، الأرقام واللينكات بتتمسك بالقواعد والكلام الخفيف بيعدّي. رسايل متوقفة مستنياك: ${int(c.held)}</p>`;
+  $('#aiSave').onclick=async()=>{const cfg={};document.querySelectorAll('#aiC [data-ai]').forEach(i=>cfg[i.dataset.ai]=i.checked?1:0);if(await act('admin/x/ai/set',{cfg},'✅ اتحفظ'))LOAD.ai()};
+  const dn=d=>{const t=new Date(d*864e5);return t.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})};
+  $('#ppL').innerHTML=pp.list.map(p=>`<div class="card" style="margin-top:8px;${p.hidden?'opacity:.55':''}"><div class="row" style="justify-content:space-between"><b>${dn(p.day)}</b><span class="mut small">${p.src=='ai'?'🤖 ذكاء اصطناعي':'📄 قالب'} · ${ago(p.created)}</span>
+     <button class="btn s" data-ph="${p.day}" data-h="${p.hidden?0:1}">${p.hidden?'👁 اظهرها':'🙈 اخفيها'}</button></div>
+     ${p.ar.map(i=>`<p class="small" dir="auto" style="margin:6px 0"><b>${esc(i.h)}</b><br>${esc(i.b)}</p>`).join('')}
+     <details><summary class="mut small">English</summary>${p.en.map(i=>`<p class="small" dir="ltr" style="margin:6px 0"><b>${esc(i.h)}</b><br>${esc(i.b)}</p>`).join('')}</details></div>`).join('')||'<div class="empty">لسه مفيش جرايد</div>'};
+$('#ppL').addEventListener('click',async e=>{const b=e.target.closest('[data-ph]');if(!b)return;if(await act('admin/x/paper/hide',{day:+b.dataset.ph,hidden:+b.dataset.h},'✅'))LOAD.ai()});
+$('#ppMake').addEventListener('click',async()=>{if(!confirmDo('تكتب جريدة النهارده من جديد؟ لو فيه واحدة النهارده هتتبدّل.'))return;const b=$('#ppMake');b.disabled=true;
+  if(await act('admin/x/paper/make',{},'📰 اتكتبت'))await LOAD.ai();b.disabled=false});
+/* watchdog: reports, what it did, undo */
+const WDL={hi:['🚨','خطير','#ef4444'],mid:['⚠️','مهم','#f59e0b'],lo:['ℹ️','للعلم','#64748b']};
+LOAD.wd=async()=>{const d=await api('admin/x/wd/list',{});$('#bdWd').textContent=d.unseen||'';
+  $('#wdSt').innerHTML=`آخر فحص: ${d.last?ago(d.last):'لسه'} · بيفحص كل ساعة لوحده${d.blocks.length?` · ⛔ عناوين مقفولة دلوقتي: ${d.blocks.length}`:''}`;
+  $('#wdL').innerHTML=d.list.map(r=>{const L=WDL[r.lvl]||WDL.lo;return `<div class="card" style="margin-top:10px;border-inline-start:4px solid ${L[2]};${r.seen?'':'box-shadow:0 0 0 1px '+L[2]+'55'}">
+    <div class="row" style="justify-content:space-between"><b>${L[0]} ${L[1]}</b><span class="mut small">${ago(r.created)} · ${r.src=='ai'?'🤖 كتبه الذكاء الاصطناعي':'📄 تقرير ثابت'}</span></div>
+    <pre style="white-space:pre-wrap;font-family:inherit;margin:8px 0;line-height:1.7;max-height:none;overflow:visible" dir="auto">${esc(r.txt)}</pre>
+    ${r.acts.filter(a=>a.undo).map(a=>`<div class="row" style="gap:8px;align-items:center;margin-top:4px"><span class="small grow">${esc(a.t)}</span><button class="btn s" data-wu='${esc(JSON.stringify(a.undo))}'>↩️ ارجع فيها</button></div>`).join('')}
+    </div>`}).join('')||'<div class="empty">مفيش مشاكل لحد دلوقتي 👌</div>';
+  if(d.unseen)api('admin/x/wd/seen',{}).then(()=>$('#bdWd').textContent='').catch(()=>{})};
+$('#wdL').addEventListener('click',async e=>{const b=e.target.closest('[data-wu]');if(!b)return;let u;try{u=JSON.parse(b.dataset.wu)}catch(x){return}
+  if(!confirmDo(u.a=='unblock'?'تفتح العنوان ده تاني للوحة التحكم؟':'تشيل اللاعب ده من قايمة الغش؟'))return;
+  if(await act('admin/x/wd/undo',{undo:u},'↩️ اترجعت')){b.disabled=true;b.textContent='✓ اترجعت'}});
+$('#wdRun').addEventListener('click',async()=>{const b=$('#wdRun');b.disabled=true;b.textContent='🔍 بيفحص...';
+  const d=await act('admin/x/wd/run',{},false);b.disabled=false;b.textContent='🔍 افحص دلوقتي';if(d)toast(d.empty?'✅ مفيش مشاكل دلوقتي':'📋 اتكتب تقرير جديد');LOAD.wd()});
+setTimeout(()=>api('admin/x/wd/list',{}).then(d=>{$('#bdWd').textContent=d.unseen||''}).catch(()=>{}),2500);
 $('#chq').addEventListener('input',()=>{clearTimeout(pTimer);pTimer=setTimeout(reload,350)});
 setInterval(()=>{if(VIEW=='ch'&&$('#chAuto').checked&&!document.hidden&&!$('#drw').classList.contains('on'))LOAD.ch().catch(()=>{})},15000);
 
@@ -865,10 +929,12 @@ async function spOpen(id){let d;try{d=await api('admin/x/sup/get',{t:id})}catch(
     <div style="display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;margin:10px 0" id="spM">${t.msgs.map(m=>`<div style="align-self:${m.who=='a'?'flex-end':'flex-start'};max-width:85%;padding:8px 12px;border-radius:12px;background:${m.who=='a'?'#f2c14e22':'var(--pan2)'};white-space:pre-wrap"><div class="mut small">${m.who=='a'?'🛟 انت':'👤 اللاعب'} · ${ago(m.created)}</div><span dir="auto">${esc(m.txt)}</span></div>`).join('')}</div>
     <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:6px">${SPQ.map((q,k)=>`<button class="btn s" data-q="${k}">${esc(q.slice(0,22))}…</button>`).join('')}</div>
     <textarea id="spR" rows="3" maxlength="1500" style="width:100%" placeholder="ردك على اللاعب، هيوصله إشعار"></textarea>
-    <div class="row" style="margin-top:8px"><button class="btn p" id="spSend">ابعت الرد</button><button class="btn" id="spPw" title="نسي كلمة السر">🔑 كلمة سر مؤقتة</button><button class="btn" id="spSC">ابعت واقفل</button><button class="btn r" id="spClose">اقفل من غير رد</button></div>`;
+    <div class="row" style="margin-top:8px"><button class="btn" id="spAi" title="الذكاء الاصطناعي يكتب مسودة وانت تراجعها">🤖 اكتبلي رد</button><button class="btn p" id="spSend">ابعت الرد</button><button class="btn" id="spPw" title="نسي كلمة السر">🔑 كلمة سر مؤقتة</button><button class="btn" id="spSC">ابعت واقفل</button><button class="btn r" id="spClose">اقفل من غير رد</button></div>`;
   const m=$('#spM');m.scrollTop=m.scrollHeight}
 $('#spT').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.q){$('#spR').value=SPQ[+b.dataset.q];$('#spR').focus();return}
+  if(b.id=='spAi'){b.disabled=true;b.textContent='🤖 بيكتب...';const d=await act('admin/x/ai/sup',{t:SPID},false);b.disabled=false;b.textContent='🤖 اكتبلي رد';
+    if(d&&d.draft){$('#spR').value=d.draft;$('#spR').focus();toast('✍️ دي مسودة: راجعها وعدّل قبل ما تبعت')}return}
   if(b.id=='spPw'){const u=window.prompt('اسم المستخدم بتاع الحساب اللي نسي كلمة سره؟\nسيبه فاضي لو هو نفس حساب اللاعب اللي باعت الرسالة.','');if(u===null)return;
     const r=await pwReset(u.trim()?{uname:u.trim()}:{pid:SPT_P});if(r){$('#spR').value=pwMsg(r);$('#spR').focus();toast('✍️ الرد جاهز تحت، راجعه وابعته')}return}
   const close=b.id!='spSend',text=$('#spR').value.trim();if(b.id!='spClose'&&!text)return toast('اكتب الرد');

@@ -12,6 +12,8 @@
 //   POST /api/admin/x/audit    {key}                    admin action log
 
 import { supAdmin } from './support.js';
+import { aiAdmin } from './ai.js';
+import { wdAdmin } from './watch.js';
 import { resetPass } from './account.js';
 import { errAdmin, errCron, errCount } from './errs.js';
 import { growthAdmin, growthCron } from './growth.js';
@@ -102,7 +104,7 @@ function saveSummary(raw) {
   };
 }
 
-export async function adminRoute({ db, path, method, body, url, json, isAdmin, payOn }) {
+export async function adminRoute({ db, env, path, method, body, url, json, isAdmin, payOn }) {
   if (method === 'GET' && path === 'live') {
     await adminSetup(db);
     const l = await liveGet(db);
@@ -119,6 +121,7 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin, p
   await adminSetup(db);
   const op = path.slice(8), now = Date.now();
   const sx = op.startsWith('sup/') ? await supAdmin(db, op, body, json, audit) : op.startsWith('rm/') ? await rmAdmin(db, op, body, json, audit)
+    : /^(ai|mod|paper)(\/|$)/.test(op) ? await aiAdmin(env, db, op, body, json, audit) : op.startsWith('wd/') ? await wdAdmin(env, db, op, body, json, audit)
     : op.startsWith('err/') ? await errAdmin(db, op, body, json, audit) : op === 'newp' ? await growthAdmin(db, op, body, json) : op === 'bk' ? await bkAdmin(db, body, json, audit) : null;
   if (sx) return sx;
 

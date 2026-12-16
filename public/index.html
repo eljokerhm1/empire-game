@@ -932,6 +932,14 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .vhe b{font-size:15px}.vhe small{color:var(--mute);font-size:12.5px}.vhe button{align-self:flex-start}
 .vsn{font-size:13.5px;font-weight:600;margin-bottom:12px}
 .vhk{display:inline-block;align-self:flex-start;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:#ff8a3d22;color:#ffb27a;margin:2px 0 6px}
+
+/* daily paper */
+.paperc{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:12px 14px;margin:10px 0;border-radius:14px;border:1px solid var(--line2);background:linear-gradient(135deg,#ffffff0d,#ffffff04);color:inherit;font-family:inherit;cursor:pointer;position:relative}
+.paperc .ppi{font-size:26px}.paperc .ppt{display:flex;flex-direction:column;gap:2px;min-width:0}.paperc small{color:var(--mute);font-size:12px}
+.paperc b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.paperc .ppd{position:absolute;top:10px;inset-inline-end:12px;width:9px;height:9px;border-radius:50%;background:#ef4444}
+.ppbox{max-width:520px;text-align:start}.ppbox .ppdate{color:var(--mute);margin-top:-6px}
+.ppa{padding:12px 0;border-top:1px solid var(--line2)}.ppa h3{margin:0 0 4px;font-size:16px}.ppa p{margin:0;color:var(--mute);line-height:1.6}
+.ppa.lead h3{font-size:19px;color:var(--gold,#f5c451)}
 </style>
 </head>
 <body class="onhome">
@@ -1071,6 +1079,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
     <button id="vday" class="vday" hidden></button>
     <div id="adr" class="adr" hidden></div>
     <div id="appBar" class="appbar" hidden><div class="abi">📲</div><div class="abt"><b id="abT"></b><small id="abS"></small></div><div class="abb"><button class="pri" id="abInst"></button><button class="sec" id="abNot"></button></div><button class="abx" id="abX" aria-label="Close">✕</button></div>
+    <button type="button" id="paperC" class="paperc" hidden><span class="ppi">📰</span><span class="ppt"><small id="ppK"></small><b id="ppH" dir="auto"></b></span><i class="ppd" id="ppDot" hidden></i></button>
     <div class="hgo" id="hgo"></div>
   </section>
   <section id="t-biz" hidden>
@@ -4716,7 +4725,8 @@ async function chPoll(room){room=room||chRoom;if(!me||chBusy[room])return;chBusy
   if(chOpen())chDraw()}
 $('#chForm').addEventListener('submit',async e=>{e.preventDefault();const A=XL(),inp=$('#chIn'),msg=inp.value.trim();if(!msg||!me)return;
   $('#chGo').disabled=true;const {ok,d}=await xApi('chat/send',{room:chRoom,msg,since:chLast[chRoom]});$('#chGo').disabled=false;
-  if(ok){inp.value='';chErr[chRoom]='';chAdd(chRoom,d.list);chDraw();$('#chList').scrollTop=1e9;sfx('click')}
+  if(ok&&d.held){inp.value='';toast(heldT(d),7000);sfx('err')}
+  else if(ok){inp.value='';chErr[chRoom]='';chAdd(chRoom,d.list);chDraw();$('#chList').scrollTop=1e9;sfx('click')}
   else{toast(d&&d.error=='muted'?lvT().muted:d&&d.error=='chat_off'?lvT().chatOff:d&&d.error=='slow'?A.chSlow:d&&d.error=='no_account'?A.chNeed:d&&d.error=='no_clan'?A.chNoClan:A.chErr);sfx('err')}
   inp.focus()});
 $('#t-chat').addEventListener('click',async e=>{const A=XL();
@@ -6570,7 +6580,7 @@ function dmAdd(list){const box=$('#dmList');if(!dmLast&&!list.length){box.textCo
     el.appendChild(H('small','',new Date(m.created).toLocaleTimeString(S.lang=='en'?'en-US':'ar-EG',{hour:'numeric',minute:'2-digit'})));box.appendChild(el)});
   if(list.length){box.scrollTop=box.scrollHeight;dmSeenSet(dmTo.id,dmLast)}}
 async function dmSend(){const i=$('#dmIn'),msg=i.value.trim();if(!msg||!dmTo)return;$('#dmSend').disabled=true;
-  const {ok,d}=await xApi('chat/send',{room:'dm',to:dmTo.id,msg,since:dmLast});$('#dmSend').disabled=false;if(!ok){toast(frErr(d));return}i.value='';dmAdd(d.list||[])}
+  const {ok,d}=await xApi('chat/send',{room:'dm',to:dmTo.id,msg,since:dmLast});$('#dmSend').disabled=false;if(!ok){toast(frErr(d));return}i.value='';if(d.held){toast(heldT(d),7000);return}dmAdd(d.list||[])}
 $('#dmSend').addEventListener('click',dmSend);$('#dmIn').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();dmSend()}});
 $('#dmClose').addEventListener('click',dmClose);$('#dmBox').addEventListener('click',e=>{if(e.target.id=='dmBox')dmClose()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-t="soc"],[data-bb="soc"],[data-s3="soc"]'))setTimeout(frLoad,0)});
@@ -6851,6 +6861,26 @@ setInterval(()=>{try{const t=SH&&SH.trial;if(!t||!t.off||vipOn()||adminOn||docum
   miniModal('vtrEnd','👑',A.endH,fill(A.endB,{t:ldur((t.off_until-Date.now())/1000),p:t.off}),[[fill(A.endGo,{p:t.off}),'pri',()=>{evLog('vtr_end_go');vipShop()}],[A.later,'sec',null]])}catch(e){}},10000);
 // ?go=vipp (VIP notifications) opens the VIP plans
 {const ug=updGo;updGo=function(k){if(k=='vipp'){vipShop();return}return ug.apply(this,arguments)}}
+
+/* chat guard: a held message */
+const HLT={ar:{insult:'🛡️ رسالتك ماتنشرتش: فيها شتيمة أو كلام يضايق. خلّي الكلام محترم 🙏',scam:'🛡️ رسالتك ماتنشرتش: بيع وشرا الحسابات والجواهر برا اللعبة أو الغش ممنوع.',contact:'🛡️ رسالتك ماتنشرتش: ممنوع أرقام التليفون وحسابات التواصل والدفع برا اللعبة، عشان محدش يتنصب عليه.',muted:'🔇 اتكتمت ساعة بسبب رسايل مخالفة.'},
+ en:{insult:'🛡️ Your message was not posted: it has insults or hurtful words. Keep it respectful 🙏',scam:'🛡️ Your message was not posted: trading accounts or gems outside the game, or cheating, is not allowed.',contact:'🛡️ Your message was not posted: phone numbers, social accounts and paying outside the game are not allowed, to keep everyone safe from scams.',muted:'🔇 You are muted for an hour for breaking the chat rules.'}};
+function heldT(d){const T=HLT[S.lang=='en'?'en':'ar'];return (T[d.held]||T.insult)+(d.muted?'\n'+T.muted:'')}
+/* the daily paper */
+const PPT={ar:{k:'📰 جريدة الإمبراطورية',t:'جريدة الإمبراطورية',sub:'أخبار اللعبة النهارده',close:'تمام'},en:{k:'📰 Empire Daily',t:'Empire Daily',sub:"Today's news from the game",close:'Got it'}};
+let PAPER=null;const PPK='empire-paper-seen';
+async function paperLoad(){try{const r=await fetch('/api/paper',{cache:'no-store'});const d=await r.json();if(d&&d.day){PAPER=d;paperDraw()}}catch(e){}}
+function paperDraw(){const c=$('#paperC');if(!c)return;const L=S.lang=='en'?'en':'ar',items=PAPER&&PAPER[L];if(!items||!items.length){c.hidden=true;return}
+  c.hidden=false;$('#ppK').textContent=PPT[L].k;$('#ppH').textContent=items[0].h;$('#ppDot').hidden=localStorage.getItem(PPK)==String(PAPER.day)}
+function paperOpen(){if(!PAPER)return;const L=S.lang=='en'?'en':'ar',T=PPT[L];evLog('paper_open');
+  try{localStorage.setItem(PPK,String(PAPER.day))}catch(e){}paperDraw();
+  let m=$('#ppDlg');if(!m){m=H('div','modal');m.id='ppDlg';m.setAttribute('role','dialog');document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.hidden=true})}
+  m.textContent='';const bx=H('div','sbox ppbox');bx.appendChild(H('h2','','📰 '+T.t));
+  const dt=new Date(PAPER.day*864e5).toLocaleDateString(L=='en'?'en-GB':'ar-EG',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});bx.appendChild(H('small','ppdate',T.sub+' · '+dt));
+  (PAPER[L]||[]).forEach((x,i)=>{const a=H('article','ppa'+(i?'':' lead'));a.appendChild(H('h3','',x.h));a.appendChild(H('p','',x.b));a.querySelectorAll('h3,p').forEach(e=>e.dir='auto');bx.appendChild(a)});
+  const row=H('div','row');const c=H('button','pri',T.close);c.addEventListener('click',()=>m.hidden=true);row.appendChild(c);bx.appendChild(row);m.appendChild(bx);m.hidden=false}
+$('#paperC').addEventListener('click',paperOpen);
+setTimeout(paperLoad,2500);setInterval(()=>{if(!document.hidden)paperLoad()},30*60000);
 }
 </script>
 </body>

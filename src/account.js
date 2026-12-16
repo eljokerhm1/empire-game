@@ -1,3 +1,4 @@
+import { wdNote } from './watch.js';
 // Player accounts (username + password, or Google), cloud saves, and the daily features:
 // login streak reward, three daily missions and a free daily wheel spin.
 //
@@ -315,6 +316,7 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     if (!acc || !(await checkPass(password, acc.pass))) {
       if (acc) {
         const fails = acc.fails + 1;
+        if (fails >= 5) await wdNote(db, 'locked', acc.player, '');
         await db.prepare('UPDATE accounts SET fails = ?2, lock_until = ?3 WHERE player = ?1').bind(acc.player, fails >= 5 ? 0 : fails, fails >= 5 ? now + 10 * 60000 : 0).run();
       }
       return json({ error: 'wrong_login' }, 403);

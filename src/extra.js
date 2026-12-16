@@ -23,6 +23,7 @@ import { liveGet } from './admin.js';
 // (kinds clan, refund, unique, toco, lostco, ipo), and the receiver's leaderboard grant is raised.
 
 import { vipLevel, openChest, CHESTS } from './shop.js';
+import { chatGuard } from './ai.js';
 import { nmkOf } from './api.js';
 import { pushEvent } from './push.js';
 import { featAdd } from './stats.js';
@@ -466,11 +467,16 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
       if ((await liveGet(db)).chatOff) return json({ error: 'chat_off' }, 403);
       const mu = await db.prepare('SELECT mute_until FROM players WHERE id = ?1').bind(me.id).first('mute_until').catch(() => 0);
       if (mu > now) return json({ error: 'muted', until: mu }, 403);
-      let msg = chatFilter(clean(String(body.msg || ''), CHAT_LEN));
+      const raw = clean(String(body.msg || ''), CHAT_LEN);
+      let msg = chatFilter(raw);
       if (!msg.trim()) return json({ error: 'bad_input' }, 400);
       const last = await db.prepare('SELECT created, msg FROM chat WHERE player = ?1 ORDER BY created DESC LIMIT 1').bind(me.id).first();
       if (last && now - last.created < CHAT_GAP) return json({ error: 'slow' }, 429);
       if (last && last.msg === msg && now - last.created < 60000) return json({ error: 'slow' }, 429);
+      // the chat guard holds insults, scams and outside contacts for the owner to look at (src/ai.js)
+      let g = null;
+      try { g = await chatGuard(env, db, me, room, { tag: info.tag, title: info.title, vip: info.vip, lvl: vipLevel(info.paid_gems || 0) }, raw); } catch { g = null; }
+      if (g) return json({ ok: true, held: g.held, muted: g.muted || 0, room: want, cont, list: [] });
       await db.prepare('INSERT INTO chat (room, player, name, tag, title, vip, msg, created, lvl) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)')
         .bind(room, me.id, me.name, info.tag || '', info.title || '', info.vip || '', msg, now, vipLevel(info.paid_gems || 0)).run();
       if (Math.random() < 0.05) await db.prepare('DELETE FROM chat WHERE created < ?1').bind(now - CHAT_KEEP).run();

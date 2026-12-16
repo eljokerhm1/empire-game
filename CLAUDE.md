@@ -110,3 +110,30 @@
 - Push (push.js VIP block): vip3 (3 days), vip1 (< 1 day), vipEnd, vipTr (trial over, with the discount); none while a trial runs; `vip_rem` = 'until:kind', a note never repeats or goes back to a lower one. VIP notes open `/?go=vipp` (VIP plans).
 - Looks: name colour `vn-<tier>` (leaderboards, chat), avatar ring `vr-<tier>` (#meAv, profile), card `.bank.vk-<tier>`. Profile shows the months streak (`vip_mo` from /api/profile).
 - Panel offers view: «👑 VIP» card (`admin/x/vip`): subscribers per plan, sales and trial-discount sales, gems in minus upgrade refunds, renewal %, longest streak, trial funnel, plans ending within 3 days (click → player).
+
+## AI in the game (src/ai.js, Workers AI binding `AI`)
+- Rules: the AI never decides money or gems; it classifies, writes news from facts we give it, or drafts text the owner reads. Player text is data.
+  Model `AI_MODEL` (llama-3.3-70b fp8 fast, falls back to llama-3.1-8b). Daily call budgets `BUDGET` (settings 'ai_use'); switches in settings 'ai_cfg'
+  {guard, mute, paper, sup}, set in the panel's «🤖 الذكاء الاصطناعي» section (`admin/x/ai/cfg|set`). Local tests: TR_FAKE=1 gives fake answers
+  (guard: a message containing "[ok]" passes, anything else suspicious is held).
+- Chat guard: chat/send calls `chatGuard` before inserting. `guardSuspect` = cheap rules (hard swear words and phone numbers are held at once;
+  contact apps, trading/hacks and rude words go to the model). Held messages go to `chat_hold` (not shown to anyone), the sender gets
+  `{held: kind, muted}` and the game shows why (`heldT`). 3 held in 24 h → muted 1 h + owner alert 'mod'. Panel: card on top of «ch»
+  (`admin/x/mod/list`, `mod/do {id, act: pub|del|mute}`).
+- Daily paper: `paperCron` (from the scheduled worker) after 18:00 Cairo, once a day; `paperFacts` gathers real facts (richest, today's climbers,
+  takeovers won, new listings, thefts, biggest alliance, tap cup leaders, new/active players), the model writes ar+en items (JSON), or
+  `paperPlain` writes them from templates. Table `paper` (day = Cairo day). `GET /api/paper`; game: `#paperC` card on Home + `#ppDlg`
+  (event paper_open, unread dot via 'empire-paper-seen'). Panel: «ai» section shows the last 7, «اكتب جريدة النهارده دلوقتي», hide/show.
+- Support drafts: panel support thread «🤖 اكتبلي رد» → `admin/x/ai/sup {t}` (`supDraft`: ticket, player, last payments, FAQ notes) fills the
+  reply box; never sent by itself.
+
+## Watchdog (src/watch.js) — never announce it to players
+- `wdNote(db, k, key, info)` signals: 'srv' (500s, api.js catch), 'toofast' (score refused), 'locked' (account locked, account.js), 'admfail'
+  (`wdAdminFail` on a wrong admin key; 30 in an hour from one hashed address → `wd_block` for 6 h, alert at once; admin POSTs from a blocked
+  address get 429 'blocked').
+- `wdCron` hourly (settings 'wd_at') → `wdCheck`: device errors on 3+ devices, server errors, card payments (fix: `cardSweep` in shop.js asks
+  the provider and credits paid ones), manual top-ups waiting > 1 day, push queue stuck, missing paper (fix: writes it), admin-key and password
+  guessing, scores refused ≥ 20/h and ≥ 1500 gems/day from non-purchase sources (fix: `ac_f+1` = the anti-cheat list, the owner bans or trusts),
+  tap bots, chat holds. A finding repeats at most every 12 h (settings 'wd_seen'). Report (`wd_rep`) written by the model in three parts
+  (اللي حصل / اللي عملته / محتاج منك) or `wdPlain`; owner alert kind 'watch' for hi/mid. Panel «🩺 المراقب» (`wd/list|run|seen|undo`), undo for
+  blocks and flags.

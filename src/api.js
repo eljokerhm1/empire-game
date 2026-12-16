@@ -1,3 +1,5 @@
+import { aiRoute } from './ai.js';
+import { wdNote, wdAdminFail, wdBlocked } from './watch.js';
 import { shopSetup, shopRoute, payReady, vipLevel, openChest, CHESTS, log as gemLog } from './shop.js';
 import { accountSetup, accountRoute, tokOk } from './account.js';
 import { socialSetup, socialRoute } from './social.js';
@@ -279,7 +281,7 @@ async function score(db, body) {
 
   const minutes = Math.min((now - row.updated) / 60000, 600);
   const allowed = Math.max(row.wealth, GROWTH_FLOOR) * Math.pow(GROWTH_PER_MIN, minutes) + (row.grants || 0) * 1.5;
-  if (wealth > allowed) return json({ error: 'too_fast' }, 422);
+  if (wealth > allowed) { await wdNote(db, 'toofast', id, String(Math.round(wealth))); return json({ error: 'too_fast' }, 422); }
   // pages from before the leaderboard levy still send the old record: they may not raise the stored wealth
   let w2 = body.lv === 2 ? wealth : Math.min(wealth, row.wealth);
   // anti-cheat (see AC_MAX): only a rise in the record is checked; grants (gifts, sales, prizes) are always allowed
@@ -345,8 +347,10 @@ export async function handleApi(request, env, path) {
 
   try {
     if (request.method === 'GET') {
-      const ad = await adminRoute({ db, path, method: 'GET', body: {}, url, json, isAdmin: () => false, payOn: () => payReady(env, db) });
+      const ad = await adminRoute({ db, env, path, method: 'GET', body: {}, url, json, isAdmin: () => false, payOn: () => payReady(env, db) });
       if (ad) return ad;
+      const ai = await aiRoute({ db, path, method: 'GET', json });
+      if (ai) return ai;
       const pu = await pushRoute({ db, path, method: 'GET', url, json });
       if (pu) return pu;
       const fe = await feedRoute({ db, path, method: 'GET', url, json });
@@ -385,7 +389,9 @@ export async function handleApi(request, env, path) {
         player: b => player(db, b), isAdmin: key => isAdmin(env, key) });
       if (r) return r;
     }
-    const ad = await adminRoute({ db, path, method: 'POST', body, url, json, isAdmin: key => isAdmin(env, key), payOn: () => payReady(env, db) });
+    if (path.startsWith('admin/') && await wdBlocked(db, request)) return json({ error: 'blocked' }, 429);
+    const ad = await adminRoute({ db, env, path, method: 'POST', body, url, json, payOn: () => payReady(env, db),
+      isAdmin: async key => { const ok = await isAdmin(env, key); if (!ok) await wdAdminFail(db, request, path); return ok; } });
     if (ad) return ad;
     const su = await supportRoute({ db, path, body, json, player: b => player(db, b) });
     if (su) return su;
@@ -495,6 +501,7 @@ export async function handleApi(request, env, path) {
     }
     return json({ error: 'not_found' }, 404);
   } catch (e) {
+    await wdNote(db, 'srv', path, String((e && e.message) || e));
     return json({ error: 'server_error' }, 500);
   }
 }

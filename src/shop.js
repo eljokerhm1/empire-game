@@ -113,6 +113,8 @@ const UPD_CODE = [
   ['viphub1', 'home', '👑 كل مميزات VIP في مكان واحد', 'دوس على شارة VIP اللي على كارتك تشوف كل مميزاتك وزرار لكل ميزة: الهدية اليومية، مساعد الضغط، المكافآت من غير إعلانات، الرادار وشات VIP.', '👑 All VIP perks in one place', 'Tap the VIP badge on your card to see every perk with a button for each: daily gift, auto-tapper, ad-free rewards, radar and VIP chat.'],
   ['inst2', 'home', '📲 تثبيت اللعبة بقى أسهل', 'زرار التثبيت بقى يشرحلك الخطوات حسب موبايلك، ولو فاتح من فيسبوك أو تيك توك يفتحلك اللعبة في المتصفح عشان تثبتها.', '📲 Installing the game is easier', 'The install button now shows steps for your phone, and if you opened from Facebook or TikTok it helps you open the game in your browser to install it.'],
   ['vip2', 'vipp', '👑 VIP بقى أحسن', 'جدّد قبل ما الباقة تخلص وخد 3 أيام هدية، وشارة شهورك ورا بعض، ولكل باقة لون اسم في الشات والترتيب وإطار لصورتك وشكل مميز لكارتك.', '👑 VIP got better', 'Renew before your plan ends for 3 free days, a months-in-a-row badge, and each plan now gives a name colour in chat and rankings, an avatar ring and a special card look.'],
+  ['paper1', 'home', '📰 جريدة الإمبراطورية', 'كل يوم المغرب بتنزل جريدة فيها أخبار اللعبة الحقيقية: مين على القمة، مين طاير، الاستحواذات والشركات الجديدة. تلاقيها في الرئيسية، ويمكن اسمك يطلع فيها!', '📰 Empire Daily', 'Every evening a paper with real news from the game: who is on top, who is flying, takeovers and new companies. Find it on Home, your name might be in it!'],
+  ['guard1', 'chat', '🛡️ الشات بقى أأمن', 'فيه حارس بيمسك الشتايم والنصب وأرقام التليفون وبيع الحسابات والجواهر برا اللعبة قبل ما توصل لحد. خلّي الشات محترم وممتع للكل 🙏', '🛡️ A safer chat', 'A guard now stops insults, scams, phone numbers and selling accounts or gems outside the game before anyone sees them. Keep the chat friendly 🙏'],
   ['tapcup1', 'home', '🏆 بطولة الضغط الأسبوعية', 'بطولة جديدة كل أسبوع: كل ضغطة بنقطة، والضغطة ×2 بنقطتين، ومساعد الضغط بيجمعلك نقط. أول 3 بياخدوا جواهر! والـ VIP ليهم مساعد ضغط 30 دقيقة ببلاش كل يوم 👑', '🏆 Weekly tap cup', 'A new cup every week: each tap is a point, taps ×2 are worth 2, and the auto-tapper collects points for you. The top 3 win gems! VIP members get 30 free auto-tapper minutes every day 👑'],
   ['tapp2', 'home', '🪙 العملة الذهبية', 'وانت بتضغط ممكن تظهر عملة ذهبية لثواني، امسكها وخد جايزة! وكمان جرّب مساعد الضغط 10 دقايق ببلاش من «قوة الضغط».', '🪙 The golden coin', 'While you tap, a golden coin may show up for a few seconds. Catch it for a prize! You can also try the auto-tapper free for 10 minutes in «Tap power».'],
   ['tapp1', 'home', '🚀 قوة الضغط', 'تحت زرار الضغط: اتفرج على إعلان وخد ضغطة ×2، أو شغّل مساعد الضغط بالجواهر يضغط مكانك ضغطتين في الثانية حتى وانت قافل اللعبة.', '🚀 Tap power', 'Under the tap button: watch an ad for ×2 taps, or use gems for the auto-tapper, which taps twice a second for you even while the game is closed.'],
@@ -219,6 +221,21 @@ async function credit(db, pay, name) {
   ]);
   await ownerAlert(db, 'card', `💵 دفع بالكارت: ${name || pay.player_name || '?'} · ${pay.gems} 💎 · $${pay.usd}`, '/admin.html#pay');
   return pay.gems + extra;
+}
+
+// The watchdog's fix for card payments the player paid but never came back to confirm: ask the provider and add the gems.
+export async function cardSweep(env, db) {
+  const k = await autoKeys(env, db), now = Date.now(), out = { checked: 0, paid: [], failed: 0 };
+  const { results } = await db.prepare(`SELECT id, player, player_name, gems, usd, ext, provider, created FROM payments
+    WHERE status = 'open' AND provider != '' AND created > ?1 AND created < ?2 ORDER BY created LIMIT 20`).bind(now - 2 * DAY, now - 10 * 60000).all();
+  for (const pay of results) {
+    out.checked++;
+    let st = '';
+    try { st = await checkPaid(k, pay); } catch { st = ''; }
+    if (st === 'paid') { const g = await credit(db, pay, pay.player_name); if (g) out.paid.push({ name: pay.player_name, gems: g, usd: pay.usd }); }
+    else if (st === 'failed') { await db.prepare("UPDATE payments SET status = 'failed', decided = ?2 WHERE id = ?1 AND status = 'open'").bind(pay.id, now).run(); out.failed++; }
+  }
+  return out;
 }
 
 const uid = () => crypto.randomUUID();
