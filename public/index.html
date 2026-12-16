@@ -859,6 +859,33 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .remind.on{transform:none;opacity:1}.remind .row{justify-content:flex-end;gap:8px}.remind button{min-height:38px;padding:0 16px}
 .coach{border-color:#38bdf8}.coach .coh{font-size:13px;color:#7dd3fc}.coach .col{opacity:.8;font-weight:500;font-size:12.5px;line-height:1.55}.coach .lnk{background:none;border:0;color:#94a3b8;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;margin-inline-end:auto;padding:0 4px}
 
+
+/* ===== professional look: calm solid surfaces, plain type, numbers in fixed width, a metal tap button.
+   Comes last so it wins over the older rules above; card and coin skins bought in the shop keep their own look. ===== */
+:root{--bg:#0a0d13;--bg2:#0e121a;--card:#121722f2;--card2:#0f141d;--line:#ffffff10;--line2:#ffffff1d;--glass:#ffffff08;--r:14px;
+ --gold:#d6a73c;--gold2:#e6bb58;--goldd:#a87d22;--gg:linear-gradient(180deg,#e6bb58,#c8992f);--g2:#22c08a;--red:#e5484d}
+body{font-feature-settings:"tnum" 1;letter-spacing:0}
+body{background:radial-gradient(1100px 420px at 50% -120px,color-mix(in srgb,var(--tc1) 16%,transparent),transparent 70%),
+ linear-gradient(180deg,color-mix(in srgb,var(--tc2) 10%,var(--bg)),var(--bg) 520px);background-color:var(--bg);background-attachment:fixed}
+h1{background:none;color:var(--ink)}
+.big{background:none;color:var(--gold2);-webkit-text-fill-color:currentColor;letter-spacing:-.02em}
+.brand svg{filter:none}
+.wrap.hero .bank{background:linear-gradient(180deg,color-mix(in srgb,var(--tc1) 7%,#141a25),#10151e);border-color:color-mix(in srgb,var(--tc1) 22%,var(--line2));box-shadow:0 1px 0 #ffffff0a inset,0 20px 40px -30px #000}
+.bank::before{display:none}
+.card-b,.biz,.up,.panel,.stk,.co,.lux,.pmc,.vcard,.stats div,.sum div,.lb li,.preq,.areq{box-shadow:none;background:var(--card)}
+.ico{background:#18202d;box-shadow:none;border-color:var(--line)}
+.seg{background:#ffffff06}
+.seg button.on{background:#ffffff14;color:var(--ink);box-shadow:inset 0 -2px 0 var(--gold)}
+.buy.ok,.btn-g,.gbtn{background:var(--gold);color:#1d1404}
+.prog div{background:var(--gold)}
+nav button[aria-selected=true]{background:#ffffff0d;color:var(--ink);border-color:var(--line2)}
+#city{filter:saturate(.72) contrast(1.04) brightness(.94);box-shadow:0 0 0 1px var(--line) inset}
+#rate{background:#22c08a12;border-color:#22c08a2e}
+/* the tap button: a brushed-metal dial with a gold rim instead of a cartoon coin */
+#coin:not([class*="sk-"]){background:radial-gradient(circle at 50% 30%,#3a4352 0%,#232a36 45%,#161b24 100%);color:var(--gold2);
+ box-shadow:0 0 0 3px #c8992f,0 0 0 5px #1a1f28,0 0 0 6px #ffffff14,0 14px 30px -10px #000;font-size:36px}
+#coin:not([class*="sk-"]):active{transform:scale(.96);box-shadow:0 0 0 3px #e6bb58,0 0 0 5px #1a1f28,0 0 0 6px #ffffff20,0 6px 16px -8px #000}
+#coin:not([class*="sk-"])::after{background:linear-gradient(115deg,transparent 40%,#ffffff1c 50%,transparent 60%)}
 </style>
 </head>
 <body class="onhome">
@@ -3728,11 +3755,11 @@ function skinApply(){const b=document.querySelector('.bank'),c=$('#coin'),s=S.sk
 /* ---- the living city ---- */
 function cityDay(){const h=new Date().getHours()+new Date().getMinutes()/60;return h>=7&&h<17?'day':h>=5&&h<7?'dawn':h>=17&&h<19.5?'dusk':'night'}
 function drawCity(el,own,r,re){el=el||$('#city');own=own||S.own;r=r||C().r;re=re||(S.re||[]).map(p=>p.b);const ph=cityDay(),night=ph=='night';let still=false;try{still=calm.matches}catch(e){}let g='';
-  const SKY={night:['#060b1c','#16244a','#3d2c5e'],dawn:['#2b3f78','#e7a07a','#ffd6a5'],day:['#3a86ff','#79b8ff','#cfe8ff'],dusk:['#241a4a','#b4537a','#ffb067']}[ph];
+  const SKY={night:['#060b1c','#16244a','#3d2c5e'],dawn:['#26344f','#9a7e7c','#d9b79a'],day:['#4f77a3','#93b0cb','#d5dee6'],dusk:['#1f2238','#7a4d63','#c98d66']}[ph];
   g+=`<defs><linearGradient id="sky${el.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SKY[0]}"/><stop offset=".62" stop-color="${SKY[1]}"/><stop offset="1" stop-color="${SKY[2]}"/></linearGradient><linearGradient id="sea${el.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?'#2b3f78':'#2a6fb0'}"/><stop offset="1" stop-color="${night?'#0d1428':'#123a66'}"/></linearGradient></defs><rect width="800" height="300" fill="url(#sky${el.id})"/>`;
   if(night)g+=(still?STARS0:STARS)+`<circle cx="120" cy="70" r="26" fill="#ffe9b0" opacity=".9"/><circle cx="131" cy="62" r="24" fill="${SKY[0]}" opacity=".85"/>`;
-  else g+=`<circle cx="${ph=='dawn'?90:ph=='dusk'?700:640}" cy="${ph=='day'?60:150}" r="30" fill="${ph=='day'?'#fff3b0':'#ffb36b'}" opacity=".95"/>`;
-  if(!night)g+=`<g fill="#fff" opacity=".75">${[[80,50,1],[420,80,1.4],[620,40,.9]].map(([x,y,s],i)=>`<g>${still?'':`<animateTransform attributeName="transform" type="translate" from="-120 0" to="920 0" dur="${70+i*25}s" begin="-${i*20}s" repeatCount="indefinite"/>`}<ellipse cx="${x-x}" cy="${y}" rx="${30*s}" ry="${10*s}"/><ellipse cx="${18*s}" cy="${y-6*s}" rx="${18*s}" ry="${10*s}"/></g>`).join('')}</g>`;
+  else g+=`<circle cx="${ph=='dawn'?90:ph=='dusk'?700:640}" cy="${ph=='day'?60:150}" r="22" fill="${ph=='day'?'#fffbe8':'#ffcf9a'}" opacity=".85"/>`;
+  if(!night)g+=`<g fill="#fff" opacity=".35">${[[80,50,1],[420,80,1.4],[620,40,.9]].map(([x,y,s],i)=>`<g>${still?'':`<animateTransform attributeName="transform" type="translate" from="-120 0" to="920 0" dur="${70+i*25}s" begin="-${i*20}s" repeatCount="indefinite"/>`}<ellipse cx="${x-x}" cy="${y}" rx="${30*s}" ry="${10*s}"/><ellipse cx="${18*s}" cy="${y-6*s}" rx="${18*s}" ry="${10*s}"/></g>`).join('')}</g>`;
   if(r=='egypt')g+=`<path d="M210 230 L290 150 L370 230Z" fill="#d4a373" opacity=".55"/><path d="M330 230 L390 172 L450 230Z" fill="#c08a52" opacity=".5"/>`;
   else if(r=='gulf')g+=`<path d="M0 240 Q120 200 240 236 T480 232 T800 236 V262 H0Z" fill="#d9b779" opacity=".55"/><path d="M262 238 L270 120 L274 60 L278 120 L286 238Z" fill="#cfe3ea" opacity=".45"/>`;
   else g+=`<path d="M0 244 Q160 196 320 240 T640 228 T800 236 V262 H0Z" fill="#4f8f6a" opacity=".6"/><path d="M250 240 h14 v-70 l-7 -16 l-7 16Z" fill="#cfd8dc" opacity=".4"/>`;
@@ -5048,6 +5075,7 @@ function useMap(){if(!S.use||typeof S.use!='object')S.use={};if(!S.useT||typeof 
 function useTrack(t){if(!t||t=='biz'||t=='home')return;const u=useMap();for(const k in u)u[k]*=.98;u[t]=(u[t]||0)+1;S.useT[t]=Date.now();useOrder();quickDraw()}
 const NAV_ORIG=[...document.querySelectorAll('.shell>nav [data-t]')].map(b=>b.dataset.t).filter(t=>t!='home');
 function useOrder(){const u=useMap(),ranked=NAV_ORIG.filter(t=>t!='biz'&&u[t]>0).sort((a,b)=>u[b]-u[a]);
+  {const h=navB('home');if(h&&h.style.order!=='-2')h.style.order='-2'}
   NAV_ORIG.forEach((t,i)=>{const b=navB(t);if(!b)return;const r=ranked.indexOf(t),o=String(t=='biz'?-1:r>=0?r:100+i);if(b.style.order!==o)b.style.order=o})}
 function quickDraw(){const box=$('#quick');if(!box)return;const u=useMap(),main=['mkt','co','lux','soc'];
   const top=NAV_ORIG.filter(t=>t!='biz'&&!main.includes(t)&&u[t]>=1.5&&tabOk(t)).sort((a,b)=>u[b]-u[a]).slice(0,4);

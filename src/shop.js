@@ -100,6 +100,8 @@ const UPD_CODE = [
     '🎁 First top-up offer', 'Your first top-up brings double gems, one time only. Find the packs in the Shop.'],
   ['sup1', 'sup', '🛟 الدعم الفني جوه اللعبة', 'عندك مشكلة أو اقتراح؟ دوس زرار 🛟 الدعم وابعتلنا، وهنرد عليك جوه اللعبة ويوصلك إشعار بالرد.',
     '🛟 Support in the game', 'A problem or an idea? Tap 🛟 Support and send it to us; we answer inside the game and you get a notification.'],
+  ['pro1', 'home', '✨ شكل جديد أهدى وأشيك', 'صممنا اللعبة من جديد بشكل احترافي زي تطبيقات البنوك والبورصة: ألوان هادية، أرقام أوضح، وزرار ضغط معدني جديد.',
+    '✨ A cleaner, sharper look', 'The game has a new professional look, like a banking or trading app: calmer colours, clearer numbers and a new metal tap button.'],
   ['bg1', 'home', '🎨 لون اللعبة بيتغير مع مستواك', 'كل ما توصل لمستوى ثروة جديد، خلفية اللعبة وكارت ثروتك بياخدوا لونه: من الأخضر للنحاسي والفضي والدهبي… لحد ألوان المجرّة.',
     '🎨 Colours that follow your level', 'Each new wealth level gives the background and your wealth card its own colours: green, copper, silver, gold… up to galaxy colours.'],
   ['sell1', 'home', '💰 بيع الكل من محفظتي', 'في «محفظتي» بقى فيه زرار «بيع الكل» لكل قسم (مشاريع، شركات، عقارات، أسهم، كماليات) وزرار «بيع كل حاجة». دوس على شريط مصادر دخلك في الرئيسية.',
