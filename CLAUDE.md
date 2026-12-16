@@ -91,3 +91,13 @@
 
 ## Gem sale (quick)
 - Panel «🎁 جواهر زيادة على الشحن» card has one-click presets → `admin/x/sale {pct, hours, push}` = live `gb` + `pushAll` (each device in its language). The game's gem shop shows a countdown (`#saleBn`) and the extra gems on each pack when the sale is bigger than the player's own first/comeback offer (`salePct()`). The server already pays the biggest of these (`gemBonus`).
+
+## Install button (inst2)
+- `<head>` catches `beforeinstallprompt` early into `window.__bip`; `instEv` starts from it.
+- `instGo()` (from `#instBtn` and `#abInst`): calls the browser prompt if there is one, else `instGuide()` (`#igDlg`) with steps per browser: in-app browsers (Facebook/Instagram/TikTok/... via `inAppName()`, with "open in Chrome" intent link on Android and "copy link"), iOS Safari, Samsung, Firefox, Android Chrome, desktop. Events inst_click/inst_yes/inst_no.
+
+## VIP hub (viphub1)
+- The card badge `#bkVip` is a button; it opens `vipHub()` (`#vhDlg`).
+- Not VIP: perk list + button to the shop VIP tab (`vipShop()`).
+- VIP: tier + time left, action rows (daily gift → `#vday`, free 30-min auto-tapper → `tpBuy('vip')`, ad-free rewards → home ad card, radar → mkt, VIP chat for gold/royal), then the always-on perks (`VHP` numbers) and renew/upgrade.
+- The ad card `#adr` lives in `#t-home` (its refresh interval checks `#t-home`).

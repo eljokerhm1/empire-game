@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#070b14">
 <link rel="manifest" href="/manifest.webmanifest">
+<script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script>
 <meta name="apple-mobile-web-app-title" content="Wealth Empire">
 <meta name="application-name" content="Wealth Empire">
 <link rel="icon" type="image/png" href="/icon-192.png">
@@ -912,6 +913,12 @@ nav button[aria-selected=true]{background:#ffffff0d;color:var(--ink);border-colo
 .tcMe{background:#f5c45118;border:1px solid #f5c45155;border-radius:12px;padding:8px 12px;text-align:center}.tcOl{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 .tcOl li{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#ffffff08;font-size:14px}.tcOl li.me{background:#10b98122;border:1px solid #10b98155}.tcOl li span{cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tcLg{color:var(--gold,#f5c451);font-size:14px}.saleBn{animation:salep 2s ease-in-out infinite}@keyframes salep{50%{filter:brightness(1.25)}}@media (prefers-reduced-motion:reduce){.saleBn{animation:none}}
+.igbox{max-width:440px}.igol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.5}.igol li::marker{color:var(--gold,#f5c451);font-weight:700}.ignote{color:var(--mute)}
+button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{transform:scale(.96)}
+.vhbox{max-width:460px;max-height:88vh;overflow:auto}.vhh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.vhh b{font-size:20px;color:var(--gold,#f5c451)}.vhh small{color:var(--mute)}
+.vha{display:flex;flex-direction:column;gap:8px}.vhi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#ffffff08;border:1px solid var(--line2)}
+.vhi>span{display:flex;flex-direction:column;gap:2px;min-width:0}.vhi small{color:var(--mute);font-size:12px}.vhi button{white-space:nowrap;flex-shrink:0;padding:8px 14px}.vhi.done{opacity:.75}
+.vhs{margin:4px 0 0;color:var(--mute);font-size:13px}.vhl{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 </style>
 </head>
 <body class="onhome">
@@ -990,7 +997,7 @@ nav button[aria-selected=true]{background:#ffffff0d;color:var(--ink);border-colo
   <div class="wrap hero">
     <svg id="city" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax meet" role="img"></svg>
     <div class="bank">
-      <div class="bkTop"><svg class="chip" viewBox="0 0 40 30" aria-hidden="true"><rect x="1" y="1" width="38" height="28" rx="6" fill="#e9c46a" stroke="#a5822b"/><path d="M1 10h12M1 20h12M27 10h12M27 20h12M13 1v28M27 1v28M13 15h14" stroke="#a5822b" stroke-width="1.4" fill="none"/></svg><span class="bkNo" id="bkNo" dir="ltr"></span><span class="bkVip" id="bkVip"></span></div>
+      <div class="bkTop"><svg class="chip" viewBox="0 0 40 30" aria-hidden="true"><rect x="1" y="1" width="38" height="28" rx="6" fill="#e9c46a" stroke="#a5822b"/><path d="M1 10h12M1 20h12M27 10h12M27 20h12M13 1v28M27 1v28M13 15h14" stroke="#a5822b" stroke-width="1.4" fill="none"/></svg><span class="bkNo" id="bkNo" dir="ltr"></span><button type="button" class="bkVip" id="bkVip"></button></div>
       <div class="ps" data-k="wealth"></div>
       <div class="big" id="cash"></div>
       <div class="ps" id="rate"></div>
@@ -4609,13 +4616,14 @@ function tutPos(tgt){const t=$('#tut');if(!t||t.hidden)return;const W=Math.min(3
 setInterval(tutTick,400);addEventListener('scroll',()=>{if(TUT)tutPos(TUT.k==0?$('#coin'):TUT.k<3?$('#bb0'):null)},{passive:true});addEventListener('resize',()=>{if(TUT)tutTick()});
 
 /* ================= install on the phone (PWA) ================= */
-var instEv=null;
+// the browser's install offer can come before this script runs: a tiny script in <head> keeps it in window.__bip
+var instEv=window.__bip||null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;instSync()});
 addEventListener('appinstalled',()=>{instEv=null;instSync()});
 function instSync(){const A=XL(),b=$('#instBtn'),n=$('#instNote');if(!b)return;
   const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  b.hidden=sa||!instEv;n.textContent=sa?A.instDone:instEv?A.instP:ios?A.instIos:A.instOther}
-$('#instBtn').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;instSync()});
+  b.hidden=sa;n.textContent=sa?A.instDone:A.instP}
+$('#instBtn').addEventListener('click',()=>instGo());
 if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('/sw.js').catch(()=>{});document.readyState=='complete'?reg():addEventListener('load',reg)}
 
 /* ================= invite friends ================= */
@@ -4839,9 +4847,7 @@ async function pushSub(){if(!pushable()||Notification.permission!='granted')retu
   try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
     if(!sub){const {key}=await (await fetch('/api/push/key',{cache:'no-store'})).json();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64key(key)})}
     await fetch('/api/push/sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,sub:sub.toJSON(),lang:S.lang=='en'?'en':'ar'})});return true}catch(e){return false}}
-$('#abInst').addEventListener('click',async()=>{const A=abL();
-  if(instEv){instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;try{instSync()}catch(e){}abHelp=''}
-  else abHelp=isIos()?A.sIos:A.sOther;appBarSync()});
+$('#abInst').addEventListener('click',()=>instGo());
 $('#abNot').addEventListener('click',async()=>{const A=abL();
   if(isIos()&&!isStandalone()){abHelp=A.sIos;appBarSync();return}
   let p='denied';try{p=await Notification.requestPermission()}catch(e){}
@@ -5218,7 +5224,7 @@ $('#adr').addEventListener('click',e=>{if(e.target.closest('[data-adt]')){adOpen
   const b=e.target.closest('[data-ad]');if(!b||adBusy||(!adsOn&&!adSkipLeft()))return;const A=AVL(),k=b.dataset.ad;
   if(k=='chest'&&!chList().some(c=>c.u>Date.now())){toast(A.noChest);return}
   adPlay('reward_'+k,()=>{adGrant(k);adOpenCard=false})});
-setInterval(()=>{if(!document.hidden&&(adsOn||adSkipLeft())&&!$('#t-biz').hidden)advDraw()},1000);
+setInterval(()=>{if(!document.hidden&&(adsOn||adSkipLeft())&&!$('#t-home').hidden)advDraw()},1000);
 fetch('/api/auth/config',{cache:'no-store'}).then(r=>r.json()).then(c=>{adsInit(c.ads);if(OWNER){$('#adsIn').value=c.ads?.client||'';$('#adsTest').checked=!!c.ads?.test}}).catch(()=>{});
 $('#adsGo').addEventListener('click',async()=>{try{const d=await adminPost('ads/set',{client:$('#adsIn').value.trim(),test:$('#adsTest').checked});$('#adsIn').value=d.ads.client;toast(VL().saved)}catch(e){toast(VL().e.bad_input)}});
 
@@ -6710,6 +6716,83 @@ const salePct=()=>{const g=LIVE&&LIVE.gb;return g&&g.until>Date.now()&&!secOff('
   const body=$('#vBody');if(!body||!$('#packs'))return;body.querySelector('#foBn')?.remove();
   const bn=H('div','fobn saleBn');bn.id='saleBn';body.prepend(bn);const tick=()=>{if(!bn.isConnected){clearInterval(iv);return}const p2=salePct();if(!p2){bn.remove();clearInterval(iv);return}bn.textContent=fill(A.bn,{p:p2,t:ldur((LIVE.gb.until-Date.now())/1000)})};tick();const iv=setInterval(tick,1000);
   [...$('#packs').children].forEach((c,i)=>{const pk=cfg.packs[i];if(!pk)return;c.querySelector('.foex')?.remove();const x=H('em','foex',fill(A.ex,{g:Math.floor(pk.gems*p/100).toLocaleString('en')}));c.insertBefore(x,c.querySelector('button'))})}catch(e){}}}
+
+/* ---- install: the browser's own offer when it has one, otherwise clear steps for this phone and browser ---- */
+const IGT={ar:{h:'📲 ثبّت اللعبة على موبايلك',ok:'✅ اللعبة اتثبتت! هتلاقيها على الشاشة الرئيسية',close:'تمام',copy:'📋 انسخ لينك اللعبة',copied:'اتنسخ! افتحه في المتصفح',chrome:'🌐 افتح في Chrome',
+  inApp:'انت فاتح اللعبة من جوه تطبيق ({a})، والتثبيت مش بيشتغل من هنا. افتحها في المتصفح الأول وبعدين ثبّتها:',
+  inAppA:['اضغط ⋮ أو ⋯ فوق على اليمين','اختار «افتح في المتصفح» أو «Open in Chrome»','من هناك اضغط «ثبّت» تاني'],
+  inAppI:['اضغط ⋯ أو 🧭 تحت أو فوق','اختار «افتح في Safari» أو «Open in browser»','من Safari اتبع خطوات الإضافة للشاشة الرئيسية'],
+  ios:['اضغط زر المشاركة ⬆️ (تحت في Safari، أو جنب العنوان في Chrome)','انزل واختار «إضافة إلى الشاشة الرئيسية» ➕','اضغط «إضافة» فوق على اليمين'],
+  sam:['اضغط القايمة ☰ تحت','اختار «إضافة الصفحة إلى»','اختار «الشاشة الرئيسية» وبعدين «إضافة»'],
+  and:['اضغط ⋮ فوق جنب العنوان','اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»','اضغط «تثبيت»'],
+  ff:['اضغط ⋮ في القايمة','اختار «تثبيت» أو «إضافة إلى الشاشة الرئيسية»','اضغط «إضافة»'],
+  pc:['اضغط أيقونة التثبيت ⊕ في آخر شريط العنوان','أو من قايمة ⋮ اختار «حفظ ومشاركة» ← «تثبيت الصفحة كتطبيق»','اضغط «تثبيت»'],
+  note:'لو مش لاقي الاختيار، ممكن تكون ثبّتها قبل كده: دوّر على أيقونة «Wealth Empire» في موبايلك.'},
+ en:{h:'📲 Install the game on your phone',ok:'✅ Installed! You will find it on your home screen',close:'OK',copy:'📋 Copy the game link',copied:'Copied! Open it in your browser',chrome:'🌐 Open in Chrome',
+  inApp:'You opened the game inside an app ({a}), and installing does not work there. Open it in your browser first, then install:',
+  inAppA:['Tap ⋮ or ⋯ at the top right','Choose «Open in browser» or «Open in Chrome»','Then tap «Install» again'],
+  inAppI:['Tap ⋯ or 🧭 at the bottom or top','Choose «Open in Safari» or «Open in browser»','In Safari, follow the Add to Home Screen steps'],
+  ios:['Tap the Share button ⬆️ (bottom bar in Safari, next to the address in Chrome)','Scroll and choose «Add to Home Screen» ➕','Tap «Add» at the top right'],
+  sam:['Tap the menu ☰ at the bottom','Choose «Add page to»','Choose «Home screen», then «Add»'],
+  and:['Tap ⋮ next to the address bar','Choose «Install app» or «Add to Home screen»','Tap «Install»'],
+  ff:['Tap the ⋮ menu','Choose «Install» or «Add to Home screen»','Tap «Add»'],
+  pc:['Click the install icon ⊕ at the end of the address bar','Or from the ⋮ menu: «Save and share» → «Install page as app»','Click «Install»'],
+  note:'If you cannot find it, you may have installed it already: look for the «Wealth Empire» icon on your phone.'}};
+function inAppName(){const u=navigator.userAgent;return /FBAN|FBAV|FB_IAB|FBIOS/.test(u)?'Facebook':/Instagram/.test(u)?'Instagram':/musical_ly|TikTok|Bytedance|trill/i.test(u)?'TikTok':/Snapchat/.test(u)?'Snapchat':/Line\//.test(u)?'LINE':/Twitter/.test(u)?'X':/WhatsApp/.test(u)?'WhatsApp':/; wv\)/.test(u)?'app':''}
+async function instGo(){evLog('inst_click');
+  if(instEv){const e=instEv;instEv=null;window.__bip=null;try{e.prompt();const r=await e.userChoice;evLog('inst_'+(r&&r.outcome=='accepted'?'yes':'no'));if(r&&r.outcome=='accepted')toast(IGT[S.lang=='en'?'en':'ar'].ok)}catch(x){instGuide()}try{instSync()}catch(x){}try{appBarSync()}catch(x){}return}
+  instGuide()}
+function instGuide(){const A=IGT[S.lang=='en'?'en':'ar'],u=navigator.userAgent,app=inAppName(),and=/Android/i.test(u);evLog('inst_guide');
+  let m=$('#igDlg');if(!m){m=H('div','modal');m.id='igDlg';m.setAttribute('role','dialog');document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.hidden=true})}
+  m.textContent='';const bx=H('div','sbox igbox');bx.appendChild(H('h2','',A.h));
+  let steps;
+  if(app){bx.appendChild(H('p','',fill(A.inApp,{a:app=='app'?'…':app})));steps=isIos()?A.inAppI:A.inAppA}
+  else steps=isIos()?A.ios:/SamsungBrowser/.test(u)?A.sam:/Firefox|FxiOS/.test(u)?A.ff:and?A.and:A.pc;
+  const ol=H('ol','igol');steps.forEach(t=>ol.appendChild(H('li','',t)));bx.appendChild(ol);
+  if(!app)bx.appendChild(H('small','ignote',A.note));
+  const row=H('div','row');row.style.justifyContent='center';
+  if(app&&and){const a=H('a','pri',A.chrome);a.href='intent://'+location.host+'/?src=app#Intent;scheme=https;package=com.android.chrome;end';a.style.textDecoration='none';row.appendChild(a)}
+  if(app){const c=H('button','sec',A.copy);c.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.origin+'/');toast(A.copied)}catch(e){prompt('',location.origin+'/')}});row.appendChild(c)}
+  const ok=H('button',app?'sec':'pri',A.close);ok.addEventListener('click',()=>m.hidden=true);row.appendChild(ok);bx.appendChild(row);m.appendChild(bx);m.hidden=false}
+try{instSync()}catch(e){}
+
+/* ---- VIP hub: tapping the VIP badge on the card shows every VIP perk, with a button for each one that has something to do ---- */
+const VHT={ar:{left:'باقي {t}',renew:'👑 جدّد أو كبّر الباقة',get:'👑 اشترك في VIP',none:'انت لسه مش VIP. اشترك وخد دخل أكتر وهدايا يومية ومميزات كتير:',
+  day:'🎁 الهدية اليومية',dayGo:'استلم',dayDone:'✓ استلمتها، ارجع بكرة',tap:'🤖 مساعد الضغط 30 دقيقة ببلاش',tapGo:'شغّله',tapDone:'✓ خدته النهارده',tapOn:'✓ شغال دلوقتي',
+  ads:'🎬 مكافآت من غير إعلانات',adsN:'باقي {n} النهارده',adsGo:'خُد مكافأة',adsDone:'✓ خلصوا النهارده',radar:'📡 رادار السوق',radarGo:'افتح السوق',chat:'💬 غرفة شات VIP',chatGo:'ادخل',
+  always:'شغالين لوحدهم طول ما الـ VIP شغال:',inc:'💰 +{p}% على كل دخلك',off:'😴 أرباح الغياب لحد {h} ساعة',en:'⚡ طاقة الضغط +{p}%',ch:'🧰 الخزنات بتفتح أسرع {p}%',guard:'🛡️ اللي بيتسرق منك أقل {p}%',fee:'💹 رسوم البورصة أقل {p}%',badge:'🏅 شارة VIP في الترتيب والشات',close:'إقفل'},
+ en:{left:'{t} left',renew:'👑 Renew or upgrade',get:'👑 Get VIP',none:'You are not VIP yet. Join for more income, daily gifts and lots more:',
+  day:'🎁 Daily gift',dayGo:'Collect',dayDone:'✓ Collected, come back tomorrow',tap:'🤖 30 free auto-tapper minutes',tapGo:'Start',tapDone:'✓ Used today',tapOn:'✓ Running now',
+  ads:'🎬 Rewards without ads',adsN:'{n} left today',adsGo:'Get a reward',adsDone:'✓ All used today',radar:'📡 Market radar',radarGo:'Open the market',chat:'💬 VIP chat room',chatGo:'Enter',
+  always:'Always on while your VIP is active:',inc:'💰 +{p}% on all your income',off:'😴 Offline earnings up to {h} hours',en:'⚡ Tap energy +{p}%',ch:'🧰 Waiting chests open {p}% faster',guard:'🛡️ Thieves take {p}% less',fee:'💹 Market fees {p}% lower',badge:'🏅 VIP badge on the leaderboard and in chat',close:'Close'}};
+const VH=()=>VHT[S.lang=='en'?'en':'ar'];
+const VHP={silver:{inc:15,off:8},gold:{inc:25,off:12},royal:{inc:40,off:24}};
+const navGo=t=>{const b=document.querySelector(`.shell>nav [data-t="${t}"]`)||document.querySelector(`nav [data-t="${t}"]`);if(b)b.click()};
+function vipShop(){navGo('vip');setTimeout(()=>{const b=document.querySelector('#vTabs [data-vt="vip"]');if(b)b.click()},150)}
+function vipHub(){const A=VH(),v=vipOn();evLog('vip_hub');
+  let m=$('#vhDlg');if(!m){m=H('div','modal');m.id='vhDlg';m.setAttribute('role','dialog');document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.hidden=true})}
+  const close=()=>{m.hidden=true};m.textContent='';const bx=H('div','sbox vhbox'+(v?' '+v:''));
+  if(!v){bx.appendChild(H('h2','','👑 VIP'));bx.appendChild(H('p','',A.none));const ul=H('ul','vhl');(VL().vipB.gold||[]).forEach(t=>ul.appendChild(H('li','',t)));bx.appendChild(ul);
+    const row=H('div','row');const g=H('button','pri',A.get);g.addEventListener('click',()=>{close();vipShop()});const c=H('button','sec',A.close);c.addEventListener('click',close);row.appendChild(g);row.appendChild(c);bx.appendChild(row);m.appendChild(bx);m.hidden=false;return}
+  const x=vipX(),until=(S.vipc||{}).until||0;
+  const hd=H('div','vhh');hd.appendChild(H('b','',VL().vipT[v]));hd.appendChild(H('small','',fill(A.left,{t:ldur((until-Date.now())/1000)})));bx.appendChild(hd);
+  const list=H('div','vha');
+  const item=(t,sub,btn,fn,done)=>{const r=H('div','vhi'+(done?' done':''));const l=H('span');l.appendChild(H('b','',t));if(sub)l.appendChild(H('small','',sub));r.appendChild(l);
+    if(btn){const b=H('button',done?'sec':'pri',btn);b.disabled=!!done;if(fn&&!done)b.addEventListener('click',fn);r.appendChild(b)}list.appendChild(r)};
+  const dayOk=!!(SH&&SH.vip_day);
+  item(A.day,'',dayOk?A.dayGo:A.dayDone,()=>{close();$('#vday').click()},!dayOk);
+  const tapOn=(S.atap||0)>Date.now(),tapUsed=tpVipDay()===tpDay();
+  item(A.tap,'',tapUsed?A.tapDone:tapOn?A.tapOn:A.tapGo,()=>{close();tpBuy('vip')},tapUsed||tapOn);
+  const sk=adSkipLeft();item(A.ads,fill(A.adsN,{n:sk}),sk?A.adsGo:A.adsDone,()=>{close();navGo('home');setTimeout(()=>{adOpenCard=true;advDraw();const c=$('#adr');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},250)},!sk);
+  item(A.radar,((VL().vipB[v]||[]).find(t=>t.startsWith('📡'))||'').replace(/^📡\s*[^:：]*[:：]\s*/,''),A.radarGo,()=>{close();navGo('mkt')});
+  if(v=='gold'||v=='royal')item(A.chat,'',A.chatGo,()=>{close();navGo('chat');setTimeout(()=>{const b=document.querySelector('#chRooms [data-ch="vip"]');if(b)b.click()},300)});
+  bx.appendChild(list);
+  bx.appendChild(H('p','vhs',A.always));const ul=H('ul','vhl');const p=VHP[v]||VHP.silver;
+  [fill(A.inc,{p:p.inc}),fill(A.off,{h:p.off}),fill(A.en,{p:Math.round(x.en*100)}),x.ch?fill(A.ch,{p:Math.round(x.ch*100)}):'',v!='silver'?fill(A.guard,{p:v=='royal'?50:25}):'',x.fee?fill(A.fee,{p:Math.round(x.fee*100)}):'',A.badge]
+    .filter(Boolean).forEach(t=>ul.appendChild(H('li','',t)));bx.appendChild(ul);
+  const row=H('div','row');const rn=H('button','sec',A.renew);rn.addEventListener('click',()=>{close();vipShop()});const c=H('button','pri',A.close);c.addEventListener('click',close);row.appendChild(rn);row.appendChild(c);bx.appendChild(row);
+  m.appendChild(bx);m.hidden=false}
+$('#bkVip').addEventListener('click',e=>{e.stopPropagation();vipHub()});
 }
 </script>
 </body>
