@@ -24,7 +24,7 @@
   (columns players.cb_until/cb_pct/cb_at, once a month), and `gemBonus` uses it once. Not announced in UPD_CODE on purpose
   (telling everyone "leave and come back for a bonus" would reward leaving).
 - Device errors: the first `<script>` in public/index.html reports uncaught errors to `POST /api/err` (src/errs.js), grouped by
-  message + place; the panel's «er» section lists them. index.html has two `<script>` blocks now: syntax-check each of them.
+  message + place; the panel's «er» section lists them. index.html has several `<script>` blocks now: syntax-check each of them.
 - Forgotten passwords: the owner sets a temporary one from the panel (`admin/x/pwreset`, player drawer or support thread);
   `accounts.tmp_until` (48 h), login answers `tmp: true` and the game asks for a new one (`auth/passwd`). Never log the temp password.
 - Offers report: panel section «of» (`admin/x/offers`) from the `feat` usage events (first_*, back_*, faq_*, sup_*, pw_*, rm_*)
@@ -172,3 +172,10 @@
   payback, coach ideas). Asks a day `ADV_LIM` by VIP tier ('' 2, silver 5, gold 10, royal 30) in table `ai_adv` (Cairo day);
   model budget BUDGET.adv; switch 'adv' in the panel's AI section; `advPlain` when the model is off. Game: `#advC` on Home, row in the
   VIP hub, dialog `#advDlg` (events adv_open/adv_ask/adv_vip).
+
+## Own domain (mig1, src/mig.js)
+- The game's address = settings 'main_host', saved when the owner opens the control panel on a real domain (every panel call sends
+  `host`; workers.dev / localhost are ignored). `/api/live` returns `host`. The second `<script>` in index.html's <head>: on a
+  workers.dev address with `host` set, it posts this device's `egp-*`/`empire*` localStorage to `mig/put` (one-time code, 15 min) and
+  opens `https://<host>/?…&mig=<code>`; on the new address it reads `mig/get` once (sync XHR, before the game starts) and fills
+  localStorage only when it has no save yet. Other URL params (ref, lang, go, pn) are kept.

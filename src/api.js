@@ -4,6 +4,7 @@ import { shopSetup, shopRoute, payReady, vipLevel, openChest, CHESTS, log as gem
 import { accountSetup, accountRoute, tokOk } from './account.js';
 import { socialSetup, socialRoute } from './social.js';
 import { extraSetup, extraRoute, weekOf } from './extra.js';
+import { migRoute, MIG_MAX } from './mig.js';
 import { ttScore } from './tap.js';
 import { pushRoute, pushEvent, ownerAlert } from './push.js';
 import { featAdd, featReport } from './stats.js';
@@ -349,6 +350,8 @@ export async function handleApi(request, env, path) {
     if (request.method === 'GET') {
       const ad = await adminRoute({ db, env, path, method: 'GET', body: {}, url, json, isAdmin: () => false, payOn: () => payReady(env, db) });
       if (ad) return ad;
+      const mg = await migRoute({ db, path, method: 'GET', url, json });
+      if (mg) return mg;
       const ai = await aiRoute({ db, path, method: 'GET', json });
       if (ai) return ai;
       const pu = await pushRoute({ db, path, method: 'GET', url, json });
@@ -369,12 +372,14 @@ export async function handleApi(request, env, path) {
     if (request.method !== 'POST') return json({ error: 'not_found' }, 404);
 
     const len = Number(request.headers.get('content-length') || 0);
-    if (len > (path === 'save/put' ? 220_000 : path === 'social/avatar' ? 90_000 : path === 'ex/sync' ? 16_000 : 4096)) return json({ error: 'too_big' }, 413);
+    if (len > (path === 'save/put' ? 220_000 : path === 'mig/put' ? MIG_MAX : path === 'social/avatar' ? 90_000 : path === 'ex/sync' ? 16_000 : 4096)) return json({ error: 'too_big' }, 413);
     let body;
     try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
     if (!body || typeof body !== 'object') return json({ error: 'bad_json' }, 400);
 
     {
+      const mg = await migRoute({ db, path, method: 'POST', url, body, json });
+      if (mg) return mg;
       const pu = await pushRoute({ db, path, method: 'POST', url, body, json });
       if (pu) return pu;
       const fe = await feedRoute({ db, path, method: 'POST', url, body, json, player: b => player(db, b) });

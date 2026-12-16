@@ -510,7 +510,7 @@ function ago(t){if(!t)return '—';const s=(Date.now()-t)/1000;if(s<0){const m=-
 const when=t=>t?new Date(t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—';
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)}
 const ERR={forbidden:'المفتاح مش صحيح',bad_input:'البيانات مش مظبوطة',not_found:'مش موجود',gone:'الطلب اتقفل قبل كده',server_error:'مشكلة في السيرفر',net:'مفيش اتصال'};
-async function api(path,body){let r;try{r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,...(body||{})})})}catch(e){throw new Error('net')}
+async function api(path,body){let r;try{r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,host:location.host,...(body||{})})})}catch(e){throw new Error('net')}
   const d=await r.json().catch(()=>({}));if(r.status==403&&d.error=='forbidden'&&path!='admin/check'){logout();throw new Error('forbidden')}if(!r.ok)throw new Error(d.error||'server_error');return d}
 async function act(path,body,ok){try{const d=await api(path,body);if(ok!==false)toast(ok||'✅ تم');return d}catch(e){toast('⚠️ '+(ERR[e.message]||e.message));return null}}
 const pLink=(id,name)=>`<span class="pname" data-pid="${esc(id)}" dir="auto">${esc(name||'?')}</span>`;
@@ -1080,7 +1080,7 @@ async function goHas(u,re){try{const r=await fetch(u,{cache:'no-store'});if(!r.o
 LOAD.go=async()=>{const [d,pv,tm,at]=await Promise.all([api('admin/x/ready',{}),goHas('/privacy.html'),goHas('/terms.html'),goHas('/ads.txt',/pub-\d+/)]);const r=d.r,now=d.now,L=[];
   const add=(st,t,b,v,lbl)=>L.push({st,t,b,v,lbl});
   const host=location.host,wk=/workers\.dev$|localhost|127\.0\.0\.1/.test(host);
-  add(wk?'bad':'ok','🌐 الدومين',wk?`اللعبة لسه على <span class="ltr">${esc(host)}</span>. اشتري دومين باسم اللعبة واربطه من Cloudflare: <span class="ltr">Workers → empire-game → Settings → Domains &amp; Routes → Add custom domain</span>. الإعلانات وAdSense بيثقوا في الدومين الخاص أكتر.`:`اللعبة شغالة على ${esc(host)} 👌`);
+  add(wk?'bad':'ok','🌐 الدومين',wk?`اللعبة لسه على <span class="ltr">${esc(host)}</span>. اشتري دومين باسم اللعبة واربطه من Cloudflare: <span class="ltr">Workers → empire-game → Settings → Domains &amp; Routes → Add custom domain</span>. الإعلانات وAdSense بيثقوا في الدومين الخاص أكتر.`:`اللعبة شغالة على <span class="ltr">${esc(host)}</span> 👌 واللي بيفتح الرابط القديم بيتنقل هنا لوحده بلعبته.`);
   const pays=r.pay.manual+(r.pay.ziina?1:0)+(r.pay.paypal?1:0);
   add(!pays?'bad':r.pay.test?'warn':r.pay.off?'warn':'ok','💳 طرق الدفع',!pays?'مفيش ولا طريقة دفع متظبطة، فالشحن ظاهر للاعيبة «تحت الصيانة». ضيف تحويل يدوي أو مفاتيح Ziina / PayPal.':r.pay.test?'الدفع الأوتوماتيك لسه في وضع التجربة: الفلوس مش هتتحصّل بجد. شيل علامة «تجربة» قبل الإطلاق.':r.pay.off?'الشحن مقفول «تحت الصيانة» من التحكم المباشر.':`جاهز: ${[r.pay.manual?r.pay.manual+' طريقة يدوي':'',r.pay.ziina?'Ziina':'',r.pay.paypal?'PayPal':''].filter(Boolean).join(' + ')}.`,r.pay.off&&pays&&!r.pay.test?'lv':'pay','ظبّط');
   add(!r.ads.client?'warn':r.ads.test?'bad':'ok','📢 إعلانات AdSense',!r.ads.client?'لسه مفيش رقم ناشر (ca-pub-…). الإعلانات المكافئة مش هتشتغل لحد ما تحطه.':r.ads.test?'الإعلانات في الوضع التجريبي: مش هتكسب منها. شيل «إعلانات تجريبية» بعد موافقة جوجل.':`شغالة بالحساب ${esc(r.ads.client)}.`,'cf','ظبّط');

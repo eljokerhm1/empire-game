@@ -20,6 +20,7 @@ import { growthAdmin, growthCron } from './growth.js';
 import { bkAdmin, bkAge } from './backup.js';
 import { tapPrices, tapPricesSet } from './tap.js';
 import { autoKeys, autoOn } from './autopay.js';
+import { mainHost, mainHostSeen } from './mig.js';
 import { rmAdmin, rmCron, rmEidBonus, rmLive } from './ramadan.js';
 import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush, ownerReport, pushAll } from './push.js';
 
@@ -115,12 +116,13 @@ export async function adminRoute({ db, env, path, method, body, url, json, isAdm
     let pay = true;
     try { if (payOn) pay = await payOn(); } catch { /* keep it on */ }
     return json({ ev: l.ev, gb: l.gb ? { pct: l.gb.pct, until: l.gb.until } : null, maint: l.maint, off: l.off || [], pay, chatOff: !!l.chatOff, notice: l.notice,
-      first: l.first && l.first.on ? { pct: l.first.pct } : null, rm, tap: await tapPrices(db).catch(() => null) });
+      first: l.first && l.first.on ? { pct: l.first.pct } : null, rm, tap: await tapPrices(db).catch(() => null), host: await mainHost(db) });
   }
   if (method !== 'POST' || !path.startsWith('admin/x/')) return null;
   if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
   await adminSetup(db);
   const op = path.slice(8), now = Date.now();
+  if (body.host) { try { await mainHostSeen(db, body.host); } catch { /* not needed */ } }
   const sx = op.startsWith('sup/') ? await supAdmin(db, op, body, json, audit) : op.startsWith('rm/') ? await rmAdmin(db, op, body, json, audit)
     : /^(ai|mod|paper)(\/|$)/.test(op) ? await aiAdmin(env, db, op, body, json, audit) : op.startsWith('wd/') ? await wdAdmin(env, db, op, body, json, audit)
     : op.startsWith('err/') ? await errAdmin(db, op, body, json, audit) : op === 'newp' ? await growthAdmin(db, op, body, json) : op === 'bk' ? await bkAdmin(db, body, json, audit) : null;

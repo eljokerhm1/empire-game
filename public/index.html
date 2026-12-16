@@ -6,6 +6,19 @@
 <meta name="theme-color" content="#070b14">
 <link rel="manifest" href="/manifest.webmanifest">
 <script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script>
+<script>
+/* moving to the game's own domain (src/mig.js): the old address hands this device's game to the new one */
+(function(){try{var q=new URLSearchParams(location.search),c=q.get('mig');
+  if(c&&/^[0-9a-f]{32}$/.test(c)){q.delete('mig');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}
+    var x=new XMLHttpRequest();x.open('GET','/api/mig/get?c='+c,false);x.send();
+    if(x.status==200&&!localStorage.getItem('egp-empire-v1')){var d=JSON.parse(x.responseText).data||{};for(var k in d)if(/^(egp-|empire)/.test(k))localStorage.setItem(k,d[k])}}
+  else if(/\.workers\.dev$/.test(location.hostname)){fetch('/api/live',{cache:'no-store'}).then(function(r){return r.json()}).then(function(l){var t=l&&l.host;if(!t||t===location.host||!/^[a-z0-9.-]+$/.test(t))return;
+    var go=function(c){if(c)q.set('mig',c);location.replace('https://'+t+'/'+(q.toString()?'?'+q:'')+location.hash)},d={},n=0;
+    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(egp-|empire)/.test(k)){d[k]=localStorage.getItem(k);n++}}
+    if(!n)return go('');
+    fetch('/api/mig/put',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({data:d})}).then(function(r){return r.json()}).then(function(x){if(x&&x.c)go(x.c)}).catch(function(){})}).catch(function(){})}
+}catch(e){}})();
+</script>
 <meta name="apple-mobile-web-app-title" content="Wealth Empire">
 <meta name="application-name" content="Wealth Empire">
 <link rel="icon" type="image/png" href="/icon-192.png">
