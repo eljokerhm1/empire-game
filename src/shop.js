@@ -279,8 +279,12 @@ async function methods(db) {
 // at least one way to pay is set up (a manual method or Ziina / PayPal keys)
 export async function payReady(env, db) {
   if ((await methods(db)).length) return true;
-  const a = autoOn(await autoKeys(env, db));
-  return a.ziina || a.paypal;
+  const k = await autoKeys(env, db), a = autoOn(k);
+  return !k.test && (a.ziina || a.paypal); // in test mode players see top-ups as under maintenance (the owner's device sees them)
+}
+async function ownerPid(db, id) {
+  try { const ids = JSON.parse((await db.prepare("SELECT value FROM settings WHERE name = 'owner_ids'").first('value')) || '[]'); return Array.isArray(ids) && ids.includes(id); }
+  catch { return false; }
 }
 // the owner put top-ups under maintenance from the panel
 async function payOff(db) { try { return ((await liveGet(db)).off || []).includes('pay'); } catch { return false; } }
@@ -481,6 +485,8 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
     const pack = await packFind(body.pack), provider = String(body.provider || '');
     const k = await autoKeys(env, db);
     if (!pack || !autoOn(k)[provider]) return json({ error: 'bad_input' }, 400);
+    // test (sandbox) mode: test cards cost nothing, so only the owner's own game accounts may check out
+    if (k.test && !(await ownerPid(db, p.id))) return json({ error: 'maint' }, 503);
     const now = Date.now();
     await db.prepare("UPDATE payments SET status = 'expired' WHERE player = ?1 AND status = 'open' AND created < ?2").bind(p.id, now - 2 * DAY).run();
     const open = await db.prepare("SELECT COUNT(*) AS n FROM payments WHERE player = ?1 AND status = 'open'").bind(p.id).first('n');

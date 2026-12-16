@@ -226,6 +226,10 @@
 - public/creators.html: creator kit (promo videos in public/creators/, logo, covers, captions with copy buttons, how to ask for a code
   by email, posting rules: no "real money" claims, no ad-click requests).
 
+## Card payments test mode
+- Ziina / PayPal keys: panel «pay» → «⚡ الدفع الأوتوماتيك» (src/autopay.js). While test mode (`pay_test`) is on, shop/checkout answers
+  'maint' to everyone but the owner's game accounts (`owner_ids`), and `payReady` is false unless a manual method exists (test cards cost nothing).
+
 ## Country prices (ppp1) and starter pack (starter1) — src/price.js
 - Pack prices in USD get a % off by the visitor's IP country (`request.cf.country`, passed to shopRoute as `country`; local tests:
   `PPP_TEST=EG` in .dev.vars), never by the chosen currency. Settings 'ppp' {on, c: {EG: 50, …}} (max 70), panel «of» card «🏷️ أسعار حسب البلد».
