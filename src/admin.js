@@ -413,8 +413,8 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin, p
   if (op === 'chat') {
     const q = txt(body.q, 40);
     const list = q
-      ? await all(db, 'SELECT id, room, player, name, msg, created FROM chat WHERE msg LIKE ?1 OR name LIKE ?1 ORDER BY id DESC LIMIT 150', '%' + q.replace(/[%_]/g, '') + '%')
-      : await all(db, 'SELECT id, room, player, name, msg, created FROM chat ORDER BY id DESC LIMIT 150');
+      ? await all(db, "SELECT id, room, player, name, msg, created FROM chat WHERE room NOT LIKE 'd:%' AND (msg LIKE ?1 OR name LIKE ?1) ORDER BY id DESC LIMIT 150", '%' + q.replace(/[%_]/g, '') + '%')
+      : await all(db, "SELECT id, room, player, name, msg, created FROM chat WHERE room NOT LIKE 'd:%' ORDER BY id DESC LIMIT 150");
     return json({ ok: true, list });
   }
 

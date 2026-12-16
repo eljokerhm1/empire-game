@@ -83,7 +83,7 @@ async function setup(db) {
   // where a player first came from (?src= on the first visit), for the admin dashboard
   try { await db.prepare('ALTER TABLE players ADD COLUMN src TEXT').run(); } catch { /* already there */ }
   // weekly growth board: the week a player was last seen in, and their wealth when that week started
-  for (const col of ['gw_w INTEGER NOT NULL DEFAULT 0', 'gw_base REAL NOT NULL DEFAULT 0', 'gw_pw INTEGER NOT NULL DEFAULT 0', 'gw_pg REAL NOT NULL DEFAULT 0', "gw_res TEXT NOT NULL DEFAULT ''"])
+  for (const col of ['gd_d INTEGER NOT NULL DEFAULT 0', 'gd_base REAL NOT NULL DEFAULT 0', 'gw_w INTEGER NOT NULL DEFAULT 0', 'gw_base REAL NOT NULL DEFAULT 0', 'gw_pw INTEGER NOT NULL DEFAULT 0', 'gw_pg REAL NOT NULL DEFAULT 0', "gw_res TEXT NOT NULL DEFAULT ''"])
     try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* already there */ }
   // country boards: home market and how many markets the player is in (home + foreign investments)
   // current net worth (wealth above is the best record and never goes down); investment funds follow this one
@@ -175,34 +175,46 @@ async function gwRoll(db, id, cw) {
   if (n >= GW_CHEST_N && CHESTS[pz.chest]) { res.chest = pz.chest; res.reward = await openChest(db, id, CHESTS[pz.chest]); }
   await db.prepare('UPDATE players SET gw_res = ?2 WHERE id = ?1').bind(id, JSON.stringify(res)).run();
 }
-async function growthTop(db, url) {
-  const cw = weekOf(Date.now()), ws = weekStart(cw);
+// «today's champions»: the same board for the current day (gd_base = wealth when the player's first score of the day came in)
+const dayNow = t => Math.floor((t + 4 * 3600000) / DAY_MS);
+const ONLINE_MS = 3 * 60000;
+const onlineNow = db => db.prepare('SELECT COUNT(*) AS n FROM players WHERE banned = 0 AND updated > ?1').bind(Date.now() - ONLINE_MS).first('n').catch(() => 0);
+async function growthTop(db, url, today) {
+  const cw = weekOf(Date.now()), ws = weekStart(cw), cd = dayNow(Date.now());
   const bw = boardWhere(url, 1), bind = bw.b;
-  const where = `banned = 0 AND gw_w = ${cw} AND gw_base > 0 AND created < ${ws} AND wealth > gw_base` + bw.w;
+  const where = today ? `banned = 0 AND gd_d = ${cd} AND gd_base > 0 AND wealth > gd_base` + bw.w
+    : `banned = 0 AND gw_w = ${cw} AND gw_base > 0 AND created < ${ws} AND wealth > gw_base` + bw.w;
+  const base = today ? 'gd_base' : 'gw_base';
   const { results } = await db.prepare(
-    `SELECT id, name, wealth, cur, frame, title, wealth / gw_base - 1 AS g, (SELECT c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = players.id) AS clan,
+    `SELECT id, name, wealth, cur, frame, title, wealth / ${base} - 1 AS g, (SELECT c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = players.id) AS clan,
      CASE WHEN vip_until > ${Date.now()} THEN vip ELSE '' END AS vip, paid_gems
-     FROM players WHERE ${where} ORDER BY wealth / gw_base DESC, updated ASC LIMIT 100`).bind(...bind).all();
+     FROM players WHERE ${where} ORDER BY wealth / ${base} DESC, updated ASC LIMIT 100`).bind(...bind).all();
   for (const r of results) { r.lvl = vipLevel(r.paid_gems || 0); delete r.paid_gems; }
   const total = await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE ${where}`).bind(...bind).first('n');
   let me = null;
   const id = url.searchParams.get('me');
   if (id && /^[0-9a-f-]{36}$/.test(id)) {
-    const row = await db.prepare('SELECT wealth, gw_w, gw_base, created, banned FROM players WHERE id = ?1').bind(id).first();
+    const row = await db.prepare('SELECT wealth, gw_w, gw_base, gd_d, gd_base, created, banned FROM players WHERE id = ?1').bind(id).first();
+    if (row && today) { row.gw_w = row.gd_d === cd ? cw : -1; row.gw_base = row.gd_base; row.created = 0; }
     if (row && !row.banned) {
       if (row.created >= ws) me = { fresh: 1 };
+      else if (row.gw_w === cw && row.gw_base > 0 && row.wealth > row.gw_base
+        && !(await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE id = ?${bind.length + 1} AND ${where}`).bind(...bind, id).first('n'))) me = { out: 1 };
       else if (row.gw_w === cw && row.gw_base > 0 && row.wealth > row.gw_base) {
-        const above = await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE ${where} AND wealth / gw_base > ?${bind.length + 1}`)
+        const above = await db.prepare(`SELECT COUNT(*) AS n FROM players WHERE ${where} AND wealth / ${base} > ?${bind.length + 1}`)
           .bind(...bind, row.wealth / row.gw_base).first('n');
         me = { rank: above + 1, g: row.wealth / row.gw_base - 1 };
       } else me = { g: 0 };
     }
   }
-  return json({ region: bw.region, c: bw.c, kind: 'growth', total, players: results, me, ends: weekStart(cw + 1), prizes: GW_PRIZES, chestN: GW_CHEST_N });
+  const online = await onlineNow(db);
+  if (today) return json({ region: bw.region, c: bw.c, kind: 'today', total, players: results, me, online, ends: (cd + 1) * DAY_MS - 4 * 3600000 });
+  return json({ region: bw.region, c: bw.c, kind: 'growth', total, players: results, me, online, ends: weekStart(cw + 1), prizes: GW_PRIZES, chestN: GW_CHEST_N });
 }
 
 async function top(db, url) {
   if (url.searchParams.get('kind') === 'growth') return growthTop(db, url);
+  if (url.searchParams.get('kind') === 'today') return growthTop(db, url, true);
   const bw = boardWhere(url, 1), bind = bw.b;
   const where = 'banned = 0' + bw.w;
   const { results } = await db.prepare(
@@ -229,7 +241,7 @@ async function top(db, url) {
       }
     }
   }
-  return json({ region: bw.region, c: bw.c, total, players: results, me });
+  return json({ region: bw.region, c: bw.c, total, players: results, me, online: await onlineNow(db) });
 }
 
 async function score(db, body) {
@@ -244,7 +256,7 @@ async function score(db, body) {
 
   const now = Date.now();
   const tok = await sha256(token);
-  const row = await db.prepare('SELECT tok, wealth, updated, banned, grants, gw_w, gw_res, intl, ac_b, ac_f, trust, reset_at FROM players WHERE id = ?1').bind(id).first();
+  const row = await db.prepare('SELECT tok, wealth, updated, banned, grants, gw_w, gw_res, intl, ac_b, ac_f, trust, reset_at, gd_d FROM players WHERE id = ?1').bind(id).first();
 
   if (!row) {
     // New players start from (almost) nothing. A device that first reaches the server later (it was offline,
@@ -287,6 +299,8 @@ async function score(db, body) {
   // the first update of a week closes the last one (prize) and fixes the week's starting wealth (before this update)
   const cw = weekOf(now);
   if (row.gw_w !== cw) { try { await gwRoll(db, id, cw); } catch { /* the board is extra */ } }
+  const cd = dayNow(now);
+  if (row.gd_d !== cd) { try { await db.prepare('UPDATE players SET gd_base = MAX(wealth, ?3), gd_d = ?2 WHERE id = ?1').bind(id, cd, GW_MIN).run(); } catch { /* the board is extra */ } }
   let io = {};
   try { io = JSON.parse(row.intl || '{}'); } catch { /* none */ }
   await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0, home = ?7, nmk = ?8, ${acSql}

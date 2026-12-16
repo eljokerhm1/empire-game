@@ -50,8 +50,14 @@ const MARKETS = ['ae', 'sa', 'eg', 'us', 'uk', 'cn', 'in', 'de'];
 const REF_GEMS = 50, REF_AT = 1e6, REF_MAX = 20, REF_WINDOW = 7 * DAY;
 // second step: when the friend reaches a billion the inviter gets REF_GEMS2 and the friend REF_GEMS2I more
 const REF_AT2 = 1e9, REF_GEMS2 = 100, REF_GEMS2I = 50;
+// extra once-only bonuses for the number of invited friends who reached their first million (claims keys reft3 / reft10)
+const REF_TIERS = [[3, 20], [10, 100]];
 // Chat rooms: everyone ('g'), your continent (from your currency, so it can't be faked) and your alliance.
 const CONTINENT = { aed: 'asia', sar: 'asia', kwd: 'asia', qar: 'asia', bhd: 'asia', omr: 'asia', egp: 'africa', usd: 'america', eur: 'europe' };
+// friends and private chat (a private room is 'd:<a>:<b>' with a < b; only friends can read or write it)
+const FR_MAX = 100, FR_REQ_DAY = 20, FR_ON = 3 * 60000;
+const frPair = (x, y) => (x < y ? [x, y] : [y, x]);
+const dmRoom = (x, y) => 'd:' + frPair(x, y).join(':');
 const CHAT_GAP = 3000, CHAT_KEEP = 3 * DAY, CHAT_LEN = 200, CHAT_PAGE = 60;
 // chat translation: up to TR_MAX messages per request, at most TR_DAY machine translations a day (the free allowance)
 const TR_MAX = 20, TR_DAY = 4000, TR_NAME = { ar: 'arabic', en: 'english' };
@@ -175,6 +181,10 @@ export async function extraSetup(db) {
   try { await db.prepare('ALTER TABLE chat ADD COLUMN lvl INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
   for (const col of ['paid_i2 INTEGER NOT NULL DEFAULT 0', 'paid_r2 INTEGER NOT NULL DEFAULT 0'])
     try { await db.prepare('ALTER TABLE refs ADD COLUMN ' + col).run(); } catch { /* exists */ }
+  // friends: one row per pair (a < b); st 'p' = request sent by `by`, 'f' = friends
+  await db.prepare(`CREATE TABLE IF NOT EXISTS friends (a TEXT NOT NULL, b TEXT NOT NULL, st TEXT NOT NULL, by TEXT NOT NULL, created INTEGER NOT NULL,
+    PRIMARY KEY (a, b))`).run();
+  try { await db.prepare('CREATE INDEX IF NOT EXISTS friends_b ON friends (b)').run(); } catch { /* exists */ }
   for (const col of ['dep_d INTEGER NOT NULL DEFAULT 0', 'dep_a REAL NOT NULL DEFAULT 0', 'ch_ok INTEGER NOT NULL DEFAULT 0']) {
     try { await db.prepare('ALTER TABLE clan_members ADD COLUMN ' + col).run(); } catch { /* exists */ }
   }
@@ -403,7 +413,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     return json({ s: out });
   }
 
-  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev)\//.test(path);
+  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev|fr)\//.test(path);
   if (!known) return null;
   const me = await player(body);
   if (!me) return json({ error: 'not_yours' }, 403);
@@ -440,7 +450,13 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     const cont = CONTINENT[info.cur] || 'asia';
     const want = String(body.room || 'g');
     const vipRoom = info.vip === 'gold' || info.vip === 'royal';
-    const room = want === 'g' ? 'g' : want === 'cont' ? 'k:' + cont : want === 'clan' ? (info.clan ? 'c:' + info.clan : '') : want === 'vip' ? (vipRoom ? 'v' : '') : '';
+    let room = want === 'g' ? 'g' : want === 'cont' ? 'k:' + cont : want === 'clan' ? (info.clan ? 'c:' + info.clan : '') : want === 'vip' ? (vipRoom ? 'v' : '') : '';
+    if (want === 'dm') {
+      const to = String(body.to || ''), [a, b] = frPair(me.id, to);
+      const f = ID_RE.test(to) ? await db.prepare("SELECT 1 AS x FROM friends WHERE a = ?1 AND b = ?2 AND st = 'f'").bind(a, b).first('x') : null;
+      if (!f) return json({ error: 'not_friend' }, 403);
+      room = dmRoom(me.id, to);
+    }
     if (!room) return json({ error: want === 'clan' ? 'no_clan' : want === 'vip' ? 'no_vip' : 'bad_input' }, 400);
     if (path === 'chat/send') {
       if (!info.acc) return json({ error: 'no_account' }, 403);
@@ -461,6 +477,53 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     const { results } = await db.prepare(`SELECT ch.id, ch.player, ch.name, ch.tag, ch.title, ch.vip, ch.lvl, ch.msg, ch.created FROM chat ch JOIN players p ON p.id = ch.player AND p.banned = 0
       WHERE ch.room = ?1 AND ch.id > ?2 AND ch.created > ?3 ORDER BY ch.id DESC LIMIT ${CHAT_PAGE}`).bind(room, since, now - CHAT_KEEP).all();
     return json({ ok: true, room: want, cont, list: results.reverse() });
+  }
+
+  /* ---- friends ---- */
+  if (path === 'fr/list') {
+    const { results } = await db.prepare(`SELECT f.st, f.by, p.id, p.name, p.wealth, p.cur, p.updated FROM friends f
+      JOIN players p ON p.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END AND p.banned = 0
+      WHERE f.a = ?1 OR f.b = ?1 ORDER BY p.updated DESC LIMIT ${FR_MAX + 50}`).bind(me.id).all();
+    // the newest private message each friend sent me, so the game can mark unread chats
+    const { results: dm } = await db.prepare(`SELECT room, MAX(id) AS id FROM chat WHERE (room LIKE ?1 OR room LIKE ?2) AND player != ?3 AND created > ?4 GROUP BY room`)
+      .bind('d:' + me.id + ':%', 'd:%:' + me.id, me.id, now - CHAT_KEEP).all();
+    const last = {};
+    for (const r of dm) last[r.room] = r.id;
+    const row = r => ({ id: r.id, name: r.name, wealth: r.wealth, cur: r.cur, on: now - r.updated < FR_ON, seen: r.updated });
+    return json({ ok: true, max: FR_MAX,
+      friends: results.filter(r => r.st === 'f').map(r => ({ ...row(r), dm: last[dmRoom(me.id, r.id)] || 0 })),
+      inc: results.filter(r => r.st === 'p' && r.by !== me.id).map(row),
+      out: results.filter(r => r.st === 'p' && r.by === me.id).map(row) });
+  }
+  if (path === 'fr/add' || path === 'fr/accept' || path === 'fr/del') {
+    const to = String(body.to || '');
+    if (!ID_RE.test(to) || to === me.id) return json({ error: 'bad_input' }, 400);
+    const [a, b] = frPair(me.id, to);
+    const cur = await db.prepare('SELECT st, by FROM friends WHERE a = ?1 AND b = ?2').bind(a, b).first();
+    if (path === 'fr/del') {
+      await db.prepare('DELETE FROM friends WHERE a = ?1 AND b = ?2').bind(a, b).run();
+      return json({ ok: true });
+    }
+    if (!(await hasAccount(db, me.id))) return json({ error: 'no_account' }, 403);
+    if (cur && cur.st === 'f') return json({ ok: true, st: 'f' });
+    if (path === 'fr/accept' || (cur && cur.st === 'p' && cur.by === to)) {
+      if (!cur || cur.by !== to) return json({ error: 'not_found' }, 404);
+      const n = await db.prepare("SELECT COUNT(*) AS n FROM friends WHERE (a = ?1 OR b = ?1) AND st = 'f'").bind(me.id).first('n');
+      if (n >= FR_MAX) return json({ error: 'fr_full' }, 409);
+      await db.prepare("UPDATE friends SET st = 'f', created = ?3 WHERE a = ?1 AND b = ?2").bind(a, b, now).run();
+      await pushEvent(db, to, 'fra', { n: me.name });
+      return json({ ok: true, st: 'f' });
+    }
+    if (cur) return json({ ok: true, st: 'p' });
+    const t = await db.prepare('SELECT banned FROM players WHERE id = ?1').bind(to).first();
+    if (!t || t.banned) return json({ error: 'not_found' }, 404);
+    const c = await db.prepare(`SELECT COUNT(*) AS n, SUM(CASE WHEN st = 'p' AND by = ?1 AND created > ?2 THEN 1 ELSE 0 END) AS d FROM friends WHERE a = ?1 OR b = ?1`)
+      .bind(me.id, now - DAY).first();
+    if ((c.n || 0) >= FR_MAX + 50) return json({ error: 'fr_full' }, 409);
+    if ((c.d || 0) >= FR_REQ_DAY) return json({ error: 'limit' }, 429);
+    await db.prepare("INSERT OR IGNORE INTO friends (a, b, st, by, created) VALUES (?1, ?2, 'p', ?3, ?4)").bind(a, b, me.id, now).run();
+    await pushEvent(db, to, 'frq', { n: me.name });
+    return json({ ok: true, st: 'p' });
   }
 
   /* ---- chat translation (Arabic <-> English), each message translated once per language and kept ---- */
@@ -531,7 +594,11 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     const ready2 = results.filter(r => !r.paid_r2 && !r.banned && r.wealth >= REF_AT2);
     const meReady = !!(mine && !mine.paid_i && me.wealth >= REF_AT);
     const meReady2 = !!(mine && !mine.paid_i2 && me.wealth >= REF_AT2);
-    const readyGems = ready.length * REF_GEMS + ready2.length * REF_GEMS2 + (meReady ? REF_GEMS : 0) + (meReady2 ? REF_GEMS2I : 0);
+    const qual = results.filter(r => !r.banned && r.wealth >= REF_AT).length;
+    const { results: tPaid } = await db.prepare("SELECT key FROM claims WHERE player = ?1 AND key LIKE 'reft%'").bind(me.id).all();
+    const tiers = REF_TIERS.map(([n, g]) => ({ n, g, paid: tPaid.some(t => t.key === 'reft' + n), ok: qual >= n }));
+    const tReady = tiers.filter(t => t.ok && !t.paid);
+    const readyGems = ready.length * REF_GEMS + ready2.length * REF_GEMS2 + (meReady ? REF_GEMS : 0) + (meReady2 ? REF_GEMS2I : 0) + tReady.reduce((a, t) => a + t.g, 0);
     if (path === 'ref/claim') {
       let gems = 0;
       for (const r of ready) {
@@ -550,6 +617,10 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
         const u = await db.prepare('UPDATE refs SET paid_i2 = 1 WHERE invitee = ?1 AND paid_i2 = 0').bind(me.id).run();
         if (u.meta.changes) gems += REF_GEMS2I;
       }
+      for (const t of tReady) {
+        const u = await db.prepare('INSERT OR IGNORE INTO claims (player, key, created) VALUES (?1, ?2, ?3)').bind(me.id, 'reft' + t.n, now).run();
+        if (u.meta.changes) gems += t.g;
+      }
       if (!gems) return json({ error: 'nothing' }, 409);
       await featAdd(db, me.id, { ref_claim: 1 });
       await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(me.id, gems), gemLog(db, me.id, gems, 'referral')]);
@@ -558,7 +629,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     }
     return json({ code: refCode(me.id), gems: REF_GEMS, at: REF_AT, max: REF_MAX, gems2: REF_GEMS2, gems2i: REF_GEMS2I, at2: REF_AT2,
       list: results.map(r => ({ name: r.name, done: r.wealth >= REF_AT, paid: !!r.paid_r, done2: r.wealth >= REF_AT2, paid2: !!r.paid_r2 })),
-      ready: ready.length + ready2.length + (meReady ? 1 : 0) + (meReady2 ? 1 : 0), readyGems,
+      ready: ready.length + ready2.length + (meReady ? 1 : 0) + (meReady2 ? 1 : 0) + tReady.length, readyGems, qual, tiers,
       inviter: mine ? { name: mine.name, paid: !!mine.paid_i, ready: meReady || meReady2, paid2: !!mine.paid_i2 } : null });
   }
 
@@ -576,7 +647,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
       by('DELETE FROM clan_members WHERE player = ?1'), by('DELETE FROM accounts WHERE player = ?1'), by('DELETE FROM sessions WHERE player = ?1'),
       by('DELETE FROM saves WHERE player = ?1'), by('DELETE FROM daily WHERE player = ?1'), by('DELETE FROM inbox WHERE player = ?1'),
       by('DELETE FROM social WHERE player = ?1 OR actor = ?1'), by('DELETE FROM claims WHERE player = ?1'), by('DELETE FROM ipo_hold WHERE player = ?1'), by('DELETE FROM amega_hold WHERE player = ?1'), by('DELETE FROM fund_hold WHERE player = ?1'), by('DELETE FROM funds WHERE owner = ?1'),
-      by('DELETE FROM refs WHERE invitee = ?1 OR inviter = ?1'), by('DELETE FROM chat WHERE player = ?1'), by('DELETE FROM ipos WHERE owner = ?1'),
+      by('DELETE FROM refs WHERE invitee = ?1 OR inviter = ?1'), by('DELETE FROM friends WHERE a = ?1 OR b = ?1'), by('DELETE FROM chat WHERE player = ?1'), by('DELETE FROM ipos WHERE owner = ?1'),
       by("UPDATE listings SET status = 'cancelled' WHERE seller = ?1 AND status = 'open'"),
       by('DELETE FROM players WHERE id = ?1'),
     ]);

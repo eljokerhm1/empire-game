@@ -57,3 +57,12 @@
   collects 3 💎 + 20% of their deposit once a day (claims key `clanch:<day>`). Member rows have «🤝 ادعم» → profile gift box.
 - Gifts (src/social.js): a player receives at most max(1M, their best wealth) in gifts per 24 h (`gift_full`).
 - Upgrade filters: `upF` / `UPFL` / `upIn` in index.html (all, can buy, taps, income, bought).
+- Name: the game is «إمبراطورية الثروة» / «Wealth Empire» everywhere (gameName()); the old per-currency names clashed
+  with another game called «إمبراطورية الجنيه». Don't bring them back.
+- Friends (src/extra.js `fr/list|add|accept|del`, table `friends` a<b, st p/f): requests need an account (20/day, 100
+  friends). Private chat = chat room 'd:<a>:<b>' via chat/list|send {room:'dm', to}, friends only; the panel's chat feed
+  leaves private rooms out. Client: FRL/frLoad/frDraw/dmOpen at the end of index.html; «أصحابي» panel on top of «soc»;
+  profile button #pfFr; unread = newest friend message id vs localStorage 'empire-dm-seen'. Push events frq / fra.
+- «أبطال اليوم»: /api/top?kind=today (gd_d/gd_base rolled on the first score of the day, day = UTC+4); boards return
+  `online` (players seen in the last 3 min).
+- Invite tiers: REF_TIERS in src/extra.js (3 → +20 💎, 10 → +100 💎 for friends who reached 1M; claims reft3/reft10).

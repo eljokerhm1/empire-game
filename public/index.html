@@ -10,13 +10,24 @@
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>إمبراطورية الجنيه</title>
+<title>إمبراطورية الثروة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- the fonts load without holding up the first screen (slow mobile networks): the page shows at once and switches font when they arrive -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet"></noscript>
 <style>
+.frr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.frr:last-child{border-bottom:0}.frr .av{width:40px;height:40px;border-radius:50%;background:#1b2230;display:grid;place-items:center;font-weight:700;position:relative;cursor:pointer}
+.frr .av.on::after{content:'';position:absolute;inset:auto -1px -1px auto;width:11px;height:11px;border-radius:50%;background:#22c08a;border:2px solid var(--bg)}
+.frr b{cursor:pointer}.frr small{display:block;color:var(--mute);font-size:12px}.frr .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.frr .acts button{min-height:36px;padding:0 10px;font-size:13px}.frr .ur{background:var(--red);color:#fff;border-radius:999px;padding:0 6px;font-size:11px;margin-inline-start:4px}
+.dmbox{max-width:460px;height:min(640px,86vh)}.dmhd{justify-content:space-between;align-items:center}.dmhd small{display:block}
+.dmlist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px}
+.dmm{max-width:80%;padding:8px 12px;border-radius:14px;background:#1b2230;align-self:flex-start;white-space:pre-wrap;word-break:break-word}
+.dmm.me{align-self:flex-end;background:#2a2412;border:1px solid #d6a73c44}.dmm small{display:block;color:var(--mute);font-size:11px;margin-top:2px}
+.dmin input{flex:1}
+.reft{display:grid;gap:8px;margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#ffffff05}.reftr{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}.reftr .prog{grid-column:1/-1}
 :root{color-scheme:dark;
 --bg:#070b14;--bg2:#0c1220;--ink:#eef1f7;--mute:#8d96ab;--line:#ffffff14;--line2:#ffffff24;
 --card:#111827eb;--card2:#0f1626;--glass:#ffffff0a;
@@ -1172,6 +1183,8 @@ nav button[aria-selected=true]{background:#ffffff0d;color:var(--ink);border-colo
     </div>
   </section>
   <section id="t-soc" hidden>
+    <div class="panel" id="frPanel"><div class="row" style="justify-content:space-between;align-items:center"><h2 id="frH"></h2><span class="ps" id="frOn"></span></div>
+      <div class="lbf" id="frTabs"></div><div id="frList"></div><p class="note" id="frNote"></p></div>
     <div class="panel">
       <div class="row" style="justify-content:space-between"><h2 data-so="feedH"></h2><button class="sec" id="myProf" data-so="myProf"></button></div>
       <p class="note" data-so="feedTxt"></p>
@@ -1184,7 +1197,7 @@ nav button[aria-selected=true]{background:#ffffff0d;color:var(--ink);border-colo
       <div><label for="lbName" data-b="nameLbl"></label><input id="lbName" maxlength="24"></div>
       <div class="ps" id="lbMe"></div>
     </div>
-    <div class="lbf lbk" id="lbk"><button data-kd="all" class="on" data-b="kAll"></button><button data-kd="growth" data-b="kGrow"></button><button data-kd="ctl" data-b="kCtl"></button></div>
+    <div class="lbf lbk" id="lbk"><button data-kd="all" class="on" data-b="kAll"></button><button data-kd="today" data-b="kToday"></button><button data-kd="growth" data-b="kGrow"></button><button data-kd="ctl" data-b="kCtl"></button></div>
     <p class="note" id="lbEnd" hidden></p>
     <div class="lgpz" id="gwPz" hidden></div>
     <div class="lbf lbc" id="lbf"></div>
@@ -1284,7 +1297,7 @@ nav button[aria-selected=true]{background:#ffffff0d;color:var(--ink);border-colo
     <div class="pfnw"><span data-so="nw"></span><b id="pfW"></b></div>
     <div class="sum pfst"><div><span data-so="belong"></span><b id="pfLux"></b></div><div><span data-so="defL"></span><b id="pfDef"></b></div><div><span data-so="gifts"></span><b id="pfG"></b></div><div><span data-so="stole"></span><b id="pfS"></b></div></div>
     <div><h3 data-so="gallery"></h3><div class="pfgal" id="pfGal"></div></div>
-    <div class="row pfact" id="pfAct"><button class="pri" id="pfGift" data-so="gift"></button><button class="red" id="pfSteal" data-so="steal"></button></div>
+    <div class="row pfact" id="pfAct"><button class="sec" id="pfFr"></button><button class="pri" id="pfGift" data-so="gift"></button><button class="red" id="pfSteal" data-so="steal"></button></div>
     <div class="giftbox" id="giftBox" hidden>
       <label for="gAmt" data-so="gAmt"></label>
       <div class="gq" id="gQuick"><button data-gp=".05">5%</button><button data-gp=".1">10%</button><button data-gp=".15">15%</button><button data-gp="c" data-so="gOwn"></button></div>
@@ -1296,6 +1309,10 @@ nav button[aria-selected=true]{background:#ffffff0d;color:var(--ink);border-colo
     <div id="pfEx"></div>
   </div>
 </div>
+<div id="dmBox" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="dmName"><div class="sbox dmbox">
+  <div class="row dmhd"><div><b id="dmName" dir="auto"></b><small class="ps" id="dmOn"></small></div><button class="sec x" id="dmClose" aria-label="Close">✕</button></div>
+  <div id="dmList" class="dmlist"></div><small class="note" id="dmKeep"></small>
+  <div class="row dmin"><input id="dmIn" maxlength="200" dir="auto"><button class="pri" id="dmSend"></button></div></div></div>
 <div class="fside" id="fside"><button class="fr" id="fsRank" type="button"><span class="fi">🏆</span><b id="fsRk">—</b></button><button class="fc" id="fsChat" type="button"><span class="fi">🌍</span><span id="fsCl"></span></button></div>
 <div class="adet" id="adet" hidden><div class="adc" role="dialog" aria-modal="true"><div class="adh"><div style="flex:1"><h3 id="adN"></h3><span class="tk" id="adT"></span></div><button class="adx" id="adX" aria-label="close">×</button></div><div class="adp"><b id="adP" dir="ltr"></b><span id="adC" dir="ltr"></span></div><div class="adtags" id="adTg"></div><div class="rngb" id="adRg"></div><svg id="adG" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true"></svg><div class="adst" id="adSt"></div><p class="adds" id="adD"></p><div class="adhd" id="adH"></div><div class="adbt"><button class="s" id="adSl"></button><button class="b" id="adBy"></button></div></div></div>
 <div class="adet cmg" id="cmg" hidden><div class="adc" role="dialog" aria-modal="true"><div class="adh"><div style="flex:1"><h3 id="cmgN"></h3><span class="tk" id="cmgS"></span></div><button class="adx" id="cmgX" aria-label="close">×</button></div><div class="mgi" id="cmgI"></div><div class="mgtabs" id="cmgT"></div><div id="cmgB"></div></div></div>
@@ -1364,7 +1381,7 @@ const T={
   away:'أثناء غيابك ربحت مشاريعك ',newTier:'بطاقة جديدة: ',doubled:': تضاعف الدخل!',boughtT:'اشتريت: ',reborn:'بدأت من جديد ومعك {n} نفوذ',copied:'تم النسخ!',copyBox:'انسخ النص من المربع',
   loaded:'تم تحميل اللعبة',badCode:'هذا الكود غير صالح',wiped:'تم مسح اللعبة',friend:'صديقك',
   share:'🏆 بنيت إمبراطوريتي في {g}!\n• ثروتي: {w}\n• بطاقتي: {t}\nافتح الرابط وأرني إن كنت تستطيع التفوّق عليّ 👇\n{l}',
-  chal:'{n} يتحدّاك! ثروته {w} وبطاقته {t}. هل تتفوّق عليه؟',go:'هيا! عليك الوصول إلى ',game:'إمبراطورية {c}',settings:'العملة / اللغة'},
+  chal:'{n} يتحدّاك! ثروته {w} وبطاقته {t}. هل تتفوّق عليه؟',go:'هيا! عليك الوصول إلى ',settings:'العملة / اللغة'},
  en:{setupTitle:'Choose your currency and language',langLbl:'Language',curLbl:'Currency',setupNote:'Businesses and your city change to match your region. You can change this later.',start:'Start playing',accept:'Accept challenge',
   wealth:'Your wealth',perSec:' / sec',perTap:'Per tap: ',tBiz:'Businesses',tUps:'Upgrades',tCards:'Cards',tPres:'Influence',tShare:'Challenge friends',buyLbl:'Buy:',max:'Max',
   msNote:'Each business doubles its income when you own 25, 50, 100, 200, 300 and 400 of it.',presTxt:'Start over and earn influence points based on everything you have earned. Each point adds 1.5% to all income, forever.',
@@ -1377,7 +1394,7 @@ const T={
   away:'While you were away your businesses earned ',newTier:'New card: ',doubled:': income doubled!',boughtT:'Bought: ',reborn:'Fresh start with {n} influence',copied:'Copied!',copyBox:'Copy the text from the box',
   loaded:'Game loaded',badCode:'That code does not work',wiped:'Game erased',friend:'A friend',
   share:'🏆 I built my empire in {g}!\n• My wealth: {w}\n• My card: {t}\nOpen the link and show me you can beat me 👇\n{l}',
-  chal:'{n} challenges you! Wealth {w}, card: {t}. Can you beat it?',go:'Go! You need to reach ',game:'{c} Empire',settings:'Currency / Language'}
+  chal:'{n} challenges you! Wealth {w}, card: {t}. Can you beat it?',go:'Go! You need to reach ',settings:'Currency / Language'}
 };
 
 let OWNER=false,ADMIN_KEY='',adminOn=false,speed=1;
@@ -1400,7 +1417,8 @@ const L=()=>T[S.lang];
 const C=()=>CUR[S.cur];
 const fill=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]);
 const bizName=i=>NAMES[C().r][S.lang][i];
-const gameName=()=>S.lang=='ar'?fill(L().game,{c:C().arT}):fill(L().game,{c:C().en});
+// one name for every country (the old per-currency names clashed with another game's name)
+const gameName=()=>S.lang=='ar'?'إمبراطورية الثروة':'Wealth Empire';
 function fmt(x){
   if(!isFinite(x))return '∞';
   if(x<1000)return (x<10?Math.floor(x*10)/10:Math.floor(x)).toLocaleString('en');
@@ -2501,10 +2519,10 @@ requestAnimationFrame(tick);
 /* ---------- global leaderboard ---------- */
 const B={ar:{cInfo:'بتظهر في ترتيب بلدك وكل بلد مستثمر فيها · استثمر في الـ8 دول عشان تدخل الترتيب العالمي 🌍 (انت في {n}/8)',cOut:'انت مش ظاهر في ترتيب {c} — افتح شركة أو مشروع ضخم هناك من 🌍 التوسع الدولي عشان تظهر',cOutG:'الترتيب العالمي للي مستثمرين في الـ8 دول بس — انت في {n}/8',cNot:'مش ظاهر في الترتيب ده لسه',tab:'الترتيب العام',nameLbl:'اسمك في الترتيب',all:'العالم',gulf:'الخليج',egypt:'مصر',west:'أمريكا وأوروبا',loading:'جارِ التحميل…',off:'الترتيب غير متاح الآن. سنحاول مرة أخرى بعد قليل.',empty:'لا يوجد لاعبون هنا بعد. كن الأول!',players:'{n} لاعب',you:'أنت',rank:'ترتيبك: #{r} من {n}',unranked:'ستظهر في الترتيب بعد دقيقة من اللعب.',adminNo:'وضع الأدمن لا يدخل الترتيب.',hide:'إخفاء',hidden:'تم إخفاء اللاعب',
  note:'الترتيب حسب أعلى ثروة وصلت لها، ويتحدّث كل دقيقة. كل لاعب تظهر ثروته بعملته.',auto:'لاعب',
- kAll:'🏆 الأغنى',kGrow:'🚀 الأسرع نمو الأسبوع ده',kCtl:'👑 المسيطرين',cNote2:'الترتيب بعدد المشاريع العربية العملاقة وشركات اللاعبين التانيين اللي اللاعب مسيطر عليها (معاه 51% أو أكتر).',cMe:'انت مسيطر على {n} · ترتيبك #{r} من {t}',cNone:'لسه مش مسيطر على حاجة: اجمع 51% من مشروع عربي أو من أسهم شركة لاعب تاني.',cAm:'مشاريع',cCo:'شركات',cEmpty:'لسه محدش مسيطر على حاجة. كن الأول!',gNote:'الترتيب حسب نسبة نمو ثروتك من أول الأسبوع (الاتنين) لحد دلوقتي، فاللاعب الصغير يقدر يسبق الكبير. اللي بدأ اللعب الأسبوع ده بيدخل الترتيب من الأسبوع الجاي.',gEnd:'⏳ الأسبوع بيخلص خلال {t}',gRank:'ترتيبك: #{r} من {n} · نموك {g}',gNone:'لسه ما نميتش الأسبوع ده. كبّر ثروتك وهتظهر هنا',gFresh:'لسه جديد! هتدخل ترتيب النمو من الأسبوع الجاي 🚀',gFrom:'من أول الأسبوع',gPz:'🎁 جوايز أول 3 كل أسبوع',gPzR:['🥇 الأول','🥈 التاني','🥉 التالت'],gChN:'الخزن بتتحسب لما يبقى في الترتيب {n} لاعبين على الأقل · الجايزة بتوصلك أول ما تفتح اللعبة الأسبوع الجاي',gGot:'🚀 خلصت الأسبوع اللي فات #{r} في ترتيب النمو (+{g})! جايزتك: {p}'},
+ kAll:'🏆 الأغنى',kToday:'🔥 أبطال اليوم',tNote:'أبطال اليوم: الترتيب حسب نسبة نمو ثروتك من أول النهارده. أي حد يقدر يطلع الأول، الترتيب بيبدأ من جديد كل يوم.',tNone:'لسه ما نميتش النهارده. كبّر ثروتك وهتظهر هنا',tEnd:'⏳ اليوم بيخلص خلال {t}',onl:'🟢 {n} متصلين دلوقتي',kGrow:'🚀 الأسرع نمو الأسبوع ده',kCtl:'👑 المسيطرين',cNote2:'الترتيب بعدد المشاريع العربية العملاقة وشركات اللاعبين التانيين اللي اللاعب مسيطر عليها (معاه 51% أو أكتر).',cMe:'انت مسيطر على {n} · ترتيبك #{r} من {t}',cNone:'لسه مش مسيطر على حاجة: اجمع 51% من مشروع عربي أو من أسهم شركة لاعب تاني.',cAm:'مشاريع',cCo:'شركات',cEmpty:'لسه محدش مسيطر على حاجة. كن الأول!',gNote:'الترتيب حسب نسبة نمو ثروتك من أول الأسبوع (الاتنين) لحد دلوقتي، فاللاعب الصغير يقدر يسبق الكبير. اللي بدأ اللعب الأسبوع ده بيدخل الترتيب من الأسبوع الجاي.',gEnd:'⏳ الأسبوع بيخلص خلال {t}',gRank:'ترتيبك: #{r} من {n} · نموك {g}',gNone:'لسه ما نميتش الأسبوع ده. كبّر ثروتك وهتظهر هنا',gFresh:'لسه جديد! هتدخل ترتيب النمو من الأسبوع الجاي 🚀',gFrom:'من أول الأسبوع',gPz:'🎁 جوايز أول 3 كل أسبوع',gPzR:['🥇 الأول','🥈 التاني','🥉 التالت'],gChN:'الخزن بتتحسب لما يبقى في الترتيب {n} لاعبين على الأقل · الجايزة بتوصلك أول ما تفتح اللعبة الأسبوع الجاي',gGot:'🚀 خلصت الأسبوع اللي فات #{r} في ترتيب النمو (+{g})! جايزتك: {p}'},
  en:{cInfo:'You appear on your country\'s board and on every country you invest in · invest in all 8 to enter the World board 🌍 (you\'re in {n}/8)',cOut:'You\'re not on the {c} board — open a company or mega project there from 🌍 Global expansion to appear',cOutG:'The World board is only for investors in all 8 countries — you\'re in {n}/8',cNot:'Not on this board yet',tab:'Leaderboard',nameLbl:'Your name on the leaderboard',all:'World',gulf:'Gulf',egypt:'Egypt',west:'USA & Europe',loading:'Loading…',off:'The leaderboard is unavailable right now. Trying again shortly.',empty:'No players here yet. Be the first!',players:'{n} players',you:'You',rank:'Your rank: #{r} of {n}',unranked:'You will appear after a minute of play.',adminNo:'Admin mode does not count on the leaderboard.',hide:'Hide',hidden:'Player hidden',
  note:'Ranked by the highest wealth each player has reached, updated every minute. Each player shows in their own currency.',auto:'Player',
- kAll:'🏆 Richest',kGrow:'🚀 Fastest growing this week',kCtl:'👑 Controllers',cNote2:'Ranked by how many Arab mega projects and other players\' companies a player controls (holding 51% or more).',cMe:'You control {n} · rank #{r} of {t}',cNone:'You don\'t control anything yet: get 51% of an Arab mega project or of another player\'s company shares.',cAm:'projects',cCo:'companies',cEmpty:'Nobody controls anything yet. Be the first!',gNote:'Ranked by how much your wealth grew since the week started (Monday), so small players can beat big ones. Players who started this week join next week.',gEnd:'⏳ The week ends in {t}',gRank:'Your rank: #{r} of {n} · growth {g}',gNone:'No growth yet this week. Grow your wealth to appear here',gFresh:'You are new! You join the growth board next week 🚀',gFrom:'since the week started',gPz:'🎁 Prizes for the top 3 every week',gPzR:['🥇 1st','🥈 2nd','🥉 3rd'],gChN:'Chests count when at least {n} players are on the board · Your prize arrives when you open the game next week',gGot:'🚀 You finished last week #{r} on the growth board (+{g})! Your prize: {p}'}};
+ kAll:'🏆 Richest',kToday:'🔥 Today\'s champions',tNote:'Today\'s champions: ranked by how much your wealth grew since today started. Anyone can top it, and it starts over every day.',tNone:'No growth yet today. Grow your wealth to appear here',tEnd:'⏳ The day ends in {t}',onl:'🟢 {n} online now',kGrow:'🚀 Fastest growing this week',kCtl:'👑 Controllers',cNote2:'Ranked by how many Arab mega projects and other players\' companies a player controls (holding 51% or more).',cMe:'You control {n} · rank #{r} of {t}',cNone:'You don\'t control anything yet: get 51% of an Arab mega project or of another player\'s company shares.',cAm:'projects',cCo:'companies',cEmpty:'Nobody controls anything yet. Be the first!',gNote:'Ranked by how much your wealth grew since the week started (Monday), so small players can beat big ones. Players who started this week join next week.',gEnd:'⏳ The week ends in {t}',gRank:'Your rank: #{r} of {n} · growth {g}',gNone:'No growth yet this week. Grow your wealth to appear here',gFresh:'You are new! You join the growth board next week 🚀',gFrom:'since the week started',gPz:'🎁 Prizes for the top 3 every week',gPzR:['🥇 1st','🥈 2nd','🥉 3rd'],gChN:'Chests count when at least {n} players are on the board · Your prize arrives when you open the game next week',gGot:'🚀 You finished last week #{r} on the growth board (+{g})! Your prize: {p}'}};
 const BL=()=>B[S.lang];
 const PKEY='empire-player';
 let me=null;
@@ -2543,18 +2561,18 @@ async function loadLb(){
   const st=$('#lbState');if(!lbData)st.textContent=BL().loading;
   if(!lbC)lbC=S.lbC||lbHome();const k0=lbKind,r0=lbC;
   if(lbKind=='ctl'){try{const r=await fetch('/api/ctl/top?me='+me.id,{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(d.all){CTLM=d.all;CTLAt=Date.now()}if(k0!=lbKind)return;lbData=d;renderLb()}catch(e){st.textContent=BL().off}return}
-  try{const r=await fetch('/api/top?c='+(lbC||lbHome())+(lbKind=='growth'?'&kind=growth':'')+'&me='+me.id,{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(k0!=lbKind||r0!=lbC)return;lbData=d;renderLb()}
+  try{const r=await fetch('/api/top?c='+(lbC||lbHome())+(lbKind=='growth'||lbKind=='today'?'&kind='+lbKind:'')+'&me='+me.id,{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(k0!=lbKind||r0!=lbC)return;lbData=d;renderLb()}
   catch(e){st.textContent=BL().off}
 }
 function renderLb(){
   bText();
   if(adminOn)$('#lbMe').textContent=BL().adminNo;
-  const GR=lbKind=='growth',CT=lbKind=='ctl';$('#lbNote').textContent=CT?BL().cNote2:GR?BL().gNote:BL().note;
+  const TD=lbKind=='today',GR=lbKind=='growth'||TD,CT=lbKind=='ctl';$('#lbNote').textContent=CT?BL().cNote2:TD?BL().tNote:GR?BL().gNote:BL().note;
   try{lbfDraw()}catch(e){}{const f=$('#lbf'),ci=$('#lbCi');if(f)f.hidden=CT;if(ci)ci.hidden=CT}
   if(!lbData)return;const d=lbData;if(CT){ctlLbRender(d);return}
-  $('#lbState').textContent=d.players.length?fill(BL().players,{n:d.total.toLocaleString('en')}):BL().empty;
+  $('#lbState').textContent=(d.online>0?fill(BL().onl,{n:(+d.online).toLocaleString('en')})+' · ':'')+(d.players.length?fill(BL().players,{n:d.total.toLocaleString('en')}):BL().empty);
   const gp=g=>'+'+(g*100).toLocaleString('en',{maximumFractionDigits:g<.1?2:g<10?1:0})+'%';
-  if(!adminOn)$('#lbMe').textContent=GR?(!d.me?BL().unranked:d.me.fresh?BL().gFresh:d.me.rank?fill(BL().gRank,{r:d.me.rank.toLocaleString('en'),n:d.total.toLocaleString('en'),g:gp(d.me.g)}):BL().gNone)
+  if(!adminOn)$('#lbMe').textContent=GR?(!d.me?BL().unranked:d.me.out?BL().cNot:d.me.fresh?BL().gFresh:d.me.rank?fill(BL().gRank,{r:d.me.rank.toLocaleString('en'),n:d.total.toLocaleString('en'),g:gp(d.me.g)}):TD?BL().tNone:BL().gNone)
     :d.me&&d.me.out?BL().cNot:d.me?fill(BL().rank,{r:d.me.rank.toLocaleString('en'),n:d.total.toLocaleString('en')}):BL().unranked;
   lbEndT();
   const ol=$('#lbList');ol.textContent='';
@@ -2598,7 +2616,7 @@ function gwShow(r){const A=BL(),out=[r.gems+' 💎'],w=r.reward||{};if(r.chest)o
   if(w.boost)out.push(fill(VL().won.boost,{x:w.boost,h:w.hours}));try{update();save();shopMe()}catch(e){}
   const g=Math.round((r.g||0)*100).toLocaleString('en')+'%';
   setTimeout(()=>{toast(fill(A.gGot,{r:r.rank,g,p:out.join(' · ')}),8000);try{celebrate();sfx('level')}catch(e){}},7000)}
-function lbEndT(){gwPzDraw();const e=$('#lbEnd');if(!e)return;const on=lbKind=='growth'&&lbData&&lbData.ends;e.hidden=!on;if(on)e.textContent=fill(BL().gEnd,{t:ldur(Math.max(0,lbData.ends-Date.now())/1000)})}
+function lbEndT(){gwPzDraw();const e=$('#lbEnd');if(!e)return;const on=(lbKind=='growth'||lbKind=='today')&&lbData&&lbData.ends;e.hidden=!on;if(on)e.textContent=fill(lbKind=='today'?BL().tEnd:BL().gEnd,{t:ldur(Math.max(0,lbData.ends-Date.now())/1000)})}
 $('#lbk').addEventListener('click',e=>{const b=e.target.closest('[data-kd]');if(!b||b.dataset.kd==lbKind)return;lbKind=b.dataset.kd;lbData=null;document.querySelectorAll('#lbk button').forEach(x=>x.classList.toggle('on',x==b));$('#lbList').textContent='';$('#lbEnd').hidden=true;renderLb();loadLb()});
 setInterval(()=>{if(lbKind=='growth'&&!$('#t-lb').hidden)lbEndT()},30000);
 $('#lbf').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||b.dataset.c==lbC)return;lbC=S.lbC=b.dataset.c;save();lbData=null;$('#lbList').textContent='';lbfDraw();loadLb()});
@@ -4383,7 +4401,7 @@ Object.assign(X.ar,{tWorld:'العالم',gCo:'الشركات والعالم',wH
  unlT:'اتفتح قسم جديد: {t}',refH:'🤝 ادعي صحابك واكسبوا سوا',refP:'لما صاحبك يسجل حساب من لينكك وثروته توصل {v}، انت وهو كل واحد ياخد {g} جوهرة 💎',
  refCopy:'انسخ اللينك',refWa:'ابعت على واتساب',refClaim:'استلم المكافأة 💎',refNone:'لسه مفيش حد سجل من لينكك.',refNeed:'سجل حساب الأول عشان يبقى ليك لينك دعوة.',
  refGot:'🎉 خدت {g} جوهرة من الدعوات!',refBy:'جيت بدعوة من {n}',refJoined:'🤝 اتسجلت إنك جاي بدعوة من صاحبك. أول ما ثروتك توصل {v} هتاخدوا جواهر انتو الاتنين',
- refDone:'✓ وصل',refDone2:'✓ وصل مليار',refPaid2:'✓ خد المكافأتين',refSh:'📤 شارك',refP2:'🚀 ولما يوصل {v}: {g} جوهرة كمان ليك و{h} ليه.',
+ refDone:'✓ وصل',refDone2:'✓ وصل مليار',refTT:'🎁 بونص الدعوات',refTi:'{n} أصحاب = +{g} 💎',refTN:'بيتحسب الصاحب اللي وصل {v}.',refPaid2:'✓ خد المكافأتين',refSh:'📤 شارك',refP2:'🚀 ولما يوصل {v}: {g} جوهرة كمان ليك و{h} ليه.',
  wcH:'🤝 {n} عازمك!',wcP:'ابني إمبراطوريتك من الصفر. لما توصل أول {v} هتاخد إنت و{n} {g} جوهرة 💎 كل واحد، ولما توصل {w} هتاخد {h} كمان.',wcAcc:'اعمل حساب عشان مكافأتك تتحسب.',wcGo:'يلا نبدأ',wcMake:'اعمل حساب',refWait:'⏳ لسه',refPaid:'✓ استلمت',refShare:'العب معايا «إمبراطورية الثروة» 👑 ابني إمبراطوريتك من الصفر، ولما توصل لأول مليون هناخد جواهر احنا الاتنين:',
  instH:'📲 ثبّت اللعبة على موبايلك',instP:'افتحها زي أي تطبيق من الشاشة الرئيسية، من غير متصفح.',instBtn:'ثبّت دلوقتي',instDone:'✓ اللعبة متثبتة على جهازك',
  instIos:'على الآيفون: اضغط زر المشاركة ⬆️ في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».',instOther:'من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة للشاشة الرئيسية».',
@@ -4397,7 +4415,7 @@ Object.assign(X.en,{tWorld:'World',gCo:'Companies & world',wH:'🌍 Going global
  unlT:'New section unlocked: {t}',refH:'🤝 Invite friends, earn together',refP:'When a friend signs up from your link and reaches {v}, you each get {g} gems 💎',
  refCopy:'Copy link',refWa:'Send on WhatsApp',refClaim:'Claim reward 💎',refNone:'Nobody has joined from your link yet.',refNeed:'Create an account first to get your invite link.',
  refGot:'🎉 You got {g} gems from invites!',refBy:'Invited by {n}',refJoined:'🤝 You joined from a friend\'s invite. Reach {v} and you both get gems',
- refDone:'✓ Reached',refDone2:'✓ Reached a billion',refPaid2:'✓ Both rewards claimed',refSh:'📤 Share',refP2:'🚀 And when they reach {v}: {g} more gems for you and {h} for them.',
+ refDone:'✓ Reached',refDone2:'✓ Reached a billion',refTT:'🎁 Invite bonuses',refTi:'{n} friends = +{g} 💎',refTN:'A friend counts once they reach {v}.',refPaid2:'✓ Both rewards claimed',refSh:'📤 Share',refP2:'🚀 And when they reach {v}: {g} more gems for you and {h} for them.',
  wcH:'🤝 {n} invited you!',wcP:'Build your empire from zero. When you reach your first {v}, you and {n} each get {g} gems 💎. At {w} you get {h} more.',wcAcc:'Create an account so your reward counts.',wcGo:'Let\'s start',wcMake:'Create account',refWait:'⏳ Not yet',refPaid:'✓ Claimed',refShare:'Play «Wealth Empire» with me 👑 Build your empire from zero. When you hit your first million we both get gems:',
  instH:'📲 Install the game on your phone',instP:'Open it like any app from your home screen, without the browser.',instBtn:'Install now',instDone:'✓ The game is installed on this device',
  instIos:'On iPhone: tap Share ⬆️ in Safari, then «Add to Home Screen».',instOther:'From the browser menu (⋮) pick «Install app» or «Add to Home screen».',
@@ -4594,6 +4612,7 @@ function refDraw(){const A=XL(),box=$('#refBox');if(!box)return;
   const L2=refLink(),wa='https://wa.me/?text='+encodeURIComponent(A.refShare+' '+L2);
   box.innerHTML=`<input id="refUrl" readonly dir="ltr" value="${wEsc(L2)}"><div class="row"><button class="pri" id="refCp">${A.refCopy}</button><a class="sec wabtn" id="refWaB" href="${wa}" target="_blank" rel="noopener">${A.refWa}</a>${navigator.share?`<button class="sec" id="refSh">${A.refSh}</button>`:''}</div>`+
     (refD.gems2?`<p class="note">${fill(A.refP2,{v:money(refD.at2),g:refD.gems2,h:refD.gems2i})}</p>`:'')+
+    (refD.tiers?`<div class="reft"><b>${A.refTT}</b>${refD.tiers.map(t=>`<div class="reftr"><span>${fill(A.refTi,{n:t.n,g:t.g})}</span><span class="${t.ok?'up1':''}">${t.paid?A.refPaid:t.ok?A.refDone:Math.min(refD.qual||0,t.n)+'/'+t.n}</span><div class="prog"><div style="width:${Math.min(100,(refD.qual||0)/t.n*100)}%"></div></div></div>`).join('')}<small class="note">${fill(A.refTN,{v:money(refD.at)})}</small></div>`:'')+
     (refD.inviter?`<p class="note">🤝 ${fill(A.refBy,{n:wEsc(refD.inviter.name)})} · ${refD.inviter.paid?A.refPaid:refD.inviter.ready?A.refDone:A.refWait}</p>`:'')+
     (refD.list.length?`<ol class="wlb">${refD.list.map(r=>`<li><b dir="auto">${wEsc(r.name)}</b><span>${r.done2?(r.paid2?A.refPaid2:A.refDone2):r.paid?A.refPaid:r.done?A.refDone:A.refWait}</span></li>`).join('')}</ol>`:`<p class="note">${A.refNone}</p>`)+
     (refD.ready?`<button class="pri" id="refClaim">${A.refClaim} (${refD.readyGems!=null?refD.readyGems:refD.ready*refD.gems})</button>`:'')}
@@ -6441,6 +6460,77 @@ setTimeout(()=>{try{if(document.hidden||adminOn||sessionStorage.getItem('empire-
        if(p=='granted'){evLog('n_push');await pushSub();toast(A.done)}else{evLog('pn_no');toast(A.den)}try{appBarSync()}catch(e){}}],
      [A.no,'sec',()=>evLog('pn_later')]])
  }catch(e){}},15000)}
+
+/* ================= friends and private chat ================= */
+const FRL={ar:{h:'👥 أصحابي',t1:'أصحابي ({n})',t2:'الطلبات ({n})',none:'لسه مالكش أصحاب. افتح بروفايل أي لاعب من الترتيب أو الشات ودوس «➕ أضف صديق».',noReq:'مفيش طلبات دلوقتي',
+  need:'اعمل حساب الأول علشان تضيف أصحاب وتكلمهم خاص',on:'🟢 أونلاين',ago:'آخر ظهور من {t}',chat:'💬 شات',sup:'🤝 ادعم',del:'إزالة',acc:'✓ قبول',rej:'رفض',cancel:'إلغاء',
+  wait:'⏳ مستني رده',add:'➕ أضف صديق',isF:'✓ صاحبك · 💬',pend:'⏳ الطلب اتبعت',inc:'✓ اقبل الصداقة',addOk:'اتبعت طلب الصداقة ✓',accOk:'بقيتوا أصحاب 🎉',onN:'{n} أونلاين',
+  ph:'اكتب رسالة…',send:'ابعت',dmNone:'ابدأ الكلام 👋',delQ:'تشيل {n} من أصحابك؟',keep:'الرسايل الخاصة بتتمسح بعد 3 أيام',reqIn:'📩 طلبات ليك',reqOut:'📤 طلبات بعتها',
+  e:{no_account:'لازم يكون عندك حساب',not_friend:'لازم تكونوا أصحاب الأول',fr_full:'وصلت للحد الأقصى للأصحاب',limit:'بعت طلبات كتير النهارده، جرّب بكرة',slow:'استنى ثانيتين وابعت تاني',
+   muted:'انت مكتوم في الشات دلوقتي',chat_off:'الشات مقفول دلوقتي',not_found:'اللاعب ده مش موجود',bad_input:'راجع الرسالة',off:'مفيش اتصال، جرّب تاني'}},
+ en:{h:'👥 My friends',t1:'Friends ({n})',t2:'Requests ({n})',none:'No friends yet. Open any player\'s profile from the leaderboard or chat and tap «➕ Add friend».',noReq:'No requests right now',
+  need:'Create an account first to add friends and chat privately',on:'🟢 Online',ago:'Last seen {t} ago',chat:'💬 Chat',sup:'🤝 Support',del:'Remove',acc:'✓ Accept',rej:'Decline',cancel:'Cancel',
+  wait:'⏳ Waiting for reply',add:'➕ Add friend',isF:'✓ Friends · 💬',pend:'⏳ Request sent',inc:'✓ Accept request',addOk:'Friend request sent ✓',accOk:'You are friends now 🎉',onN:'{n} online',
+  ph:'Write a message…',send:'Send',dmNone:'Say hello 👋',delQ:'Remove {n} from your friends?',keep:'Private messages are deleted after 3 days',reqIn:'📩 Requests to you',reqOut:'📤 Requests you sent',
+  e:{no_account:'You need an account',not_friend:'You need to be friends first',fr_full:'You reached the friends limit',limit:'Too many requests today, try tomorrow',slow:'Wait a second and send again',
+   muted:'You are muted in chat right now',chat_off:'Chat is off right now',not_found:'That player was not found',bad_input:'Check your message',off:'No connection, try again'}}};
+const FR=()=>FRL[S.lang=='en'?'en':'ar'];
+let frD=null,frTab='f',dmTo=null,dmLast=0,dmT=0;
+const frErr=d=>FR().e[d&&d.error]||FR().e.off;
+function dmSeen(){try{return JSON.parse(localStorage.getItem('empire-dm-seen')||'{}')||{}}catch(e){return {}}}
+function dmSeenSet(id,v){const s=dmSeen();if((s[id]||0)>=v)return;s[id]=v;try{localStorage.setItem('empire-dm-seen',JSON.stringify(s))}catch(e){}}
+const frUnread=()=>{if(!frD)return 0;const s=dmSeen();return frD.friends.filter(f=>f.dm>(s[f.id]||0)).length};
+async function frLoad(){if(!me||!ACCT||adminOn){frD=null;frDraw();return}const {ok,d}=await xApi('fr/list');if(ok){frD=d;frDraw();if(frUnread()||d.inc.length)socDot(true)}}
+function frRow(f,kind){const A=FR(),r=H('div','frr'),av=H('div','av'+(f.on?' on':''),String(f.name||'?').trim().charAt(0).toUpperCase());av.dataset.fp=f.id;
+  const mid=H('div'),nm=H('b','',String(f.name));nm.dir='auto';nm.dataset.fp=f.id;mid.appendChild(nm);
+  if(kind=='f'&&f.dm>(dmSeen()[f.id]||0))nm.appendChild(H('span','ur','●'));
+  mid.appendChild(H('small','',(f.on?A.on:fill(A.ago,{t:ldur((Date.now()-f.seen)/1000)}))+' · '+money(+f.wealth||0,CUR[f.cur]?f.cur:'usd')));
+  const ac=H('div','acts');const B=(t,c,k)=>{const b=H('button',c,t);b.dataset.fa=k;b.dataset.fid=f.id;b.dataset.fn=f.name;ac.appendChild(b)};
+  if(kind=='f'){B(A.chat,'pri','dm');B(A.sup,'sec','sup');B('✕','sellb','del')}else if(kind=='i'){B(A.acc,'pri','acc');B(A.rej,'sellb','del')}else{ac.appendChild(H('small','',A.wait));B(A.cancel,'sellb','del')}
+  r.append(av,mid,ac);return r}
+function frDraw(){const A=FR(),box=$('#frList');if(!box)return;$('#frH').textContent=A.h;const tabs=$('#frTabs'),on=$('#frOn');
+  if(!frD){tabs.textContent='';on.textContent='';box.textContent='';$('#frNote').textContent=ACCT?'':A.need;return}
+  const n=frD.friends.length,q=frD.inc.length+frD.out.length;
+  tabs.innerHTML=`<button data-ft="f" class="${frTab=='f'?'on':''}">${fill(A.t1,{n})}</button><button data-ft="r" class="${frTab=='r'?'on':''}">${fill(A.t2,{n:frD.inc.length})}${frD.inc.length?' 🔴':''}</button>`;
+  on.textContent=fill(A.onN,{n:frD.friends.filter(f=>f.on).length});box.textContent='';$('#frNote').textContent='';
+  if(frTab=='f'){if(!n)$('#frNote').textContent=A.none;frD.friends.forEach(f=>box.appendChild(frRow(f,'f')))}
+  else{if(!q)$('#frNote').textContent=A.noReq;if(frD.inc.length){box.appendChild(H('h3','',A.reqIn));frD.inc.forEach(f=>box.appendChild(frRow(f,'i')))}
+    if(frD.out.length){box.appendChild(H('h3','',A.reqOut));frD.out.forEach(f=>box.appendChild(frRow(f,'o')))}}}
+$('#frTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;frTab=b.dataset.ft;frDraw()});
+$('#frList').addEventListener('click',async e=>{const A=FR(),p=e.target.closest('[data-fp]');if(p){openProf(p.dataset.fp);return}
+  const b=e.target.closest('[data-fa]');if(!b)return;const id=b.dataset.fid,k=b.dataset.fa;
+  if(k=='dm'){dmOpen(frD.friends.find(f=>f.id==id));return}
+  if(k=='sup'){await openProf(id);if(pfData&&!$('#pfAct').hidden&&$('#giftBox').hidden){$('#pfGift').click();setTimeout(()=>{try{$('#giftBox').scrollIntoView({block:'center'})}catch(x){}},50)}return}
+  if(k=='del'&&frD.friends.some(f=>f.id==id)&&!confirm(fill(A.delQ,{n:b.dataset.fn})))return;
+  b.disabled=true;const {ok,d}=await xApi(k=='acc'?'fr/accept':'fr/del',{to:id});if(!ok){b.disabled=false;toast(frErr(d));return}
+  if(k=='acc'){toast(A.accOk);sfx('cash')}frLoad()});
+/* the profile's friend button */
+function pfFrDraw(){const b=$('#pfFr');if(!b)return;const A=FR();if(!pfData||!frD){b.textContent=A.add;b.dataset.st='';return}const id=pfData.id;
+  const st=frD.friends.some(f=>f.id==id)?'f':frD.inc.some(f=>f.id==id)?'i':frD.out.some(f=>f.id==id)?'o':'';b.dataset.st=st;
+  b.textContent=st=='f'?A.isF:st=='i'?A.inc:st=='o'?A.pend:A.add;b.disabled=st=='o'}
+$('#pfFr').addEventListener('click',async()=>{const A=FR(),b=$('#pfFr');if(!pfData)return;if(!ACCT){toast(A.need);return}
+  if(b.dataset.st=='f'){const f=frD&&frD.friends.find(x=>x.id==pfData.id);$('#prof').hidden=true;dmOpen(f||{id:pfData.id,name:pfData.name});return}
+  b.disabled=true;const {ok,d}=await xApi(b.dataset.st=='i'?'fr/accept':'fr/add',{to:pfData.id});b.disabled=false;if(!ok){toast(frErr(d));return}
+  toast(d.st=='f'?A.accOk:A.addOk);await frLoad();pfFrDraw()});
+{const pd=profDraw;profDraw=function(){pd.apply(this,arguments);try{pfFrDraw();if(!frD&&ACCT)frLoad().then(pfFrDraw)}catch(e){}}}
+/* private chat window */
+function dmOpen(f){if(!f)return;const A=FR();dmTo=f;dmLast=0;$('#dmName').textContent=String(f.name);$('#dmOn').textContent=f.on?A.on:f.seen?fill(A.ago,{t:ldur((Date.now()-f.seen)/1000)}):'';
+  $('#dmList').textContent='';$('#dmIn').placeholder=A.ph;$('#dmSend').textContent=A.send;$('#dmKeep').textContent=A.keep;$('#dmBox').hidden=false;dmPull();clearInterval(dmT);dmT=setInterval(dmPull,4000);
+  setTimeout(()=>{try{$('#dmIn').focus()}catch(e){}},100)}
+function dmClose(){$('#dmBox').hidden=true;dmTo=null;clearInterval(dmT);frDraw()}
+async function dmPull(){if(!dmTo||$('#dmBox').hidden)return;const to=dmTo.id;const {ok,d}=await xApi('chat/list',{room:'dm',to,since:dmLast});if(!dmTo||dmTo.id!=to)return;
+  if(!ok){if(!dmLast)$('#dmList').textContent=frErr(d);return}dmAdd(d.list||[])}
+function dmAdd(list){const box=$('#dmList');if(!dmLast&&!list.length){box.textContent='';box.appendChild(H('p','note',FR().dmNone));return}
+  if(!dmLast)box.textContent='';const nf=box.querySelector('p.note');if(nf&&list.length)nf.remove();
+  list.forEach(m=>{if(m.id<=dmLast)return;dmLast=m.id;const el=H('div','dmm'+(m.player==me.id?' me':''),String(m.msg));el.dir='auto';
+    el.appendChild(H('small','',new Date(m.created).toLocaleTimeString(S.lang=='en'?'en-US':'ar-EG',{hour:'numeric',minute:'2-digit'})));box.appendChild(el)});
+  if(list.length){box.scrollTop=box.scrollHeight;dmSeenSet(dmTo.id,dmLast)}}
+async function dmSend(){const i=$('#dmIn'),msg=i.value.trim();if(!msg||!dmTo)return;$('#dmSend').disabled=true;
+  const {ok,d}=await xApi('chat/send',{room:'dm',to:dmTo.id,msg,since:dmLast});$('#dmSend').disabled=false;if(!ok){toast(frErr(d));return}i.value='';dmAdd(d.list||[])}
+$('#dmSend').addEventListener('click',dmSend);$('#dmIn').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();dmSend()}});
+$('#dmClose').addEventListener('click',dmClose);$('#dmBox').addEventListener('click',e=>{if(e.target.id=='dmBox')dmClose()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-t="soc"],[data-bb="soc"],[data-s3="soc"]'))setTimeout(frLoad,0)});
+setTimeout(frLoad,6000);setInterval(()=>{if(!document.hidden)frLoad()},90000);
 }
 </script>
 </body>
