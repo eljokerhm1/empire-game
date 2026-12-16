@@ -843,7 +843,7 @@ $('#wdL').addEventListener('click',async e=>{const b=e.target.closest('[data-wu]
   if(await act('admin/x/wd/undo',{undo:u},'↩️ اترجعت')){b.disabled=true;b.textContent='✓ اترجعت'}});
 $('#wdRun').addEventListener('click',async()=>{const b=$('#wdRun');b.disabled=true;b.textContent='🔍 بيفحص...';
   const d=await act('admin/x/wd/run',{},false);b.disabled=false;b.textContent='🔍 افحص دلوقتي';if(d)toast(d.empty?'✅ مفيش مشاكل دلوقتي':'📋 اتكتب تقرير جديد');LOAD.wd()});
-setTimeout(()=>api('admin/x/wd/list',{}).then(d=>{$('#bdWd').textContent=d.unseen||''}).catch(()=>{}),2500);
+setTimeout(()=>KEY&&!$('#app').classList.contains('hidden')&&api('admin/x/wd/list',{}).then(d=>{$('#bdWd').textContent=d.unseen||''}).catch(()=>{}),2500);
 $('#chq').addEventListener('input',()=>{clearTimeout(pTimer);pTimer=setTimeout(reload,350)});
 setInterval(()=>{if(VIEW=='ch'&&$('#chAuto').checked&&!document.hidden&&!$('#drw').classList.contains('on'))LOAD.ch().catch(()=>{})},15000);
 
