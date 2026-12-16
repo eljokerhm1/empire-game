@@ -43,6 +43,11 @@ export const VIP = {
   royal: { gems: 2000, days: 30, bonus: 40, offlineH: 24, day: 20, chest: 'silver', adSkip: 6, energy: 50, chestFast: 50, guard: 50 },
 };
 const VIP_RANK = { '': 0, silver: 1, gold: 2, royal: 3 };
+// Renewing while VIP still has <= VIP_EARLY_WIN days left adds VIP_EARLY_DAYS free days.
+// vip_mo = months in a row (a buy within VIP_GRACE of the end keeps the streak; an upgrade does not count twice).
+// Free trial: gold for TRIAL_H hours, once, for players seen on 2+ days who never had paid VIP;
+// after it ends the first subscription is TRIAL_OFF % off for TRIAL_OFF_DAYS days.
+export const VIP_EARLY_DAYS = 3, VIP_EARLY_WIN = 7, VIP_GRACE = 3, TRIAL_H = 24, TRIAL_OFF = 20, TRIAL_OFF_DAYS = 3;
 // Each chest: list of [chance %, reward]. Rewards: cash = hours of the player's income,
 // boost = income ×x for hours, lux = a luxury item index, gems = gems back.
 export const CHESTS = {
@@ -107,6 +112,7 @@ const UPD_CODE = [
   ['tapcup2', 'home', '🏆 دوريات بطولة الضغط', 'البطولة بقت 3 دوريات: 🌱 المبتدئين و⚡ المحترفين و👑 العمالقة، كل واحد بيتنافس مع اللي في مستواه وكل دوري ليه جوايزه. وهيوصلك إشعار لو حد عدّاك!', '🏆 Tap cup leagues', 'The cup now has 3 leagues: 🌱 Rookie, ⚡ Pro and 👑 Giants. You play against players at your level and each league has its own prizes. You also get a note when someone passes you!'],
   ['viphub1', 'home', '👑 كل مميزات VIP في مكان واحد', 'دوس على شارة VIP اللي على كارتك تشوف كل مميزاتك وزرار لكل ميزة: الهدية اليومية، مساعد الضغط، المكافآت من غير إعلانات، الرادار وشات VIP.', '👑 All VIP perks in one place', 'Tap the VIP badge on your card to see every perk with a button for each: daily gift, auto-tapper, ad-free rewards, radar and VIP chat.'],
   ['inst2', 'home', '📲 تثبيت اللعبة بقى أسهل', 'زرار التثبيت بقى يشرحلك الخطوات حسب موبايلك، ولو فاتح من فيسبوك أو تيك توك يفتحلك اللعبة في المتصفح عشان تثبتها.', '📲 Installing the game is easier', 'The install button now shows steps for your phone, and if you opened from Facebook or TikTok it helps you open the game in your browser to install it.'],
+  ['vip2', 'vipp', '👑 VIP بقى أحسن', 'جدّد قبل ما الباقة تخلص وخد 3 أيام هدية، وشارة شهورك ورا بعض، ولكل باقة لون اسم في الشات والترتيب وإطار لصورتك وشكل مميز لكارتك.', '👑 VIP got better', 'Renew before your plan ends for 3 free days, a months-in-a-row badge, and each plan now gives a name colour in chat and rankings, an avatar ring and a special card look.'],
   ['tapcup1', 'home', '🏆 بطولة الضغط الأسبوعية', 'بطولة جديدة كل أسبوع: كل ضغطة بنقطة، والضغطة ×2 بنقطتين، ومساعد الضغط بيجمعلك نقط. أول 3 بياخدوا جواهر! والـ VIP ليهم مساعد ضغط 30 دقيقة ببلاش كل يوم 👑', '🏆 Weekly tap cup', 'A new cup every week: each tap is a point, taps ×2 are worth 2, and the auto-tapper collects points for you. The top 3 win gems! VIP members get 30 free auto-tapper minutes every day 👑'],
   ['tapp2', 'home', '🪙 العملة الذهبية', 'وانت بتضغط ممكن تظهر عملة ذهبية لثواني، امسكها وخد جايزة! وكمان جرّب مساعد الضغط 10 دقايق ببلاش من «قوة الضغط».', '🪙 The golden coin', 'While you tap, a golden coin may show up for a few seconds. Catch it for a prize! You can also try the auto-tapper free for 10 minutes in «Tap power».'],
   ['tapp1', 'home', '🚀 قوة الضغط', 'تحت زرار الضغط: اتفرج على إعلان وخد ضغطة ×2، أو شغّل مساعد الضغط بالجواهر يضغط مكانك ضغطتين في الثانية حتى وانت قافل اللعبة.', '🚀 Tap power', 'Under the tap button: watch an ad for ×2 taps, or use gems for the auto-tapper, which taps twice a second for you even while the game is closed.'],
@@ -175,7 +181,8 @@ export async function shopSetup(db) {
   for (const col of ["gems INTEGER NOT NULL DEFAULT 0", "vip TEXT NOT NULL DEFAULT ''", 'vip_until INTEGER NOT NULL DEFAULT 0',
     "frame TEXT NOT NULL DEFAULT ''", "frames TEXT NOT NULL DEFAULT '[]'", 'boost_until INTEGER NOT NULL DEFAULT 0', 'boost_x REAL NOT NULL DEFAULT 1',
     "vip_day TEXT NOT NULL DEFAULT ''", 'paid_gems INTEGER NOT NULL DEFAULT 0',
-    'cb_until INTEGER NOT NULL DEFAULT 0', 'cb_pct INTEGER NOT NULL DEFAULT 0', 'cb_at INTEGER NOT NULL DEFAULT 0']) {
+    'cb_until INTEGER NOT NULL DEFAULT 0', 'cb_pct INTEGER NOT NULL DEFAULT 0', 'cb_at INTEGER NOT NULL DEFAULT 0',
+    'vip_mo INTEGER NOT NULL DEFAULT 0', 'vip_tr INTEGER NOT NULL DEFAULT 0', 'vip_last INTEGER NOT NULL DEFAULT 0']) {
     try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* exists */ }
   }
   await db.batch([
@@ -248,7 +255,7 @@ export async function payReady(env, db) {
 async function payOff(db) { try { return ((await liveGet(db)).off || []).includes('pay'); } catch { return false; } }
 
 async function me(db, p) {
-  const row = await db.prepare('SELECT gems, vip, vip_until, frame, frames, boost_until, boost_x, vip_day, paid_gems, cb_until, cb_pct FROM players WHERE id = ?1').bind(p.id).first();
+  const row = await db.prepare('SELECT gems, vip, vip_until, frame, frames, boost_until, boost_x, vip_day, paid_gems, cb_until, cb_pct, vip_mo, vip_tr, vip_last, created FROM players WHERE id = ?1').bind(p.id).first();
   const { results } = await db.prepare('SELECT id, pack, gems, usd, cur, method, status, created FROM payments WHERE player = ?1 ORDER BY created DESC LIMIT 10').bind(p.id).all();
   const now = Date.now();
   const vipOn = row.vip && row.vip_until > now;
@@ -258,11 +265,25 @@ async function me(db, p) {
     frame: row.frame, frames: JSON.parse(row.frames || '[]'),
     boost_until: row.boost_until > now ? row.boost_until : 0, boost_x: row.boost_until > now ? row.boost_x : 1,
     cb: row.cb_until > now ? { until: row.cb_until, pct: row.cb_pct } : null,
+    vip_mo: row.vip_mo, trial: await trialInfo(db, p.id, row, now), early: { days: VIP_EARLY_DAYS, win: VIP_EARLY_WIN },
     payments: results,
   };
 }
 
 const dayKey = t => new Date(t).toISOString().slice(0, 10);
+const trialOn = (r, now) => !!(r.vip_tr && r.vip_until === r.vip_tr && r.vip_until > now);
+const trialOff = (r, now) => !!(r.vip_tr && !r.vip_last && now >= r.vip_tr && now < r.vip_tr + TRIAL_OFF_DAYS * DAY);
+// can: the trial can be started now; on: it is running (until); off/off_until: the first-subscription discount after it
+async function trialInfo(db, pid, r, now) {
+  const t = { on: trialOn(r, now), until: r.vip_tr || 0, h: TRIAL_H, pct: TRIAL_OFF };
+  if (trialOff(r, now)) { t.off = TRIAL_OFF; t.off_until = r.vip_tr + TRIAL_OFF_DAYS * DAY; }
+  t.can = !r.vip_tr && !r.vip_last && !r.vip_mo && !(r.vip && r.vip_until > now) && await trialSeen(db, pid, r, now);
+  return t;
+}
+async function trialSeen(db, pid, r, now) {
+  try { return (await db.prepare('SELECT COUNT(*) AS n FROM seen WHERE player = ?1').bind(pid).first('n')) >= 2; }
+  catch { return now - (r.created || now) > 2 * DAY; }
+}
 // Lifetime VIP level from gems bought with real money: status only (badge and colour), never income.
 export const VIP_LEVELS = [100, 550, 1200, 2600, 5000, 10000, 20000, 40000, 70000, 100000];
 export const vipLevel = paid => VIP_LEVELS.filter(x => paid >= x).length;
@@ -470,17 +491,33 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
   if (what === 'vip') {
     const tier = body.tier, v = VIP[tier];
     if (!v) return json({ error: 'bad_input' }, 400);
-    const row = await db.prepare('SELECT vip, vip_until FROM players WHERE id = ?1').bind(p.id).first();
-    const now = Date.now(), active = row.vip && VIP[row.vip] && row.vip_until > now;
+    const row = await db.prepare('SELECT vip, vip_until, vip_mo, vip_tr, vip_last FROM players WHERE id = ?1').bind(p.id).first();
+    const now = Date.now(), tr = trialOn(row, now), active = !tr && row.vip && VIP[row.vip] && row.vip_until > now;
     if (active && VIP_RANK[row.vip] > VIP_RANK[tier]) return json({ error: 'have_better' }, 409);
-    if (!(await spend(db, p.id, v.gems, 'vip ' + tier))) return json({ error: 'no_gems' }, 402);
+    // the first subscription during / just after the free trial is cheaper
+    const off = (tr || trialOff(row, now)) && !row.vip_last ? TRIAL_OFF : 0, price = Math.ceil(v.gems * (100 - off) / 100);
+    if (!(await spend(db, p.id, price, 'vip ' + tier + (off ? ' trial' + off : '')))) return json({ error: 'no_gems' }, 402);
     // upgrading: the unused days of the lower tier come back as gems
     let back = 0;
     if (active && row.vip !== tier) back = Math.floor(VIP[row.vip].gems * Math.min(1, (row.vip_until - now) / (VIP[row.vip].days * DAY)));
     if (back > 0) await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(p.id, back), log(db, p.id, back, 'vip upgrade refund')]);
-    const until = (active && row.vip === tier ? row.vip_until : now) + v.days * DAY;
-    await db.prepare('UPDATE players SET vip = ?2, vip_until = ?3 WHERE id = ?1').bind(p.id, tier, until).run();
-    return json({ ok: true, back, ...(await me(db, p)) });
+    // renewing before it ends: a few free days on top
+    const early = active && row.vip_until - now <= VIP_EARLY_WIN * DAY ? VIP_EARLY_DAYS : 0;
+    const until = (active && row.vip === tier ? row.vip_until : now) + (v.days + early) * DAY;
+    const mo = active && row.vip !== tier ? Math.max(1, row.vip_mo) : active || (row.vip_last && now - row.vip_last < VIP_GRACE * DAY) ? row.vip_mo + 1 : 1;
+    await db.prepare('UPDATE players SET vip = ?2, vip_until = ?3, vip_mo = ?4, vip_last = ?3 WHERE id = ?1').bind(p.id, tier, until, mo).run();
+    return json({ ok: true, back, early, off, ...(await me(db, p)) });
+  }
+
+  // free VIP trial: gold for a day, once
+  if (what === 'viptrial') {
+    const now = Date.now();
+    const row = await db.prepare('SELECT vip, vip_until, vip_mo, vip_tr, vip_last, created FROM players WHERE id = ?1').bind(p.id).first();
+    if (!(await trialInfo(db, p.id, row, now)).can) return json({ error: 'taken' }, 409);
+    const until = now + TRIAL_H * 3600000;
+    const r = await db.prepare("UPDATE players SET vip = 'gold', vip_until = ?2, vip_tr = ?2 WHERE id = ?1 AND vip_tr = 0").bind(p.id, until).run();
+    if (!r.meta.changes) return json({ error: 'taken' }, 409);
+    return json({ ok: true, ...(await me(db, p)) });
   }
 
   // one-time gifts: given once per player, only to players who joined before the gift's date

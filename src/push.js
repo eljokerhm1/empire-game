@@ -50,7 +50,9 @@ const TXT = {
     chest: '🎁 صندوقك جاهز للفتح! ادخل افتحه وخد الجايزة.',
     con: '📦 عقد شركتك خلص! ادخل استلم النتيجة.',
     en: '⚡ طاقة الضغط اتملت على الآخر. ارجع اضغط واكسب!',
-    vip3: '👑 اشتراك الـ VIP بتاعك هيخلص خلال 3 أيام. جدّده عشان هديتك اليومية والرادار يفضلوا معاك 📡',
+    vip3: '👑 الـ VIP بتاعك هيخلص خلال 3 أيام. جدّده دلوقتي وخد 3 أيام هدية زيادة 🎁',
+    vip1: '⏰ فاضل أقل من يوم على الـ VIP بتاعك! جدّد قبل ما يخلص وخد 3 أيام هدية وحافظ على شهورك ورا بعض 👑',
+    vipTr: '👑 تجربة VIP خلصت ودخلك رجع زي الأول. اشترك خلال 3 أيام بخصم 20% وارجع للمميزات كلها 🎁',
     vipEnd: '👑 اشتراك الـ VIP خلص. هديتك اليومية والرادار مستنيين ترجع تجدده 🎁',
     ev_outbid: '⚠️ {by} زايد عليك في مزاد {n}! ادخل زايد تاني قبل ما يقفل.',
     ev_pwin: '🏛️ مبروك! كسبت مزاد {n} والمشروع بقى بتاعك وبيدخلك فلوس.',
@@ -94,7 +96,9 @@ const TXT = {
     chest: '🎁 Your chest is ready to open! Come and claim the prize.',
     con: '📦 Your company contract has ended! Come and collect the result.',
     en: '⚡ Your tap energy is full. Come back and tap!',
-    vip3: '👑 Your VIP ends in 3 days. Renew it to keep your daily gift and the market radar 📡',
+    vip3: '👑 Your VIP ends in 3 days. Renew now and get 3 extra days free 🎁',
+    vip1: '⏰ Less than a day of VIP left! Renew before it ends for 3 free days and keep your month streak 👑',
+    vipTr: '👑 Your VIP trial is over and your income is back to normal. Subscribe within 3 days for 20% off 🎁',
     vipEnd: '👑 Your VIP has ended. Your daily gift and the radar are waiting for you to renew 🎁',
     ev_outbid: '⚠️ {by} outbid you in the {n} auction! Bid again before it closes.',
     ev_pwin: '🏛️ Congratulations! You won the {n} auction and the project now earns for you.',
@@ -275,7 +279,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
         else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2'].includes(p.e) ? '/?go=share' : p.e === 'streak' ? '/?go=daily' : '/', tag: 'empire-e-' + p.e };
         else if (p.k === 'w') { const w = wkText(row.lang, p); msg = { title: w.title, body: w.body, url: '/?go=lb', tag: 'empire-w' }; }
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };
-        else if (typeof t[p.k] === 'string' && p.k !== 'title') msg = { title: t.title, body: t[p.k], url: '/', tag: 'empire-' + p.k };
+        else if (typeof t[p.k] === 'string' && p.k !== 'title') msg = { title: t.title, body: t[p.k], url: /^vip/.test(p.k) ? '/?go=vipp' : '/', tag: 'empire-' + p.k };
         else msg = { title: t.title, body: t.off, url: '/', tag: 'empire-off' };
       } catch { /* keep the default */ }
       await db.prepare('UPDATE push_subs SET pending = NULL WHERE ep = ?1').bind(ep).run();
@@ -458,12 +462,16 @@ export async function pushCron(env, site) {
   }
   // VIP: one note 3 days before it ends and one when it has ended (not at night)
   try {
-    const { results: vips } = await db.prepare(`SELECT s.ep, s.vip_rem, p.vip_until, p.cur FROM push_subs s JOIN players p ON p.id = s.player AND p.banned = 0
+    const { results: vips } = await db.prepare(`SELECT s.ep, s.vip_rem, p.vip_until, p.vip_tr, p.cur FROM push_subs s JOIN players p ON p.id = s.player AND p.banned = 0
       WHERE s.pending IS NULL AND p.vip != '' AND p.vip_until > ?1 AND p.vip_until < ?2 LIMIT 300`).bind(now - 2 * 24 * H, now + 3 * 24 * H).all();
+    const RK = { vip3: 1, vip1: 2, vipEnd: 3, vipTr: 3 };
     for (const r of vips) {
       if (quiet(r.cur, now)) continue;
-      const k = r.vip_until > now ? 'vip3' : 'vipEnd', tag = r.vip_until + ':' + k;
-      if (r.vip_rem === tag || (k === 'vip3' && r.vip_rem === r.vip_until + ':vipEnd')) continue;
+      const tr = r.vip_tr && r.vip_tr === r.vip_until;
+      if (tr && r.vip_until > now) continue; // a running free trial gets no "renew" notes
+      const k = r.vip_until <= now ? (tr ? 'vipTr' : 'vipEnd') : r.vip_until - now <= 24 * H ? 'vip1' : 'vip3', tag = r.vip_until + ':' + k;
+      const [pu, pk] = String(r.vip_rem || '').split(':');
+      if (pu === String(r.vip_until) && (RK[pk] || 0) >= RK[k]) continue;
       q.push(db.prepare('UPDATE push_subs SET pending = ?2, pend_at = ?3, vip_rem = ?4 WHERE ep = ?1 AND pending IS NULL')
         .bind(r.ep, JSON.stringify({ k }), now, tag));
     }

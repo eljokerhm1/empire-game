@@ -936,7 +936,8 @@ LOAD.of=async()=>{const d=await api('admin/x/offers',{days:+$('#ofD').value}),e=
    <div class="card"><h3>🛟 الدعم والأسئلة الشائعة</h3>${funnel([['فتحوا الدعم',e('sup_open')],['قروا إجابة',['bug','pay','acc','idea','report'].reduce((a,k)=>Math.max(a,e('faq_'+k)),0)],['بعتوا رسالة',e('sup_new')]])}
      <p class="small" style="margin:10px 0 0">رسايل في الفترة: ${int(d.sup.n)} (دفع ${int(d.sup.pay)} · حساب ${int(d.sup.acc)}) · «نسيت كلمة السر»: ${int(e('pw_forgot'))} · غيّروا بعد المؤقتة: ${int(e('pw_new'))}</p>
      <p class="mut small">اللي فتحوا الدعم ومابعتوش غالبًا لقوا الحل في الإجابات أو قفلوا.</p></div>`;
-  try{tapDraw(await api('admin/x/tap',{days:+$('#ofD').value}))}catch(e){}};
+  try{tapDraw(await api('admin/x/tap',{days:+$('#ofD').value}))}catch(e){}
+  try{vipDraw(await api('admin/x/vip',{days:+$('#ofD').value}))}catch(e){}};
 $('#ofD').addEventListener('change',reload);
 /* tap power: prices the owner sets, and what sold */
 const TAPN={x2:'👆 ضغطة ×2 (30 دقيقة)',off:'🔥 عرض الضغط اليومي (30 دقيقة)',a1h:'🤖 مساعد الضغط · ساعة',a1d:'🤖 مساعد الضغط · يوم'};
@@ -953,6 +954,23 @@ function tapDraw(d){let c=$('#tapCard');if(!c){c=document.createElement('div');c
   $('#tapSave').onclick=async()=>{const prices={};c.querySelectorAll('[data-tp]').forEach(i=>prices[i.dataset.tp]=+i.value);
     if(prices.off>=prices.x2&&!confirm('سعر العرض اليومي مش أرخص من سعر «ضغطة ×2». تحفظ كده؟'))return;
     try{tapDraw(await api('admin/x/tap/set',{prices,days:+$('#ofD').value}));toast('اتحفظت الأسعار ✅')}catch(x){toast('في سعر غلط: لازم كل سعر من 1 لـ 5000')}}}
+
+/* VIP: subscribers, renewals, free trial, gems */
+const VIPN={silver:'🥈 فضي',gold:'🥇 ذهبي',royal:'👑 ملكي'};
+function vipDraw(d){let c=$('#vipCard');if(!c){c=document.createElement('div');c.className='card';c.id='vipCard';$('#ofG').appendChild(c)}
+  const e=k=>d.ev[k]||0,tot=Object.keys(VIPN).reduce((a,k)=>a+((d.act[k]||{}).n||0),0),g=Object.values(d.sold).reduce((a,r)=>a+(+r.g||0),0);
+  const rr=d.ren.all?Math.round(d.ren.r*100/d.ren.all):0;
+  c.innerHTML=`<h3>👑 VIP</h3>
+   <p class="small">مشتركين دلوقتي: <b>${int(tot)}</b> · ${Object.keys(VIPN).map(k=>VIPN[k]+' '+int((d.act[k]||{}).n)).join(' · ')}</p>
+   <table class="small" style="width:100%"><tr><th style="text-align:start">الباقة</th><th>اشتراكات</th><th>بخصم التجربة</th><th>جواهر</th></tr>
+   ${Object.keys(VIPN).map(k=>{const r=d.sold[k]||{};return `<tr><td>${VIPN[k]}</td><td>${int(r.n)}</td><td>${int(r.off)}</td><td>${int(r.g)}</td></tr>`}).join('')}</table>
+   <p class="small" style="margin:10px 0 0">💎 دخل VIP في الفترة: ${int(g-(+d.refund||0))} جوهرة (بعد ${int(d.refund)} رجعت للي كبّروا الباقة)</p>
+   <p class="small">🔁 التجديد: ${rr}% من المشتركين جددوا مرة أو أكتر (${int(d.ren.r)} من ${int(d.ren.all)}) · أطول سلسلة: ${int(d.ren.top)} شهر · خلص اشتراكهم وماجددوش: ${int(d.lost)}</p>
+   ${funnel([['اتعرض عليهم التجربة',e('vtr_show')],['بدأوا التجربة',d.trial.n],['شافوا رسالة نهاية التجربة',e('vtr_end')],['اشتركوا بعد التجربة',d.trial.paid]])}
+   <p class="mut small">🎁 تجربة شغالة دلوقتي: ${int(d.trial.on)} · فتحوا شاشة VIP من الكارت: ${int(e('vip_hub'))} لاعب · جددوا بدري وخدوا الأيام الهدية: ${int(e('vip_early'))}</p>
+   <h4 style="margin:12px 0 6px">⏰ هيخلص اشتراكهم خلال 3 أيام</h4>
+   ${d.soon.length?`<table class="small" style="width:100%"><tr><th style="text-align:start">اللاعب</th><th>الباقة</th><th>باقي</th><th>شهور ورا بعض</th></tr>${d.soon.map(r=>`<tr><td>${pLink(r.id,r.name)}</td><td>${VIPN[r.vip]||esc(r.vip)}</td><td>${Math.max(1,Math.round((r.vip_until-Date.now())/36e5))} س</td><td>${int(r.vip_mo)}</td></tr>`).join('')}</table>`:'<p class="mut small">مفيش حد.</p>'}
+   <p class="mut small">اللي باقي على اشتراكهم 3 أيام ويوم بيوصلهم إشعار إن التجديد بدري بيدّيهم 3 أيام هدية.</p>`}
 
 /* ---------- new players and speed ---------- */
 let NWD=null;

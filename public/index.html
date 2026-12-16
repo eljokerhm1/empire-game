@@ -919,6 +919,19 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .vha{display:flex;flex-direction:column;gap:8px}.vhi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#ffffff08;border:1px solid var(--line2)}
 .vhi>span{display:flex;flex-direction:column;gap:2px;min-width:0}.vhi small{color:var(--mute);font-size:12px}.vhi button{white-space:nowrap;flex-shrink:0;padding:8px 14px}.vhi.done{opacity:.75}
 .vhs{margin:4px 0 0;color:var(--mute);font-size:13px}.vhl{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+
+/* VIP looks: name colour, avatar ring, card */
+.vn-silver{color:#dfe6f0}.vn-gold{color:#f5c451}.vn-royal{background:linear-gradient(90deg,#c084fc,#f472b6,#f5c451);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chn.vn-silver{color:#dfe6f0}.chn.vn-gold{color:#f5c451}.chn.vn-royal{color:#e9a8ff;background:none}
+.vr-silver{box-shadow:0 0 0 2px #cfd6e4,0 0 10px -2px #cfd6e4aa!important}.vr-gold{box-shadow:0 0 0 2px #f5c451,0 0 12px -2px #f5c451aa!important}
+.vr-royal{box-shadow:0 0 0 2px #c084fc,0 0 0 4px #f472b655,0 0 14px -2px #f472b6aa!important}
+.wrap.hero .bank.vk-silver{border-color:#cfd6e488;box-shadow:0 30px 60px -30px #000,inset 0 1px 0 #ffffff22,0 0 0 1px #cfd6e433}
+.wrap.hero .bank.vk-gold{border-color:#f5c45199;box-shadow:0 30px 60px -30px #000,inset 0 1px 0 #f5c45144,0 0 24px -8px #f5c45166}
+.wrap.hero .bank.vk-royal{border-color:#c084fc99;box-shadow:0 30px 60px -30px #000,inset 0 1px 0 #f472b644,0 0 28px -8px #c084fc88}
+.vhe{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#f5c4511f,#f5c45108);border:1px solid #f5c45155;margin:8px 0}
+.vhe b{font-size:15px}.vhe small{color:var(--mute);font-size:12.5px}.vhe button{align-self:flex-start}
+.vsn{font-size:13.5px;font-weight:600;margin-bottom:12px}
+.vhk{display:inline-block;align-self:flex-start;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:#ff8a3d22;color:#ffb27a;margin:2px 0 6px}
 </style>
 </head>
 <body class="onhome">
@@ -2603,7 +2616,7 @@ function renderLb(){
     const li=document.createElement('li');if(p.id==me.id)li.className='me';
     const rk=document.createElement('span');rk.className='rk';rk.textContent=i+1;
     const nm=document.createElement('span');nm.className='nm';const nmT=document.createElement('span');nmT.textContent=String(p.name);
-    if(/^(fire|neon|diamond|royal|hilal)$/.test(p.frame||''))nmT.className='fr-'+p.frame;nm.appendChild(nmT);
+    if(/^(fire|neon|diamond|royal|hilal)$/.test(p.frame||''))nmT.className='fr-'+p.frame;else if(/^(silver|gold|royal)$/.test(p.vip||''))nmT.className='vn-'+p.vip;nm.appendChild(nmT);
     if(/^(silver|gold|royal)$/.test(p.vip||'')){const vb=document.createElement('span');vb.className='vb '+p.vip;vb.textContent='VIP';nm.appendChild(vb)}
     if(p.lvl>0){const lb=document.createElement('span');lb.className='lvb'+(p.lvl>=5?' hi':'');lb.textContent='★'+p.lvl;nm.appendChild(lb)}
     try{exLbDecor(nm,p)}catch(e){}
@@ -2620,7 +2633,7 @@ function ctlLbRender(d){const A=BL(),en=S.lang=='en';lbEndT();
   const ol=$('#lbList');ol.textContent='';
   d.players.forEach((p,i)=>{const li=document.createElement('li');if(p.id==me.id)li.className='me';
     const rk=H('span','rk',String(i+1)),nm=H('span','nm'),nmT=H('span','',String(p.name));
-    if(/^(fire|neon|diamond|royal|hilal)$/.test(p.frame||''))nmT.className='fr-'+p.frame;nm.appendChild(nmT);
+    if(/^(fire|neon|diamond|royal|hilal)$/.test(p.frame||''))nmT.className='fr-'+p.frame;else if(/^(silver|gold|royal)$/.test(p.vip||''))nmT.className='vn-'+p.vip;nm.appendChild(nmT);
     if(/^(silver|gold|royal)$/.test(p.vip||'')){const vb=H('span','vb '+p.vip,'VIP');nm.appendChild(vb)}
     const am=(p.am||[]).map(id=>{const x=amDef(id);return x?(AMFL[x[1]]?AMFL[x[1]]+' ':'')+(en?x[4]:x[3]):id}),co=(p.co||[]).map(String),sp=en?', ':'، ';
     const sm=H('small','',(p.id==me.id?A.you+' · ':'')+[am.length?'🏗️ '+am.join(sp):'',co.length?'🏢 '+co.join(sp):''].filter(Boolean).join(' · '));nm.appendChild(sm);
@@ -2874,15 +2887,16 @@ async function vRender(){
       const b=document.createElement('b');b.className='st-'+r.status;b.textContent=VL().st[r.status]||r.status;d.append(a,b);$('#reqs').appendChild(d)});
   }
   if(vt=='vip'){
-    body.innerHTML='<div class="panel vlv" style="max-width:none;margin-bottom:12px"><b id="vLv"></b><small id="vLvN"></small><p class="note" id="vLvT"></p></div><div class="grid" id="vips"></div>';const cur=vipOn();
+    body.innerHTML='<div class="panel vlv" style="max-width:none;margin-bottom:12px"><b id="vLv"></b><small id="vLvN"></small><p class="note" id="vLvT"></p></div><div class="grid" id="vips"></div>';const cur0=vipOn();
     {const l=SH.lvl||0,nx=VIP_LV[l];$('#vLv').textContent=fill(VL().vLvl,{l});$('#vLvN').textContent=nx?' · '+fill(VL().vLvlN,{g:nx-(SH.paid||0)>0?(nx-(SH.paid||0)).toLocaleString('en'):nx.toLocaleString('en'),n:l+1}):' · '+VL().vLvlMax;$('#vLvT').textContent=VL().vLvlNote}
-    Object.entries(cfg.vip).forEach(([k,v])=>{const c=document.createElement('div');c.className='vcard '+k+(cur==k?' on':'');
+    vShopNote(body);const off=vOffPct(),cur=vTrOn()?'':cur0;
+    Object.entries(cfg.vip).forEach(([k,v])=>{const c=document.createElement('div');c.className='vcard '+k+(cur==k?' on':'');const pr=off?Math.ceil(v.gems*(100-off)/100):v.gems;
       c.innerHTML='<h3></h3><span></span><ul></ul><span class="gp"></span><button></button>';
       c.querySelector('h3').textContent=VL().vipT[k];c.querySelector('span').textContent=v.days?fill(VL().days,{n:v.days}):VL().perm;
       VL().vipB[k].forEach(t=>{const li=document.createElement('li');li.textContent=t;c.querySelector('ul').appendChild(li)});
-      c.querySelector('.gp').textContent=v.gems.toLocaleString('en')+' 💎';const b=c.querySelector('button');
-      b.textContent=cur==k?(k=='royal'?VL().active:fill(VL().extend,{g:v.gems})):fill(VL().getFor,{g:v.gems});b.disabled=(cur=='royal')||g<v.gems;
-      b.addEventListener('click',async()=>{if(shopBusy)return;shopBusy=true;try{const d=await api('shop/vip',{tier:k});setShop(d);toast(fill(VL().vipOk,{t:VL().vipT[k]})+(d.back?' · '+fill(VL().vBack,{g:d.back}):''))}catch(e){toast(ve(e))}shopBusy=false});
+      c.querySelector('.gp').textContent=pr.toLocaleString('en')+' 💎';if(off){const o=H('s','',v.gems.toLocaleString('en'));o.style.cssText='opacity:.55;margin-inline-end:6px';c.querySelector('.gp').prepend(o)}const b=c.querySelector('button');
+      b.textContent=cur==k?(k=='royal'?VL().active:fill(VL().extend,{g:pr})):fill(VL().getFor,{g:pr});b.disabled=(cur=='royal')||g<pr;
+      b.addEventListener('click',async()=>{if(shopBusy)return;shopBusy=true;try{const d=await api('shop/vip',{tier:k});setShop(d);if(d.early)evLog('vip_early');if(d.off)evLog('vtr_buy');toast(fill(VL().vipOk,{t:VL().vipT[k]})+(d.back?' · '+fill(VL().vBack,{g:d.back}):'')+(d.early?' · '+fill(VH().earlyOk,{d:d.early}):''),6000)}catch(e){toast(ve(e))}shopBusy=false});
       $('#vips').appendChild(c)});
   }
   if(vt=='chest'){
@@ -3357,7 +3371,8 @@ function profDraw(){const A=SL(),d=pfData;if(!d)return;const mine=d.id==me.id,cu
   $('#pfG').textContent=(d.stats?.gifts||0).toLocaleString('en');$('#pfS').textContent=(d.stats?.stolen||0).toLocaleString('en');
   $('#pfIni').textContent=([...String(mine?lbName():d.name).trim()][0]||'?').toUpperCase();
   if(d.pic)$('#pfImg').src='/api/avatar?id='+d.id+'&v='+(mine?Date.now():Math.floor(Date.now()/300000));
-  $('#pfAv').classList.toggle('mine',mine);
+  $('#pfAv').classList.toggle('mine',mine);{const pv=mine?vipOn():(d.vip||'');['silver','gold','royal'].forEach(t=>$('#pfAv').classList.toggle('vr-'+t,pv==t));
+   const mo=mine?(vipOn()&&!vTrOn()?+(SH&&SH.vip_mo)||0:0):+d.vip_mo||0;if(mo>=2)$('#pfTier').textContent+=' · '+fill(VH().streak,{n:mo})}
   const g=$('#pfGal');g.textContent='';if(!lux.length){const p=document.createElement('p');p.className='note';p.textContent=A.noLux;g.appendChild(p)}
   lux.filter(i=>LUX[i]).forEach(i=>{const x=document.createElement('div');x.innerHTML=luxArt(i);x.title=S.lang=='ar'?LUX[i][1]:LUX[i][2];g.appendChild(x)});
   $('#pfAct').hidden=mine||adminOn;$('#pfNote').textContent=mine?A.mine:fill(A.chance,{c:Math.round(45*(1-Math.min(.75,def)))})}
@@ -3461,6 +3476,7 @@ $('#race').addEventListener('click',e=>{if(e.target.closest('#rcX'))return;docum
 function bankDraw(){const A=SL(),dg=[...(me?me.id:'0').replace(/-/g,'')].map(c=>parseInt(c,16)%10).join('');
   $('#bkNo').textContent=dg.slice(0,4)+' •••• •••• '+dg.slice(-4);
   const v=vipOn(),b=$('#bkVip');b.className='bkVip '+v;b.textContent=v?'VIP '+v.toUpperCase():A.classic;
+  {const bk=document.querySelector('.wrap.hero .bank');if(bk)['silver','gold','royal'].forEach(t=>bk.classList.toggle('vk-'+t,v==t));const av=$('#meAv');if(av)['silver','gold','royal'].forEach(t=>av.classList.toggle('vr-'+t,v==t))}
   $('#bkName').textContent=lbName();$('#bkBack').textContent=fill(A.back,{v:Math.round(luxBonus()+vipBonus())})}
 $('#bkName').addEventListener('click',()=>{if(me)openProf(me.id)});
 
@@ -4687,7 +4703,7 @@ function chDraw(){const A=XL(),box=$('#chList');if(!box)return;chRooms();
   const near=box.scrollHeight-box.scrollTop-box.clientHeight<80,list=chMsgs[chRoom].filter(m=>!chMute.includes(m.player));
   let h='';if(chErr[chRoom]=='no_clan')h=`<p class="note">${A.chNoClan}</p>`;else if(!list.length)h=`<p class="note">${A.chEmpty}</p>`;
   else h=list.map(m=>{const mine=me&&m.player==me.id,tt=m.title&&A.T&&A.T[m.title]?A.T[m.title][1]:'';
-    return `<div class="chm${mine?' me':''}"><div class="chh"><button class="chn${m.lvl>=5?' lv5':''}" data-pf="${m.player}" dir="auto">${m.vip?'👑 ':''}${wEsc(m.name)}</button>${m.lvl?`<span class="lvb${m.lvl>=5?' hi':''}">★${m.lvl}</span>`:''}${ctlBadge(m.player)}${m.tag?`<span class="chtag">[${wEsc(m.tag)}]</span>`:''}${tt?`<span class="chtt">${wEsc(tt)}</span>`:''}<small>${chTime(m.created)}</small>${mine?'':`<button class="chx" data-mute="${m.player}" data-mn="${wEsc(m.name)}" title="🔇">🔇</button>`}${OWNER&&adminOn?`<button class="chx" data-chdel="${m.id}">🗑</button>`:''}</div>${chTrBody(m,A)}</div>`}).join('');
+    return `<div class="chm${mine?' me':''}"><div class="chh"><button class="chn${m.lvl>=5?' lv5':''}${/^(silver|gold|royal)$/.test(m.vip||'')?' vn-'+m.vip:''}" data-pf="${m.player}" dir="auto">${m.vip?'👑 ':''}${wEsc(m.name)}</button>${m.lvl?`<span class="lvb${m.lvl>=5?' hi':''}">★${m.lvl}</span>`:''}${ctlBadge(m.player)}${m.tag?`<span class="chtag">[${wEsc(m.tag)}]</span>`:''}${tt?`<span class="chtt">${wEsc(tt)}</span>`:''}<small>${chTime(m.created)}</small>${mine?'':`<button class="chx" data-mute="${m.player}" data-mn="${wEsc(m.name)}" title="🔇">🔇</button>`}${OWNER&&adminOn?`<button class="chx" data-chdel="${m.id}">🗑</button>`:''}</div>${chTrBody(m,A)}</div>`}).join('');
   if(box.innerHTML!=h){box.innerHTML=h;if(near||box.dataset.r!=chRoom){box.scrollTop=box.scrollHeight;box.dataset.r=chRoom}}
   const can=!!(me&&ACCT),noClan=chRoom=='clan'&&chErr.clan=='no_clan';$('#chIn').disabled=!can||noClan;$('#chGo').disabled=!can||noClan;
   $('#chIn').placeholder=can?A.chPh:A.chNeed;$('#chGo').textContent=A.chSend;$('#chNote').textContent=A.chRules;$('#chUnm').hidden=!chMute.length;$('#chUnm').textContent=A.chUnmute;$('#chTrB').textContent=chTrOn()?A.chTrOn:A.chTrOff;chTrFetch()}
@@ -5317,7 +5333,7 @@ $('#vday').addEventListener('click',async()=>{const b=$('#vday');if(b.disabled)r
   catch(e){if(e=='taken'||e=='no_vip'){if(SH)SH.vip_day=false}else toast(ve(e))}
   b.disabled=false;vdDraw()});
 function vipEndNote(){const v=S.vipc||{},left=(v.until||0)-Date.now(),d=new Date().toDateString();
-  if(!vipOn()||left>3*864e5||S.vipN==d)return;S.vipN=d;setTimeout(()=>toast(fill(VL().vEnd,{t:ldur(left/1000)}),7000),6000)}
+  if(!vipOn()||left>3*864e5||S.vipN==d||vTrOn())return;S.vipN=d;setTimeout(()=>toast(fill(VL().vEnd,{t:ldur(left/1000)})+' · '+fill(VH().early,{d:vEarly().days}),7000),6000)}
 
 /* the city's SVG animations run every frame: pause them while the city is off-screen or the page is hidden */
 // The city's SVG animations move slowly (clouds, a plane, smoke, lights), so they run on our own clock at 20 frames a
@@ -6772,10 +6788,17 @@ function vipShop(){navGo('vip');setTimeout(()=>{const b=document.querySelector('
 function vipHub(){const A=VH(),v=vipOn();evLog('vip_hub');
   let m=$('#vhDlg');if(!m){m=H('div','modal');m.id='vhDlg';m.setAttribute('role','dialog');document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.hidden=true})}
   const close=()=>{m.hidden=true};m.textContent='';const bx=H('div','sbox vhbox'+(v?' '+v:''));
-  if(!v){bx.appendChild(H('h2','','👑 VIP'));bx.appendChild(H('p','',A.none));const ul=H('ul','vhl');(VL().vipB.gold||[]).forEach(t=>ul.appendChild(H('li','',t)));bx.appendChild(ul);
+  if(!v){bx.appendChild(H('h2','','👑 VIP'));const T=(SH&&SH.trial)||{};
+    if(T.can){const t=H('div','vhe');t.appendChild(H('b','',fill(A.trialH,{h:T.h||24})));t.appendChild(H('small','',A.trialB));const tb=H('button','pri',A.trialGo);tb.addEventListener('click',()=>{close();vipTrial()});t.appendChild(tb);bx.appendChild(t)}
+    else if(T.off){const t=H('div','vhe');t.appendChild(H('b','',fill(A.offB,{p:T.off,t:ldur((T.off_until-Date.now())/1000)})));bx.appendChild(t)}
+    bx.appendChild(H('p','',A.none));const ul=H('ul','vhl');(VL().vipB.gold||[]).forEach(t=>ul.appendChild(H('li','',t)));bx.appendChild(ul);
     const row=H('div','row');const g=H('button','pri',A.get);g.addEventListener('click',()=>{close();vipShop()});const c=H('button','sec',A.close);c.addEventListener('click',close);row.appendChild(g);row.appendChild(c);bx.appendChild(row);m.appendChild(bx);m.hidden=false;return}
   const x=vipX(),until=(S.vipc||{}).until||0;
-  const hd=H('div','vhh');hd.appendChild(H('b','',VL().vipT[v]));hd.appendChild(H('small','',fill(A.left,{t:ldur((until-Date.now())/1000)})));bx.appendChild(hd);
+  const hd=H('div','vhh');hd.appendChild(H('b','',VL().vipT[v]));hd.appendChild(H('small','',(vTrOn()?A.trialTag+' · ':'')+fill(A.left,{t:ldur((until-Date.now())/1000)})));bx.appendChild(hd);
+  {const mo=+(SH&&SH.vip_mo)||0;if(mo>=2&&!vTrOn())bx.appendChild(H('div','vhk',fill(A.streak,{n:mo})))}
+  {const E=vEarly(),left=until-Date.now();let bt='',bs='';
+   if(vTrOn()){bt=fill(A.trKeep,{p:(SH.trial||{}).pct||20});bs=A.trKeepB}else if(left<=E.win*864e5){bt=fill(A.early,{d:E.days});bs=A.earlyB}
+   if(bt){const e=H('div','vhe');e.appendChild(H('b','',bt));e.appendChild(H('small','',bs));const eb=H('button','pri',vTrOn()?A.subNow:A.renewNow);eb.addEventListener('click',()=>{close();vipShop()});e.appendChild(eb);bx.appendChild(e)}}
   const list=H('div','vha');
   const item=(t,sub,btn,fn,done)=>{const r=H('div','vhi'+(done?' done':''));const l=H('span');l.appendChild(H('b','',t));if(sub)l.appendChild(H('small','',sub));r.appendChild(l);
     if(btn){const b=H('button',done?'sec':'pri',btn);b.disabled=!!done;if(fn&&!done)b.addEventListener('click',fn);r.appendChild(b)}list.appendChild(r)};
@@ -6793,6 +6816,41 @@ function vipHub(){const A=VH(),v=vipOn();evLog('vip_hub');
   const row=H('div','row');const rn=H('button','sec',A.renew);rn.addEventListener('click',()=>{close();vipShop()});const c=H('button','pri',A.close);c.addEventListener('click',close);row.appendChild(rn);row.appendChild(c);bx.appendChild(row);
   m.appendChild(bx);m.hidden=false}
 $('#bkVip').addEventListener('click',e=>{e.stopPropagation();vipHub()});
+
+/* VIP: free trial, early renewal, months in a row, looks */
+Object.assign(VHT.ar,{trialH:'🎁 جرّب VIP ذهبي ببلاش {h} ساعة',trialB:'مرة واحدة بس: دخل +25% وهدية يومية ومساعد ضغط وكل مميزات الذهبي.',trialGo:'🎁 جرّب ببلاش',
+  trialOk:'👑 VIP ذهبي اشتغل! دوس على شارة VIP في الكارت تشوف مميزاتك',trialTag:'🎁 تجربة مجانية',later:'بعدين',
+  offB:'🎁 خصم {p}% على أول اشتراك VIP، باقي {t}',endH:'تجربة VIP خلصت',endB:'دخلك رجع زي الأول ومميزات الذهبي وقفت.\nاشترك خلال {t} بخصم {p}% وارجعلها كلها.',endGo:'👑 اشترك بخصم {p}%',
+  trKeep:'🎁 اشترك دلوقتي بخصم {p}%',trKeepB:'وانت في التجربة أو بعدها بـ 3 أيام، أول اشتراك أرخص.',
+  early:'🎁 جدّد دلوقتي وخد {d} أيام هدية',earlyB:'التجديد قبل ما الباقة تخلص بيزوّد أيام ببلاش ويحافظ على شهورك ورا بعض.',earlyOk:'🎁 +{d} أيام هدية على التجديد',
+  renewNow:'جدّد',subNow:'اشترك',streak:'🔥 مشترك VIP {n} شهر ورا بعض',shopEarly:'🎁 جدّد قبل ما الـ VIP يخلص وخد {d} أيام هدية زيادة (باقي {t}).',shopOff:'🎁 خصم {p}% على أول اشتراك ليك، باقي {t}.'});
+Object.assign(VHT.en,{trialH:'🎁 Try Gold VIP free for {h} hours',trialB:'Once only: +25% income, a daily gift, the auto-tapper and every Gold perk.',trialGo:'🎁 Try it free',
+  trialOk:'👑 Gold VIP is on! Tap the VIP badge on your card to see your perks',trialTag:'🎁 Free trial',later:'Later',
+  offB:'🎁 {p}% off your first VIP, {t} left',endH:'Your VIP trial is over',endB:'Your income is back to normal and the Gold perks have stopped.\nSubscribe within {t} for {p}% off and get them all back.',endGo:'👑 Subscribe for {p}% off',
+  trKeep:'🎁 Subscribe now for {p}% off',trKeepB:'During the trial and 3 days after it, your first subscription is cheaper.',
+  early:'🎁 Renew now and get {d} free days',earlyB:'Renewing before your plan ends adds free days and keeps your month streak.',earlyOk:'🎁 +{d} free days for renewing',
+  renewNow:'Renew',subNow:'Subscribe',streak:'🔥 VIP {n} months in a row',shopEarly:'🎁 Renew before your VIP ends and get {d} extra free days ({t} left).',shopOff:'🎁 {p}% off your first subscription, {t} left.'});
+function vTrOn(){const t=SH&&SH.trial;return !!(t&&t.on&&vipOn())}
+function vEarly(){return (SH&&SH.early)||{days:3,win:7}}
+function vOffPct(){const t=SH&&SH.trial;return t&&(t.on||t.off)?(t.off||t.pct||0):0}
+function vShopNote(body){try{const A=VH(),t=SH&&SH.trial,v=vipOn(),until=(S.vipc||{}).until||0,E=vEarly();let x='';
+  if(t&&(t.on||t.off)){const end=t.on?until+3*864e5:t.off_until;x=fill(A.shopOff,{p:vOffPct(),t:ldur((end-Date.now())/1000)})}
+  else if(v&&until-Date.now()<=E.win*864e5)x=fill(A.shopEarly,{d:E.days,t:ldur((until-Date.now())/1000)});
+  if(x){const n=H('div','panel vhe vsn',x);n.style.maxWidth='none';body.prepend(n)}}catch(e){}}
+let vTrBusy=false;
+async function vipTrial(){if(vTrBusy)return;vTrBusy=true;evLog('vtr_go');
+  try{const d=await api('shop/viptrial',{});setShop(d);bankDraw();toast(VH().trialOk,6000);try{celebrate();sfx('level')}catch(e){}}catch(e){toast(ve(e))}vTrBusy=false}
+// offer the trial once, after 3 minutes on the home screen
+{const T0=Date.now();setInterval(()=>{try{const t=SH&&SH.trial;if(!t||!t.can||adminOn||document.hidden||Date.now()-T0<180000||$('#t-home').hidden)return;
+  if(localStorage.getItem('empire-vtr-ask')||document.querySelector('.modal:not([hidden])'))return;
+  localStorage.setItem('empire-vtr-ask','1');evLog('vtr_show');const A=VH();
+  miniModal('vtrDlg','👑',fill(A.trialH,{h:t.h||24}),A.trialB,[[A.trialGo,'pri',vipTrial],[A.later,'sec',null]])}catch(e){}},15000)}
+// when the trial has ended: one note with the first-subscription discount
+setInterval(()=>{try{const t=SH&&SH.trial;if(!t||!t.off||vipOn()||adminOn||document.hidden||document.querySelector('.modal:not([hidden])'))return;
+  const k='empire-vtr-end';if(localStorage.getItem(k)==String(t.until))return;localStorage.setItem(k,String(t.until));evLog('vtr_end');const A=VH();
+  miniModal('vtrEnd','👑',A.endH,fill(A.endB,{t:ldur((t.off_until-Date.now())/1000),p:t.off}),[[fill(A.endGo,{p:t.off}),'pri',()=>{evLog('vtr_end_go');vipShop()}],[A.later,'sec',null]])}catch(e){}},10000);
+// ?go=vipp (VIP notifications) opens the VIP plans
+{const ug=updGo;updGo=function(k){if(k=='vipp'){vipShop();return}return ug.apply(this,arguments)}}
 }
 </script>
 </body>

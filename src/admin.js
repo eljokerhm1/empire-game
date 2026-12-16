@@ -245,6 +245,29 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin, p
     for (const r of await all(db, "SELECT k, COUNT(DISTINCT p) AS u, SUM(n) AS n FROM feat WHERE d >= ?1 AND (k LIKE 'tap%' OR k LIKE 'gold_%') GROUP BY k", d0)) ev[r.k] = { u: r.u || 0, n: r.n || 0 };
     return json({ ok: true, days, prices: await tapPrices(db, true), sold, trial, ev });
   }
+  // VIP: subscribers now, renewals, free trial funnel, gems in, and who ends soon
+  if (op === 'vip') {
+    const days = [7, 30, 60].includes(Number(body.days)) ? Number(body.days) : 30, from = now - days * D, d0 = Math.floor(from / D);
+    const act = {};
+    for (const r of await all(db, `SELECT vip, COUNT(*) AS n, SUM(vip_mo >= 2) AS st FROM players WHERE banned = 0 AND vip != '' AND vip_until > ?1
+      AND NOT (vip_tr > 0 AND vip_tr = vip_until) GROUP BY vip`, now)) act[r.vip] = { n: r.n || 0, st: r.st || 0 };
+    const tr = await one(db, `SELECT COUNT(*) AS n, SUM(vip_tr = vip_until AND vip_until > ?2) AS on1, SUM(vip_last > 0) AS paid FROM players WHERE vip_tr > ?1`, from, now) || {};
+    const ren = await one(db, `SELECT SUM(vip_mo >= 2) AS r, SUM(vip_mo >= 1) AS all1, MAX(vip_mo) AS top FROM players WHERE vip_last > ?1`, from) || {};
+    const lost = await one(db, 'SELECT COUNT(*) AS n FROM players WHERE vip_last > ?1 AND vip_last <= ?2', from, now) || {};
+    const sold = {};
+    for (const r of await all(db, `SELECT substr(reason, 5) AS k, COUNT(*) AS n, -SUM(delta) AS g FROM gemlog WHERE created > ?1 AND reason LIKE 'vip %'
+      AND reason NOT IN ('vip day', 'vip upgrade refund') GROUP BY k`, from)) {
+      const [t, o] = String(r.k).split(' '), x = sold[t] || (sold[t] = { n: 0, g: 0, off: 0 });
+      x.n += r.n || 0; x.g += r.g || 0; if (o) x.off += r.n || 0;
+    }
+    const refund = ((await one(db, "SELECT SUM(delta) AS g FROM gemlog WHERE created > ?1 AND reason = 'vip upgrade refund'", from)) || {}).g || 0;
+    const soon = await all(db, `SELECT id, name, vip, vip_until, vip_mo FROM players WHERE banned = 0 AND vip != '' AND vip_until > ?1 AND vip_until < ?2
+      AND NOT (vip_tr > 0 AND vip_tr = vip_until) ORDER BY vip_until LIMIT 30`, now, now + 3 * D);
+    const ev = {};
+    for (const r of await all(db, "SELECT k, COUNT(DISTINCT p) AS u FROM feat WHERE d >= ?1 AND (k LIKE 'vtr_%' OR k LIKE 'vip_%') GROUP BY k", d0)) ev[r.k] = r.u || 0;
+    return json({ ok: true, days, act, trial: { n: tr.n || 0, on: tr.on1 || 0, paid: tr.paid || 0 },
+      ren: { r: ren.r || 0, all: ren.all1 || 0, top: ren.top || 0 }, lost: lost.n || 0, sold, refund, soon, ev });
+  }
   if (op === 'act') {
     const pid = String(body.pid || '');
     const p = await one(db, 'SELECT id, name, gems, nw, wealth, banned FROM players WHERE id = ?1', pid);

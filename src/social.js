@@ -46,7 +46,7 @@ export async function socialRoute({ db, path, method, url, body, json, player })
     const id = url.searchParams.get('id') || '';
     if (!ID_RE.test(id)) return json({ error: 'bad_id' }, 400);
     const p = await db.prepare(`SELECT id, name, wealth, cur, created, frame, def, lux, avatar != '' AS pic,
-      CASE WHEN vip_until > ?2 THEN vip ELSE '' END AS vip FROM players WHERE id = ?1 AND banned = 0`).bind(id, Date.now()).first();
+      CASE WHEN vip_until > ?2 THEN vip ELSE '' END AS vip, CASE WHEN vip_until > ?2 THEN vip_mo ELSE 0 END AS vip_mo FROM players WHERE id = ?1 AND banned = 0`).bind(id, Date.now()).first();
     if (!p) return json({ error: 'not_found' }, 404);
     const { results } = await db.prepare(`SELECT kind, COUNT(*) AS n FROM social WHERE actor = ?1 GROUP BY kind`).bind(id).all();
     const st = Object.fromEntries(results.map(r => [r.kind, r.n]));

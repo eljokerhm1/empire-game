@@ -4,7 +4,7 @@
   (new unique key, `go` place, Arabic + English title and text, each text under 200 characters,
   saying what changed and where to find it). The deploy adds it to the in-game "What's new" list
   by itself, and the cron sends one notification for the new entries (daytime in Cairo, at most
-  once every 20 hours). Valid `go` values: a tab name, or am, mega, ipo, pauc, fund, ern, ctl, coach, card, sup, rm.
+  once every 20 hours). Valid `go` values: a tab name, or am, mega, ipo, pauc, fund, ern, ctl, coach, card, sup, rm, vipp (VIP plans).
 - Use fictional brands and people only; real city and country names are fine.
 - Never put secrets (admin key, payment keys) in the code or the repo; they live in the admin panel
   (D1) or Cloudflare secrets.
@@ -101,3 +101,12 @@
 - Not VIP: perk list + button to the shop VIP tab (`vipShop()`).
 - VIP: tier + time left, action rows (daily gift → `#vday`, free 30-min auto-tapper → `tpBuy('vip')`, ad-free rewards → home ad card, radar → mkt, VIP chat for gold/royal), then the always-on perks (`VHP` numbers) and renew/upgrade.
 - The ad card `#adr` lives in `#t-home` (its refresh interval checks `#t-home`).
+
+## VIP renewals, free trial, looks (vip2)
+- src/shop.js: columns `vip_mo` (months in a row; a buy within VIP_GRACE days of the end keeps it, an upgrade does not add), `vip_last` (end of the last paid plan), `vip_tr` (end of the free trial; trial running = `vip_tr = vip_until`).
+- Early renewal: buying while paid VIP has ≤ VIP_EARLY_WIN (7) days left adds VIP_EARLY_DAYS (3) free days (`early` in the answer, event vip_early).
+- Free trial: `shop/viptrial` = gold for TRIAL_H (24) h, once, only for players seen on 2+ days (`seen`) who never had paid VIP. During it and TRIAL_OFF_DAYS (3) days after, the first plan is TRIAL_OFF (20) % off (gemlog reason 'vip gold trial20'). No upgrade refund for trial days. `shop/me` returns `trial {can,on,until,off,off_until}`, `vip_mo`, `early`.
+- Game: trial offer pop-up once after 3 min on Home (`empire-vtr-ask`, vtr_show/vtr_go), trial-end pop-up once (`empire-vtr-end`, vtr_end/vtr_end_go); hub banners (trial discount / early renew), streak chip; shop VIP tab note + struck-out prices (`vShopNote`, `vOffPct`).
+- Push (push.js VIP block): vip3 (3 days), vip1 (< 1 day), vipEnd, vipTr (trial over, with the discount); none while a trial runs; `vip_rem` = 'until:kind', a note never repeats or goes back to a lower one. VIP notes open `/?go=vipp` (VIP plans).
+- Looks: name colour `vn-<tier>` (leaderboards, chat), avatar ring `vr-<tier>` (#meAv, profile), card `.bank.vk-<tier>`. Profile shows the months streak (`vip_mo` from /api/profile).
+- Panel offers view: «👑 VIP» card (`admin/x/vip`): subscribers per plan, sales and trial-discount sales, gems in minus upgrade refunds, renewal %, longest streak, trial funnel, plans ending within 3 days (click → player).
