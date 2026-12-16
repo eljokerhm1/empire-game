@@ -3026,7 +3026,11 @@ async function authInit(){
 /* the admin started this player over from zero: drop the old game on this device (name, currency and language stay) */
 let rsGone=false;
 function rsDo(t){if(adminOn||rsGone)return;rsGone=true;
-  S=Object.assign(fresh(),{cur:S.cur,lang:S.lang,name:S.name,rs:t});save();
+  // progress goes; what the player bought or chose stays (shop skins and items, pass, titles, achievements, settings),
+  // every section stays open and the tutorial is not shown again
+  const K=['cur','lang','name','go','radAuto','radT','use','useT','adv','remL','remN','vipc','skin','sitems','pass','title','ach','st','tut','toSeen','wlic'],keep={};
+  K.forEach(k=>{if(S[k]!==undefined)keep[k]=S[k]});
+  S=Object.assign(fresh(),keep,{rs:t,unlAll:1,unl:Object.keys(ULK),tut:S.tut||1});save();
   try{sessionStorage.setItem('empire-rs','1')}catch(e){}
   removeEventListener('pagehide',save);location.reload()}
 try{if(sessionStorage.getItem('empire-rs')){sessionStorage.removeItem('empire-rs');setTimeout(()=>toast(S.lang=='en'?'🔄 Your game was started over from zero by the admin team. Good luck with the fresh start!':'🔄 حسابك اتبدأ من الصفر بقرار من الإدارة. بالتوفيق في البداية الجديدة!',7000),6000)}}catch(e){}
@@ -4548,6 +4552,7 @@ setInterval(()=>{if(document.hidden)return;if(!$('#t-world').hidden)wRender();if
 
 /* ================= tabs open step by step ================= */
 function lockSync(){if(!S||$('#setup').hidden===false&&!S.total)return;
+  if(S.rs&&!S.unlAll){S.unlAll=1;S.unl=Object.keys(ULK);if(!S.tut)S.tut=1}   // started over by the admin: nothing stays hidden
   if(S.unl==null){S.unlAll=(S.total||0)>2e3||(S.best||0)>=STAGE_AT[ULK.world]?1:0;S.unl=Object.keys(ULK).filter(t=>stageOf(S.best||0)>=ULK[t])}
   document.querySelectorAll('.shell>nav [data-t]').forEach(b=>b.classList.toggle('lk',!tabOk(b.dataset.t)));
   document.querySelectorAll('#bbar [data-bb]').forEach(b=>{if(b.dataset.bb!='more')b.classList.toggle('lk',!tabOk(b.dataset.bb))});

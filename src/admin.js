@@ -294,13 +294,14 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin, p
       await db.prepare('UPDATE players SET name = ?2 WHERE id = ?1').bind(pid, n).run();
       return done({ from: p.name, to: n });
     }
-    // start the player over from zero: progress and holdings go; the account, name, payments and (unless asked) gems stay.
+    // start the player over from zero: progress and holdings go; the account, name, payments, one-time rewards already
+    // collected (claims) and (unless asked) gems stay.
     // The game on their devices sees reset_at on its next call to the server and starts a new save.
     if (a === 'reset') {
       const by = sql => db.prepare(sql).bind(pid);
       const gems = body.gems ? p.gems : 0;
       const q = [
-        by('DELETE FROM saves WHERE player = ?1'), by('DELETE FROM daily WHERE player = ?1'), by('DELETE FROM claims WHERE player = ?1'),
+        by('DELETE FROM saves WHERE player = ?1'), by('DELETE FROM daily WHERE player = ?1'),
         by('DELETE FROM ipo_hold WHERE player = ?1'), by('DELETE FROM amega_hold WHERE player = ?1'), by('DELETE FROM fund_hold WHERE player = ?1'),
         by("UPDATE listings SET status = 'cancelled' WHERE seller = ?1 AND status = 'open'"),
         db.prepare('UPDATE players SET wealth = 0, nw = 0, grants = 0, reset_at = ?2' + (gems ? ', gems = 0' : '') + ' WHERE id = ?1').bind(pid, now),
