@@ -20,7 +20,7 @@ import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub
 
 const D = 86400000;
 const VIPS = ['silver', 'gold', 'royal'];
-const LIVE0 = { ev: null, gb: null, maint: null, chatOff: false, notice: null, first: { on: true, pct: 100 }, back: { on: true, pct: 50, days: 10, hours: 24 } };
+const LIVE0 = { ev: null, gb: null, maint: null, off: [], chatOff: false, notice: null, first: { on: true, pct: 100 }, back: { on: true, pct: 50, days: 10, hours: 24 } };
 let liveCache = null, liveAt = 0;
 
 let ready = false;
@@ -99,13 +99,16 @@ function saveSummary(raw) {
   };
 }
 
-export async function adminRoute({ db, path, method, body, url, json, isAdmin }) {
+export async function adminRoute({ db, path, method, body, url, json, isAdmin, payOn }) {
   if (method === 'GET' && path === 'live') {
     await adminSetup(db);
     const l = await liveGet(db);
     let rm = null;
     try { rm = await rmLive(db); } catch { /* no settings yet */ }
-    return json({ ev: l.ev, gb: l.gb ? { pct: l.gb.pct, until: l.gb.until } : null, maint: l.maint, chatOff: !!l.chatOff, notice: l.notice,
+    // pay: false when no payment method is set up, so the game shows top-ups as under maintenance
+    let pay = true;
+    try { if (payOn) pay = await payOn(); } catch { /* keep it on */ }
+    return json({ ev: l.ev, gb: l.gb ? { pct: l.gb.pct, until: l.gb.until } : null, maint: l.maint, off: l.off || [], pay, chatOff: !!l.chatOff, notice: l.notice,
       first: l.first && l.first.on ? { pct: l.first.pct } : null, rm });
   }
   if (method !== 'POST' || !path.startsWith('admin/x/')) return null;
@@ -119,7 +122,7 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin })
   if (op === 'feed') {
     const c = async (sql, ...a) => ((await one(db, sql, ...a)) || {}).n || 0;
     return json({
-      ok: true, live: await liveGet(db, true), now,
+      ok: true, live: await liveGet(db, true), now, pay: payOn ? await payOn().catch(() => true) : true,
       k: {
         online: await c('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', now - 5 * 60000),
         act1: await c('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', now - D),
@@ -431,6 +434,8 @@ async function liveSet(db, b, now) {
   if ('gb' in b) l.gb = b.gb ? { pct: Math.round(num(b.gb.pct, 1, 300, 20)), until: till(b.gb.hours, b.gb.until) } : null;
   if ('maint' in b) l.maint = b.maint ? { on: true, ar: txt(b.maint.ar, 200), en: txt(b.maint.en, 200) } : null;
   if ('chatOff' in b) l.chatOff = !!b.chatOff;
+  // sections under maintenance: game tab names, plus 'pay' for top-ups
+  if ('off' in b) l.off = [...new Set((Array.isArray(b.off) ? b.off : []).map(x => String(x)).filter(x => /^[a-z]{2,8}$/.test(x) && x !== 'home' && x !== 'admin'))].slice(0, 30);
   if ('notice' in b) l.notice = b.notice ? { ar: txt(b.notice.ar, 160), en: txt(b.notice.en, 160), until: till(b.notice.hours, b.notice.until) } : null;
   if ('back' in b) l.back = { on: !!(b.back && b.back.on), pct: Math.round(num(b.back && b.back.pct, 10, 300, 50)),
     days: Math.round(num(b.back && b.back.days, 3, 90, 10)), hours: Math.round(num(b.back && b.back.hours, 1, 168, 24)) };

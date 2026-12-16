@@ -34,3 +34,8 @@
   (n_1m, n_5m, n_15m, n_30m, n_tap10, n_buy1, n_buy10, n_up1, n_tut). Panel section «nw» (`admin/x/newp`). "Weak" = phone with
   ≤4 cores or ≤3 GB memory. Speed: the city SVG is paused and stepped by our own timer (20 fps, 10 on weak devices); keep new
   animations on transform/opacity and pause anything off-screen.
+- Sections under maintenance: live setting `off` (game tab names, plus 'pay' for top-ups), set in the panel's live section;
+  `/api/live` also answers `pay: false` when no payment method is set up, and the game then shows top-ups as under maintenance
+  (`secOff(k)` in index.html; the owner's device sees everything). shop/pay and shop/checkout refuse with 'maint' while 'pay' is off.
+- Owner's own accounts: settings 'owner_ids' (filled when the admin key is checked from a device logged in to a game account);
+  `owner/me` tells the game, and the profile menu then shows the admin and control-panel entries. Nobody else sees them.

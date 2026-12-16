@@ -303,7 +303,13 @@ body:not(.onhome) .mini{display:flex;gap:8px;align-items:stretch;padding-block:2
 #lvBar{background:linear-gradient(90deg,#3a2a05,#6b4b0b,#3a2a05);color:#fff;border-block:1px solid #f2c14e55}
 #lvBar .wrap{display:flex;flex-direction:column;gap:2px;padding-block:6px;font-weight:600;font-size:13.5px;text-align:center;line-height:1.35}
 #maint{position:fixed;inset:0;z-index:99;background:#05080fee;backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px;text-align:center}
+.pfsa{display:block;width:100%;margin-top:8px}.pfsa.sure{background:#ef476f;color:#fff;border-color:#ef476f}.pfall{margin:4px 0 2px;font-size:16px;padding:12px}.pfnote{font-size:12px;opacity:.65;margin:0 0 10px;text-align:center}
 #maint[hidden]{display:none}
+section.mtOn>*:not(.mtCv){display:none!important}
+.mtCv{display:grid;justify-items:center;text-align:center;gap:8px;padding:70px 20px;color:#8d96ab}.mtCv[hidden]{display:none}
+.mtCv b{font-size:22px;color:#f3f5fa}.mtCv p{max-width:360px;margin:0;line-height:1.7}
+nav [data-t].mtB,#bbar [data-bb].mtB{opacity:.6}nav [data-t].mtB span::after{content:' 🛠️';font-size:.8em}
+.payMt{border:1px dashed #f5b94a88;border-radius:14px;padding:14px 16px;margin-bottom:12px;text-align:center;line-height:1.7}.payMt b{display:block;font-size:18px;color:#f5b94a}
 #maint .sbox{max-width:420px;align-items:center}
 #admMsg .sbox{max-width:440px;text-align:center;align-items:stretch}
 #admMsg .amt{font-size:28px;font-weight:800;color:var(--gold)}
@@ -1700,7 +1706,7 @@ const BPX={ar:{line:'💰 اتدفع فيه: {p} · قيمته لو بعته: {v
 const BPL=()=>BPX[S.lang]||BPX.ar;
 function bpGet(i){if(!S.bpaid)S.bpaid=[];if(S.bpaid[i]==null)S.bpaid[i]=S.own[i]?SLOT[i][0]*(1.15**S.own[i]-1)/.15:0;return S.bpaid[i]}
 function bpAdd(i,v){bpGet(i);S.bpaid[i]+=v}
-function bpCut(i,n){const o=S.own[i];if(!o)return;S.bpaid[i]=bpGet(i)*Math.max(0,o-n)/o}
+function bpCut(i,n){const o=S.own[i];if(!o)return;const b=bpGet(i);S.bpaid[i]=b*Math.max(0,o-n)/o}
 function renderBiz(){
   $('#bizList').innerHTML=SLOT.map((b,i)=>`<div class="biz" id="b${i}">
     <div class="ico">${bizArt(i)}</div>
@@ -2388,8 +2394,10 @@ function swapSave(on){
 function refresh(){renderUps();drawCity();lastTier=-1;update();save()}
 /* admin login: the key is checked by the server (ADMIN_KEY secret) */
 let adminErr='';
+// this device's game account, read straight from storage (the check runs before `me` is set up)
+function gameMe(){try{const m=JSON.parse(localStorage.getItem('empire-player')||'null');return m&&m.id&&m.token?{id:m.id,token:m.token}:{}}catch(e){return {}}}
 async function adminCheck(key){
-  try{const r=await fetch('/api/admin/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key})});if(r.ok)return true;const d=await r.json().catch(()=>({}));adminErr=d.error||'';return r.status>=500?null:false}catch(e){adminErr='';return null}
+  try{const r=await fetch('/api/admin/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,...gameMe()})});if(r.ok)return true;const d=await r.json().catch(()=>({}));adminErr=d.error||'';return r.status>=500?null:false}catch(e){adminErr='';return null}
 }
 function becomeAdmin(key){
   setTimeout(()=>{try{$('#aShop').hidden=false;$('#aDash').hidden=false;aShopLoad()}catch(e){}},0);
@@ -2452,7 +2460,7 @@ if(!me||!/^[0-9a-f-]{36}$/.test(me.id||'')){
   me={id:crypto.randomUUID?crypto.randomUUID():hex(4)+'-'+hex(2)+'-'+hex(2)+'-'+hex(2)+'-'+hex(6),token:hex(24),tag:String(1000+Math.floor(Math.random()*9000))};
   try{localStorage.setItem(PKEY,JSON.stringify(me))}catch(e){}
 }
-const lbName=()=>(S.name||'').trim()||BL().auto+' '+me.tag;
+const lbName=()=>(S.name||'').trim()||BL().auto+' '+(me.tag||String(me.id||'').slice(0,4).toUpperCase());
 let region='all',lbKind='all',lbData=null,lastSent='',sending=false;
 /* country boards: home country + every country you invest in; the world board needs all 8 */
 var LBH={aed:'ae',sar:'sa',kwd:'sa',qar:'sa',bhd:'sa',omr:'sa',egp:'eg',usd:'us',eur:'de'};
@@ -2687,7 +2695,7 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   won:{cash:'ربحت {v}!',boost:'ربحت مضاعف ×{x} لمدة {h} ساعة!',lux:'ربحت {n}!',gems:'ربحت {g} جوهرة!'},
   frameN:{fire:'إطار النار',neon:'إطار النيون',diamond:'إطار الألماس',royal:'الإطار الملكي',hilal:'🌙 إطار الهلال (جايزة رمضان)'},frameNone:'بدون إطار',wear:'البس',wearing:'تلبسه الآن',buyF:'اشترِ بـ {g} 💎',frameNote:'الإطار يظهر على اسمك في الترتيب العام وفي الإعلانات.',
   annH:'إعلان يظهر لكل اللاعبين 24 ساعة',annPh:'اكتب رسالتك (120 حرفاً)',annGo:'انشر بـ {g} 💎',annOk:'تم نشر إعلانك!',annNow:'الإعلانات الحالية',annNone:'لا توجد إعلانات الآن.',
-  e:{no_gems:'جواهرك لا تكفي',not_yours:'حسابك لم يتسجّل بعد، العب دقيقة وجرّب',bad_code:'الكود غير صحيح أو انتهى',code_used:'استخدمت هذا الكود من قبل',have_better:'عندك VIP أعلى بالفعل',slow_down:'انتظر قليلاً قبل إعلان جديد',too_many:'عندك 5 طلبات قيد المراجعة',bad_input:'تأكد من البيانات',banned:'حسابك موقوف',provider_error:'شركة الدفع رفضت الطلب، جرّب طريقة تانية',provider_down:'شركة الدفع لا ترد الآن، جرّب بعد قليل'},
+  e:{maint:'🛠️ الشحن تحت الصيانة دلوقتي، جرّب بعدين',no_gems:'جواهرك لا تكفي',not_yours:'حسابك لم يتسجّل بعد، العب دقيقة وجرّب',bad_code:'الكود غير صحيح أو انتهى',code_used:'استخدمت هذا الكود من قبل',have_better:'عندك VIP أعلى بالفعل',slow_down:'انتظر قليلاً قبل إعلان جديد',too_many:'عندك 5 طلبات قيد المراجعة',bad_input:'تأكد من البيانات',banned:'حسابك موقوف',provider_error:'شركة الدفع رفضت الطلب، جرّب طريقة تانية',provider_down:'شركة الدفع لا ترد الآن، جرّب بعد قليل'},
   aPayH:'طلبات شحن الجواهر',aNoPay:'لا توجد طلبات.',approve:'موافقة',reject:'رفض',aMethH:'طرق الدفع',aMethNote:'تظهر للاعبين عند الشحن. اكتب الاسم (مثلاً: تحويل بنكي، Ziina، PayPal) والتفاصيل (رقم الحساب أو الرابط وأي تعليمات).',
   mName:'اسم الطريقة',mDet:'التفاصيل والتعليمات',save:'احفظ طرق الدفع',saved:'تم الحفظ',aCodeH:'إنشاء أكواد جواهر',aCodeGems:'جواهر لكل كود',aCodeUses:'عدد مرات الاستخدام',aCodeCount:'عدد الأكواد',aCodeGo:'أنشئ الأكواد',remove:'حذف',aAutoH:'الدفع الأوتوماتيك (Ziina و PayPal)',aAutoNote:'المفاتيح بتتحفظ في قاعدة البيانات ومش بتظهر لأي لاعب. اترك الخانة فاضية لو مش عاوز تغيّرها، واكتب - لمسحها.',aZiina:'مفتاح Ziina API',aPpId:'PayPal Client ID',aPpSec:'PayPal Secret',aTest:'وضع التجربة (Sandbox / test) بدون فلوس حقيقية',aAutoSave:'احفظ المفاتيح',on:'شغّال ✓',offT:'مش متفعّل'},
  en:{tab:'VIP & Gems',bal:'Your gems',status:'Status',tGems:'Get gems',tVip:'VIP',tChest:'Chests',tFrame:'Frames',tAnn:'Announcement',
@@ -2702,7 +2710,7 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   won:{cash:'You won {v}!',boost:'You won a ×{x} boost for {h} h!',lux:'You won {n}!',gems:'You won {g} gems!'},
   frameN:{fire:'Fire frame',neon:'Neon frame',diamond:'Diamond frame',royal:'Royal frame',hilal:'🌙 Crescent frame (Ramadan prize)'},frameNone:'No frame',wear:'Wear',wearing:'Wearing',buyF:'Buy for {g} 💎',frameNote:'Your frame shows on your name on the leaderboard and in announcements.',
   annH:'An announcement every player sees for 24 hours',annPh:'Write your message (120 characters)',annGo:'Post for {g} 💎',annOk:'Your announcement is live!',annNow:'Current announcements',annNone:'No announcements right now.',
-  e:{no_gems:'Not enough gems',not_yours:'Your account is not registered yet, play a minute and try again',bad_code:'Code is wrong or used up',code_used:'You already used this code',have_better:'You already have a higher VIP',slow_down:'Wait a bit before another announcement',too_many:'You have 5 requests being checked',bad_input:'Check what you entered',banned:'Your account is suspended',provider_error:'The payment company refused, try another method',provider_down:'The payment company is not answering, try again shortly'},
+  e:{maint:'🛠️ Top-ups are under maintenance, try again later',no_gems:'Not enough gems',not_yours:'Your account is not registered yet, play a minute and try again',bad_code:'Code is wrong or used up',code_used:'You already used this code',have_better:'You already have a higher VIP',slow_down:'Wait a bit before another announcement',too_many:'You have 5 requests being checked',bad_input:'Check what you entered',banned:'Your account is suspended',provider_error:'The payment company refused, try another method',provider_down:'The payment company is not answering, try again shortly'},
   aPayH:'Gem purchase requests',aNoPay:'No requests.',approve:'Approve',reject:'Reject',aMethH:'Payment methods',aMethNote:'Players see these when buying gems. Enter the name (e.g. Bank transfer, Ziina, PayPal) and the details (account number or link, plus any instructions).',
   mName:'Method name',mDet:'Details and instructions',save:'Save payment methods',saved:'Saved',aCodeH:'Create gem codes',aCodeGems:'Gems per code',aCodeUses:'Uses per code',aCodeCount:'Number of codes',aCodeGo:'Create codes',remove:'Remove',aAutoH:'Automatic payments (Ziina & PayPal)',aAutoNote:'Keys are stored in the database and never shown to players. Leave a box empty to keep it, type - to delete it.',aZiina:'Ziina API key',aPpId:'PayPal Client ID',aPpSec:'PayPal Secret',aTest:'Test mode (sandbox) with no real money',aAutoSave:'Save keys',on:'On ✓',offT:'Not set up'}};
 const VL=()=>V[S.lang];
@@ -2733,6 +2741,7 @@ async function vRender(){
   const cfg=await shopCfg();if(!cfg||!SH){st.textContent=cfg&&!SH?VL().e.not_yours:VL().off;body.textContent='';return}
   st.textContent='';const g=SH.gems;
   if(vt=='gems'){
+    if(secOff('pay'))payPack=null;
     if(payPack){const pk=cfg.packs.find(x=>x.id==payPack);
       const au=cfg.auto||{},anyAuto=au.ziina||au.paypal;
       body.innerHTML=`<div class="panel"><h2></h2><div id="pauto"></div><b></b><div id="pmeth" class="subt"></div><div class="pbox" id="pdet"></div><button class="sec" id="pcopy"></button><label for="pref"></label><input id="pref" maxlength="120"><div class="row"><button class="pri" id="psend"></button><button class="sec" id="pback"></button></div></div>`;
@@ -2760,6 +2769,8 @@ async function vRender(){
       c.querySelector('small').textContent=best>0?'+'+best+'%':'';c.querySelector('button').textContent=VL().buyPack;
       if(offOk()){const x=document.createElement('em');x.className='foex';x.textContent=fill(offTx('extra'),{g:offGems(pk.gems).toLocaleString('en')});c.insertBefore(x,c.querySelector('button'))}
       c.querySelector('button').addEventListener('click',()=>{payPack=pk.id;vRender()});$('#packs').appendChild(c)});
+    if(secOff('pay')){const A=mtT(),bn=document.createElement('div');bn.className='payMt';bn.innerHTML='<b></b><span></span>';bn.querySelector('b').textContent=A.pay;bn.querySelector('span').textContent=A.payB;
+      body.prepend(bn);$('#packs').querySelectorAll('button').forEach(b=>{b.disabled=true;b.textContent=A.btn})}
     body.querySelector('.note').textContent=VL().approx;if($('#foBn')){$('#foBn').textContent=offBanner();const k=foOk()?'first_shop':'back_shop';if(!window['_'+k]){window['_'+k]=1;evLog(k)}}
     body.querySelectorAll('h2')[0].textContent=VL().codeH;$('#rc').placeholder=VL().codePh;$('#rcGo').textContent=VL().codeGo;
     $('#rcGo').addEventListener('click',async()=>{try{const d=await api('shop/redeem',{code:$('#rc').value.trim()});setShop(d);toast(fill(VL().codeOk,{g:d.gems}))}catch(e){toast(ve(e))}});
@@ -5252,12 +5263,12 @@ var PFL={ar:{biz:'المشاريع',co:'الشركات',re:'العقارات',w:
   h:'💼 محفظتي',tot:'ثروتك كلها: {v}',sub:'💵 كاش {c} · 🏛️ أصول {a}',loan:'🏦 عليك قرض {v}',
   inc:'{v}/ث',val:'قيمته {v}',vals:'قيمتهم {v}',none:'لسه ما اشتريتش حاجة هنا',go:'افتح',
   units:'×{n}',lv:'مستوى {l}',br:'{b} فرع',st:'{e} موظف',avg:'اشتريت بـ {a}',now:'دلوقتي {p}',bon:'+{b}% دخل',rent:'إيجار {v}/ث',
-  tap:'دوس تشوف كل مشترياتك'},
+  tap:'دوس تشوف كل مشترياتك',sa:'💰 بيع الكل · {v}',saAll:'💰 بيع كل حاجة · {v}',sure:'⚠️ متأكد؟ دوس تاني · {v}',sold:'💰 بعت {n} حاجة بـ {v}',saNote:'البيع بسعر البيع (فيه رسوم وضريبة على أرباح الأسهم)، والكاش بيفضل معاك.'},
  en:{biz:'Projects',co:'Companies',re:'Real estate',w:'Global',stk:'Stocks',lux:'Luxury',ipo:'Player shares',
   h:'💼 My portfolio',tot:'Total wealth: {v}',sub:'💵 Cash {c} · 🏛️ Assets {a}',loan:'🏦 Loan owed {v}',
   inc:'{v}/s',val:'Worth {v}',vals:'Worth {v}',none:'Nothing bought here yet',go:'Open',
   units:'×{n}',lv:'Level {l}',br:'{b} branches',st:'{e} staff',avg:'Bought at {a}',now:'Now {p}',bon:'+{b}% income',rent:'Rent {v}/s',
-  tap:'Tap to see everything you own'}};
+  tap:'Tap to see everything you own',sa:'💰 Sell all · {v}',saAll:'💰 Sell everything · {v}',sure:'⚠️ Sure? Tap again · {v}',sold:'💰 Sold {n} items for {v}',saNote:'Sold at sale prices (fees and tax on stock gains apply); your cash stays with you.'}};
 var PFI={biz:['🏪','#e9c46a'],co:['🏢','#4ea8de'],re:['🏙️','#2ec4b6'],w:['🌍','#b388ff']};
 var PF=()=>PFL[S.lang]||PFL.ar;
 // the same pieces rate() adds up, so the shares always match the income shown above
@@ -5270,6 +5281,28 @@ function isrcDraw(){const e=$('#isrc');if(!e||!PFI)return;const P=incParts(),T=P
   $('#isL').innerHTML=ks.map(k=>`<span>${PFI[k][0]}<i class="isn"> ${PF()[k]}</i> <b dir="ltr">${pc[k]}%</b></span>`).join('')+`<span class="isGo">💼 ${S.lang=='ar'?'‹':'›'}</span>`;
   $('#isBar').innerHTML=ks.map(k=>`<i style="width:${Math.max(1.5,raw[k]).toFixed(1)}%;background:${PFI[k][1]}"></i>`).join('');
   e.title=e.ariaLabel=PF().tap;e.hidden=false}
+/* «sell all» in my portfolio: per section and for everything. pfSale(id) = {n, v (cash you get), run()} */
+var pfSure='',pfSureT=0;const PFS=['biz','co','re','w','stk','lux'];
+function pfSale(id){let n=0,v=0;
+  if(id=='biz')SLOT.forEach((b,i)=>{const o=S.own[i];if(o){n++;v+=.5*SLOT[i][0]*bizF(i)*(1.15**o-1)/.15}});
+  if(id=='co')(S.cos||[]).forEach(co=>{if(co.ipo)return;n++;v+=coVal(co)});  // a company listed for player shares stays (it has shareholders)
+  if(id=='re')(S.re||[]).forEach(p=>{n++;v+=reVal(p)*.9});
+  if(id=='w')(S.wco||[]).forEach(c=>{n++;v+=wCoVal(c)});
+  if(id=='stk')for(const k in S.stocks){const h=S.stocks[k];if(!STK[k]||!h.q)continue;n++;const g=price(k)*h.q*(1-FEE());v+=g-cgTax(h,h.q,g)}
+  if(id=='lux')(S.lux||[]).forEach(i=>{if(LUX[i]){n++;v+=luxPrice(i)*LUX_SELL}});
+  if(id=='all')PFS.forEach(k=>{const x=pfSale(k);n+=x.n;v+=x.v});
+  return {n,v}}
+function pfSell(id){const {n,v}=pfSale(id);if(!n)return;
+  const go=k=>{if(id!='all'&&id!=k)return false;return true};
+  if(go('biz'))SLOT.forEach((b,i)=>{const o=S.own[i];if(o){bpCut(i,o);S.own[i]=0}});
+  if(go('co'))S.cos=(S.cos||[]).filter(co=>co.ipo);
+  if(go('re'))S.re=[];
+  if(go('w'))S.wco=[];
+  if(go('stk'))for(const k in S.stocks){if(STK[k]&&S.stocks[k].q)delete S.stocks[k]}
+  if(go('lux')){(S.lux||[]).forEach(i=>{if(S.luxc)delete S.luxc[i]});S.lux=(S.lux||[]).filter(i=>!LUX[i])}
+  S.cash+=v;toast(fill(PF().sold,{n,v:money(v)}));try{sfx('cash')}catch(e){}
+  for(const f of [drawCity,renderCo,()=>uRe(null,true),updMkt,()=>wRender(true),renderLux])try{f()}catch(e){}
+  update();save();pfRender()}
 function pfGo(t){$('#pfDlg').hidden=true;const re=t=='re';if(re)t='bank';const b=navB(t);if(!b||!tabOk(t))return;b.click();if(re)setTimeout(()=>{const x=document.querySelector('[data-s3="re"]');if(x)x.click()},60)}
 function pfRender(){const A=PF(),box=$('#pfList');if(!box)return;const P=incParts(),k=pol().inc*(1-opPct()/100)*xMod('inc')*wSpread();
   const nw=netWorth(),loan=S.loan?S.loan.d:0;
@@ -5277,7 +5310,8 @@ function pfRender(){const A=PF(),box=$('#pfList');if(!box)return;const P=incPart
   $('#pfSub').textContent=fill(A.sub,{c:money(S.cash),a:money(Math.max(0,nw+loan-S.cash))})+(loan>0?' · '+fill(A.loan,{v:money(loan)}):'');
   const sec=[];const esc=t=>String(t).replace(/[<&>"]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt;','"':'&quot;'})[c]);
   const row=(a,b,c,d)=>`<div class="pfr"><span>${a}${b?` <small>${b}</small>`:''}</span><span>${c}${d?`<br><small>${d}</small>`:''}</span></div>`;
-  const chips=[];const add=(id,ic,col,name,inc,val,rows,tab)=>{if(rows.length)chips.push(`<button data-pj="${id}" style="border-color:${col}">${ic} ${money(val)}</button>`);sec.push(`<div class="pfs" id="pfs-${id}"><button data-pg="${tab}"><span class="dot" style="background:${col}"></span><b>${ic} ${name}</b><small>${inc>0?fill(A.inc,{v:pmoney(inc)})+'<br>':''}${fill(A.vals,{v:money(val)})}</small></button>${rows.length?rows.join(''):`<div class="pfe">${A.none}</div>`}</div>`)};
+  const chips=[];const add=(id,ic,col,name,inc,val,rows,tab)=>{if(rows.length)chips.push(`<button data-pj="${id}" style="border-color:${col}">${ic} ${money(val)}</button>`);const sv=PFS.includes(id)&&rows.length?pfSale(id):null;
+    sec.push(`<div class="pfs" id="pfs-${id}"><button data-pg="${tab}"><span class="dot" style="background:${col}"></span><b>${ic} ${name}</b><small>${inc>0?fill(A.inc,{v:pmoney(inc)})+'<br>':''}${fill(A.vals,{v:money(val)})}</small></button>${rows.length?rows.join(''):`<div class="pfe">${A.none}</div>`}${sv&&sv.n?`<button class="sellb pfsa${pfSure==id?' sure':''}" data-psa="${id}">${fill(pfSure==id?A.sure:A.sa,{v:money(sv.v)})}</button>`:''}</div>`)};
   // projects
   {const r=[];let v=0;SLOT.forEach((b,i)=>{const o=S.own[i];if(!o)return;const bv=.5*SLOT[i][0]*bizF(i)*(1.15**o-1)/.15;v+=bv;r.push(row(esc(bizName(i)),fill(A.units,{n:o}),fill(A.inc,{v:pmoney(bizRate(i)*k)}),fill(A.val,{v:money(bv)})))});
    add('biz','🏪',PFI.biz[1],A.biz,P.biz,v,r,'biz')}
@@ -5300,11 +5334,15 @@ function pfRender(){const A=PF(),box=$('#pfList');if(!box)return;const P=incPart
   {const r=[];let v=0;(S.lux||[]).forEach(i=>{if(!LUX[i])return;const lv=luxPrice(i)*LUX_SELL;v+=lv;r.push(row(esc(LUX[i][S.lang=='ar'?1:2]),'',fill(A.bon,{b:+luxB(i).toFixed(2)}),fill(A.val,{v:money(lv)})))});
    add('lux','💎','#f4a261',A.lux,0,v,r,'lux')}
   try{const iv=ipoHeld();if(iv>0)sec.push(`<div class="pfs"><button data-pg="clan"><span class="dot" style="background:#90be6d"></span><b>🤝 ${A.ipo}</b><small>${fill(A.vals,{v:money(iv)})}</small></button></div>`)}catch(e){}
-  box.innerHTML=(chips.length>1?`<div class="pfc">${chips.join('')}</div>`:'')+sec.join('')}
+  const al=pfSale('all');
+  box.innerHTML=(chips.length>1?`<div class="pfc">${chips.join('')}</div>`:'')+(al.n?`<button class="sellb pfsa pfall${pfSure=='all'?' sure':''}" data-psa="all">${fill(pfSure=='all'?A.sure:A.saAll,{v:money(al.v)})}</button><p class="pfnote">${A.saNote}</p>`:'')+sec.join('')}
 var pfTm=0;
 $('#isrc').addEventListener('click',()=>{$('#pfDlg').hidden=false;pfRender();clearInterval(pfTm);pfTm=setInterval(()=>{if($('#pfDlg').hidden){clearInterval(pfTm);return}const y=$('#pfDlg .pobox').scrollTop;pfRender();$('#pfDlg .pobox').scrollTop=y},3000)});
 $('#pfClose').addEventListener('click',()=>{$('#pfDlg').hidden=true});
-$('#pfDlg').addEventListener('click',e=>{if(e.target.id=='pfDlg'){$('#pfDlg').hidden=true;return}const j=e.target.closest('[data-pj]');if(j){const t=$('#pfs-'+j.dataset.pj);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}const b=e.target.closest('[data-pg]');if(b)pfGo(b.dataset.pg)});
+$('#pfDlg').addEventListener('click',e=>{if(e.target.id=='pfDlg'){$('#pfDlg').hidden=true;return}const sa=e.target.closest('[data-psa]');if(sa){const id=sa.dataset.psa;
+    if(pfSure!=id){pfSure=id;clearTimeout(pfSureT);pfSureT=setTimeout(()=>{pfSure='';if(!$('#pfDlg').hidden)pfRender()},4000);pfRender();return}
+    pfSure='';clearTimeout(pfSureT);pfSell(id);return}
+  const j=e.target.closest('[data-pj]');if(j){const t=$('#pfs-'+j.dataset.pj);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}const b=e.target.closest('[data-pg]');if(b)pfGo(b.dataset.pg)});
 addEventListener('keydown',e=>{if(e.key=='Escape')$('#pfDlg').hidden=true});
 
 $('#ixRg').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;S.ixR=b.dataset.r;save();try{mixDraw()}catch(x){}});
@@ -5502,9 +5540,17 @@ function meOpen(){const A=ME(),d=H('div','modal');d.id='meDlg';const bx=H('div',
   const rs=H('div','wres');rs.innerHTML=`<b>${RS().my}</b>`+resListHtml();bx.appendChild(rs);
   const go=H('div','mego');Object.entries(A.go).forEach(([k,txt])=>{if(['vip','share','lb','tax','daily'].includes(k)&&!tabOk(k))return;const b=H('button','sec',txt);b.addEventListener('click',()=>{d.remove();
     if(k=='pf')$('#isrc').click();else if(k=='st')$('#stChip').click();else if(k=='set')$('#openSetup').click();else fsGo(k)});go.appendChild(b)});
-  bx.appendChild(go);if(tabOk('share')){const cb=H('button','pri mecard',(WCX[S.lang]||WCX.ar).me);cb.addEventListener('click',()=>{d.remove();evLog('card_open');updGo('card')});bx.appendChild(cb)}
+  bx.appendChild(go);
+  if(OWNER||OWNME){const ad=H('div','mego meadm');const a1=H('button','sec','🛠️ '+(S.lang=='en'?'Admin':'الأدمن'));
+    a1.addEventListener('click',()=>{d.remove();if(OWNER){$('#admTab').hidden=false;$('#admTab').click()}else showLogin()});
+    const a2=H('button','sec','🎛️ '+(S.lang=='en'?'Control panel':'لوحة التحكم'));a2.addEventListener('click',()=>{d.remove();location.href='/admin.html'});
+    ad.append(a1,a2);bx.appendChild(ad)}
+  if(tabOk('share')){const cb=H('button','pri mecard',(WCX[S.lang]||WCX.ar).me);cb.addEventListener('click',()=>{d.remove();evLog('card_open');updGo('card')});bx.appendChild(cb)}
   d.appendChild(bx);d.addEventListener('click',e=>{if(e.target==d)d.remove()});document.body.appendChild(d)}
 $('#meBtn').addEventListener('click',meOpen);
+/* the owner's own account: the profile menu shows the admin entries (the server knows it from the admin key login) */
+var OWNME=false;try{OWNME=localStorage.getItem('empire-own')=='1'}catch(e){}
+setTimeout(async()=>{if(!me||!me.token)return;try{const d=await api('owner/me',{});OWNME=!!d.own;localStorage.setItem('empire-own',OWNME?'1':'0')}catch(e){}},2500);
 
 /* ================= companies abroad: branches in the country's cities, staff, security — and spies ================= */
 var WCITY={ae:[['دبي','Dubai'],['أبوظبي','Abu Dhabi'],['الشارقة','Sharjah'],['عجمان','Ajman'],['رأس الخيمة','Ras Al Khaimah'],['الفجيرة','Fujairah']],
@@ -6067,7 +6113,22 @@ function lvDraw(){const A=lvT(),en=S.lang=='en',now=Date.now(),L=LIVE||{},out=[]
   $('#lvBar').hidden=!w.childNodes.length;
   let m=$('#maint');const on=!!(L.maint&&L.maint.on)&&!isAdminDevice();
   if(on&&!m){m=document.createElement('div');m.id='maint';m.innerHTML='<div class="sbox"><div style="font-size:54px">🛠️</div><h2></h2><p class="ps" dir="auto"></p></div>';document.body.appendChild(m)}
-  if(m){m.hidden=!on;if(on){m.querySelector('h2').textContent=A.maint;m.querySelector('p').textContent=(en?L.maint.en:L.maint.ar)||A.maint}}}
+  if(m){m.hidden=!on;if(on){m.querySelector('h2').textContent=A.maint;m.querySelector('p').textContent=(en?L.maint.en:L.maint.ar)||A.maint}}
+  mtDraw()}
+/* sections under maintenance: the owner picks them in the panel («off»); top-ups too when no payment method is set up.
+   The owner's own device sees everything as usual. */
+const MTX={ar:{t:'القسم ده تحت الصيانة',b:'بنجهّزه ونحسّنه، وهيرجع قريب. باقي اللعبة شغال عادي.',pay:'🛠️ الشحن تحت الصيانة دلوقتي',payB:'بنجهّز طرق الدفع، وهترجع قريب. لو معاك كود هدية تقدر تستخدمه تحت.',btn:'🛠️ تحت الصيانة'},
+ en:{t:'This section is under maintenance',b:'We are getting it ready, it will be back soon. The rest of the game works as usual.',pay:'🛠️ Top-ups are under maintenance',payB:'We are setting up payments, back soon. If you have a gift code, you can use it below.',btn:'🛠️ Under maintenance'}};
+function mtT(){return MTX[S.lang=='en'?'en':'ar']}
+function secOff(k){if(isAdminDevice())return false;const L=LIVE||{};return (L.off||[]).includes(k)||(k=='pay'&&L.pay===false)}
+let mtKey='';
+function mtDraw(){const A=mtT(),L=LIVE||{},key=JSON.stringify([L.off||[],L.pay,S.lang,isAdminDevice()]);
+  document.querySelectorAll('section[id^="t-"]').forEach(sec=>{const k=sec.id.slice(2);if(k=='home'||k=='admin')return;const on=secOff(k);sec.classList.toggle('mtOn',on);
+    let cv=sec.querySelector(':scope>.mtCv');
+    if(on&&!cv){cv=document.createElement('div');cv.className='mtCv';cv.innerHTML='<div style="font-size:54px">🛠️</div><b></b><p></p>';sec.prepend(cv)}
+    if(cv){cv.hidden=!on;cv.querySelector('b').textContent=A.t;cv.querySelector('p').textContent=A.b}});
+  document.querySelectorAll('nav [data-t],#bbar [data-bb]').forEach(b=>b.classList.toggle('mtB',secOff(b.dataset.t||b.dataset.bb)));
+  if(key!=mtKey){mtKey=key;if(!$('#t-vip').hidden)vRender()}}
 async function lvLoad(){try{const r=await fetch('/api/live',{cache:'no-store'});if(r.ok){const old=lvEvX();LIVE=await r.json();lvDraw();if(lvEvX()!=old)update();rmLoad()}}catch(e){}}
 setTimeout(lvLoad,1500);setInterval(()=>{if(!document.hidden)lvLoad()},60000);setInterval(()=>{if(!document.hidden&&LIVE&&(LIVE.ev||LIVE.gb))lvDraw()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)lvLoad()});
@@ -6093,7 +6154,7 @@ const FOX={ar:{bn:'🎁 عرض أول شحنة: هتاخد ضعف الجواهر
   popT:'A one-time offer!',popB:'Your first top-up gets double gems 🔥\nThe {g} 💎 pack brings you {d} 💎',popBP:'Your first top-up gets +{p}% extra gems 🔥\nThe {g} 💎 pack brings you {d} 💎',popGo:'See the packs',popNo:'Later'}};
 function foT(){return FOX[S.lang=='en'?'en':'ar']}
 function foPct(){const f=LIVE&&LIVE.first;return f?Math.max(0,+f.pct||0):0}
-function foOk(){return !!(foPct()&&typeof SH!='undefined'&&SH&&!SH.paid&&!adminOn)}
+function foOk(){return !!(foPct()&&typeof SH!='undefined'&&SH&&!SH.paid&&!adminOn&&!secOff('pay'))}
 function foGems(g){return Math.floor(g*foPct()/100)}
 function foBanner(){const p=foPct();return p==100?foT().bn:fill(foT().bnP,{p})}
 function miniModal(id,icon,title,body,btns){let m=$('#'+id);
@@ -6223,7 +6284,7 @@ const CBX={ar:{bn:'👋 أهلًا بعودتك! +{p}% جواهر زيادة ع�
  en:{bn:'👋 Welcome back! +{p}% extra gems on one top-up · {t} left',extra:'+{g} 💎 welcome-back gift',pay:'· 👋 plus +{g} 💎 welcome-back gift',bar:'👋 Welcome-back offer: +{p}% gems on one top-up · {t} left',
   popT:'We missed you! 👋',popB:'Since you are back, you get +{p}% extra gems on one top-up for the next {t} only.\nThe {g} 💎 pack brings you {d} 💎',popGo:'See the packs',popNo:'Later'}};
 function cbT(){return CBX[S.lang=='en'?'en':'ar']}
-function cbPct(){return typeof SH!='undefined'&&SH&&SH.cb&&SH.cb.until>Date.now()&&!adminOn?SH.cb.pct:0}
+function cbPct(){return typeof SH!='undefined'&&SH&&SH.cb&&SH.cb.until>Date.now()&&!adminOn&&!secOff('pay')?SH.cb.pct:0}
 function offOk(){return foOk()||cbPct()>0}
 function offPct(){return foOk()?foPct():cbPct()}
 function offGems(g){return Math.floor(g*offPct()/100)}

@@ -122,6 +122,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
 .fun .br{height:12px;border-radius:99px;background:var(--pan2);overflow:hidden}.fun .br i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ffd98a);border-radius:99px}
 .fun .st b{text-align:end}.fun .pc{color:var(--mut);font-size:12px}
 .tip{margin-top:10px;padding:9px 11px;border-radius:10px;background:#f2c14e14;border:1px solid #f2c14e44;font-size:13px}
+.ofbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.ofi{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -221,6 +222,11 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
           <p class="mut small">بيقفل اللعبة على كل اللاعبين ويظهرلهم رسالتك، ما عدا جهازك انت. استخدمه بحذر.</p>
           <label class="f">الرسالة بالعربي<input id="mtAr" placeholder="🛠️ بنحسّن اللعبة، راجعين خلال دقائق"></label><label class="f">بالإنجليزي<input id="mtEn" class="ltr" placeholder="🛠️ We are improving the game, back in a few minutes"></label>
           <div class="row" style="margin-top:10px"><button class="btn r" id="mtGo">اقفل اللعبة</button><button class="btn g" id="mtStop">افتح اللعبة</button></div></div>
+        <div class="card livec"><h3>🛠️ أقسام تحت الصيانة</h3><div class="st" id="lvOf"></div>
+          <p class="mut small">علّم على الأقسام اللي لسه مش كاملة: اللاعب هيشوف مكانها «القسم ده تحت الصيانة» وباقي اللعبة شغال عادي. جهازك انت بيشوف كل حاجة عادي.
+            الشحن بيبقى تحت الصيانة لوحده لو مفيش ولا طريقة دفع متظبطة.</p>
+          <div id="ofBox" class="ofbox"></div>
+          <div class="row" style="margin-top:10px"><button class="btn p" id="ofGo">احفظ</button><button class="btn g" id="ofAll">افتح كل الأقسام</button></div></div>
         <div class="card livec"><h3>💬 الشات العام</h3><div class="st" id="lvCh"></div>
           <p class="mut small">لو فيه مشكلة أو سبام، تقدر تقفل إرسال الرسايل للكل لحد ما ترجع تفتحه.</p>
           <div class="row"><button class="btn r" id="chOff">اقفل الشات</button><button class="btn g" id="chOn">افتح الشات</button></div></div>
@@ -445,6 +451,8 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
 <script>
 'use strict';
 const AK='egp-empire-v1-akey';
+// the game account on this device (same site): the server marks it as the owner's, so its profile menu shows the admin entries
+function gameMe(){try{const m=JSON.parse(localStorage.getItem('empire-player')||'null');return m&&m.id&&m.token?{id:m.id,token:m.token}:{}}catch(e){return {}}}
 let KEY='';try{KEY=localStorage.getItem(AK)||''}catch(e){}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -467,11 +475,11 @@ function confirmDo(msg){return window.confirm(msg)}
 
 /* ---------- login ---------- */
 async function boot(){
-  if(KEY){try{await api('admin/check',{});return start()}catch(e){}}
+  if(KEY){try{await api('admin/check',gameMe());return start()}catch(e){}}
   $('#login').classList.remove('hidden');$('#lk').focus();
 }
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();KEY=$('#lk').value.trim();
-  try{await api('admin/check',{});try{localStorage.setItem(AK,KEY)}catch(er){}$('#login').classList.add('hidden');start()}
+  try{await api('admin/check',gameMe());try{localStorage.setItem(AK,KEY)}catch(er){}$('#login').classList.add('hidden');start()}
   catch(er){$('#le').textContent=er.message=='net'?'مفيش اتصال بالسيرفر':'المفتاح مش صحيح'}});
 function logout(){try{localStorage.removeItem(AK)}catch(e){}KEY='';location.reload()}
 $('#outB').addEventListener('click',()=>{if(confirmDo('تخرج من لوحة التحكم على الجهاز ده؟'))logout()});
@@ -517,7 +525,7 @@ const OPS={gems:'💎 جواهر',cash:'💰 هدية فلوس',msg:'✉️ رس
 function detail(l){let d;try{d=JSON.parse(l.detail)}catch(e){return l.detail}if(!d||typeof d!='object')return l.detail;
   switch(l.op){case 'gems':return (d.n>0?'+':'')+d.n+' 💎 '+(d.why||'');case 'cash':return big(d.amount)+(d.msg?' · '+d.msg:'');case 'msg':case 'push':return d.msg;
     case 'boost':return d.h?'×'+d.x+' لمدة '+d.h+' س':'إلغاء';case 'vip':return d.tier?d.tier+' '+d.days+' يوم':'إلغاء';case 'ban':return d.on?'حظر':'رفع الحظر';case 'trust':return d.on?'موثوق':'إلغاء الثقة';
-    case 'live':return Object.entries(d).map(([k,v])=>k=='back'?(v&&v.on?'👋 عرض الرجوع +'+v.pct+'% · '+v.days+' يوم غياب · '+v.hours+' س':'👋 وقف عرض الرجوع'):k=='first'?(v&&v.on?'🎁 عرض أول شحنة +'+v.pct+'%':'🎁 وقف عرض أول شحنة'):k=='ev'?(v?'🚀 بدء دخل ×'+v.x+' لمدة '+v.hours+' س':'🚀 وقف حدث الدخل'):k=='gb'?(v?'🎁 بونص شحن +'+v.pct+'% لمدة '+v.hours+' س':'🎁 وقف بونص الشحن'):k=='notice'?(v?'📌 بانر: '+(v.ar||v.en):'📌 شيل البانر'):k=='maint'?(v?'🛠️ قفل اللعبة للصيانة':'✅ فتح اللعبة'):k=='chatOff'?(v?'💬 قفل الشات':'💬 فتح الشات'):k).join(' · ');
+    case 'live':return Object.entries(d).map(([k,v])=>k=='back'?(v&&v.on?'👋 عرض الرجوع +'+v.pct+'% · '+v.days+' يوم غياب · '+v.hours+' س':'👋 وقف عرض الرجوع'):k=='first'?(v&&v.on?'🎁 عرض أول شحنة +'+v.pct+'%':'🎁 وقف عرض أول شحنة'):k=='ev'?(v?'🚀 بدء دخل ×'+v.x+' لمدة '+v.hours+' س':'🚀 وقف حدث الدخل'):k=='gb'?(v?'🎁 بونص شحن +'+v.pct+'% لمدة '+v.hours+' س':'🎁 وقف بونص الشحن'):k=='notice'?(v?'📌 بانر: '+(v.ar||v.en):'📌 شيل البانر'):k=='maint'?(v?'🛠️ قفل اللعبة للصيانة':'✅ فتح اللعبة'):k=='off'?(v&&v.length?'🛠️ أقسام تحت الصيانة: '+v.map(x=>(SECS.find(z=>z[0]==x)||[0,x])[1]).join('، '):'✅ فتح كل الأقسام'):k=='chatOff'?(v?'💬 قفل الشات':'💬 فتح الشات'):k).join(' · ');
     case 'seg':return (SEGN[d.seg]||d.seg)+' · '+d.n+' لاعب · '+d.pushed+' جهاز'+(d.gems?' · +'+d.gems+' 💎':'')+' · '+(d.msg||'');
     case 'sched':return d.add?'إضافة: '+schedTxt({kind:d.add,cfg:d.cfg||{}}):d.run?'بدأ تلقائي: '+schedTxt({kind:d.kind,cfg:d.cfg||{}}):d.del?'مسح حدث':d.on?'تشغيل حدث':'إيقاف حدث';
     case 'pwreset':return '@'+(d.uname||'');
@@ -632,7 +640,15 @@ $('#dp').addEventListener('click',async e=>{const b=e.target.closest('button');i
 });
 
 /* ---------- live controls ---------- */
-let LV={};
+let LV={},PAYOK=true;
+const SECS=[['pay','💳 الشحن وطرق الدفع'],['biz','المشاريع'],['daily','المكافآت اليومية'],['evt','التحديات'],['vip','VIP والجواهر'],['mkt','البورصة'],['co','شركتي'],['world','العالم'],
+  ['lux','المتجر'],['bank','البنك والعقارات'],['pm','سوق اللاعبين'],['tax','الضرائب والاستراتيجية'],['ups','الترقيات'],['cards','البطاقات'],['lb','الترتيب العام'],
+  ['soc','التفاعلات'],['chat','الشات'],['clan','التحالفات'],['share','تحدَّ أصدقاءك']];
+function drawOff(l){const off=l.off||[];
+  $('#ofBox').innerHTML=SECS.map(([k,n])=>`<label class="ofi"><input type="checkbox" value="${k}"${off.includes(k)?' checked':''}> ${esc(n)}</label>`).join('');
+  const t=[];if(off.length)t.push(`<span class="tag red">${off.length} قسم تحت الصيانة</span>`);else t.push('<span class="tag grn">كل الأقسام شغالة</span>');
+  if(!PAYOK&&!off.includes('pay'))t.push('<span class="tag gold">الشحن تحت الصيانة لوحده: مفيش طريقة دفع متظبطة</span>');
+  $('#lvOf').innerHTML=t.join(' ')}
 function drawLive(l){LV=l||{};
   $('#lvEv').innerHTML=l.ev?`<span class="tag gold">شغال ×${l.ev.x} · ينتهي ${ago(l.ev.until)}</span>`:'<span class="tag">مش شغال</span>';
   $('#lvGb').innerHTML=l.gb?`<span class="tag grn">+${l.gb.pct}% · ينتهي ${ago(l.gb.until)}</span>`:'<span class="tag">مش شغال</span>';
@@ -641,9 +657,12 @@ function drawLive(l){LV=l||{};
   $('#lvFo').innerHTML=l.first&&l.first.on?`<span class="tag grn">شغال · +${l.first.pct}% على أول شحنة</span>`:'<span class="tag">مش شغال</span>';if(l.first&&l.first.on)$('#foP').value=l.first.pct;
   const cb=l.back||{};$('#lvCb').innerHTML=cb.on?`<span class="tag grn">شغال · +${cb.pct}% لمدة ${cb.hours} س للي غاب ${cb.days} يوم</span>`:'<span class="tag">مش شغال</span>';
   if(cb.pct){$('#cbP').value=cb.pct;$('#cbD').value=cb.days;$('#cbH').value=cb.hours}
+  drawOff(l);
   $('#lvCh').innerHTML=l.chatOff?'<span class="tag red">الشات مقفول</span>':'<span class="tag grn">الشات شغال</span>';
   $('#bdLive').textContent=(l.ev?1:0)+(l.gb?1:0)+(l.maint?1:0)+(l.notice?1:0)+(l.chatOff?1:0)||''}
-LOAD.lv=async()=>{const d=await api('admin/x/feed');drawLive(d.live)};
+LOAD.lv=async()=>{const d=await api('admin/x/feed');PAYOK=d.pay!==false;drawLive(d.live)};
+$('#ofGo').addEventListener('click',()=>setLive({off:[...document.querySelectorAll('#ofBox input:checked')].map(x=>x.value)},'🛠️ اتحفظ'));
+$('#ofAll').addEventListener('click',()=>setLive({off:[]},'✅ كل الأقسام اتفتحت'));
 async function setLive(live,ok){const d=await act('admin/x/live',{live},ok);if(d)drawLive(d.live)}
 $('#evGo').addEventListener('click',()=>{const x=+$('#evX').value;setLive({ev:{x,hours:+$('#evH').value,ar:$('#evAr').value||`🚀 دخل مضاعف ×${x} لكل اللاعبين!`,en:$('#evEn').value||`🚀 ×${x} income for everyone!`}},'🚀 الحدث بدأ')});
 $('#evStop').addEventListener('click',()=>setLive({ev:null},'الحدث وقف'));

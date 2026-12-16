@@ -1,4 +1,4 @@
-import { gemBonus } from './admin.js';
+import { gemBonus, liveGet } from './admin.js';
 // Gems, VIP, chests, name frames, announcements, payment requests and redeem codes.
 // Gems are bought with real money, so every balance and every spend lives here on the server.
 //
@@ -100,6 +100,8 @@ const UPD_CODE = [
     '🎁 First top-up offer', 'Your first top-up brings double gems, one time only. Find the packs in the Shop.'],
   ['sup1', 'sup', '🛟 الدعم الفني جوه اللعبة', 'عندك مشكلة أو اقتراح؟ دوس زرار 🛟 الدعم وابعتلنا، وهنرد عليك جوه اللعبة ويوصلك إشعار بالرد.',
     '🛟 Support in the game', 'A problem or an idea? Tap 🛟 Support and send it to us; we answer inside the game and you get a notification.'],
+  ['sell1', 'home', '💰 بيع الكل من محفظتي', 'في «محفظتي» بقى فيه زرار «بيع الكل» لكل قسم (مشاريع، شركات، عقارات، أسهم، كماليات) وزرار «بيع كل حاجة». دوس على شريط مصادر دخلك في الرئيسية.',
+    '💰 Sell all from My portfolio', 'My portfolio now has «Sell all» for each section (projects, companies, property, stocks, luxury) and «Sell everything». Tap your income bar on Home.'],
   ['speed1', 'home', '⚡ اللعبة بقت أخف', 'خففنا الحركة والرسوم عشان اللعبة تبقى أسرع وتاكل بطارية أقل، خصوصاً على الموبايلات القديمة. نفس الشكل، بس أخف.',
     '⚡ A lighter game', 'We trimmed animations and drawing so the game runs faster and uses less battery, especially on older phones. Same look, lighter.'],
 ];
@@ -213,6 +215,15 @@ async function methods(db) {
   const v = await db.prepare("SELECT value FROM settings WHERE name = 'pay_methods'").first('value');
   try { const m = JSON.parse(v || '[]'); return Array.isArray(m) ? m : []; } catch { return []; }
 }
+
+// at least one way to pay is set up (a manual method or Ziina / PayPal keys)
+export async function payReady(env, db) {
+  if ((await methods(db)).length) return true;
+  const a = autoOn(await autoKeys(env, db));
+  return a.ziina || a.paypal;
+}
+// the owner put top-ups under maintenance from the panel
+async function payOff(db) { try { return ((await liveGet(db)).off || []).includes('pay'); } catch { return false; } }
 
 async function me(db, p) {
   const row = await db.prepare('SELECT gems, vip, vip_until, frame, frames, boost_until, boost_x, vip_day, paid_gems, cb_until, cb_pct FROM players WHERE id = ?1').bind(p.id).first();
@@ -364,6 +375,8 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
   const what = path.slice(5);
 
   if (what === 'me') return json(await me(db, p));
+
+  if ((what === 'pay' || what === 'checkout') && await payOff(db)) return json({ error: 'maint' }, 503);
 
   if (what === 'pay') {
     const pack = PACKS.find(x => x.id === body.pack);

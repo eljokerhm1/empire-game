@@ -1,4 +1,4 @@
-import { shopSetup, shopRoute, vipLevel, openChest, CHESTS, log as gemLog } from './shop.js';
+import { shopSetup, shopRoute, payReady, vipLevel, openChest, CHESTS, log as gemLog } from './shop.js';
 import { accountSetup, accountRoute, tokOk } from './account.js';
 import { socialSetup, socialRoute } from './social.js';
 import { extraSetup, extraRoute, weekOf } from './extra.js';
@@ -323,7 +323,7 @@ export async function handleApi(request, env, path) {
 
   try {
     if (request.method === 'GET') {
-      const ad = await adminRoute({ db, path, method: 'GET', body: {}, url, json, isAdmin: () => false });
+      const ad = await adminRoute({ db, path, method: 'GET', body: {}, url, json, isAdmin: () => false, payOn: () => payReady(env, db) });
       if (ad) return ad;
       const pu = await pushRoute({ db, path, method: 'GET', url, json });
       if (pu) return pu;
@@ -363,7 +363,7 @@ export async function handleApi(request, env, path) {
         player: b => player(db, b), isAdmin: key => isAdmin(env, key) });
       if (r) return r;
     }
-    const ad = await adminRoute({ db, path, method: 'POST', body, url, json, isAdmin: key => isAdmin(env, key) });
+    const ad = await adminRoute({ db, path, method: 'POST', body, url, json, isAdmin: key => isAdmin(env, key), payOn: () => payReady(env, db) });
     if (ad) return ad;
     const su = await supportRoute({ db, path, body, json, player: b => player(db, b) });
     if (su) return su;
@@ -382,7 +382,17 @@ export async function handleApi(request, env, path) {
       if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
       return await marketRemove(db, body);
     }
-    if (path === 'admin/check') return (await isAdmin(env, body.key)) ? json({ ok: true }) : json({ ok: false, error: await adminProblem(env) }, 403);
+    if (path === 'admin/check') {
+      if (!(await isAdmin(env, body.key))) return json({ ok: false, error: await adminProblem(env) }, 403);
+      // the game account on the device the owner logs in from becomes an owner account: its profile menu shows the admin entry
+      const p = body.token ? await player(db, body) : null;
+      if (p) await ownerIds(db, p.id);
+      return json({ ok: true });
+    }
+    if (path === 'owner/me') {
+      const p = await player(db, body);
+      return json({ own: !!p && (await ownerIds(db)).includes(p.id) });
+    }
     if (path === 'admin/chat/del') {
       if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
       await db.prepare('DELETE FROM chat WHERE id = ?1').bind(Math.floor(Number(body.msg) || 0)).run();
@@ -499,6 +509,18 @@ function readItem(kind, raw) {
     return { item: { i }, value: LUX_PRICE[i] };
   }
   return null;
+}
+
+// player ids of the owner's own game accounts (settings 'owner_ids', the last 5); add = a new one
+async function ownerIds(db, add) {
+  let ids = [];
+  try { ids = JSON.parse((await db.prepare("SELECT value FROM settings WHERE name = 'owner_ids'").first('value')) || '[]'); } catch { ids = []; }
+  if (!Array.isArray(ids)) ids = [];
+  if (add && !ids.includes(add)) {
+    ids = [...ids, add].slice(-5);
+    await db.prepare("INSERT INTO settings (name, value) VALUES ('owner_ids', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(JSON.stringify(ids)).run();
+  }
+  return ids;
 }
 
 async function player(db, body) {
