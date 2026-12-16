@@ -88,6 +88,8 @@ async function setup(db) {
   // country boards: home market and how many markets the player is in (home + foreign investments)
   // current net worth (wealth above is the best record and never goes down); investment funds follow this one
   try { await db.prepare('ALTER TABLE players ADD COLUMN nw REAL NOT NULL DEFAULT 0').run(); } catch { /* already there */ }
+  // when the admin last started this player over from zero (the game wipes an older save it still holds)
+  try { await db.prepare('ALTER TABLE players ADD COLUMN reset_at INTEGER NOT NULL DEFAULT 0').run(); } catch { /* already there */ }
   // anti-cheat: burst budget (log10 units), suspicious jumps, owner's "trusted" mark
   for (const col of ['ac_b REAL NOT NULL DEFAULT 2', 'ac_f INTEGER NOT NULL DEFAULT 0', 'ac_x REAL NOT NULL DEFAULT 0', 'ac_t INTEGER NOT NULL DEFAULT 0', 'trust INTEGER NOT NULL DEFAULT 0'])
     try { await db.prepare('ALTER TABLE players ADD COLUMN ' + col).run(); } catch { /* already there */ }
@@ -242,7 +244,7 @@ async function score(db, body) {
 
   const now = Date.now();
   const tok = await sha256(token);
-  const row = await db.prepare('SELECT tok, wealth, updated, banned, grants, gw_w, gw_res, intl, ac_b, ac_f, trust FROM players WHERE id = ?1').bind(id).first();
+  const row = await db.prepare('SELECT tok, wealth, updated, banned, grants, gw_w, gw_res, intl, ac_b, ac_f, trust, reset_at FROM players WHERE id = ?1').bind(id).first();
 
   if (!row) {
     // New players start from (almost) nothing. A device that first reaches the server later (it was offline,
@@ -255,6 +257,8 @@ async function score(db, body) {
   }
   if (!(await tokOk(db, id, tok, row.tok))) return json({ error: 'not_yours' }, 403);
   if (row.banned) return json({ ok: true });            // quietly ignored
+  // started over by the admin: the device still holds the old game, so nothing it sends counts until it starts a new one
+  if (row.reset_at > (Number(body.rs) || 0)) return json({ ok: true, reset: row.reset_at });
   let cb = null;                                        // comeback offer for a payer back after a long break
   try { await seenMark(db, id, row.updated, now); } catch { /* days played, for the new-players page */ }
   if (now - row.updated > 3 * 86400000) { try { cb = await backGrant(db, id, row.updated, now); } catch { /* not now */ } }

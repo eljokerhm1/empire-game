@@ -47,3 +47,6 @@
 - Backups: panel «cf» → «نزّل نسخة احتياطية» (`admin/x/bk`, src/backup.js) downloads every table as gzipped JSON, without
   payment keys and sessions; the «cf» badge shows when the last copy is over 7 days old. D1 Time Travel covers restores
   (`wrangler d1 time-travel restore empire --timestamp=…`). The GitHub repo is public: never put backups or data in it.
+- Start a player over: panel player drawer «🔄 ابدأه من الصفر» → act 'reset' (src/admin.js) clears saves, daily, claims,
+  holdings and open listings, sets wealth/nw to 0 and `players.reset_at`; gems only when ticked. auth/me and /api/score
+  return `reset`; a device whose save has an older `S.rs` replaces it with a fresh game (`rsDo`, keeps name/currency/language).

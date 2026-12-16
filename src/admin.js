@@ -37,6 +37,7 @@ async function adminSetup(db) {
       enabled INTEGER NOT NULL DEFAULT 1, last TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL)`),
   ]);
   try { await db.prepare('ALTER TABLE players ADD COLUMN mute_until INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
+  try { await db.prepare('ALTER TABLE players ADD COLUMN reset_at INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
   ready = true;
 }
 
@@ -292,6 +293,23 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin, p
       if (!n) return json({ error: 'bad_input' }, 400);
       await db.prepare('UPDATE players SET name = ?2 WHERE id = ?1').bind(pid, n).run();
       return done({ from: p.name, to: n });
+    }
+    // start the player over from zero: progress and holdings go; the account, name, payments and (unless asked) gems stay.
+    // The game on their devices sees reset_at on its next call to the server and starts a new save.
+    if (a === 'reset') {
+      const by = sql => db.prepare(sql).bind(pid);
+      const gems = body.gems ? p.gems : 0;
+      const q = [
+        by('DELETE FROM saves WHERE player = ?1'), by('DELETE FROM daily WHERE player = ?1'), by('DELETE FROM claims WHERE player = ?1'),
+        by('DELETE FROM ipo_hold WHERE player = ?1'), by('DELETE FROM amega_hold WHERE player = ?1'), by('DELETE FROM fund_hold WHERE player = ?1'),
+        by("UPDATE listings SET status = 'cancelled' WHERE seller = ?1 AND status = 'open'"),
+        db.prepare('UPDATE players SET wealth = 0, nw = 0, grants = 0, reset_at = ?2' + (gems ? ', gems = 0' : '') + ' WHERE id = ?1').bind(pid, now),
+      ];
+      if (gems) q.push(gemLog(db, pid, -gems, 'admin: reset'));
+      await db.batch(q);
+      // tables that only some servers have; a missing one is fine
+      for (const sql of ['DELETE FROM rm WHERE player = ?1', 'DELETE FROM feed_state WHERE player = ?1']) { try { await by(sql).run(); } catch { /* none */ } }
+      return done({ w: p.wealth, gems });
     }
     if (a === 'chatwipe') {
       const r = await db.prepare('DELETE FROM chat WHERE player = ?1').bind(pid).run();

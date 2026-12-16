@@ -527,7 +527,7 @@ LOAD.ov=async()=>{
 };
 const STN={pending:['مستني','org'],approved:['اتوافق','grn'],paid:['اتدفع','grn'],rejected:['اترفض','red'],open:['مفتوح','blu'],failed:['فشل','red'],expired:['انتهى','']};
 const stTag=s=>{const x=STN[s]||[s,''];return `<span class="tag ${x[1]}">${esc(x[0])}</span>`};
-const OPS={gems:'💎 جواهر',cash:'💰 هدية فلوس',msg:'✉️ رسالة',push:'🔔 إشعار',boost:'⚡ بوست',vip:'👑 VIP',ban:'⛔ حظر',trust:'✅ ثقة',mute:'🔇 كتم',rename:'✏️ اسم',chatwipe:'🧹 مسح شات',kick:'🚪 خروج إجباري',unlock:'🔓 فك قفل',note:'📝 ملاحظة',live:'🎛️ تحكم مباشر',mass:'🎁 هدية للكل',sched:'🗓️ جدول الأحداث',seg:'🎯 إشعار لفئة',sup:'🛟 رد دعم',rm:'🌙 رمضان',err:'🐞 خطأ',pwreset:'🔑 كلمة سر مؤقتة'};
+const OPS={gems:'💎 جواهر',cash:'💰 هدية فلوس',msg:'✉️ رسالة',push:'🔔 إشعار',boost:'⚡ بوست',vip:'👑 VIP',ban:'⛔ حظر',trust:'✅ ثقة',mute:'🔇 كتم',rename:'✏️ اسم',chatwipe:'🧹 مسح شات',reset:'🔄 بداية من الصفر',kick:'🚪 خروج إجباري',unlock:'🔓 فك قفل',note:'📝 ملاحظة',live:'🎛️ تحكم مباشر',mass:'🎁 هدية للكل',sched:'🗓️ جدول الأحداث',seg:'🎯 إشعار لفئة',sup:'🛟 رد دعم',rm:'🌙 رمضان',err:'🐞 خطأ',pwreset:'🔑 كلمة سر مؤقتة'};
 function detail(l){let d;try{d=JSON.parse(l.detail)}catch(e){return l.detail}if(!d||typeof d!='object')return l.detail;
   switch(l.op){case 'gems':return (d.n>0?'+':'')+d.n+' 💎 '+(d.why||'');case 'cash':return big(d.amount)+(d.msg?' · '+d.msg:'');case 'msg':case 'push':return d.msg;
     case 'boost':return d.h?'×'+d.x+' لمدة '+d.h+' س':'إلغاء';case 'vip':return d.tier?d.tier+' '+d.days+' يوم':'إلغاء';case 'ban':return d.on?'حظر':'رفع الحظر';case 'trust':return d.on?'موثوق':'إلغاء الثقة';
@@ -537,7 +537,7 @@ function detail(l){let d;try{d=JSON.parse(l.detail)}catch(e){return l.detail}if(
     case 'pwreset':return '@'+(d.uname||'');
     case 'err':return d.status=='all_ok'?'علّم الكل اتصلحت':d.status=='ok'?'اتصلح':d.status=='del'?'اتمسح':'رجع جديد';
     case 'sup':return (d.close?'🔒 قفل · ':'')+(d.msg||'');case 'rm':return (d.on?'شغال':'واقف')+' · '+d.start+' ← '+d.end;
-    case 'mute':return d.h?d.h+' ساعة':'فك الكتم';case 'rename':return d.from+' ← '+d.to;case 'chatwipe':case 'kick':return d.n+'';case 'mass':return '+'+d.n+' 💎 لـ '+d.count+' لاعب';default:return l.detail}}
+    case 'mute':return d.h?d.h+' ساعة':'فك الكتم';case 'rename':return d.from+' ← '+d.to;case 'chatwipe':case 'kick':return d.n+'';case 'reset':return 'كانت ثروته '+(+d.w||0).toLocaleString('en')+(d.gems?' + '+d.gems+' 💎':'');case 'mass':return '+'+d.n+' 💎 لـ '+d.count+' لاعب';default:return l.detail}}
 
 /* ---------- players ---------- */
 let pOff=0,pTimer=0;
@@ -595,6 +595,7 @@ function drawP(){const d=PD,p=d.p,now=Date.now(),c=p.cur,sv=d.save;
         ${p.trust?'<button class="btn" data-a="untrust">إلغاء الثقة</button>':'<button class="btn g" data-a="trust">✅ موثوق</button>'}</div>
       <div class="row"><span class="mut small">كتم الشات:</span>${muted?`<span class="tag pur">لحد ${when(p.mute_until)}</span><button class="btn s g" data-mute="0">فك الكتم</button>`:[[1,'ساعة'],[24,'يوم'],[168,'أسبوع'],[8760,'سنة']].map(([h,l])=>`<button class="btn s" data-mute="${h}">${l}</button>`).join('')}</div>
       <div class="row"><button class="btn s" data-a="chatwipe">🧹 امسح رسايله</button><button class="btn s" data-a="kick">🚪 اخرجه من كل الأجهزة</button>${d.acc?'<button class="btn s" data-pw="1">🔑 كلمة سر مؤقتة</button>':''}${d.acc&&d.acc.lock_until>now?'<button class="btn s" data-a="unlock">🔓 فك قفل الدخول</button>':''}</div>
+      <div class="row"><button class="btn s r" id="aRs">🔄 ابدأه من الصفر</button><label class="ck"><input type="checkbox" id="aRsG"> وكمان صفّر جواهره (${(p.gems||0).toLocaleString('en')} 💎)</label></div>
       <div class="row"><input id="aRn" class="grow" maxlength="24" value="${esc(p.name)}" dir="auto"><button class="btn s" id="aRgo">غيّر الاسم</button></div></div>
     <div class="card"><h3>📝 ملاحظاتك عنه <small>محدش يشوفها غيرك</small></h3>
       <textarea id="aNt" maxlength="1000">${esc(d.note?d.note.txt:'')}</textarea><button class="btn" id="aNgo">حفظ</button></div>
@@ -636,6 +637,10 @@ $('#dp').addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(b.id=='aVgo')return pAct('vip',{tier:v('#aVt'),days:+v('#aVd')});if(b.id=='aVoff'){if(confirmDo('تلغي الـ VIP بتاعه؟'))return pAct('vip',{tier:''});return}
   if(b.dataset.mute!=null)return pAct('mute',{hours:+b.dataset.mute});
   if(b.id=='aRgo')return pAct('rename',{name:v('#aRn').trim()});
+  if(b.id=='aRs'){const g=$('#aRsG').checked;
+    if(!confirmDo(`تبدأ ${p.name} من الصفر؟\nهتتمسح فلوسه ومشاريعه وأسهمه واستثماراته وسلسلة دخوله${g?' وجواهره':''}، ويبدأ لعبة جديدة أول ما يفتح.\nاسمه وحسابه ومدفوعاته${g?'':' وجواهره'} هيفضلوا. مفيش رجوع.`))return;
+    if(!confirmDo('متأكد؟ آخر تأكيد.'))return;
+    return pAct('reset',{gems:g?1:0},'✅ اتبدأ من الصفر')}
   if(b.id=='aNgo')return pAct('note',{txt:v('#aNt')},'✅ اتحفظت');
   if(b.dataset.chdel){if(await act('admin/chat/del',{msg:+b.dataset.chdel},'🗑 اتمسحت'))b.closest('.chat-m').remove();return}
   const a=b.dataset.a;if(!a)return;

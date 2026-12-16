@@ -365,7 +365,9 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
 
   if (path === 'auth/me') {
     const acc = await db.prepare('SELECT uname, email, google, pass FROM accounts WHERE player = ?1').bind(me.id).first();
-    return json({ known: true, account: acc ? { username: acc.uname, google: !!acc.google, email: acc.email || '', password: !!acc.pass } : null });
+    let reset = 0;
+    try { reset = (await db.prepare('SELECT reset_at FROM players WHERE id = ?1').bind(me.id).first('reset_at')) || 0; } catch { /* older table */ }
+    return json({ known: true, reset, account: acc ? { username: acc.uname, google: !!acc.google, email: acc.email || '', password: !!acc.pass } : null });
   }
   // choose a new password: after a temporary one no old password is asked for; otherwise the current one is
   if (path === 'auth/passwd') {

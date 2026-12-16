@@ -2496,8 +2496,8 @@ async function submit(force){
   const w=Math.floor(Math.max(real.lbBest||0,real.cash)),nw=Math.max(0,Math.floor(netWorth())),sig=w+'|'+lbName()+'|'+S.cur+'|'+Math.round(Math.log10(nw+1)*40);
   if(!force&&sig==lastSent)return;
   sending=true;
-  try{const r=await fetch('/api/score',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,name:lbName(),wealth:w,nw,cur:S.cur,src:srcGet(),lv:2})});
-    if(r.ok){lastSent=sig;socSync();try{const d=await r.json();if(d&&d.gwr)gwShow(d.gwr);if(d&&d.cb)shopMe().then(()=>{lvDraw();cbPop()})}catch(e){}}else if(r.status==429)setTimeout(()=>submit(true),11000)}catch(e){}
+  try{const r=await fetch('/api/score',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,name:lbName(),wealth:w,nw,cur:S.cur,src:srcGet(),lv:2,rs:S.rs||0})});
+    if(r.ok){lastSent=sig;socSync();try{const d=await r.json();if(d&&d.reset>(S.rs||0)){rsDo(d.reset);return}if(d&&d.gwr)gwShow(d.gwr);if(d&&d.cb)shopMe().then(()=>{lvDraw();cbPop()})}catch(e){}}else if(r.status==429)setTimeout(()=>submit(true),11000)}catch(e){}
   sending=false;
 }
 async function loadLb(){
@@ -2962,9 +2962,17 @@ $('#acMake').addEventListener('click',()=>{$('#setup').hidden=true;showAuth()});
 async function authInit(){
   try{const c=await (await fetch('/api/auth/config',{cache:'no-store'})).json();GCID=c.google||'';cfbLoad(c.cfb);pxLoad(c.px)}catch(e){}
   let d;try{d=await post('auth/me',{id:me.id,token:me.token})}catch(e){acctBox();return}
+  if(d&&d.reset>(S.rs||0)&&!adminOn){rsDo(d.reset);return}
   ACCT=d.account;acctBox();
   if(ACCT){dLoad();cloudPush()}else if(!isAdminDevice())showAuth();
 }
+/* the admin started this player over from zero: drop the old game on this device (name, currency and language stay) */
+let rsGone=false;
+function rsDo(t){if(adminOn||rsGone)return;rsGone=true;
+  S=Object.assign(fresh(),{cur:S.cur,lang:S.lang,name:S.name,rs:t});save();
+  try{sessionStorage.setItem('empire-rs','1')}catch(e){}
+  removeEventListener('pagehide',save);location.reload()}
+try{if(sessionStorage.getItem('empire-rs')){sessionStorage.removeItem('empire-rs');setTimeout(()=>toast(S.lang=='en'?'🔄 Your game was started over from zero by the admin team. Good luck with the fresh start!':'🔄 حسابك اتبدأ من الصفر بقرار من الإدارة. بالتوفيق في البداية الجديدة!',7000),6000)}}catch(e){}
 async function cloudPush(force){if(!ACCT||adminOn)return;const data=JSON.stringify(S);if(!force&&data==lastPush)return;
   try{await post('save/put',{id:me.id,token:me.token,data});lastPush=data}catch(e){}}
 setInterval(()=>{if(!document.hidden)cloudPush()},45000);
