@@ -517,7 +517,7 @@ export async function ownerAlert(db, kind, text, url, force) {
     if (!force && !(await ownerPrefs(db))[kind]) return;
     const n = await db.prepare('SELECT COUNT(*) AS n FROM owner_subs').first('n');
     if (!n) return;
-    await db.prepare('INSERT INTO owner_q (kind, t, url, created) VALUES (?1, ?2, ?3, ?4)').bind(kind, String(text).slice(0, 200), url || '/admin.html', Date.now()).run();
+    await db.prepare('INSERT INTO owner_q (kind, t, url, created) VALUES (?1, ?2, ?3, ?4)').bind(kind, String(text).slice(0, kind === 'daily' ? 400 : 200), url || '/admin.html', Date.now()).run();
   } catch { /* alerts are extra */ }
 }
 async function ownerMsg(db, ep) {
@@ -530,20 +530,37 @@ async function ownerMsg(db, ep) {
     return m ? { title: m.title, body: m.body, url: m.url, tag: 'empire-owner-' + m.at } : null;
   } catch { return null; }
 }
-// yesterday in numbers, once a day at 10:00 in the owner's time zone
+// the day in numbers, every night at 23:30 in the owner's time zone (today from midnight until now), compared with yesterday
 async function ownerDaily(db, now, p) {
   const tz = (Number(p.tz) || 0) * H, local = new Date(now + tz), day = local.toISOString().slice(0, 10);
-  if (local.getUTCHours() < 10) return;
+  if (local.getUTCHours() * 60 + local.getUTCMinutes() < 23 * 60 + 30) return;
   const last = await db.prepare("SELECT value FROM settings WHERE name = 'odaily'").first('value');
   if (last === day) return;
   await db.prepare("INSERT INTO settings (name, value) VALUES ('odaily', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(day).run();
-  const end = Math.floor((now + tz) / (24 * H)) * 24 * H - tz, start = end - 24 * H;
+  await ownerAlert(db, 'daily', await ownerReport(db, now, p, true), '/admin.html#ov');
+}
+export async function ownerReport(db, now, p, keep) {
+  const tz = (Number(p.tz) || 0) * H, start = Math.floor((now + tz) / (24 * H)) * 24 * H - tz;
   const c = async (sql, ...a) => { try { return (await db.prepare(sql).bind(...a).first('n')) || 0; } catch { return 0; } };
-  const nw = await c('SELECT COUNT(*) AS n FROM players WHERE created BETWEEN ?1 AND ?2', start, end);
-  const act = await c('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', start);
-  const usd = await c("SELECT ROUND(COALESCE(SUM(usd), 0), 2) AS n FROM payments WHERE status IN ('approved', 'paid') AND created BETWEEN ?1 AND ?2", start, end);
-  const pend = await c("SELECT COUNT(*) AS n FROM payments WHERE status = 'pending'");
-  await ownerAlert(db, 'daily', `📊 امبارح: ${nw} لاعب جديد · ${act} نشط · دخل $${usd}` + (pend ? ` · ⏳ ${pend} طلب شحن مستني` : ''), '/admin.html#ov');
+  const pay = await db.prepare("SELECT ROUND(COALESCE(SUM(usd), 0), 2) AS usd, COUNT(*) AS n FROM payments WHERE status IN ('approved', 'paid') AND created > ?1").bind(start).first().catch(() => null) || {};
+  const v = {
+    usd: +pay.usd || 0, pays: pay.n || 0,
+    nw: await c('SELECT COUNT(*) AS n FROM players WHERE created > ?1', start),
+    act: await c('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', start),
+    // players who joined yesterday and came back today
+    d1: await c('SELECT COUNT(*) AS n FROM players WHERE created BETWEEN ?1 AND ?2 AND updated > ?2', start - 24 * H, start),
+    d1n: await c('SELECT COUNT(*) AS n FROM players WHERE created BETWEEN ?1 AND ?2', start - 24 * H, start),
+    spent: await c('SELECT COALESCE(-SUM(delta), 0) AS n FROM gemlog WHERE delta < 0 AND created > ?1', start),
+    tap: await c("SELECT COALESCE(-SUM(delta), 0) AS n FROM gemlog WHERE delta < 0 AND created > ?1 AND (reason LIKE 'tap:%' OR reason LIKE 'tapoff:%')", start),
+    ads: await c("SELECT COALESCE(SUM(n), 0) AS n FROM feat WHERE d = ?1 AND k = 'ad_view'", Math.floor(now / (24 * H))),
+    pend: await c("SELECT COUNT(*) AS n FROM payments WHERE status = 'pending'"),
+  };
+  let y = {};
+  try { y = JSON.parse((await db.prepare("SELECT value FROM settings WHERE name = 'odaily_v'").first('value')) || '{}') || {}; } catch { y = {}; }
+  if (keep) await db.prepare("INSERT INTO settings (name, value) VALUES ('odaily_v', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(JSON.stringify(v)).run().catch(() => {});
+  const ch = k => (y[k] > 0 ? ` (${v[k] >= y[k] ? '↑' : '↓'}${Math.abs(Math.round((v[k] / y[k] - 1) * 100))}%)` : '');
+  return `📊 تقرير النهارده\n💵 $${v.usd} من ${v.pays} شحنة${ch('usd')}\n👥 ${v.act} نشط${ch('act')} · 🆕 ${v.nw} جديد` +
+    (v.d1n ? ` · 🔁 رجع ${v.d1}/${v.d1n} من جداد امبارح` : '') + `\n💎 اتصرف ${v.spent} جوهرة (قوة الضغط ${v.tap}) · 🎬 ${v.ads} إعلان` + (v.pend ? `\n⏳ ${v.pend} طلب شحن مستني` : '');
 }
 export async function ownerCron(db, site, now) {
   await ownerSetup(db);

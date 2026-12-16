@@ -18,7 +18,7 @@ import { growthAdmin, growthCron } from './growth.js';
 import { bkAdmin, bkAge } from './backup.js';
 import { tapPrices, tapPricesSet } from './tap.js';
 import { rmAdmin, rmCron, rmEidBonus, rmLive } from './ramadan.js';
-import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush } from './push.js';
+import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush, ownerReport } from './push.js';
 
 const D = 86400000;
 const VIPS = ['silver', 'gold', 'royal'];
@@ -367,6 +367,13 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin, p
     const p = await ownerPrefs(db, body.prefs);
     const dev = await ownerDevices(db), me = String(body.endpoint || '');
     return json({ ok: true, prefs: p, devices: dev.map(d => ({ label: d.label, created: d.created, me: d.ep === me })) });
+  }
+  // today's report so far (the same text the phone gets at 23:30); send: also push it now
+  if (op === 'oreport') {
+    const t = await ownerReport(db, now, await ownerPrefs(db), false);
+    let sent = 0;
+    if (body.send) { await ownerAlert(db, 'daily', t, '/admin.html#ov', true); sent = await ownerFlush(db, url ? url.origin : ''); }
+    return json({ ok: true, text: t, sent });
   }
   if (op === 'otest') {
     await ownerAlert(db, 'test', '✅ التنبيهات شغالة على الجهاز ده', '/admin.html', true);

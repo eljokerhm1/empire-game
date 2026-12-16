@@ -26,7 +26,7 @@ import { vipLevel, openChest, CHESTS } from './shop.js';
 import { nmkOf } from './api.js';
 import { pushEvent } from './push.js';
 import { featAdd } from './stats.js';
-import { TAP_ITEMS, TAP_AUTO, tapPrices } from './tap.js';
+import { TAP_ITEMS, TAP_AUTO, tapPrices, ttTop } from './tap.js';
 const DAY = 86400000, WEEK = 7 * DAY;
 export const weekOf = t => Math.floor((t - 4 * DAY) / WEEK);          // weeks start Monday 00:00 UTC
 const dayOf = t => Math.floor((t + 4 * 3600000) / DAY);
@@ -415,7 +415,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     return json({ s: out });
   }
 
-  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev|fr)\//.test(path);
+  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev|fr|tt)\//.test(path);
   if (!known) return null;
   const me = await player(body);
   if (!me) return json({ error: 'not_yours' }, 403);
@@ -699,8 +699,10 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     let cost, key, skin = '', min = 0;
     // tap power: prices from the admin panel; the free try once per player, the half-price offer once a day
     if (body.kind === 'tap' && Object.hasOwn(TAP_ITEMS, body.key)) {
-      const k = body.key; min = TAP_ITEMS[k][1]; cost = k === 'trial' ? 0 : (await tapPrices(db))[k];
-      key = k === 'trial' ? 'taptrial' : k === 'off' ? 'tapoff:' + dayOf(now) : 'tap:' + k + ':' + now;
+      const k = body.key; min = TAP_ITEMS[k][1]; cost = k === 'trial' || k === 'vip' ? 0 : (await tapPrices(db))[k];
+      // VIP: 30 free minutes a day while the membership is on
+      if (k === 'vip' && !(await db.prepare("SELECT 1 AS a FROM players WHERE id = ?1 AND vip != '' AND vip_until > ?2").bind(me.id, now).first('a'))) return json({ error: 'no_vip' }, 403);
+      key = k === 'trial' ? 'taptrial' : k === 'vip' ? 'tapvip:' + dayOf(now) : k === 'off' ? 'tapoff:' + dayOf(now) : 'tap:' + k + ':' + now;
     }
     else if (body.kind === 'pass') { cost = PASS_GEMS; key = 'pass:' + monthOf(now) + ':buy'; }
     else if (body.kind === 'skin' && SKINS[body.key]) { cost = SKINS[body.key]; skin = body.key; key = 'skin:' + skin; }
@@ -719,6 +721,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     const g = await db.prepare('SELECT gems, skins, atap_u FROM players WHERE id = ?1').bind(me.id).first();
     return json({ ok: true, gems: g.gems, skins: JSON.parse(g.skins || '[]'), min, until: g.atap_u || 0 });
   }
+  if (path === 'tt/top') return json({ ok: true, ...(await ttTop(db, me.id, now)) });
   if (path === 'gem/wear') {
     const p = await db.prepare('SELECT skins FROM players WHERE id = ?1').bind(me.id).first();
     const own = JSON.parse(p.skins || '[]');

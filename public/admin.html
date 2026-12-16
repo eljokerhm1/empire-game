@@ -328,7 +328,8 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
             <label class="ck"><input type="checkbox" data-k="sup"> 🛟 لاعب يبعت رسالة للدعم الفني</label>
             <label class="ck"><input type="checkbox" data-k="err"> 🐞 خطأ في اللعبة يظهر عند 3 أجهزة</label>
             <label class="ck"><input type="checkbox" data-k="back"> 👋 لاعب دافع يرجع بعد غياب وياخد عرض الرجوع</label>
-            <label class="ck"><input type="checkbox" data-k="daily"> 📊 ملخص يومي الساعة 10 الصبح (لاعبين جداد، نشطين، دخل امبارح)</label>
+            <label class="ck"><input type="checkbox" data-k="daily"> 📊 تقرير كل ليلة الساعة 11:30 (الدخل، النشطين، الجداد، اللي رجعوا، الجواهر، الإعلانات)</label>
+            <div class="row" style="margin:4px 0 8px"><button class="btn" id="orShow">👀 اعرض تقرير النهارده</button><button class="btn" id="orSend">📲 ابعته لموبايلي دلوقتي</button></div><pre id="orTxt" class="small" style="white-space:pre-wrap;margin:0" hidden></pre>
           </div></div>
       </div>
     </section>
@@ -819,6 +820,8 @@ $('#ntOn').addEventListener('click',async()=>{try{
   if(await act('admin/x/osub',{sub:sub.toJSON(),on:true,label:devName()},'✅ التنبيهات اتفعّلت')){await api('admin/x/oprefs',{prefs:{tz:-new Date().getTimezoneOffset()/60}});reload()}
 }catch(e){toast('⚠️ ماقدرتش أفعّل التنبيهات: '+(e.message||e))}});
 $('#ntOff').addEventListener('click',async()=>{const sub=await mySub();if(sub&&await act('admin/x/osub',{endpoint:sub.endpoint,on:false},'اتوقفت على الجهاز ده'))reload()});
+const orGo=async send=>{const d=await act('admin/x/oreport',{send},false);if(!d)return;const t=$('#orTxt');t.textContent=d.text;t.hidden=false;if(send)toast(d.sent?'✅ اتبعت لـ '+d.sent+' جهاز':'⚠️ مفيش جهاز متسجّل للتنبيهات')};
+$('#orShow').addEventListener('click',()=>orGo(false));$('#orSend').addEventListener('click',()=>orGo(true));
 $('#ntTest').addEventListener('click',async()=>{const d=await act('admin/x/otest',{},false);if(d)toast(d.sent?'✅ اتبعت لـ '+d.sent+' جهاز، المفروض يوصل خلال ثواني':'⚠️ ماوصلش لأي جهاز')});
 $('#ntPrefs').addEventListener('change',e=>{const i=e.target.closest('input[data-k]');if(i)act('admin/x/oprefs',{prefs:{[i.dataset.k]:i.checked,tz:-new Date().getTimezoneOffset()/60}},'✅ اتحفظ')});
 

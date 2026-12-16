@@ -2,6 +2,7 @@ import { shopSetup, shopRoute, payReady, vipLevel, openChest, CHESTS, log as gem
 import { accountSetup, accountRoute, tokOk } from './account.js';
 import { socialSetup, socialRoute } from './social.js';
 import { extraSetup, extraRoute, weekOf } from './extra.js';
+import { ttScore } from './tap.js';
 import { pushRoute, pushEvent, ownerAlert } from './push.js';
 import { featAdd, featReport } from './stats.js';
 import { feedRoute, feedCheck } from './feed.js';
@@ -315,6 +316,9 @@ async function score(db, body) {
   if (pend && (await db.prepare("UPDATE players SET gw_res = '' WHERE id = ?1 AND gw_res = ?2").bind(id, pend).run()).meta.changes) {
     try { gwr = JSON.parse(pend); } catch { /* none */ }
   }
+  // weekly tap tournament: points so far this week, and last week's prize once
+  let tpr = null;
+  try { tpr = await ttScore(db, id, body.tp, now, gemLog); } catch { /* the tournament is extra */ }
   // invited friend reached a reward step (a million, a billion): tell the inviter their gems are waiting
   for (const [at, e] of [[1e6, 'refr'], [1e9, 'refr2']]) {
     if (row.wealth < at && w2 >= at) {
@@ -326,7 +330,7 @@ async function score(db, body) {
   }
   // a new stage or a place in the top 3 shows up in everyone's live feed (never fails the score update)
   try { await feedCheck(db, id); } catch { /* the feed is extra */ }
-  return json({ ok: true, ...(gwr ? { gwr } : {}), ...(cb ? { cb } : {}) });
+  return json({ ok: true, ...(gwr ? { gwr } : {}), ...(cb ? { cb } : {}), ...(tpr ? { tpr } : {}) });
 }
 
 export async function handleApi(request, env, path) {
