@@ -128,7 +128,7 @@ export async function supAdmin(db, op, body, json, audit) {
     // a reply carrying a temporary password is not shown on the lock screen
     const secret = /\b[a-z2-9]{5}-[a-z2-9]{5}\b/.test(text);
     if (text) await pushEvent(db, t.player, 'sup', { t: secret ? '🛟 فريق الدعم رد على رسالتك، افتح اللعبة وشوف الرد' : '🛟 ' + text.slice(0, 150) });
-    await audit(db, 'sup', t.player, t.name, { t: id, close, msg: text.slice(0, 120) }).run();
+    await audit(db, 'sup', t.player, t.name, { t: id, close, msg: text.slice(0, 120).replace(/\b[a-z0-9]{4,8}-[a-z0-9]{4,8}\b/gi, '•••••') } /* never log a temp password */).run();
     return json({ ok: true });
   }
   return null;

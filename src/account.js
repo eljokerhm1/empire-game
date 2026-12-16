@@ -268,7 +268,9 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
   // Google AdSense publisher id for rewarded ads (public: it is in every page and in /ads.txt); test = Google's test ads.
   if (path === 'admin/ads/set') {
     if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
-    const client = String(body.client || '').trim().replace(/^pub-/, 'ca-pub-');
+    // accepts the id itself, the ads.txt line or the whole AdSense <script> snippet pasted from Google
+    const raw = String(body.client || '').trim(), m = raw.match(/pub-(\d{10,20})/);
+    const client = m ? 'ca-pub-' + m[1] : raw;
     if (client && !/^ca-pub-\d{10,20}$/.test(client)) return json({ error: 'bad_input' }, 400);
     if (client) await db.prepare("INSERT OR REPLACE INTO settings (name, value) VALUES ('ads_client', ?1)").bind(client).run();
     else await db.prepare("DELETE FROM settings WHERE name = 'ads_client'").run();

@@ -906,7 +906,7 @@ $('#bkGo').addEventListener('click',async()=>{const b=$('#bkGo'),pr=$('#bkPr');b
 LOAD.cf=async()=>{try{const d=await api('admin/x/feed');bkDraw(d.bk)}catch(e){}const c=await (await fetch('/api/auth/config',{cache:'no-store'})).json();$('#cfG').value=c.google||'';$('#cfB').value=c.cfb||'';$('#cfA').value=(c.ads&&c.ads.client)||'';$('#cfAt').checked=!!(c.ads&&c.ads.test);$('#cfM').value=(c.px&&c.px.meta)||'';$('#cfT').value=(c.px&&c.px.tt)||''};
 $('section[data-v="cf"]').addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(!b)return;const k=b.dataset.cf;
   if(k=='google')act('admin/google/set',{clientId:$('#cfG').value.trim()},'✅ اتحفظ');if(k=='cfb'){let v=$('#cfB').value.trim();const m=v.match(/"token"\s*:\s*"([\w-]{16,64})"/);if(m){v=m[1];$('#cfB').value=v}act('admin/cfb/set',{token:v},'✅ اتحفظ')}
-  if(k=='ads')act('admin/ads/set',{client:$('#cfA').value.trim(),test:$('#cfAt').checked},'✅ اتحفظ');if(k=='px')act('admin/pixels/set',{meta:$('#cfM').value.trim(),tt:$('#cfT').value.trim()},'✅ اتحفظ')});
+  if(k=='ads'){if(!$('#cfA').value.trim()&&!confirmDo('الخانة فاضية: كده هتشيل رقم AdSense والإعلانات هتقف. متأكد؟'))return;act('admin/ads/set',{client:$('#cfA').value.trim(),test:$('#cfAt').checked},'✅ اتحفظ').then(d=>{if(d&&d.ads)$('#cfA').value=d.ads.client||''})}if(k=='px')act('admin/pixels/set',{meta:$('#cfM').value.trim(),tt:$('#cfT').value.trim()},'✅ اتحفظ')});
 
 /* ---------- audit ---------- */
 let lgOff=0;
