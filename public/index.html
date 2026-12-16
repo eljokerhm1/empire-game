@@ -1365,7 +1365,8 @@ function levy1(s){try{if(s&&!s.lev1){const c=Math.max(0,+s.cash||0);s.levCut=Mat
 let S=fresh(),firstRun=true;
 try{const s=levy1(JSON.parse(localStorage.getItem(KEY)));if(s){S=Object.assign(fresh(),s);firstRun=false;if(!S.cur)S.cur='egp';if(!S.lang)S.lang='ar'}}catch(e){}
 while(S.own.length<SLOT.length)S.own.push(0);
-if(!S.lang)S.lang=/^ar/i.test(navigator.language||'')?'ar':'en';
+// a first visit takes the language of the link (?lang=en from an ad), else the phone's
+if(!S.lang){const ql=(new URLSearchParams(location.search).get('lang')||'').toLowerCase();S.lang=ql=='en'||ql=='ar'?ql:/^ar/i.test(navigator.language||'')?'ar':'en'}
 if(!S.cur)S.cur=S.lang=='en'?'usd':'aed';
 
 const L=()=>T[S.lang];
@@ -6362,6 +6363,23 @@ setTimeout(()=>{try{if(document.hidden||adminOn||sessionStorage.getItem('empire-
       cores:navigator.hardwareConcurrency||0,mem:navigator.deviceMemory||0,net:c.effectiveType||'',save:!!c.saveData,mob:matchMedia('(pointer:coarse)').matches,
       ttfb:Math.round(n.responseStart||0),fcp:Math.round(fcp),dcl:Math.round(n.domContentLoadedEventEnd||0),load:Math.round(n.loadEventEnd||0),
       fps:Math.round(fr/((performance.now()-t0)/1000)),lt,w:innerWidth})}).catch(()=>{})}catch(e){}},5200)}catch(e){}},25000);
+
+/* ask once to turn on notifications, a few minutes into play, saying why (the browser's own prompt comes only after «turn on»).
+   Not on iPhone outside the installed app (it cannot), and never over another dialog. */
+{const PNX={ar:{t:'نفكّرك بأرباحك؟',b:'مشاريعك بتفضل تكسب وانت برا اللعبة، بس الخزنة بتتملى بعد 8 ساعات. فعّل الإشعارات ونقولك لما أرباحك تستناك أو مكافأتك اليومية تجهز.\nومن غير إزعاج: مش بنبعت بالليل.',
+   ok:'🔔 فعّل الإشعارات',no:'بعدين',done:'✅ تمام، هنفكّرك',den:'تقدر تفعّلها بعدين من زرار 🔔 أو من إعدادات المتصفح'},
+  en:{t:'Remind you of your profits?',b:'Your businesses keep earning while you are away, but the vault fills up after 8 hours. Turn on notifications and we will tell you when profits or your daily reward are waiting.\nNo spam: nothing at night.',
+   ok:'🔔 Turn on notifications',no:'Later',done:'✅ Done, we will remind you',den:'You can turn them on later from the 🔔 button or your browser settings'}};
+ const T0=Date.now();
+ const iv=setInterval(()=>{try{
+   if(!pushable()||Notification.permission!='default'||(isIos()&&!isStandalone())||localStorage.getItem('empire-pn-ask')){clearInterval(iv);return}
+   if(document.hidden||!S.tut||adminOn||+(localStorage.getItem('empire-pt')||0)<240||Date.now()-T0<60000)return;
+   if([...document.querySelectorAll('.modal')].some(m=>!m.hidden)||(document.querySelector('#pfDlg')&&!document.querySelector('#pfDlg').hidden))return;
+   clearInterval(iv);localStorage.setItem('empire-pn-ask',String(Date.now()));evLog('pn_ask');const A=PNX[S.lang=='en'?'en':'ar'];
+   miniModal('pnDlg','🔔',A.t,A.b,[[A.ok,'pri',async()=>{let p='denied';try{p=await Notification.requestPermission()}catch(e){}
+       if(p=='granted'){evLog('n_push');await pushSub();toast(A.done)}else{evLog('pn_no');toast(A.den)}try{appBarSync()}catch(e){}}],
+     [A.no,'sec',()=>evLog('pn_later')]])
+ }catch(e){}},15000)}
 }
 </script>
 </body>

@@ -156,7 +156,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
     <button class="nav" data-s="of">🎯 نجاح العروض</button>
     <button class="nav" data-s="er">🐞 أخطاء الأجهزة <span class="bd" id="bdErr"></span></button>
     <button class="nav" data-s="nt">🔔 تنبيهات موبايلي</button>
-    <button class="nav" data-s="cf">⚙️ الإعدادات</button>
+    <button class="nav" data-s="cf">⚙️ الإعدادات <span class="bd" id="bdBk"></span></button>
     <button class="nav" data-s="lg">🧾 سجل الأدمن</button>
     <div class="sp"></div>
     <a class="nav" href="/" style="text-decoration:none">🎮 فتح اللعبة</a>
@@ -429,6 +429,12 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
 
     <!-- settings -->
     <section data-v="cf">
+      <div class="card" style="margin-bottom:14px"><h3>💾 النسخ الاحتياطي</h3><div class="st" id="bkSt"></div>
+        <p class="mut small"><b>تلقائي:</b> قاعدة البيانات في Cloudflare بتحفظ تاريخها لوحدها (Time Travel)، وتقدر ترجّعها لأي دقيقة في آخر 7 أيام (30 يوم لو خطة Workers المدفوعة).
+          ده بيتعمل من الكمبيوتر بأمر <span class="ltr" style="direction:ltr;unicode-bidi:embed">wrangler d1 time-travel restore empire --timestamp=…</span>، ولو احتجته قولّي وأنا أعملهولك.</p>
+        <p class="mut small"><b>نسخة معاك:</b> الزرار ده بينزّل كل اللعبة (اللاعبين، الحسابات، الجواهر، المدفوعات، الشات…) في ملف واحد مضغوط على جهازك. احفظه في مكان أمين (Google Drive مثلاً) ومتبعتهوش لحد:
+          فيه بيانات اللاعبين. مفاتيح الدفع ومفاتيح الدخول مش بتتحفظ فيه. خليها عادة كل أسبوع.</p>
+        <div class="row" style="margin-top:8px"><button class="btn p" id="bkGo">💾 نزّل نسخة احتياطية</button><span class="mut small" id="bkPr"></span></div></div>
       <div class="grid g2">
         <div class="card"><h3>🔐 دخول جوجل</h3><label class="f">Google OAuth client ID<input id="cfG" class="ltr"></label><button class="btn p" data-cf="google" style="margin-top:10px">حفظ</button></div>
         <div class="card"><h3>📊 Cloudflare Web Analytics</h3><label class="f">Beacon token<input id="cfB" class="ltr"></label><button class="btn p" data-cf="cfb" style="margin-top:10px">حفظ</button></div>
@@ -497,7 +503,7 @@ document.addEventListener('click',e=>{if($('#side').classList.contains('on')&&!e
 $('#refB').addEventListener('click',reload);
 function start(){$('#app').classList.remove('hidden');go(location.hash.slice(1)||'ov');setInterval(()=>{if(!document.hidden&&['ov'].includes(VIEW)&&!$('#drw').classList.contains('on'))reload()},60000);badges()}
 async function badges(){try{const d=await api('admin/x/feed');setBadges(d)}catch(e){}}
-function setBadges(d){$('#bdPay').textContent=d.k.pend||'';$('#bdSup').textContent=d.k.sup||'';$('#bdErr').textContent=d.k.err||'';$('#bdSus').textContent=d.k.sus||'';const l=d.live||{};$('#bdLive').textContent=(l.ev?1:0)+(l.gb?1:0)+(l.maint?1:0)+(l.notice?1:0)+(l.chatOff?1:0)||''}
+function setBadges(d){try{bkDraw(d.bk)}catch(e){}$('#bdPay').textContent=d.k.pend||'';$('#bdSup').textContent=d.k.sup||'';$('#bdErr').textContent=d.k.err||'';$('#bdSus').textContent=d.k.sus||'';const l=d.live||{};$('#bdLive').textContent=(l.ev?1:0)+(l.gb?1:0)+(l.maint?1:0)+(l.notice?1:0)+(l.chatOff?1:0)||''}
 
 /* ---------- overview ---------- */
 function bars(el,lbl,rows,today,cls,fmt){const m=new Map(rows.map(r=>[r.d,+r.n||0]));const ds=[...Array(14)].map((_,i)=>today-13+i);const mx=Math.max(1,...ds.map(d=>m.get(d)||0));
@@ -744,7 +750,20 @@ LOAD.st=async()=>{const s=await api('admin/stats',{tz:-new Date().getTimezoneOff
     $('#stGh').textContent=`اللاعبين النشطين (${int(g.act)}) معاهم ${int(g.held)} 💎، يعني حوالي ${g.act?int(Math.round(g.held/g.act)):0} لكل لاعب.`}};
 
 /* ---------- settings ---------- */
-LOAD.cf=async()=>{const c=await (await fetch('/api/auth/config',{cache:'no-store'})).json();$('#cfG').value=c.google||'';$('#cfB').value=c.cfb||'';$('#cfA').value=(c.ads&&c.ads.client)||'';$('#cfAt').checked=!!(c.ads&&c.ads.test);$('#cfM').value=(c.px&&c.px.meta)||'';$('#cfT').value=(c.px&&c.px.tt)||''};
+/* backup: every table in pages of 1000 rows, put together and gzipped here, then saved as a file */
+function bkDraw(last){const old=!last||Date.now()-last>7*864e5;$('#bdBk').textContent=old?'!':'';
+  if($('#bkSt'))$('#bkSt').innerHTML=last?`<span class="tag ${old?'red':'grn'}">آخر نسخة نزلتها: ${ago(last)}</span>`:'<span class="tag red">لسه ما نزّلتش ولا نسخة</span>'}
+$('#bkGo').addEventListener('click',async()=>{const b=$('#bkGo'),pr=$('#bkPr');b.disabled=true;
+  try{const L=await api('admin/x/bk',{});const out={app:'empire',at:new Date().toISOString(),tables:{}};const total=L.tables.reduce((a,x)=>a+x.n,0)||1;let done=0;
+    for(const {t} of L.tables){out.tables[t]=[];let off=0;for(;;){const d=await api('admin/x/bk',{t,off});out.tables[t].push(...d.rows);done+=d.rows.length;off+=d.rows.length;
+      pr.textContent=`${t} · ${Math.min(100,Math.round(done/total*100))}%`;if(!d.more||!d.rows.length)break}}
+    let blob=new Blob([JSON.stringify(out)],{type:'application/json'}),ext='json';
+    if(window.CompressionStream){blob=await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();ext='json.gz'}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`empire-backup-${new Date().toISOString().slice(0,10)}.${ext}`;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);
+    await api('admin/x/bk',{done:true});bkDraw(Date.now());pr.textContent=`✅ ${int(done)} صف · ${(blob.size/1048576).toFixed(1)} ميجا`;toast('💾 النسخة نزلت')}
+  catch(e){pr.textContent='';toast('النسخة ماكملتش، جرّب تاني')}b.disabled=false});
+LOAD.cf=async()=>{try{const d=await api('admin/x/feed');bkDraw(d.bk)}catch(e){}const c=await (await fetch('/api/auth/config',{cache:'no-store'})).json();$('#cfG').value=c.google||'';$('#cfB').value=c.cfb||'';$('#cfA').value=(c.ads&&c.ads.client)||'';$('#cfAt').checked=!!(c.ads&&c.ads.test);$('#cfM').value=(c.px&&c.px.meta)||'';$('#cfT').value=(c.px&&c.px.tt)||''};
 $('section[data-v="cf"]').addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(!b)return;const k=b.dataset.cf;
   if(k=='google')act('admin/google/set',{clientId:$('#cfG').value.trim()},'✅ اتحفظ');if(k=='cfb')act('admin/cfb/set',{token:$('#cfB').value.trim()},'✅ اتحفظ');
   if(k=='ads')act('admin/ads/set',{client:$('#cfA').value.trim(),test:$('#cfAt').checked},'✅ اتحفظ');if(k=='px')act('admin/pixels/set',{meta:$('#cfM').value.trim(),tt:$('#cfT').value.trim()},'✅ اتحفظ')});
@@ -913,7 +932,7 @@ LOAD.nw=async()=>{const d=NWD=await api('admin/x/newp',{days:+$('#nwD').value}),
   $('#nwSt').textContent=d.start&&Date.now()-d.start<60*864e5?'العد بدأ من '+new Date(d.start).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})+'، فاللاعبين اللي دخلوا قبلها مش محسوبين. «رجعوا تاني يوم» بيحتاج يومين، و«بعد أسبوع» 8 أيام.':'';
   $('#nwF').innerHTML=funnel([['دخلوا اللعبة',d.total],['لعبوا دقيقة',m('n_1m')],['داسوا على العملة 10 مرات',m('n_tap10')],['اشتروا أول مشروع',m('n_buy1')],['خلصوا الشرح',m('n_tut')],
       ['لعبوا 5 دقايق',m('n_5m')],['اشتروا أول تطوير',m('n_up1')],['لعبوا 15 دقيقة',m('n_15m')],['عندهم 10 مشاريع',m('n_buy10')],['لعبوا نص ساعة',m('n_30m')]])+
-    `<div class="fun" style="margin-top:12px">${[['رجعوا تاني يوم',r.d1,r.e1],['رجعوا بعد أسبوع أو أكتر',r.d7,r.e7],['رجعوا بعد أول يوم (أي وقت)',r.back,r.e1],['عملوا حساب',d.acct,d.total],['شحنوا',d.paid,d.total]]
+    `<div class="fun" style="margin-top:12px">${[['رجعوا تاني يوم',r.d1,r.e1],['رجعوا بعد أسبوع أو أكتر',r.d7,r.e7],['رجعوا بعد أول يوم (أي وقت)',r.back,r.e1],['فعّلوا الإشعارات',m('n_push'),d.total],['عملوا حساب',d.acct,d.total],['شحنوا',d.paid,d.total]]
       .map(([l,v,of])=>`<div class="st"><span>${l}</span><div class="br"><i style="width:${of?Math.max(v?2:0,v/of*100):0}%"></i></div><b>${int(v)} <span class="pc">${of?Math.round(v/of*100)+'% من '+int(of):'—'}</span></b></div>`).join('')}</div>`;
   // where most of them stop
   const steps=[['دقيقة',d.total,m('n_1m')],['أول مشروع',m('n_1m'),m('n_buy1')],['5 دقايق',m('n_buy1'),m('n_5m')],['15 دقيقة',m('n_5m'),m('n_15m')]].filter(x=>x[1]>=20);

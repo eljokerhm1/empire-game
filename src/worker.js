@@ -4,11 +4,16 @@ import { pushCron } from './push.js';
 import { settlePauc } from './extra.js';
 import { updCron } from './shop.js';
 import { adminCron } from './admin.js';
+import { ogPage } from './og.js';
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) return handleApi(request, env, url.pathname.slice(5).replace(/\/+$/, ''));
+    // the game page: add the link-preview tags (WhatsApp, Facebook, X ...)
+    if ((url.pathname === '/' || url.pathname === '/index.html') && request.method === 'GET') {
+      try { return await ogPage(request, env, url); } catch { return env.ASSETS.fetch(request); }
+    }
     // ads.txt names the AdSense account allowed to sell ads here (set from the admin panel)
     if (url.pathname === '/ads.txt') {
       let client = '';

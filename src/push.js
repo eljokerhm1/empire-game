@@ -41,6 +41,7 @@ const TXT = {
     nv_cards: '🃏 كروتك مستنياك! افتح صندوق أو طوّر كارت.',
     off: '💰 خزنتك اتملت! أرباحك وقفت عند 8 ساعات، ارجع لمّها وكمّل.',
     day: '🎁 مكافأتك اليومية وعجلة الحظ مستنيينك. متضيّعش الـ streak!',
+    day1: '🏗️ مشاريعك فضلت شغالة وانت برا وأرباحك مستنياك تلمّها. ومكافأة يومك التاني جاهزة 🎁',
     ads: '🎬 فيه مكافآت جديدة مستنياك! اتفرج على إعلان قصير وخد دخلك ×2 أو فلوس ببلاش 💰',
     back: '😢 إمبراطوريتك وحشتنا! ارجع ولاقي هدية رجوع مستنياك 🎁',
     back2: '👑 منافسينك بيكبروا وانت غايب… ارجع خد هديتك وكمّل من مكانك 🚀',
@@ -78,6 +79,7 @@ const TXT = {
     nv_cards: '🃏 Your cards are waiting! Open a chest or upgrade a card.',
     off: '💰 Your vault is full! Earnings stopped at 8 hours, come back and collect.',
     day: '🎁 Your daily reward and lucky wheel are waiting. Keep your streak!',
+    day1: '🏗️ Your businesses kept working while you were away. Collect your profits, and your day-2 reward is ready 🎁',
     ads: '🎬 New rewards are waiting! Watch a short ad and get ×2 income or free cash 💰',
     back: '😢 We miss your empire! Come back, a welcome-back gift is waiting 🎁',
     back2: '👑 Your rivals are growing while you are away… come back, take your gift and carry on 🚀',
@@ -395,8 +397,8 @@ export async function pushCron(env, site) {
   // Players who stopped playing get a short, spaced-out series (one step at a time, at least GAP apart,
   // never at night where they live): rewards to watch for, full vault, daily reward, then two "come back" notes.
   // "last here" = the device's own last visit (seen), or the last score for devices from before that existed
-  const { results: away } = await db.prepare(`SELECT ep, rem_n, rem_for, nv, cu AS cur, at FROM (
-      SELECT s.ep, s.rem_n, s.rem_for, s.nv, s.last_sent, s.pending, COALESCE(NULLIF(s.cur, ''), p.cur) AS cu,
+  const { results: away } = await db.prepare(`SELECT ep, rem_n, rem_for, nv, cu AS cur, at, pc FROM (
+      SELECT s.ep, s.rem_n, s.rem_for, s.nv, s.last_sent, s.pending, COALESCE(NULLIF(s.cur, ''), p.cur) AS cu, COALESCE(p.created, 0) AS pc,
         CASE WHEN s.seen > 0 THEN s.seen ELSE COALESCE(p.updated, 0) END AS at
       FROM push_subs s LEFT JOIN players p ON p.id = s.player WHERE COALESCE(p.banned, 0) = 0)
     WHERE pending IS NULL AND at < ?1 AND at > ?2 AND last_sent < ?3 LIMIT 300`).bind(now - STEPS[0][0], now - 14 * 24 * H, now - GAP).all();
@@ -408,6 +410,8 @@ export async function pushCron(env, site) {
     if (pick < 0) continue;
     let k = STEPS[pick][1];
     if (k === 'nv') k = r.nv ? 'nv_' + r.nv : ads ? 'ads' : 'earn';
+    // a player in their first two days gets a warmer "day 2" note instead of the daily-reward one
+    if (k === 'day' && r.pc > now - 2 * 24 * H) k = 'day1';
     q.push(db.prepare('UPDATE push_subs SET pending = ?2, pend_at = ?3, rem_n = ?4, rem_for = ?5 WHERE ep = ?1 AND pending IS NULL')
       .bind(r.ep, JSON.stringify({ k }), now, pick + 1, r.at));
   }

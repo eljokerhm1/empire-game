@@ -39,3 +39,11 @@
   (`secOff(k)` in index.html; the owner's device sees everything). shop/pay and shop/checkout refuse with 'maint' while 'pay' is off.
 - Owner's own accounts: settings 'owner_ids' (filled when the admin key is checked from a device logged in to a game account);
   `owner/me` tells the game, and the profile menu then shows the admin and control-panel entries. Nobody else sees them.
+- Link previews: `src/og.js` adds the Open Graph / Twitter tags to the game page (wrangler `assets.run_worker_first` for "/"),
+  in the link's language (`?lang=en|ar`) or the visitor's, Arabic by default; images public/og-ar.jpg and og-en.jpg (1200x630).
+  The game also takes `?lang=` as the language of a first visit. Use `&lang=en` in Western ad links.
+- Notifications prompt: once, after 4 minutes of play (`empire-pn-ask`), with the reason; events pn_ask/pn_no/pn_later and
+  n_push (shown in the «nw» funnel). New players (created < 48 h) get the 'day1' reminder instead of 'day' (src/push.js).
+- Backups: panel «cf» → «نزّل نسخة احتياطية» (`admin/x/bk`, src/backup.js) downloads every table as gzipped JSON, without
+  payment keys and sessions; the «cf» badge shows when the last copy is over 7 days old. D1 Time Travel covers restores
+  (`wrangler d1 time-travel restore empire --timestamp=…`). The GitHub repo is public: never put backups or data in it.

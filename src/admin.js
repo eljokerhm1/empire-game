@@ -15,6 +15,7 @@ import { supAdmin } from './support.js';
 import { resetPass } from './account.js';
 import { errAdmin, errCron, errCount } from './errs.js';
 import { growthAdmin, growthCron } from './growth.js';
+import { bkAdmin, bkAge } from './backup.js';
 import { rmAdmin, rmCron, rmEidBonus, rmLive } from './ramadan.js';
 import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush } from './push.js';
 
@@ -116,13 +117,13 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin, p
   await adminSetup(db);
   const op = path.slice(8), now = Date.now();
   const sx = op.startsWith('sup/') ? await supAdmin(db, op, body, json, audit) : op.startsWith('rm/') ? await rmAdmin(db, op, body, json, audit)
-    : op.startsWith('err/') ? await errAdmin(db, op, body, json, audit) : op === 'newp' ? await growthAdmin(db, op, body, json) : null;
+    : op.startsWith('err/') ? await errAdmin(db, op, body, json, audit) : op === 'newp' ? await growthAdmin(db, op, body, json) : op === 'bk' ? await bkAdmin(db, body, json, audit) : null;
   if (sx) return sx;
 
   if (op === 'feed') {
     const c = async (sql, ...a) => ((await one(db, sql, ...a)) || {}).n || 0;
     return json({
-      ok: true, live: await liveGet(db, true), now, pay: payOn ? await payOn().catch(() => true) : true,
+      ok: true, live: await liveGet(db, true), now, pay: payOn ? await payOn().catch(() => true) : true, bk: await bkAge(db),
       k: {
         online: await c('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', now - 5 * 60000),
         act1: await c('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', now - D),
