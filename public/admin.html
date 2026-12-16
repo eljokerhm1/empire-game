@@ -759,13 +759,13 @@ $('#modL').addEventListener('click',async e=>{const b=e.target.closest('[data-mo
   if(await act('admin/x/mod/do',{id:+b.dataset.mo,act:b.dataset.a,hours:24},b.dataset.a=='pub'?'✅ اتنشرت':b.dataset.a=='mute'?'🔇 اتكتم 24 ساعة':'🗑 اتمسحت'))modLoad()});
 {const lc=LOAD.ch;LOAD.ch=async()=>{try{await modLoad()}catch(e){}return lc()}}
 /* AI settings + daily paper */
-const AIK=[['guard','🛡️ حارس الشات','يمسك الشتايم والنصب والأرقام واللينكات اللي برا اللعبة قبل ما تتنشر'],['mute','🔇 كتم تلقائي','3 رسايل مخالفة في 24 ساعة = كتم ساعة'],['paper','📰 الجريدة اليومية','لو قفلتها، الجريدة بتتكتب من قالب ثابت من غير ذكاء اصطناعي'],['sup','🛟 مساعد الدعم الفني','زرار «🤖 اكتبلي رد» في رسايل الدعم']];
+const AIK=[['adv','💡 المستشار المالي','نصايح للاعب من أرقام لعبته (مجاني 2 في اليوم، VIP أكتر)'],['guard','🛡️ حارس الشات','يمسك الشتايم والنصب والأرقام واللينكات اللي برا اللعبة قبل ما تتنشر'],['mute','🔇 كتم تلقائي','3 رسايل مخالفة في 24 ساعة = كتم ساعة'],['paper','📰 الجريدة اليومية','لو قفلتها، الجريدة بتتكتب من قالب ثابت من غير ذكاء اصطناعي'],['sup','🛟 مساعد الدعم الفني','زرار «🤖 اكتبلي رد» في رسايل الدعم']];
 LOAD.ai=async()=>{const [c,pp]=await Promise.all([api('admin/x/ai/cfg',{}),api('admin/x/paper',{})]);
   const u=k=>`${int(c.use[k]||0)} / ${int(c.budget[k])}`;
   $('#aiC').innerHTML=`<h3>🤖 الذكاء الاصطناعي</h3><p class="small">${c.on?'✅ شغال':'⚠️ مش متوصل (الـ AI binding مش موجود)'} · الموديل: <span class="ltr">${esc(c.model)}</span></p>
    <div class="grid" style="gap:10px;margin:10px 0">${AIK.map(([k,t,h])=>`<label class="ck"><input type="checkbox" data-ai="${k}" ${c.cfg[k]?'checked':''}> <b>${t}</b> <span class="mut small">${h}</span></label>`).join('')}</div>
    <button class="btn p" id="aiSave">💾 احفظ</button>
-   <p class="small" style="margin-top:12px">استخدام النهارده (الحد اليومي): حارس الشات ${u('guard')} · الجريدة ${u('paper')} · الدعم ${u('sup')}</p>
+   <p class="small" style="margin-top:12px">استخدام النهارده (الحد اليومي): حارس الشات ${u('guard')} · الجريدة ${u('paper')} · الدعم ${u('sup')} · المستشار ${u('adv')}</p>
    <p class="mut small">الحارس مابيبعتش للذكاء الاصطناعي غير الرسايل المشكوك فيها بس. ولو الحد اليومي خلص، الأرقام واللينكات بتتمسك بالقواعد والكلام الخفيف بيعدّي. رسايل متوقفة مستنياك: ${int(c.held)}</p>`;
   $('#aiSave').onclick=async()=>{const cfg={};document.querySelectorAll('#aiC [data-ai]').forEach(i=>cfg[i.dataset.ai]=i.checked?1:0);if(await act('admin/x/ai/set',{cfg},'✅ اتحفظ'))LOAD.ai()};
   const dn=d=>{const t=new Date(d*864e5);return t.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})};

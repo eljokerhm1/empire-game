@@ -72,6 +72,7 @@ const TXT = {
     ev_refj: '🤝 صاحبك {n} دخل اللعبة من لينك دعوتك! لما يوصل أول مليون هتاخدوا الاتنين جواهر 💎',
     ev_refr: '💎 صاحبك {n} وصل أول مليون! جواهر الدعوة مستنياك، ادخل خدها.',
     ev_refr2: '💎 صاحبك {n} بقى مليونير بالمليار! مكافأة الدعوة الكبيرة مستنياك.',
+    ev_rcwin: '🏆 مبروك! طلعت المركز {n} في مسابقة الدعوات الشهرية وخدت {q} 💎',
     ev_cwgo: '⚔️ حرب التحالفات بدأت! تحالفك ضد {n} الأسبوع ده. كبّر ثروتك عشان تحالفك يكسب',
     ev_cwwin: '🏆 تحالفك كسب الحرب ضد {n}! خدت {q} 💎 هدية الفوز',
     ev_cwlose: '⚔️ تحالفك خسر الحرب قدام {n} الأسبوع اللي فات. الحرب الجديدة بدأت، يلا تعويض!',
@@ -122,6 +123,7 @@ const TXT = {
     ev_refj: '🤝 Your friend {n} joined from your invite link! When they reach their first million you both get gems 💎',
     ev_refr: '💎 Your friend {n} reached their first million! Your invite gems are waiting.',
     ev_refr2: '💎 Your friend {n} reached a billion! Your big invite reward is waiting.',
+    ev_rcwin: '🏆 Congratulations! You placed #{n} in the monthly invite contest and got {q} 💎',
     ev_cwgo: '⚔️ The alliance war has begun! Your alliance faces {n} this week. Grow your wealth to help it win',
     ev_cwwin: '🏆 Your alliance won the war against {n}! You got {q} 💎 as the winner\'s prize',
     ev_cwlose: '⚔️ Your alliance lost last week\'s war to {n}. A new war has started, time to strike back!',
@@ -284,7 +286,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
         else if (p.k === 's') msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: /^[a-z]{1,12}$/.test(p.go || '') ? '/?go=' + p.go : '/', tag: 'empire-s' };
         else if (p.k === 'u') { const x = (row.lang === 'en' ? p.en : p.ar) || ['', '']; msg = { title: '🆕 ' + String(x[0] || t.title).slice(0, 80), body: String(x[1] || '').slice(0, 200), url: '/?go=' + encodeURIComponent(/^[a-z]{1,12}$/.test(p.go || '') ? p.go : 'upd'), tag: 'empire-u' }; }
         else if (p.k === 'e' && (p.e === 'adm' || p.e === 'sup')) msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: p.e === 'sup' ? '/?go=sup' : '/', tag: 'empire-' + p.e };
-        else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2'].includes(p.e) ? '/?go=share' : p.e === 'streak' ? '/?go=daily' : p.e === 'paper' ? '/?go=paper' : /^cw/.test(p.e) ? '/?go=clan' : '/', tag: 'empire-e-' + p.e };
+        else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2', 'rcwin'].includes(p.e) ? '/?go=share' : p.e === 'streak' ? '/?go=daily' : p.e === 'paper' ? '/?go=paper' : /^cw/.test(p.e) ? '/?go=clan' : '/', tag: 'empire-e-' + p.e };
         else if (p.k === 'w') { const w = wkText(row.lang, p); msg = { title: w.title, body: w.body, url: '/?go=lb', tag: 'empire-w' }; }
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };
         else if (typeof t[p.k] === 'string' && p.k !== 'title') msg = { title: t.title, body: t[p.k], url: /^vip/.test(p.k) ? '/?go=vipp' : '/', tag: 'empire-' + p.k };

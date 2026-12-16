@@ -160,3 +160,15 @@
   week started (no play = 0, one member capped at CW_CAP ×). Winner's members get CW_GEMS (15) 💎 (claims 'cwar:<w>', gemlog
   'clan war <w>'), `clans.cw_won` +1. Push ev_cwgo / ev_cwwin / ev_cwlose open `/?go=clan`. `clan/mine` returns `war` (`cwarState`);
   card `cwDraw` in «my alliance».
+
+## Invite contest (refcon1, src/refcon.js)
+- Month = UTC+4. A friend counts for the inviter when the `refs` row was made this month, the friend is not banned, has ≥ 1M wealth
+  and was seen on 2+ days (`seen`). `ref/contest` = top 10, my count/place, last month's top 3 (settings 'rc_last').
+  `rcCron` (settings 'rc_m') pays last month's top 10 with ≥ RC_MIN (2) friends: RC_PRIZES 300/200/100/30… 💎 (claims 'rcon:<month>',
+  gemlog 'invite contest <month>', push ev_rcwin → share). Card `#rcBox` (`rcDraw`) under «invite friends».
+
+## Money advisor (adv1, src/ai.js advRoute)
+- `adv/state` / `adv/ask {s, q, lang}`: tips from the summary the game sends (`advSum()`: cash, income, wealth, loan, tap, best buys with
+  payback, coach ideas). Asks a day `ADV_LIM` by VIP tier ('' 2, silver 5, gold 10, royal 30) in table `ai_adv` (Cairo day);
+  model budget BUDGET.adv; switch 'adv' in the panel's AI section; `advPlain` when the model is off. Game: `#advC` on Home, row in the
+  VIP hub, dialog `#advDlg` (events adv_open/adv_ask/adv_vip).

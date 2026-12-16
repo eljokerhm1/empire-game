@@ -23,8 +23,9 @@ import { liveGet } from './admin.js';
 // (kinds clan, refund, unique, toco, lostco, ipo), and the receiver's leaderboard grant is raised.
 
 import { vipLevel, openChest, CHESTS } from './shop.js';
-import { chatGuard } from './ai.js';
+import { chatGuard, advRoute } from './ai.js';
 import { cwarState } from './cwar.js';
+import { rcState } from './refcon.js';
 import { nmkOf } from './api.js';
 import { pushEvent } from './push.js';
 import { featAdd } from './stats.js';
@@ -417,7 +418,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     return json({ s: out });
   }
 
-  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev|fr|tt)\//.test(path);
+  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev|fr|tt|adv)\//.test(path);
   if (!known) return null;
   const me = await player(body);
   if (!me) return json({ error: 'not_yours' }, 403);
@@ -595,6 +596,8 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     }
     return json({ ok: true });
   }
+  if (path === 'adv/ask' || path === 'adv/state') return advRoute(env, db, me, path, body, json);
+  if (path === 'ref/contest') return json({ ok: true, ...(await rcState(db, me)) });
   if (path === 'ref/state' || path === 'ref/claim') {
     const { results } = await db.prepare(`SELECT r.invitee, r.paid_r, r.paid_r2, p.name, p.wealth, p.banned FROM refs r JOIN players p ON p.id = r.invitee
       WHERE r.inviter = ?1 ORDER BY r.created DESC LIMIT ${REF_MAX}`).bind(me.id).all();

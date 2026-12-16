@@ -943,6 +943,9 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .cwvs{display:flex;align-items:stretch;gap:8px;margin:6px 0 8px}.cwvs .cws{flex:1;min-width:0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
 .cwvs .cws b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cwvs .cws.lead{border-color:rgba(47,209,139,.55)}.cwvs .cwg{font-size:12px;opacity:.85}
 .cwvs .cwx{align-self:center;font-weight:800;opacity:.6;font-size:12px}.cwbar{height:8px;border-radius:9px;background:rgba(255,93,108,.45);overflow:hidden;margin-bottom:8px}.cwbar i{display:block;height:100%;background:#2fd18b}
+.rcl li.me{outline:1px solid rgba(242,193,78,.55);border-radius:10px}
+#advDlg .advc{max-width:440px}#advDlg .advo{white-space:pre-line;line-height:1.7;margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);min-height:40px}
+#advDlg .advo:empty{display:none}#advDlg .advo.busy{opacity:.7}#advDlg .advl{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px}#advDlg .advn{display:block;margin-top:8px}#advDlg #advVip{margin-top:8px;width:100%}
 </style>
 </head>
 <body class="onhome">
@@ -1083,6 +1086,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
     <div id="adr" class="adr" hidden></div>
     <div id="appBar" class="appbar" hidden><div class="abi">📲</div><div class="abt"><b id="abT"></b><small id="abS"></small></div><div class="abb"><button class="pri" id="abInst"></button><button class="sec" id="abNot"></button></div><button class="abx" id="abX" aria-label="Close">✕</button></div>
     <button type="button" id="paperC" class="paperc" hidden><span class="ppi">📰</span><span class="ppt"><small id="ppK"></small><b id="ppH" dir="auto"></b></span><i class="ppd" id="ppDot" hidden></i></button>
+    <button type="button" id="advC" class="paperc" hidden><span class="ppi">💡</span><span class="ppt"><small id="advK"></small><b id="advH" dir="auto"></b></span></button>
     <div class="hgo" id="hgo"></div>
   </section>
   <section id="t-biz" hidden>
@@ -1191,6 +1195,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
       <p class="note" id="refP"></p>
       <div id="refBox"></div>
     </div>
+    <div class="panel rcp" id="rcBox" style="margin-bottom:16px" hidden></div>
     <div class="panel" style="margin-bottom:16px">
       <h2 data-x="instH"></h2>
       <p class="note" id="instNote"></p>
@@ -3583,6 +3588,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   mgOff:'+{h} ساعة غياب · أرباح ×{x}',mgBiz:'بيصرف لحد {p}% من الكاش',mgTrd:'ميزانية {p}% من الكاش لكل صفقة',dip:'يشتري لما ينزل',tp:'يبيع بربح',mk:'السوق',bot:'صفقات المدير',botBuy:'🤖 المدير اشترى {n}',botSell:'🤖 المدير باع {n} بربح {v}',
   clanNone:'مش في تحالف لسه. اعمل تحالف أو انضم لواحد، والتحالف الأول كل أسبوع بياخد جايزة.',cName:'اسم التحالف',cTag:'الرمز (2-5 حروف)',cEmb:'الشعار',cMake:'اعمل التحالف ({c})',cJoin:'انضم',cLeave:'اخرج من التحالف',cBank:'خزنة التحالف',cLvl:'مستوى {n} · دخل +{n}% لكل الأعضاء',cRank:'ترتيب الأسبوع #{n}',
   cwT:'⚔️ حرب التحالفات',cwTx:'كل أسبوع تحالفك بيتقابل مع تحالف قريب منه في القوة. اللي متوسط نمو ثروة أعضائه أعلى بيكسب، وكل عضو فيه ياخد {g} 💎.',cwMe:'تحالفك',cwOp:'الخصم',cwG:'نمو {g}% · {n} عضو',cwEnd:'الحرب بتخلص بعد {t}',cwLead:'🔥 انتو متقدمين! حافظوا على الفرق',cwBehind:'💪 انتو متأخرين: كل واحد يكبّر ثروته ويستثمر',cwTie:'متعادلين لحد دلوقتي',cwNone:'الحرب للتحالفات اللي فيها {n} أعضاء أو أكتر من أول الأسبوع. التحالف الجديد يدخل الحرب من الأسبوع الجاي.',cwWait:'مالقيناش خصم الأسبوع ده. هتدخلوا الحرب الأسبوع الجاي.',cwWon:'🏆 الأسبوع اللي فات كسبتوا {o} ({a}% ضد {b}%)',cwLost:'الأسبوع اللي فات خسرتوا قدام {o} ({a}% ضد {b}%)',cwDraw:'الأسبوع اللي فات اتعادلتوا مع {o}',cwWins:'🏅 مرات الفوز: {n}',
+  rcT:'🏆 مسابقة الدعوات الشهرية',rcTx:'أكتر 10 جابوا أصحاب حقيقيين الشهر ده ياخدوا جواهر: الأول {a} 💎، التاني {b}، التالت {c}، ومن الرابع للعاشر {d} 💎. الصاحب يتحسب لما يدخل من لينكك ويوصل {v} ويلعب يومين.',rcEnd:'المسابقة بتخلص بعد {t}',rcMine:'انت: {n} صاحب · المركز {r}',rcMine0:'لسه مفيش أصحاب محسوبين ليك الشهر ده. ابعت لينكك!',rcMin:'لازم {n} أصحاب على الأقل عشان تاخد جايزة.',rcNone:'لسه محدش جاب أصحاب الشهر ده. كن الأول!',rcLast:'أبطال الشهر اللي فات:',rcN:'{n} صاحب',
   chT:'🎯 تحدي التحالف اليومي',chTx:'لو {n} أعضاء حطّوا في الخزنة النهارده 1% من ثروتهم على الأقل، كل واحد فيهم ياخد {g} 💎 + مكافأة {b}% من اللي حطه.',chP:'{d}/{n} أعضاء كمّلوا',chMe:'إنت: حط {v} على الأقل في الخزنة علشان تتحسب',chIn:'✅ إنت اتحسبت النهارده',chGo:'استلم {g} 💎 + المكافأة',chGot:'✓ استلمت مكافأة النهارده. تحدي جديد بكرة',chSolo:'🎯 التحدي اليومي بيبدأ لما التحالف يبقى فيه 3 أعضاء. ادعي صحابك!',chWin:'🎯 +{g} 💎 و +{v}',chToday:'ساهم النهارده',cSup:'🤝 ادعم',
   cDep:'حط في الخزنة',cGive:'ابعت',cKick:'اطرد',cMem:'الأعضاء ({n}/{m})',cScore:'أرباح الأسبوع',cGiven:'ساهم بـ',cPrize:'🏆 تحالفك كان الأول الأسبوع اللي فات! خد {g} 💎',cFull:'التحالف مليان',cOwner:'👑 القائد',cList:'ترتيب التحالفات هذا الأسبوع',cMembers:'{n} عضو',cPower:'القوة',
   lgH:'الدوري الأسبوعي',lgTxt:'اكسب أكتر من اللي في دوريك. أول {n} بيطلعوا للدوري الأعلى، وآخر {n} بينزلوا. وكل أسبوع الأوائل بياخدوا جواهر وخزن، وكل ما الدوري يعلى الجوايز تكبر.',lgT:['برونزي','فضي','ذهبي','ماسي','أسطوري'],lgEnds:'بيخلص خلال {t}',lgYou:'ترتيبك #{r} من {n} · أرباحك {v}',lgNone:'لسه مالكش أرباح الأسبوع ده',lgUp:'منطقة الصعود',lgDown:'منطقة الهبوط',
@@ -3649,6 +3655,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   mgOff:'+{h}h away · earnings ×{x}',mgBiz:'Spends up to {p}% of cash',mgTrd:'Budget {p}% of cash per trade',dip:'Buy after a drop of',tp:'Sell at a profit of',mk:'Market',bot:'Manager trades',botBuy:'🤖 Manager bought {n}',botSell:'🤖 Manager sold {n} for a {v} profit',
   clanNone:'You are not in an alliance yet. Make one or join one; the top alliance each week wins a prize.',cName:'Alliance name',cTag:'Tag (2-5 letters)',cEmb:'Emblem',cMake:'Create alliance ({c})',cJoin:'Join',cLeave:'Leave alliance',cBank:'Alliance vault',cLvl:'Level {n} · income +{n}% for every member',cRank:'Week rank #{n}',
   cwT:'⚔️ Alliance war',cwTx:'Every week your alliance meets one of similar power. The side whose members grow their wealth more on average wins, and each of its members gets {g} 💎.',cwMe:'Your alliance',cwOp:'Rival',cwG:'growth {g}% · {n} members',cwEnd:'The war ends in {t}',cwLead:'🔥 You are ahead! Hold the lead',cwBehind:'💪 You are behind: everyone grow your wealth and invest',cwTie:'Level so far',cwNone:'The war is for alliances with {n}+ members from the start of the week. A new alliance joins next week.',cwWait:'No rival this week. You will join the war next week.',cwWon:'🏆 Last week you beat {o} ({a}% vs {b}%)',cwLost:'Last week you lost to {o} ({a}% vs {b}%)',cwDraw:'Last week you drew with {o}',cwWins:'🏅 Wars won: {n}',
+  rcT:'🏆 Monthly invite contest',rcTx:'The top 10 who bring real friends this month win gems: 1st {a} 💎, 2nd {b}, 3rd {c}, and {d} 💎 for 4th to 10th. A friend counts once they join from your link, reach {v} and play on 2 days.',rcEnd:'The contest ends in {t}',rcMine:'You: {n} friends · #{r}',rcMine0:'No friends counted for you this month yet. Share your link!',rcMin:'You need at least {n} friends to win a prize.',rcNone:'Nobody has brought friends this month yet. Be the first!',rcLast:'Last month\'s champions:',rcN:'{n} friends',
   chT:'🎯 Daily alliance challenge',chTx:'If {n} members each put at least 1% of their wealth in the vault today, each of them gets {g} 💎 plus a {b}% bonus on what they put in.',chP:'{d}/{n} members done',chMe:'You: put at least {v} in the vault to count',chIn:'✅ You count today',chGo:'Collect {g} 💎 + bonus',chGot:'✓ Today\'s reward collected. New challenge tomorrow',chSolo:'🎯 The daily challenge starts once the alliance has 3 members. Invite your friends!',chWin:'🎯 +{g} 💎 and +{v}',chToday:'Gave today',cSup:'🤝 Support',
   cDep:'Put in the vault',cGive:'Give',cKick:'Kick',cMem:'Members ({n}/{m})',cScore:'Earned this week',cGiven:'Gave',cPrize:'🏆 Your alliance was #1 last week! Claim {g} 💎',cFull:'Alliance is full',cOwner:'👑 Leader',cList:'Alliance ranking this week',cMembers:'{n} members',cPower:'Power',
   lgH:'Weekly league',lgTxt:'Earn more than the others in your league. The top {n} move up, the bottom {n} move down. Every week the leaders win gems and chests, and higher leagues pay more.',lgT:['Bronze','Silver','Gold','Diamond','Legend'],lgEnds:'Ends in {t}',lgYou:'You are #{r} of {n} · earned {v}',lgNone:'No earnings this week yet',lgUp:'Promotion zone',lgDown:'Relegation zone',
@@ -4665,7 +4672,7 @@ async function refTry(){let c='';try{c=localStorage.getItem('empire-ref')||''}ca
   const {ok,d}=await xApi('ref/set',{code:c});
   if(ok){toast(fill(XL().refJoined,{v:money(1e6)}));try{localStorage.removeItem('empire-ref')}catch(e){}}
   else if(d&&['already','self','too_late','not_found','limit','bad_input'].includes(d.error)){try{localStorage.removeItem('empire-ref')}catch(e){}}}
-async function refLoad(){if(!me||!ACCT){refD=null;refDraw();return}const {ok,d}=await xApi('ref/state');refD=ok?d:null;refDraw()}
+async function refLoad(){if(!me||!ACCT){refD=null;refDraw();rcDraw(null);return}const {ok,d}=await xApi('ref/state');refD=ok?d:null;refDraw();try{const r=await xApi('ref/contest');rcDraw(r.ok?r.d:null)}catch(e){}}
 function refLink(){return refD?location.origin+'/?ref='+refD.code:''}
 function refDraw(){const A=XL(),box=$('#refBox');if(!box)return;
   $('#refP').textContent=fill(A.refP,{v:money(refD?refD.at:1e6),g:refD?refD.gems:50});
@@ -6825,6 +6832,7 @@ function vipHub(){const A=VH(),v=vipOn();evLog('vip_hub');
   item(A.tap,'',tapUsed?A.tapDone:tapOn?A.tapOn:A.tapGo,()=>{close();tpBuy('vip')},tapUsed||tapOn);
   const sk=adSkipLeft();item(A.ads,fill(A.adsN,{n:sk}),sk?A.adsGo:A.adsDone,()=>{close();navGo('home');setTimeout(()=>{adOpenCard=true;advDraw();const c=$('#adr');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},250)},!sk);
   item(A.radar,((VL().vipB[v]||[]).find(t=>t.startsWith('📡'))||'').replace(/^📡\s*[^:：]*[:：]\s*/,''),A.radarGo,()=>{close();navGo('mkt')});
+  {const L=(SH&&SH.advL)||{silver:5,gold:10,royal:30};item(AV().t,fill(AV().perDay,{n:L[v]||5}),AV().ask,()=>{close();advOpen()})}
   if(v=='gold'||v=='royal')item(A.chat,'',A.chatGo,()=>{close();navGo('chat');setTimeout(()=>{const b=document.querySelector('#chRooms [data-ch="vip"]');if(b)b.click()},300)});
   bx.appendChild(list);
   bx.appendChild(H('p','vhs',A.always));const ul=H('ul','vhl');const p=VHP[v]||VHP.silver;
@@ -6901,6 +6909,43 @@ function cwDraw(box,w,n){const A=XL(),p=panel(box,A.cwT);p.classList.add('cwp');
   p.appendChild(H('p','note',xf(A.cwTx,{g:w.gems})));
   if(w.last){const l=w.last;p.appendChild(H('b',l.won?'gold':'',xf(l.won?A.cwWon:l.tie?A.cwDraw:A.cwLost,{o:l.op,a:l.me,b:l.them})))}
   if(w.wins)p.appendChild(H('small','note',xf(A.cwWins,{n:w.wins})))}
+
+/* monthly invite contest (refcon1): card under «invite friends» */
+function rcDraw(d){const box=$('#rcBox');if(!box)return;if(!d){box.hidden=true;return}const A=XL(),P=d.prizes;box.hidden=false;box.textContent='';
+  box.appendChild(H('h2','',A.rcT));box.appendChild(H('p','note',xf(A.rcTx,{a:P[0],b:P[1],c:P[2],d:P[3],v:money(d.at)})));
+  const e=H('b','gold','');e.textContent=xf(A.rcEnd,{t:ldur(Math.max(0,(d.end-Date.now())/1000))});box.appendChild(e);
+  if(d.top.length){const ol=H('ol','wlb rcl');d.top.forEach((r,i)=>{const li=H('li',r.me?'me':'');const n=H('b','',(['🥇','🥈','🥉'][i]||'#'+(i+1))+' '+r.name);n.dir='auto';li.appendChild(n);li.appendChild(H('span','',xf(A.rcN,{n:r.n})+(r.n>=d.min?' · '+P[i]+' 💎':'')));ol.appendChild(li)});box.appendChild(ol)}
+  else box.appendChild(H('p','note',A.rcNone));
+  box.appendChild(H('p',d.mine.n?'up1':'note',d.mine.n?xf(A.rcMine,{n:d.mine.n,r:d.mine.rank}):A.rcMine0));
+  if(d.mine.n&&d.mine.n<d.min)box.appendChild(H('small','note',xf(A.rcMin,{n:d.min})));
+  if(d.last&&d.last.list&&d.last.list.length){const l=H('p','note',A.rcLast+' '+d.last.list.map((r,i)=>['🥇','🥈','🥉'][i]+' '+r.name+' ('+r.n+')').join(' · '));l.dir='auto';box.appendChild(l)}}
+
+/* money advisor (adv1): AI tips from the player's own numbers; more asks a day with VIP */
+const ADVT={ar:{t:'💡 المستشار المالي',sub:'بيبص على أرقامك ويقولك تعمل إيه بعد كده عشان تكبر أسرع.',q:'عندك سؤال؟ (اختياري)',ph:'مثلاً: أحوّش لإيه؟',go:'🧠 اديني نصيحة',wait:'المستشار بيفكر…',left:'فاضلك {n} نصيحة النهارده',lim:'خلصت نصايح النهارده ({n}). مشتركين VIP بياخدوا لحد {r} في اليوم.',vip:'👑 زوّد نصايحك مع VIP',err:'المستشار مش متاح دلوقتي، جرّب كمان شوية',off:'المستشار متوقف مؤقتاً',lims:'مجاني {a} · فضي {b} · ذهبي {c} · ملكي {d} في اليوم',btn:'💡 المستشار',close:'قفل',perDay:'{n} نصيحة في اليوم من أرقامك',ask:'اسأل',home:'اسأل: أعمل إيه دلوقتي عشان أكبر أسرع؟'},
+ en:{t:'💡 Money advisor',sub:'Looks at your numbers and tells you what to do next to grow faster.',q:'Any question? (optional)',ph:'e.g. what should I save for?',go:'🧠 Give me advice',wait:'The advisor is thinking…',left:'{n} tips left today',lim:'You used today\'s tips ({n}). VIP members get up to {r} a day.',vip:'👑 More tips with VIP',err:'The advisor is not available right now, try again soon',off:'The advisor is paused for now',lims:'Free {a} · Silver {b} · Gold {c} · Royal {d} a day',btn:'💡 Advisor',close:'Close',perDay:'{n} tips a day from your numbers',ask:'Ask',home:'Ask: what should I do now to grow faster?'}};
+const AV=()=>ADVT[S.lang=='en'?'en':'ar'];
+function advSum(){const r=rate(),biz=[];
+  SLOT.forEach((b,i)=>{const o=S.own[i];if(i>0&&!S.own[i-1]&&!o)return;const c=cost(i,1);const u=o?bizRate(i)/o:b[1]*allMult()*bizF(i)*(1-slotCost(i));if(!(u>0))return;biz.push({n:bizName(i),own:o||0,c,cost:money(c),pb:ldur(Math.max(1,Math.round(c/u))),pbs:c/u,can:c<=S.cash})});
+  biz.sort((a,b)=>(b.can-a.can)||(a.pbs-b.pbs));
+  let ideas=[];try{ideas=coIdeas().sort((a,b)=>b.pr-a.pr).slice(0,4).map(o=>fill(Array.isArray(o.t)?o.t[0]:String(o.t||''),o.a||{}))}catch(e){}
+  let st='';try{const n=Object.values(S.stocks||{}).filter(h=>h&&h.q).length;if(n)st=n+(S.lang=='en'?' stocks held':' أسهم')}catch(e){}
+  return {cur:S.cur,cash:money(S.cash),inc:money(r)+'/s',wealth:money(netWorth()),loan:S.loan&&S.loan.d?money(S.loan.d):'',tap:money(clickVal()),stocks:st,biz:biz.slice(0,6).map(({n,own,cost,pb,can})=>({n,own,cost,pb,can})),ideas}}
+async function advOpen(){const A=AV();evLog('adv_open');if(!me){toast(A.err);return}
+  let d=$('#advDlg');if(!d){d=H('div','modal');d.id='advDlg';d.setAttribute('role','dialog');d.innerHTML='<div class="sbox advc"><h2></h2><p class="note advs"></p><div class="advo" dir="auto"></div><label class="advl"><span></span><input id="advQ" maxlength="200"></label><button class="pri" id="advGo"></button><small class="note advn"></small><button class="sec" id="advVip" hidden></button><div class="row"><button class="sec" data-close></button></div></div>';document.body.appendChild(d);
+    d.addEventListener('click',e=>{if(e.target==d||e.target.closest('[data-close]'))d.hidden=true;if(e.target.id=='advGo')advAsk();if(e.target.id=='advVip'){d.hidden=true;evLog('adv_vip');vipShop()}})}
+  d.querySelector('h2').textContent=A.t;d.querySelector('.advs').textContent=A.sub;d.querySelector('.advl span').textContent=A.q;$('#advQ').placeholder=A.ph;$('#advGo').textContent=A.go;$('#advVip').textContent=A.vip;d.querySelector('[data-close]').textContent=A.close;
+  d.hidden=false;const {ok,d:r}=await xApi('adv/state');if(ok)advNote(r)}
+function advNote(r){const A=AV(),n=document.querySelector('#advDlg .advn');if(!n)return;const L=r.lims||{'':2,silver:5,gold:10,royal:30};
+  n.textContent=(r.left>0?fill(A.left,{n:r.left}):fill(A.lim,{n:r.lim,r:L.royal}))+' · '+fill(A.lims,{a:L[''],b:L.silver,c:L.gold,d:L.royal});
+  $('#advGo').disabled=!(r.left>0);$('#advVip').hidden=!!(r.left>0)||r.tier=='royal'}
+async function advAsk(){const A=AV(),o=document.querySelector('#advDlg .advo'),b=$('#advGo');b.disabled=true;o.textContent=A.wait;o.classList.add('busy');evLog('adv_ask');
+  let r=null;try{r=(await xApi('adv/ask',{s:advSum(),q:$('#advQ').value.trim(),lang:S.lang=='en'?'en':'ar'})).d}catch(e){}
+  o.classList.remove('busy');
+  if(r&&r.ok){o.textContent=r.text;o.dir=S.lang=='en'?'ltr':'rtl';$('#advQ').value='';advNote(r)}
+  else{o.textContent=r&&r.error=='off'?A.off:r&&r.error=='limit'?'':A.err;if(r&&r.error=='limit')advNote({...r,left:0});else b.disabled=false}}
+
+function advCard(){const c=$('#advC');if(!c)return;const A=AV();c.hidden=!(me&&S.own&&S.own.some(x=>x>0));$('#advK').textContent=A.t.replace(/^💡\s*/,'');$('#advH').textContent=A.home}
+$('#advC').addEventListener('click',advOpen);setTimeout(advCard,2000);setInterval(advCard,60000);
 }
 </script>
 </body>

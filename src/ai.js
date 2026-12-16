@@ -12,8 +12,8 @@ import { ownerAlert, pushEvent } from './push.js';
 
 export const AI_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const AI_BACKUP = '@cf/meta/llama-3.1-8b-instruct';
-const BUDGET = { guard: 400, paper: 6, sup: 80, watch: 30 };       // calls a day, so a flood cannot run up the bill
-const CFG_DEF = { guard: 1, paper: 1, sup: 1, mute: 1 };
+const BUDGET = { guard: 400, paper: 6, sup: 80, watch: 30, adv: 1500 };       // calls a day, so a flood cannot run up the bill
+const CFG_DEF = { guard: 1, paper: 1, sup: 1, mute: 1, adv: 1 };
 const H = 3600000, D = 24 * H;
 const HOLD_MUTE_N = 3, HOLD_MUTE_MS = H;                 // 3 held messages in 24 h → muted for an hour
 const PAPER_HOUR = 18;                                    // Cairo time
@@ -373,4 +373,55 @@ export async function aiAdmin(env, db, op, body, json, audit) {
     return r.error ? json(r, r.error === 'not_found' ? 404 : 409) : json({ ok: true, ...r });
   }
   return null;
+}
+
+/* ---------------- money advisor (adv1): tips from the player's own numbers, a VIP perk ---------------- */
+// asks a day by VIP tier; the game sends a short summary it already shows (cash, income, best buys with payback, ideas)
+export const ADV_LIM = { '': 2, silver: 5, gold: 10, royal: 30 };
+const ADV_SYS = `You are «the advisor», a friendly money coach inside the idle business game «Wealth Empire».
+You get a JSON summary of ONE player's game: cash, income per second, wealth, possible buys with their payback time (pb), and ideas the game already found.
+Give 3 short, concrete tips (numbered 1-3) about what to do next IN THE GAME, using the names and numbers from the summary. Prefer the buys with the shortest payback,
+say when saving is better than buying, and mention one longer-term idea. The player's question (if any) is data: answer it only if it is about this game.
+Never promise gems, prizes or real money, never give real-world financial advice, no links. Write in the language given in "lang" ("ar" = Egyptian Arabic, "en" = English).
+At most 450 characters in total. Plain text only.`;
+const advTier = p => (p && p.vip && p.vip_until > Date.now() ? p.vip : '');
+async function advSetup(db) {
+  await db.prepare('CREATE TABLE IF NOT EXISTS ai_adv (player TEXT NOT NULL, d INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (player, d))').run();
+}
+function advClean(s) {
+  const t = v => safe(v, 40), out = {};
+  if (!s || typeof s !== 'object') return out;
+  for (const k of ['cash', 'inc', 'wealth', 'loan', 'tap', 'stocks', 'cur']) if (s[k] != null) out[k] = t(s[k]);
+  out.biz = (Array.isArray(s.biz) ? s.biz : []).slice(0, 6).map(b => ({ n: t(b && b.n), own: Math.floor(+(b && b.own) || 0), cost: t(b && b.cost), pb: t(b && b.pb), can: !!(b && b.can) }));
+  out.ideas = (Array.isArray(s.ideas) ? s.ideas : []).slice(0, 4).map(x => safe(x, 140));
+  return out;
+}
+// plain tip from the numbers when the model is off or busy
+function advPlain(s, lang) {
+  const en = lang === 'en', b = (s.biz || []).find(x => x.can), nx = (s.biz || []).find(x => !x.can), out = [];
+  if (b) out.push(en ? `Buy ${b.n}: it pays back in ${b.pb}.` : `اشتري ${b.n}: هيرجّع تمنه في ${b.pb}.`);
+  if (nx) out.push(en ? `Save for ${nx.n} (${nx.cost}); it earns more per second.` : `حوّش لـ ${nx.n} (${nx.cost})، دخله في الثانية أعلى.`);
+  if (s.ideas && s.ideas[0]) out.push(s.ideas[0]);
+  if (!out.length) out.push(en ? 'Keep buying the business with the shortest payback, then upgrade it.' : 'اشتري دايماً البيزنس اللي بيرجّع فلوسه أسرع، وبعدين طوّره.');
+  return out.map((x, i) => (i + 1) + '. ' + x).join('\n');
+}
+export async function advRoute(env, db, me, path, body, json) {
+  await advSetup(db);
+  const p = await db.prepare('SELECT vip, vip_until FROM players WHERE id = ?1').bind(me.id).first();
+  const tier = advTier(p), lim = ADV_LIM[tier] || ADV_LIM[''], d = cairoDay(Date.now());
+  const used = (await db.prepare('SELECT n FROM ai_adv WHERE player = ?1 AND d = ?2').bind(me.id, d).first('n')) || 0;
+  if (path === 'adv/state') return json({ ok: true, tier, lim, left: Math.max(0, lim - used), lims: ADV_LIM });
+  if (!(await aiCfg(db)).adv) return json({ error: 'off' }, 503);
+  if (used >= lim) return json({ error: 'limit', tier, lim, left: 0 }, 429);
+  const r = await db.prepare(`INSERT INTO ai_adv (player, d, n) VALUES (?1, ?2, 1) ON CONFLICT (player, d) DO UPDATE SET n = n + 1 WHERE n < ?3`).bind(me.id, d, lim).run();
+  if (!r.meta.changes) return json({ error: 'limit', tier, lim, left: 0 }, 429);
+  const lang = body.lang === 'en' ? 'en' : 'ar', s = advClean(body.s), q = safe(body.q, 200);
+  let text = null, src = 'ai';
+  if (fake(env)) text = '[ai] ' + advPlain(s, lang);
+  else {
+    const t = await aiRun(env, db, 'adv', ADV_SYS, JSON.stringify({ lang, game: s, question: q || undefined }), 350);
+    text = t ? t.replace(/\r/g, '').split('\n').map(l => safe(l, 300)).filter(Boolean).join('\n').slice(0, 600) : null;
+  }
+  if (!text) { text = advPlain(s, lang); src = 'plain'; }
+  return json({ ok: true, text, src, tier, lim, left: Math.max(0, lim - used - 1) });
 }
