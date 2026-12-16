@@ -52,3 +52,8 @@
   return `reset`; a device whose save has an older `S.rs` replaces it with a fresh game (`rsDo`, keeps name/currency/language).
 - Look: the «professional look» block at the end of the main <style> (calm solid cards, plain titles, metal tap button,
   muted city sky) overrides the older rules; shop skins (`sk-*`) keep their own look. Keep new UI in that calm style.
+- Daily alliance challenge (src/extra.js `clan/chal`, CH_* constants): alliances of 3+; a member counts for the day
+  (`clan_members.ch_ok`) once that day's vault deposits reach 1% of their wealth; when 60% count, each counted member
+  collects 3 💎 + 20% of their deposit once a day (claims key `clanch:<day>`). Member rows have «🤝 ادعم» → profile gift box.
+- Gifts (src/social.js): a player receives at most max(1M, their best wealth) in gifts per 24 h (`gift_full`).
+- Upgrade filters: `upF` / `UPFL` / `upIn` in index.html (all, can buy, taps, income, bought).

@@ -1105,7 +1105,7 @@ nav button[aria-selected=true]{background:#ffffff0d;color:var(--ink);border-colo
     <div id="vBody"></div>
   </section>
   <section id="t-tax" hidden><div id="txBody"></div></section>
-  <section id="t-ups" hidden><p class="note tabnote" data-so="upsNote"></p><div class="grid" id="upList"></div></section>
+  <section id="t-ups" hidden><p class="note tabnote" data-so="upsNote"></p><div class="seg row" id="upF" style="margin-bottom:12px;flex-wrap:wrap"></div><div class="grid" id="upList"></div></section>
   <section id="t-cards" hidden><p class="note tabnote" data-so="cardsNote"></p><div class="cards" id="cardList"></div></section>
   <section id="t-pres" hidden>
     <div class="panel">
@@ -1754,8 +1754,17 @@ function renderBiz(){
     <div class="acts"><button class="buy" id="bb${i}" data-i="${i}"><span id="bn${i}"></span><em id="bc${i}"></em></button><button class="sellb" id="bs${i}" data-sell="${i}"></button></div>
   </div>`).join('');
 }
+/* upgrade filters: all / can buy now / taps / income / bought */
+const UPFL={ar:{all:'الكل',can:'تقدر تشتريها',click:'الضغط',inc:'الدخل',done:'اتشترت',none:'مفيش ترقيات هنا دلوقتي'},
+ en:{all:'All',can:'Can buy',click:'Taps',inc:'Income',done:'Bought',none:'No upgrades here right now'}};
+let upF='all';
+const upIn=(f,u,i)=>f=='all'||(f=='can'?!has(i)&&S.cash>=pay(u[0]):f=='done'?has(i):f=='click'?u[1]=='click'&&!has(i):u[1]!='click'&&!has(i));
 function renderUps(){
-  $('#upList').innerHTML=UPS.map((u,i)=>`<div class="up ${has(i)?'done':''}"><b>${UPN[S.lang][i]}</b><span>${fill(L().upD[u[1]],{m:u[2]})}</span><button data-u="${i}" ${has(i)?'disabled':''}>${has(i)?L().bought:L().buyFor+money(u[0])}</button></div>`).join('');
+  const F=UPFL[S.lang=='en'?'en':'ar'],fb=$('#upF');
+  if(fb)fb.innerHTML=['all','can','click','inc','done'].map(f=>`<button data-uf="${f}" class="${f==upF?'on':''}">${F[f]} <small>${UPS.filter((u,i)=>upIn(f,u,i)).length}</small></button>`).join('');
+  const any=UPS.some((u,i)=>upIn(upF,u,i));
+  $('#upList').innerHTML=any?'':`<p class="note">${F.none}</p>`;if(!any)return;
+  $('#upList').innerHTML=UPS.map((u,i)=>!upIn(upF,u,i)?'':`<div class="up ${has(i)?'done':''}"><b>${UPN[S.lang][i]}</b><span>${fill(L().upD[u[1]],{m:u[2]})}</span><button data-u="${i}" ${has(i)?'disabled':''}>${has(i)?L().bought:L().buyFor+money(u[0])}</button></div>`).join('');
 }
 function renderCards(){
   const best=Math.max(S.best,S.cash);
@@ -2075,6 +2084,9 @@ $('#upList').addEventListener('click',e=>{
   const b=e.target.closest('[data-u]');if(!b)return;const i=+b.dataset.u;
   if(has(i)||S.cash<pay(UPS[i][0]))return;S.cash-=pay(UPS[i][0]);S.ups.push(i);renderUps();update();save();toast(L().boughtT+UPN[S.lang][i]);
 });
+$('#upF').addEventListener('click',e=>{const b=e.target.closest('[data-uf]');if(!b)return;upF=b.dataset.uf;renderUps()});
+// "can buy" changes with cash: the list is drawn again whenever the upgrades tab is opened
+document.addEventListener('click',e=>{const b=e.target.closest('[data-t="ups"],[data-s3="ups"]');if(b)setTimeout(renderUps,0)});
 $('#qty').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;qty=b.dataset.q=='max'?'max':+b.dataset.q;document.querySelectorAll('#qty button').forEach(x=>x.classList.toggle('on',x==b));update()});
 document.querySelectorAll('nav [data-t]').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('nav [data-t]').forEach(x=>x.setAttribute('aria-selected',x==b));
@@ -2336,7 +2348,7 @@ const SO={ar:{coEmp:'موظفين',coBr:'فروع',coLv:'المستوى',coUp:'�
   gotGift:'🎁 {n} دعمك بـ {v}',gotRob:'🦹 {n} سرق منك {v}!',gotFine:'🚓 {n} حاول يسرقك واتمسك — خدت غرامة {v}',
   avOk:'تم تحديث صورتك',noCash:'مش معاك كاش كفاية',
   msgs:['🎁 هدية من القلب','💪 كمّل يا بطل','🤝 إحنا فريق واحد','🚀 للقمة سوا','🙏 شكراً على دعمك','👑 تستاهل أكتر'],
-  e:{too_much:'أقصى مبلغ تقدر تبعته {m}',gift_limit:'وصلت للحد: 5 مرات دعم في اليوم',no_account:'لازم تعمل حساب الأول علشان تسرق',too_poor:'اللاعب ده ثروته أقل من مليون، مفيش حاجة تتسرق',
+  e:{too_much:'أقصى مبلغ تقدر تبعته {m}',gift_limit:'وصلت للحد: 5 مرات دعم في اليوم',gift_full:'اللاعب ده استلم دعم كتير النهارده. أقصى حاجة تقدر تبعتها له دلوقتي {m}',no_account:'لازم تعمل حساب الأول علشان تسرق',too_poor:'اللاعب ده ثروته أقل من مليون، مفيش حاجة تتسرق',
    cooldown:'استنى {w} دقيقة قبل محاولة سرقة جديدة',same_target:'حاولت تسرق اللاعب ده النهارده خلاص',target_guarded:'اللاعب ده عليه حراسة مشددة النهارده',not_found:'اللاعب مش موجود',bad_input:'بيانات غير صحيحة',not_yours:'سجّل دخول تاني',banned:'حسابك موقوف'},
   cardH:'بطاقة الثروة',cardTxt:'صورة جاهزة بثروتك وترتيبك — ابعتها لصحابك وتحداهم.',cardShare:'شارك البطاقة',cardDl:'حمّل الصورة',cardT:'بطاقة الثروة',cardInc:'الدخل في الثانية',cardItems:'المقتنيات',cardStage:'المرحلة',cardRank:'الترتيب',cardCta:'تقدر تعدّيني؟ العب هنا:',
   race:'أنت',beat:'🏆 عدّيت {n}! كسبت التحدي',back:'كاش باك {v}%',classic:'CLASSIC'},
@@ -2355,7 +2367,7 @@ const SO={ar:{coEmp:'موظفين',coBr:'فروع',coLv:'المستوى',coUp:'�
   gotGift:'🎁 {n} supported you with {v}',gotRob:'🦹 {n} robbed you of {v}!',gotFine:'🚓 {n} tried to rob you and got caught — you got a {v} fine',
   avOk:'Photo updated',noCash:'Not enough cash',
   msgs:['🎁 A gift from the heart','💪 Keep going, champ','🤝 We are one team','🚀 To the top together','🙏 Thanks for your support','👑 You deserve more'],
-  e:{too_much:'The most you can send is {m}',gift_limit:'Limit reached: 5 supports a day',no_account:'Create an account first to rob players',too_poor:'This player has under a million, nothing to steal',
+  e:{too_much:'The most you can send is {m}',gift_limit:'Limit reached: 5 supports a day',gift_full:'This player got a lot of support today. The most you can send them now is {m}',no_account:'Create an account first to rob players',too_poor:'This player has under a million, nothing to steal',
    cooldown:'Wait {w} min before another theft',same_target:'You already tried this player today',target_guarded:'This player is under heavy guard today',not_found:'Player not found',bad_input:'Invalid input',not_yours:'Please sign in again',banned:'Your account is suspended'},
   cardH:'Wealth card',cardTxt:'A ready image with your wealth and rank — send it to friends and challenge them.',cardShare:'Share card',cardDl:'Download image',cardT:'WEALTH CARD',cardInc:'Income per second',cardItems:'Items',cardStage:'Stage',cardRank:'Rank',cardCta:'Can you beat me? Play here:',
   race:'You',beat:'🏆 You passed {n}! Challenge won',back:'Cashback {v}%',classic:'CLASSIC'}};
@@ -3496,6 +3508,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   mg:{off:['مدير الغياب','يزوّد ساعات أرباح الغياب ونسبتها'],biz:['مدير المشاريع','بيشتري المشاريع الأوفر لوحده بجزء من الكاش'],trd:['مدير التداول','بيشتري لما السعر ينزل ويبيع بربح، بالقواعد اللي تحددها']},
   mgOff:'+{h} ساعة غياب · أرباح ×{x}',mgBiz:'بيصرف لحد {p}% من الكاش',mgTrd:'ميزانية {p}% من الكاش لكل صفقة',dip:'يشتري لما ينزل',tp:'يبيع بربح',mk:'السوق',bot:'صفقات المدير',botBuy:'🤖 المدير اشترى {n}',botSell:'🤖 المدير باع {n} بربح {v}',
   clanNone:'مش في تحالف لسه. اعمل تحالف أو انضم لواحد، والتحالف الأول كل أسبوع بياخد جايزة.',cName:'اسم التحالف',cTag:'الرمز (2-5 حروف)',cEmb:'الشعار',cMake:'اعمل التحالف ({c})',cJoin:'انضم',cLeave:'اخرج من التحالف',cBank:'خزنة التحالف',cLvl:'مستوى {n} · دخل +{n}% لكل الأعضاء',cRank:'ترتيب الأسبوع #{n}',
+  chT:'🎯 تحدي التحالف اليومي',chTx:'لو {n} أعضاء حطّوا في الخزنة النهارده 1% من ثروتهم على الأقل، كل واحد فيهم ياخد {g} 💎 + مكافأة {b}% من اللي حطه.',chP:'{d}/{n} أعضاء كمّلوا',chMe:'إنت: حط {v} على الأقل في الخزنة علشان تتحسب',chIn:'✅ إنت اتحسبت النهارده',chGo:'استلم {g} 💎 + المكافأة',chGot:'✓ استلمت مكافأة النهارده. تحدي جديد بكرة',chSolo:'🎯 التحدي اليومي بيبدأ لما التحالف يبقى فيه 3 أعضاء. ادعي صحابك!',chWin:'🎯 +{g} 💎 و +{v}',chToday:'ساهم النهارده',cSup:'🤝 ادعم',
   cDep:'حط في الخزنة',cGive:'ابعت',cKick:'اطرد',cMem:'الأعضاء ({n}/{m})',cScore:'أرباح الأسبوع',cGiven:'ساهم بـ',cPrize:'🏆 تحالفك كان الأول الأسبوع اللي فات! خد {g} 💎',cFull:'التحالف مليان',cOwner:'👑 القائد',cList:'ترتيب التحالفات هذا الأسبوع',cMembers:'{n} عضو',cPower:'القوة',
   lgH:'الدوري الأسبوعي',lgTxt:'اكسب أكتر من اللي في دوريك. أول {n} بيطلعوا للدوري الأعلى، وآخر {n} بينزلوا. وكل أسبوع الأوائل بياخدوا جواهر وخزن، وكل ما الدوري يعلى الجوايز تكبر.',lgT:['برونزي','فضي','ذهبي','ماسي','أسطوري'],lgEnds:'بيخلص خلال {t}',lgYou:'ترتيبك #{r} من {n} · أرباحك {v}',lgNone:'لسه مالكش أرباح الأسبوع ده',lgUp:'منطقة الصعود',lgDown:'منطقة الهبوط',
   lgRes:'نتيجة الأسبوع اللي فات: المركز #{r}',lgPz:'🎁 جوايز الأسبوع ده',lgPzR:['🥇 الأول','🥈 التاني والتالت','🏅 من 4 لـ 10','👍 النص الأول'],lgMine:'لو الأسبوع خلص دلوقتي هتاخد: {p}',lgMine0:'ادخل النص الأول من الترتيب عشان تاخد جايزة',lgChN:'الخزن بتتحسب لما يبقى في دوريك {n} لاعبين على الأقل',lgGot:'🏆 جايزة الدوري (المركز #{r}): {p}',lgPro:'🎉 طلعت لدوري {t}!',lgDem:'نزلت لدوري {t}',lgGems:' · +{g} 💎',
@@ -3509,7 +3522,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   pf:{city:'مدينته',cos:'شركاته',lg:'دوري {t}',noCos:'معندوش شركات',uniq:'مقتنيات نادرة',visit:'🏙️ زور مدينته'},
   inbox:{clan:'🛡️ استلمت {v} من خزنة {n}',outbid:'🔨 {n} زايد عليك، رجعلك {v}',refund:'↩️ رجعلك {v}',uniq:'👑 كسبت المزاد! {n} بقت بتاعتك',toBack:'↩️ الاستحواذ فشل، رجعلك نص المبلغ {v}'},
   fd:{rumor:'🗣️ في إشاعة بتنزّل سهم شركتك في البورصة لمدة ساعتين',to_start:'{n} بدأ استحواذ عدائي على شركة ليك',to_won:'{n} استحوذ على شركة ليك (تعويض {v})'},
-  e:{no_account:'لازم يكون عندك حساب',too_poor:'ثروتك مش كفاية للخطوة دي',cooldown:'استنى {w} دقيقة',taken:'في لاعب تاني بيستحوذ عليها',too_many:'وصلت للحد الأقصى',gone:'العرض ده مبقاش متاح',low_bid:'لازم تزايد بـ {m} على الأقل',outbid:'حد زايد قبلك، جرّب تاني',in_clan:'انت في تحالف بالفعل',kicked:'قائد التحالف شالك منه، تقدر ترجع بعد {w} ساعة',tag_taken:'الرمز ده مستخدم',full:'التحالف مليان',bad_input:'راجع البيانات',no_gems:'جواهرك مش كفاية',claimed:'خدتها قبل كده',too_early:'المستوى ده يفتح بعد كام يوم',no_pass:'لازم تفتح الـPass الذهبي',limit:'خلصت جوايز النهارده',too_small:'الشركة لازم توصل "شركة كبرى"',too_valuable:'قيمة الشركة أكبر من ثروتك المسجّلة',dup:'الشركة دي في البورصة بالفعل',sold_out:'الأسهم خلصت',no_shares:'معندكش أسهم في الشركة دي',own:'دي شركتك',not_owner:'القائد بس يقدر يعمل كده',too_much:'المبلغ كبير',no_prize:'مفيش جايزة',off:'مفيش اتصال، جرّب تاني'},
+  e:{no_account:'لازم يكون عندك حساب',too_poor:'ثروتك مش كفاية للخطوة دي',cooldown:'استنى {w} دقيقة',taken:'في لاعب تاني بيستحوذ عليها',too_many:'وصلت للحد الأقصى',gone:'العرض ده مبقاش متاح',low_bid:'لازم تزايد بـ {m} على الأقل',outbid:'حد زايد قبلك، جرّب تاني',in_clan:'انت في تحالف بالفعل',kicked:'قائد التحالف شالك منه، تقدر ترجع بعد {w} ساعة',tag_taken:'الرمز ده مستخدم',full:'التحالف مليان',bad_input:'راجع البيانات',no_gems:'جواهرك مش كفاية',claimed:'خدتها قبل كده',too_early:'المستوى ده يفتح بعد كام يوم',no_pass:'لازم تفتح الـPass الذهبي',limit:'خلصت جوايز النهارده',too_small:'الشركة لازم توصل "شركة كبرى"',too_valuable:'قيمة الشركة أكبر من ثروتك المسجّلة',dup:'الشركة دي في البورصة بالفعل',sold_out:'الأسهم خلصت',no_shares:'معندكش أسهم في الشركة دي',own:'دي شركتك',not_owner:'القائد بس يقدر يعمل كده',too_much:'المبلغ كبير',no_prize:'مفيش جايزة',not_yet:'التحدي لسه ماكملش',off:'مفيش اتصال، جرّب تاني'},
   T:{tap1k:['ألف نقرة','النقّار'],tap10k:['10 آلاف نقرة','صاحب الصباع الذهبي'],tap100k:['100 ألف نقرة','أسطورة النقر'],biz100:['100 وحدة مشاريع','رجل أعمال'],biz1000:['1000 وحدة مشاريع','ملك المشاريع'],
    co1:['أسّست أول شركة','مؤسس'],coLegend:['شركة "أسطورة خرافية"','صانع الأساطير'],emp1000:['معاك 1000 موظف','صاحب الألف موظف'],lux10:['10 مقتنيات فاخرة','جامع التحف'],
    dip:['اشتريت في قاع انهيار','صياد القاع'],robbed10:['اتسرقت 10 مرات','الضحية الصبور'],thief:['نجحت في سرقة','الحرامي الظريف'],giver:['دعمت 5 مرات','الكريم'],
@@ -3560,6 +3573,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   mg:{off:['Away manager','More hours and more money while you are away'],biz:['Projects manager','Buys the best-value projects with part of your cash'],trd:['Trading manager','Buys dips and sells at a profit, by your rules']},
   mgOff:'+{h}h away · earnings ×{x}',mgBiz:'Spends up to {p}% of cash',mgTrd:'Budget {p}% of cash per trade',dip:'Buy after a drop of',tp:'Sell at a profit of',mk:'Market',bot:'Manager trades',botBuy:'🤖 Manager bought {n}',botSell:'🤖 Manager sold {n} for a {v} profit',
   clanNone:'You are not in an alliance yet. Make one or join one; the top alliance each week wins a prize.',cName:'Alliance name',cTag:'Tag (2-5 letters)',cEmb:'Emblem',cMake:'Create alliance ({c})',cJoin:'Join',cLeave:'Leave alliance',cBank:'Alliance vault',cLvl:'Level {n} · income +{n}% for every member',cRank:'Week rank #{n}',
+  chT:'🎯 Daily alliance challenge',chTx:'If {n} members each put at least 1% of their wealth in the vault today, each of them gets {g} 💎 plus a {b}% bonus on what they put in.',chP:'{d}/{n} members done',chMe:'You: put at least {v} in the vault to count',chIn:'✅ You count today',chGo:'Collect {g} 💎 + bonus',chGot:'✓ Today\'s reward collected. New challenge tomorrow',chSolo:'🎯 The daily challenge starts once the alliance has 3 members. Invite your friends!',chWin:'🎯 +{g} 💎 and +{v}',chToday:'Gave today',cSup:'🤝 Support',
   cDep:'Put in the vault',cGive:'Give',cKick:'Kick',cMem:'Members ({n}/{m})',cScore:'Earned this week',cGiven:'Gave',cPrize:'🏆 Your alliance was #1 last week! Claim {g} 💎',cFull:'Alliance is full',cOwner:'👑 Leader',cList:'Alliance ranking this week',cMembers:'{n} members',cPower:'Power',
   lgH:'Weekly league',lgTxt:'Earn more than the others in your league. The top {n} move up, the bottom {n} move down. Every week the leaders win gems and chests, and higher leagues pay more.',lgT:['Bronze','Silver','Gold','Diamond','Legend'],lgEnds:'Ends in {t}',lgYou:'You are #{r} of {n} · earned {v}',lgNone:'No earnings this week yet',lgUp:'Promotion zone',lgDown:'Relegation zone',
   lgRes:'Last week: you finished #{r}',lgPz:'🎁 This week\'s prizes',lgPzR:['🥇 1st','🥈 2nd–3rd','🏅 4th–10th','👍 Top half'],lgMine:'If the week ended now you would get: {p}',lgMine0:'Reach the top half to win a prize',lgChN:'Chests count when your league has at least {n} players',lgGot:'🏆 League prize (#{r}): {p}',lgPro:'🎉 Promoted to {t}!',lgDem:'Moved down to {t}',lgGems:' · +{g} 💎',
@@ -3573,7 +3587,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   pf:{city:'Their city',cos:'Their companies',lg:'{t} league',noCos:'No companies',uniq:'Rare items',visit:'🏙️ Visit their city'},
   inbox:{clan:'🛡️ You got {v} from the {n} vault',outbid:'🔨 {n} outbid you; {v} came back',refund:'↩️ {v} came back to you',uniq:'👑 You won the auction! {n} is yours',toBack:'↩️ The takeover failed; half your money came back: {v}'},
   fd:{rumor:'🗣️ A rumour is dragging your listed stock down for 2 hours',to_start:'{n} started a hostile takeover of your company',to_won:'{n} took over your company (compensation {v})'},
-  e:{no_account:'You need an account',too_poor:'Your wealth is too low for this',cooldown:'Wait {w} min',taken:'Another player is taking it over',too_many:'You reached the limit',gone:'This is no longer available',low_bid:'Bid at least {m}',outbid:'Someone bid first, try again',in_clan:'You are already in an alliance',kicked:'The leader removed you from this alliance, you can rejoin in {w} h',tag_taken:'That tag is taken',full:'The alliance is full',bad_input:'Check what you entered',no_gems:'Not enough gems',claimed:'Already claimed',too_early:'That level opens in a few days',no_pass:'Unlock the gold Pass first',limit:'No prizes left today',too_small:'The company must be a "Major company"',too_valuable:'The company is worth more than your recorded wealth',dup:'Already listed',sold_out:'No shares left',no_shares:'You hold no shares in this company',own:'That is your company',not_owner:'Only the leader can do that',too_much:'Amount too high',no_prize:'No prize',off:'No connection, try again'},
+  e:{no_account:'You need an account',too_poor:'Your wealth is too low for this',cooldown:'Wait {w} min',taken:'Another player is taking it over',too_many:'You reached the limit',gone:'This is no longer available',low_bid:'Bid at least {m}',outbid:'Someone bid first, try again',in_clan:'You are already in an alliance',kicked:'The leader removed you from this alliance, you can rejoin in {w} h',tag_taken:'That tag is taken',full:'The alliance is full',bad_input:'Check what you entered',no_gems:'Not enough gems',claimed:'Already claimed',too_early:'That level opens in a few days',no_pass:'Unlock the gold Pass first',limit:'No prizes left today',too_small:'The company must be a "Major company"',too_valuable:'The company is worth more than your recorded wealth',dup:'Already listed',sold_out:'No shares left',no_shares:'You hold no shares in this company',own:'That is your company',not_owner:'Only the leader can do that',too_much:'Amount too high',no_prize:'No prize',not_yet:'The challenge isn\'t complete yet',off:'No connection, try again'},
   T:{tap1k:['1,000 taps','Tapper'],tap10k:['10,000 taps','Golden finger'],tap100k:['100,000 taps','Tap legend'],biz100:['100 project units','Businessman'],biz1000:['1,000 project units','Project king'],
    co1:['Founded a company','Founder'],coLegend:['A "Mythic legend" company','Legend maker'],emp1000:['1,000 employees','Boss of a thousand'],lux10:['10 luxury items','Collector'],
    dip:['Bought at the bottom of a crash','Dip hunter'],robbed10:['Robbed 10 times','Patient victim'],thief:['A successful theft','Charming thief'],giver:['Supported 5 times','Generous'],
@@ -3909,8 +3923,17 @@ async function rMine(box){const A=XL();box.textContent='…';if(!ACCT){box.textC
   if(d.prize){const b=H('button','pri',xf(A.cPrize,{g:d.prizeGems}));b.id='cnPrize';p.appendChild(b)}
   const s=H('div','sum');s.innerHTML='<div><span></span><b></b></div>';s.querySelector('span').textContent=A.cBank;s.querySelector('b').textContent=money(c.bank);p.appendChild(s);
   const r=H('div','row');r.innerHTML='<input id="cnD" inputmode="numeric" style="flex:1 1 140px"><button class="pri" id="cnDep"></button>';r.querySelector('button').textContent=A.cDep;p.appendChild(r);
+  {const ch=d.ch,cp=panel(box,A.chT);if(!ch)cp.appendChild(H('p','note',A.chSolo));else{
+    cp.appendChild(H('p','note',xf(A.chTx,{n:ch.need,g:ch.gems,b:Math.round(ch.bonus*100)})));
+    const pr=H('div','prog');pr.style.margin='6px 0';const fl=H('div','');fl.style.width=Math.min(100,ch.n/ch.need*100)+'%';pr.appendChild(fl);cp.appendChild(pr);
+    cp.appendChild(H('b',ch.n>=ch.need?'up1':'',xf(A.chP,{d:Math.min(ch.n,ch.need),n:ch.need})));
+    if(ch.got)cp.appendChild(H('p','note',A.chGot));
+    else if(!ch.ok){cp.appendChild(H('p','note',xf(A.chMe,{v:money(Math.max(1,ch.min-ch.dep))})));$('#cnD').value=Math.max(1,ch.min-ch.dep).toLocaleString('en')}
+    else if(ch.n>=ch.need){const b=H('button','pri',xf(A.chGo,{g:ch.gems}));b.id='cnCh';cp.appendChild(b)}
+    else cp.appendChild(H('p','note',A.chIn))}}
   const ml=panel(box,xf(A.cMem,{n:d.members.length,m:d.max}));d.members.forEach(m=>{const row=H('div','brow');const n=H('span','',(m.id==c.owner?'👑 ':'')+m.name+(m.title&&A.T[m.title]?' · '+A.T[m.title][1]:''));n.dir='auto';row.appendChild(n);
-    row.appendChild(H('small','note',A.cScore+' '+money(+m.score||0)+' · '+A.cGiven+' '+money(+m.given||0)));
+    row.appendChild(H('small','note',(m.today?'✅ '+A.chToday+' · ':'')+A.cScore+' '+money(+m.score||0)+' · '+A.cGiven+' '+money(+m.given||0)));
+    if(m.id!=me.id){const sp=H('button','sec',A.cSup);sp.dataset.cs=m.id;row.appendChild(sp)}
     if(mine&&m.id!=me.id){const g=H('button','sec',A.cGive);g.dataset.cg=m.id;const k=H('button','sellb',A.cKick);k.dataset.ck=m.id;row.append(g,k)}ml.appendChild(row)});
   const lv=H('button','sellb',A.cLeave);lv.id='cnLeave';box.appendChild(lv)}
 const EMB=['🛡️','🦅','🦁','🐉','⚔️','👑','🔥','💎','🌙','⭐','🐺','🏰'];
@@ -4061,6 +4084,8 @@ $('#b3-clan').addEventListener('click',async e=>{const A=XL(),t=e.target.closest
   if(t.dataset.cg){const v=Math.floor(+String(prompt(A.cGive,'')||'').replace(/[^\d.]/g,''));if(!(v>=1))return;const {ok,d}=await xApi('clan/give',{to:t.dataset.cg,amount:v});if(!ok){toast(xErr(d));return}toast('✓');rMine(box);return}
   if(t.dataset.ck){if(!confirm(A.cKick+'?'))return;const {ok,d}=await xApi('clan/kick',{to:t.dataset.ck});if(!ok){toast(xErr(d));return}rMine(box);return}
   if(t.id=='cnLeave'){if(!confirm(A.cLeave+'?'))return;const {ok,d}=await xApi('clan/leave');if(!ok){toast(xErr(d));return}clanC=null;rMine(box);return}
+  if(t.id=='cnCh'){t.disabled=true;const {ok,d}=await xApi('clan/chal');if(!ok){toast(xErr(d));rMine(box);return}S.cash+=+d.cash||0;earn(0);update();save();toast(xf(A.chWin,{g:d.gems,v:money(+d.cash||0)}));try{celebrate()}catch(e){}shopMe();rMine(box);return}
+  if(t.dataset.cs){await openProf(t.dataset.cs);if(pfData&&!$('#pfAct').hidden&&$('#giftBox').hidden){$('#pfGift').click();setTimeout(()=>{try{$('#giftBox').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},50)}return}
   if(t.id=='cnPrize'){t.disabled=true;const {ok,d}=await xApi('clan/claim');if(!ok){toast(xErr(d));return}toast('+'+d.gems+' 💎');try{celebrate()}catch(e){}shopMe();rMine(box);return}
   if(t.dataset.ab){if(!AUC)return;$('#aucV').value=Math.ceil(t.dataset.ab=='1'?AUC.min:Math.max(AUC.min,AUC.top*+t.dataset.ab));return}
   if(t.id=='aucGo'){if(!ACCT){showAuth();return}const v=Math.floor(+String($('#aucV').value).replace(/[^\d.]/g,''));if(!(v>=1)||v>S.cash){toast(A.noCash);return}t.disabled=true;

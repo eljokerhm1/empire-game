@@ -7,7 +7,7 @@ import { liveGet } from './admin.js';
 //   POST /api/ex/me       {id, token}         gems, skins, battle pass, claimed rewards
 //   GET  /api/clan/list                       top alliances this week
 //   POST /api/clan/mine | clan/create {name, tag, emblem} | clan/join {clan} | clan/leave
-//   POST /api/clan/deposit {amount} | clan/give {to, amount} | clan/kick {to} | clan/claim
+//   POST /api/clan/deposit {amount} | clan/give {to, amount} | clan/kick {to} | clan/claim | clan/chal (daily challenge)
 //   POST /api/league/state                    your league, your group and last week's result
 //   GET  /api/auction                         this week's unique item;  POST /api/auction/bid {amount}
 //   POST /api/to/list | to/buy {to, co} | to/defend {tid}        hostile takeovers
@@ -79,6 +79,12 @@ const refCode = id => id.replace(/-/g, '').slice(0, 8);
 const coPow = c => c.L + c.E / 4 + c.B * 4;
 
 const CLAN_MAX = 20, CLAN_PRIZE = 20, KICK_BAN = 24 * 3600000;
+// daily alliance challenge: enough members each put at least 1% of their wealth in the vault today; each of them then
+// collects gems and a cash bonus on top of what they put in. Alliances of fewer than 3 members have no challenge.
+const CH_MIN_MEMBERS = 3, CH_SHARE = 0.6, CH_DEP = 0.01, CH_GEMS = 3, CH_BONUS = 0.2;
+const chNeed = n => n < CH_MIN_MEMBERS ? 0 : Math.min(n, Math.max(CH_MIN_MEMBERS, Math.ceil(n * CH_SHARE)));
+// counted when the day's deposits reached 1% of the wealth the player had at that moment (ch_ok = that day)
+const chOk = (m, d) => m.ch_ok === d;
 const LG_MAX = 4, LG_UP = 10;
 // Weekly league prizes: gems grow with the league, chests only when at least LG_CHEST_N players took part.
 const LG_MULT = [1, 1.5, 2, 3, 4], LG_CHEST_N = 5;
@@ -169,7 +175,7 @@ export async function extraSetup(db) {
   try { await db.prepare('ALTER TABLE chat ADD COLUMN lvl INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
   for (const col of ['paid_i2 INTEGER NOT NULL DEFAULT 0', 'paid_r2 INTEGER NOT NULL DEFAULT 0'])
     try { await db.prepare('ALTER TABLE refs ADD COLUMN ' + col).run(); } catch { /* exists */ }
-  for (const col of ['dep_d INTEGER NOT NULL DEFAULT 0', 'dep_a REAL NOT NULL DEFAULT 0']) {
+  for (const col of ['dep_d INTEGER NOT NULL DEFAULT 0', 'dep_a REAL NOT NULL DEFAULT 0', 'ch_ok INTEGER NOT NULL DEFAULT 0']) {
     try { await db.prepare('ALTER TABLE clan_members ADD COLUMN ' + col).run(); } catch { /* exists */ }
   }
   ready = true;
@@ -913,12 +919,18 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
   const mine = await db.prepare('SELECT m.clan, m.joined, m.given, m.claimed_w, c.owner, c.name, c.tag, c.emblem, c.bank FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = ?1').bind(me.id).first();
   if (path === 'clan/mine') {
     if (!mine) return json({ clan: null });
-    const { results } = await db.prepare(`SELECT p.id, p.name, p.wealth, p.title, m.given, m.joined, CASE WHEN p.lg_w = ?2 THEN p.lg_s ELSE 0 END AS score
+    const { results } = await db.prepare(`SELECT p.id, p.name, p.wealth, p.title, m.given, m.joined, m.dep_d, m.dep_a, m.ch_ok, CASE WHEN p.lg_w = ?2 THEN p.lg_s ELSE 0 END AS score
       FROM clan_members m JOIN players p ON p.id = m.player WHERE m.clan = ?1 ORDER BY score DESC, p.wealth DESC`).bind(mine.clan, cw).all();
     const rank = (await clanRanking(db, cw, 200)).findIndex(c => c.id === mine.clan) + 1;
     const last = await clanRanking(db, cw - 1, 1);
     const prize = last[0] && last[0].id === mine.clan && last[0].score > 0 && mine.claimed_w < cw - 1 && mine.joined < (cw) * WEEK + 4 * DAY;
-    return json({ clan: { id: mine.clan, name: mine.name, tag: mine.tag, emblem: mine.emblem, bank: mine.bank, owner: mine.owner, level: clanLevel(mine.bank), rank },
+    const d = dayOf(now), need = chNeed(results.length);
+    const meRow = results.find(m => m.id === me.id) || {};
+    const got = need ? await db.prepare('SELECT 1 AS x FROM claims WHERE player = ?1 AND key = ?2').bind(me.id, 'clanch:' + d).first('x') : null;
+    const ch = need ? { need, n: results.filter(m => chOk(m, d)).length, gems: CH_GEMS, bonus: CH_BONUS,
+      min: Math.ceil(Math.max(1, (meRow.wealth || 0) * CH_DEP)), dep: meRow.dep_d === d ? meRow.dep_a : 0, ok: chOk(meRow, d), got: !!got } : null;
+    for (const m of results) { m.today = chOk(m, d); delete m.dep_d; delete m.dep_a; delete m.ch_ok; }
+    return json({ ch, clan: { id: mine.clan, name: mine.name, tag: mine.tag, emblem: mine.emblem, bank: mine.bank, owner: mine.owner, level: clanLevel(mine.bank), rank },
       members: results, prize: !!prize, prizeGems: CLAN_PRIZE, max: CLAN_MAX });
   }
   if (path === 'clan/create') {
@@ -969,7 +981,10 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     const r = await db.prepare(`UPDATE clan_members SET given = given + ?2, dep_a = CASE WHEN dep_d = ?3 THEN dep_a ELSE 0 END + ?2, dep_d = ?3
       WHERE player = ?1 AND (CASE WHEN dep_d = ?3 THEN dep_a ELSE 0 END) + ?2 <= ?4`).bind(me.id, amount, d, cap).run();
     if (!r.meta.changes) return json({ error: 'too_much' }, 400);
-    await db.prepare('UPDATE clans SET bank = bank + ?2 WHERE id = ?1').bind(mine.clan, amount).run();
+    await db.batch([
+      db.prepare('UPDATE clans SET bank = bank + ?2 WHERE id = ?1').bind(mine.clan, amount),
+      db.prepare('UPDATE clan_members SET ch_ok = ?2 WHERE player = ?1 AND dep_d = ?2 AND dep_a >= ?3').bind(me.id, d, Math.max(1, (me.wealth || 0) * CH_DEP)),
+    ]);
     return json({ ok: true });
   }
   if (path === 'clan/give' || path === 'clan/kick') {
@@ -992,6 +1007,18 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     if (!r.meta.changes) return json({ error: 'too_much' }, 400);
     await db.batch([deliver(db, to, 'clan', { amount, from: mine.name }), grant(db, to, amount)]);
     return json({ ok: true });
+  }
+  if (path === 'clan/chal') {
+    const d = dayOf(now);
+    const { results } = await db.prepare(`SELECT m.player AS id, m.dep_d, m.dep_a, m.ch_ok, p.wealth FROM clan_members m JOIN players p ON p.id = m.player
+      WHERE m.clan = ?1`).bind(mine.clan).all();
+    const need = chNeed(results.length), meRow = results.find(m => m.id === me.id);
+    if (!need || !meRow || !chOk(meRow, d) || results.filter(m => chOk(m, d)).length < need) return json({ error: 'not_yet' }, 409);
+    const r = await db.prepare('INSERT OR IGNORE INTO claims (player, key, created) VALUES (?1, ?2, ?3)').bind(me.id, 'clanch:' + d, now).run();
+    if (!r.meta.changes) return json({ error: 'claimed' }, 409);
+    const cash = Math.floor(meRow.dep_a * CH_BONUS);
+    await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(me.id, CH_GEMS), gemLog(db, me.id, CH_GEMS, 'clan day ' + d), grant(db, me.id, cash)]);
+    return json({ ok: true, gems: CH_GEMS, cash });
   }
   if (path === 'clan/claim') {
     const last = await clanRanking(db, cw - 1, 1);

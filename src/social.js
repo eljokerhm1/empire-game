@@ -12,7 +12,7 @@
 // kinds 'gift' (+), 'robbed' (-) and 'fine' (+, a caught thief's fine).
 
 const DAY = 86400000;
-const GIFT_SHARE = 0.15, GIFTS_PER_DAY = 5;
+const GIFT_SHARE = 0.15, GIFTS_PER_DAY = 5, GIFT_FLOOR = 1e6;
 const STEAL_GAP = 20 * 60000, STEALS_ON_TARGET_PER_DAY = 3, STEAL_MIN_TARGET = 1e6;
 const VIP_GUARD = { gold: 0.25, royal: 0.5 };
 const STEAL_BASE = 0.45, STEAL_FROM_TARGET = 0.01, STEAL_FROM_THIEF = 0.10, FINE = 0.03, MAX_DEF = 0.75;
@@ -100,6 +100,10 @@ export async function socialRoute({ db, path, method, url, body, json, player })
     if (!(amount >= 1) || amount > me.wealth * GIFT_SHARE) return json({ error: 'too_much', max: Math.floor(me.wealth * GIFT_SHARE) }, 400);
     const sent = await db.prepare("SELECT COUNT(*) AS n FROM social WHERE actor = ?1 AND kind = 'gift' AND created > ?2").bind(me.id, now - DAY).first('n');
     if (sent >= GIFTS_PER_DAY) return json({ error: 'gift_limit' }, 429);
+    // one player can't be filled up from many others (or from spare accounts): in a day they receive at most their own best wealth
+    const got = await db.prepare("SELECT COALESCE(SUM(amount), 0) AS a FROM social WHERE player = ?1 AND kind = 'gift' AND created > ?2").bind(to, now - DAY).first('a');
+    const room = Math.floor(Math.max(GIFT_FLOOR, target.wealth || 0) - got);
+    if (amount > room) return json({ error: 'gift_full', max: Math.max(0, room) }, 409);
     await db.batch([
       note(db, to, me.id, me.name, 'gift', amount, msg),
       deliver(db, to, 'gift', { amount, from: me.name, msg }),
