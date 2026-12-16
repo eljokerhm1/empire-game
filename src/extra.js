@@ -29,6 +29,7 @@ import { rcState } from './refcon.js';
 import { slugMine, slugSet } from './slug.js';
 import { promoWho, promoUse } from './promo.js';
 import { ccState } from './ccup.js';
+import { abJoin } from './ab.js';
 import { nmkOf } from './api.js';
 import { pushEvent } from './push.js';
 import { featAdd } from './stats.js';
@@ -422,7 +423,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     return json({ s: out });
   }
 
-  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev|fr|tt|adv|promo|cc)\//.test(path);
+  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev|fr|tt|adv|promo|cc|ab)\//.test(path);
   if (!known) return null;
   const me = await player(body);
   if (!me) return json({ error: 'not_yours' }, 403);
@@ -603,6 +604,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
   if (path === 'adv/ask' || path === 'adv/state') return advRoute(env, db, me, path, body, json);
   if (path === 'ref/slug') return slugSet(db, me, body.slug, json);
   if (path === 'promo/use') return promoUse(db, me, body, json);
+  if (path === 'ab/join') return abJoin(db, me, body, json);
   if (path === 'cc/state') return json({ ok: true, ...(await ccState(db, me)) });
   if (path === 'ref/contest') return json({ ok: true, ...(await rcState(db, me)) });
   if (path === 'ref/state' || path === 'ref/claim') {

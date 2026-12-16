@@ -204,3 +204,22 @@
 - Note: `fill()` in index.html only replaces one-letter placeholders ({n}, {g} …).
 - Email: support@wealth-empires.com is a Cloudflare Email Routing rule that forwards to the owner's inbox (set in Cloudflare, not in
   the repo); it is the contact line at the end of privacy.html and terms.html.
+
+## A/B tests (ab1, src/ab.js)
+- Tests in `AB_DEF`; settings 'ab' = {k: {on, pct, win}} set from the panel's «mk2» card «🧪 تجارب A/B» (`admin/x/ab`, `ab/set`). `auth/config`
+  returns `ab`. The game's `abV(k)` picks a side only on a first run (hash of device id, `pct` % get B, max 95), keeps it in `empire-ab-<k>`,
+  and `abSync` posts `ab/join` once the player row exists (table `ab_join`). `win` = everyone gets that side.
+- 'acct': A = the account box on the first visit (as before), B = `abLater()` shows it after 3 minutes of play (`empire-pt` ≥ 180,
+  no window open; event ab_auth_late). Not announced to players.
+
+## Weekly email (wkmail1, src/wkmail.js)
+- wrangler `send_email` binding `MAIL` (no fixed address in the repo). Settings 'wk_mail' {to, on, last}; the address is set in the panel's
+  «nt» section (`admin/x/wk`, `wk/set`, `wk/send`) and must be a verified Cloudflare Email Routing destination. `wkCron` sends it on Sunday
+  from 09:00 Cairo, once a week, from report@wealth-empires.com. `wrangler dev` writes the mail to an .eml file instead of sending.
+
+## Guide and creators pages
+- public/guide/*.html (Arabic) and public/guide/en/*.html are made by a generator kept outside the repo; edit them directly or keep both
+  languages in step. Asset URLs drop ".html" (Cloudflare 307s /x.html → /x), so canonical/sitemap links use the short form.
+  Facts in the guide must match the game; update them when a rule there changes (alliance challenge, cups, VIP trial…).
+- public/creators.html: creator kit (promo videos in public/creators/, logo, covers, captions with copy buttons, how to ask for a code
+  by email, posting rules: no "real money" claims, no ad-click requests).

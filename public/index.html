@@ -1001,7 +1001,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
     </form>
     <div class="orl" data-ac="or"></div>
     <div id="gBtn" hidden></div>
-    <div class="alinks"><a href="/privacy.html" target="_blank" rel="noopener" data-ac="pvL">Privacy · الخصوصية</a><a href="/terms.html" target="_blank" rel="noopener" data-ac="tmL">Terms · الشروط</a></div>
+    <div class="alinks"><a href="/privacy.html" target="_blank" rel="noopener" data-ac="pvL">Privacy · الخصوصية</a><a href="/terms.html" target="_blank" rel="noopener" data-ac="tmL">Terms · الشروط</a><a href="/guide/" target="_blank" rel="noopener">Guide · الدليل</a></div>
   </div>
 </div>
 <div id="offDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="offT">
@@ -1248,7 +1248,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
     </div>
     <div class="panel" style="margin-top:16px">
       <h2 data-x="accH"></h2>
-      <div class="row"><a class="sec wabtn" href="/privacy.html" target="_blank" rel="noopener" data-x="privL"></a><a class="sec wabtn" href="/terms.html" target="_blank" rel="noopener" data-x="termsL"></a></div>
+      <div class="row"><a class="sec wabtn" href="/privacy.html" target="_blank" rel="noopener" data-x="privL"></a><a class="sec wabtn" href="/terms.html" target="_blank" rel="noopener" data-x="termsL"></a><a class="sec wabtn" href="/guide/" target="_blank" rel="noopener" data-x="guideL" id="guideA"></a></div>
       <button class="sellb" id="delAcc" data-x="delBtn"></button>
     </div>
   </section>
@@ -3074,6 +3074,20 @@ function acText(){try{pwForgotDraw()}catch(e){}document.querySelectorAll('[data-
 function acctBox(){const box=$('#acBox');if(!box)return;
   $('#acName').textContent=ACCT?ACCT.username:AL_().noAcct;$('#acG').textContent=ACCT&&ACCT.google?AL_().gOn:'';
   $('#acOut').hidden=!ACCT;$('#acMake').hidden=!!ACCT;$('#gLink').hidden=!ACCT||ACCT.google||!GCID;if(ACCT&&!ACCT.google&&GCID)gButton('#gLink')}
+/* A/B tests (src/ab.js): new players get side A or B from their id; the server hears it once */
+var ABC={};
+function abV(k){const c=ABC[k]||{};if(c.win)return c.win;let v='';try{v=localStorage.getItem('empire-ab-'+k)||''}catch(e){}
+  if(!c.on)return 'a';if(v=='a'||v=='b')return v;if(!firstRun||!me||!me.id)return 'a';
+  let h=0;for(const ch of me.id+':'+k)h=(h*31+ch.charCodeAt(0))>>>0;v=h%100<(c.pct||50)?'b':'a';
+  try{localStorage.setItem('empire-ab-'+k,v);localStorage.setItem('empire-ab-q-'+k,v)}catch(e){}setTimeout(abSync,20000);return v}
+// the player row exists only after the first score: send the side then, and retry on later loads
+function abSync(){for(const k of Object.keys(ABC)){let v='';try{v=localStorage.getItem('empire-ab-q-'+k)||''}catch(e){}
+  if(v)xApi('ab/join',{k,v}).then(r=>{if(r.ok||(r.d&&r.d.error=='bad_input'))try{localStorage.removeItem('empire-ab-q-'+k)}catch(e){}else setTimeout(abSync,60000)})}}
+/* side B of 'acct': play first, the sign-up box comes after 3 minutes of play */
+let abLT=0;function abLater(){clearInterval(abLT);abLT=setInterval(()=>{if(ACCT){clearInterval(abLT);return}
+  const pt=+(localStorage.getItem('empire-pt')||0);if(pt<180||document.hidden)return;
+  if(!$('#setup').hidden||(()=>{const i=$('#intro');return !!(i&&!i.hidden)})()||[...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.getClientRects().length>0))return;
+  clearInterval(abLT);evLog('ab_auth_late');showAuth()},5000)}
 function showAuth(){$('#auth').hidden=false;acText();if(GCID)gButton('#gBtn');setTimeout(()=>$('#auUser').focus(),50)}
 // after logging in to an account that may live on another device: take its cloud save and restart
 async function adopt(d){
@@ -3103,11 +3117,11 @@ $('#acOut').addEventListener('click',async()=>{await cloudPush(true);try{await p
   try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY);localStorage.removeItem(KEY+'-mode')}catch(e){}location.reload()});
 $('#acMake').addEventListener('click',()=>{$('#setup').hidden=true;showAuth()});
 async function authInit(){
-  try{const c=await cfgGet();GCID=c.google||'';cfbLoad(c.cfb);pxLoad(c.px)}catch(e){}
+  try{const c=await cfgGet();GCID=c.google||'';cfbLoad(c.cfb);pxLoad(c.px);ABC=c.ab||{};setTimeout(abSync,8000)}catch(e){}
   let d;try{d=await post('auth/me',{id:me.id,token:me.token})}catch(e){acctBox();return}
   if(d&&d.reset>(S.rs||0)&&!adminOn){rsDo(d.reset);return}
   ACCT=d.account;acctBox();
-  if(ACCT){dLoad();cloudPush()}else if(!isAdminDevice())showAuth();
+  if(ACCT){dLoad();cloudPush()}else if(!isAdminDevice()){if(abV('acct')=='b')abLater();else showAuth()}
 }
 /* the admin started this player over from zero: drop the old game on this device (name, currency and language stay) */
 let rsGone=false;
@@ -3921,7 +3935,7 @@ const sub3={evt:'chal',bank:'loan',clan:'mine'};
 const ICO3={evt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',bank:'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/>',clan:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'};
 function exDot(t,on){const b=document.querySelector('nav [data-t="'+t+'"]');if(b)b.classList.toggle('dot',on)}
 function stLinks(){const en=S.lang=='en',a=document.getElementById('stLink'),v=document.getElementById('stVid');if(a)a.href=en?'/story_en.html':'/story.html';if(v){v.href=en?'/story_en.mp4':'/story.mp4';v.download=en?'empire-story-en.mp4':'empire-story.mp4'}}
-function exText(){stLinks();const A=XL();document.querySelectorAll('[data-x]').forEach(el=>el.textContent=A[el.dataset.x]);
+function exText(){stLinks();const A=XL();document.querySelectorAll('[data-x]').forEach(el=>el.textContent=A[el.dataset.x]);{const g=$('#guideA');if(g)g.href=S.lang=='en'?'/guide/en/':'/guide/'}
   Object.entries(TAB3).forEach(([t,subs])=>{const box=$('#s3-'+t);if(!box)return;box.innerHTML=subs.map(k=>`<button data-s3="${k}" class="${sub3[t]==k?'on':''}">${A.sub[k]}</button>`).join('')})}
 function exRender(t){X0();const k=sub3[t],box=$('#b3-'+t);if(!box)return;box.dataset.k=k;
   try{({chal:rChal,ach:rAch,pass:rPass,skin:rSkin,loan:rLoan,re:rRe,mgr:rMgr,mine:rMine,list:rList,lg:rLg,auc:rAuc,war:rWar})[k](box)}catch(e){console.error(e);box.textContent='…'}}
@@ -4502,7 +4516,7 @@ Object.assign(X.ar,{tWorld:'العالم',gCo:'الشركات والعالم',wH
  wcH:'🤝 {n} عازمك!',wcP:'ابني إمبراطوريتك من الصفر. لما توصل أول {v} هتاخد إنت و{n} {g} جوهرة 💎 كل واحد، ولما توصل {w} هتاخد {h} كمان.',wcAcc:'اعمل حساب عشان مكافأتك تتحسب.',wcGo:'يلا نبدأ',wcMake:'اعمل حساب',refWait:'⏳ لسه',refPaid:'✓ استلمت',refShare:'العب معايا «إمبراطورية الثروة» 👑 ابني إمبراطوريتك من الصفر، ولما توصل لأول مليون هناخد جواهر احنا الاتنين:',
  instH:'📲 ثبّت اللعبة على موبايلك',instP:'افتحها زي أي تطبيق من الشاشة الرئيسية، من غير متصفح.',instBtn:'ثبّت دلوقتي',instDone:'✓ اللعبة متثبتة على جهازك',
  instIos:'على الآيفون: اضغط زر المشاركة ⬆️ في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».',instOther:'من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة للشاشة الرئيسية».',
- accH:'⚙️ حسابك وخصوصيتك',privL:'سياسة الخصوصية',termsL:'شروط الاستخدام',delBtn:'امسح حسابي',delSure:'متأكد؟ اضغط تاني وهيتمسح كل حاجة نهائياً',delOk:'اتمسح حسابك. مع السلامة 👋',delNeed:'مفيش حساب على السيرفر لسه',
+ accH:'⚙️ حسابك وخصوصيتك',privL:'سياسة الخصوصية',guideL:'📘 دليل اللعبة',termsL:'شروط الاستخدام',delBtn:'امسح حسابي',delSure:'متأكد؟ اضغط تاني وهيتمسح كل حاجة نهائياً',delOk:'اتمسح حسابك. مع السلامة 👋',delNeed:'مفيش حساب على السيرفر لسه',
  tut1:'👆 اضغط على العملة عشان تكسب أول فلوسك ({n}/10)',tut2:'🛒 اشتري أول مشروع ليك. لو الفلوس مش كفاية، اضغط على العملة شوية كمان',
  tut3:'📈 مشروعك بيكسبلك فلوس لوحده كل ثانية! اشتري أكتر لحد ما يبقى عندك 5 مشاريع ({n}/5)',tut4:'🎉 برافو! خد هدية {v} تبدأ بيها. كل ما ثروتك تكبر هتتفتح أقسام جديدة 🔓',
  tutSkip:'تخطي',tutGo:'يلا بينا'});
@@ -4516,7 +4530,7 @@ Object.assign(X.en,{tWorld:'World',gCo:'Companies & world',wH:'🌍 Going global
  wcH:'🤝 {n} invited you!',wcP:'Build your empire from zero. When you reach your first {v}, you and {n} each get {g} gems 💎. At {w} you get {h} more.',wcAcc:'Create an account so your reward counts.',wcGo:'Let\'s start',wcMake:'Create account',refWait:'⏳ Not yet',refPaid:'✓ Claimed',refShare:'Play «Wealth Empire» with me 👑 Build your empire from zero. When you hit your first million we both get gems:',
  instH:'📲 Install the game on your phone',instP:'Open it like any app from your home screen, without the browser.',instBtn:'Install now',instDone:'✓ The game is installed on this device',
  instIos:'On iPhone: tap Share ⬆️ in Safari, then «Add to Home Screen».',instOther:'From the browser menu (⋮) pick «Install app» or «Add to Home screen».',
- accH:'⚙️ Your account & privacy',privL:'Privacy policy',termsL:'Terms of use',delBtn:'Delete my account',delSure:'Sure? Tap again and everything is deleted for good',delOk:'Your account was deleted. Bye 👋',delNeed:'No account on the server yet',
+ accH:'⚙️ Your account & privacy',privL:'Privacy policy',guideL:'📘 Game guide',termsL:'Terms of use',delBtn:'Delete my account',delSure:'Sure? Tap again and everything is deleted for good',delOk:'Your account was deleted. Bye 👋',delNeed:'No account on the server yet',
  tut1:'👆 Tap the coin to earn your first money ({n}/10)',tut2:'🛒 Buy your first business. Not enough money? Tap the coin a bit more',
  tut3:'📈 Your business earns money by itself every second! Buy more until you have 5 ({n}/5)',tut4:'🎉 Well done! Here is a {v} gift to get going. New sections open as your wealth grows 🔓',
  tutSkip:'Skip',tutGo:'Let\'s go'});
@@ -6469,7 +6483,7 @@ const FAQX={ar:{h:'يمكن تلاقي الحل هنا 👇 لو لأ، اكتب
   idea:[['Do you read ideas?','Yes, every one 🙏 Ideas we build come out in updates and show in «What’s new».']],
   report:[['What should a report say?','The exact player name, what happened, and roughly when. We check every report and act when rules were broken.']],other:[]}};
 function faqDraw(){const el=$('#supFaq');if(!el)return;const F=FAQX[S.lang=='en'?'en':'ar'],L=F[SUPC]||[];if(!L.length){el.innerHTML='';return}
-  el.innerHTML=`<span class="h">${F.h}</span>`;L.forEach(([q,a])=>{const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');s.textContent=q;p.textContent=a;d.append(s,p);
+  el.innerHTML=`<span class="h">${F.h} · <a href="/guide/${S.lang=='en'?'en/':''}" target="_blank" rel="noopener">📘 ${S.lang=='en'?'Game guide':'دليل اللعبة'}</a></span>`;L.forEach(([q,a])=>{const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');s.textContent=q;p.textContent=a;d.append(s,p);
     d.addEventListener('toggle',()=>{if(d.open)evLog('faq_'+SUPC)});el.appendChild(d)})}
 
 /* ---- comeback offer: a payer back after a long break gets extra gems on one top-up for a day ---- */

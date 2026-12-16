@@ -306,6 +306,9 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
           <button class="pri" id="pcGo">➕ احفظ الكود</button></div>
         <p class="mut small">الأرقام بالترتيب: 💎 الجواهر · أقصى عدد استخدام (0 = مفتوح) · الكود يشتغل للاعبين اللي بقالهم أقل من كام يوم في اللعبة.</p>
         <div class="tblw"><table class="tbl"><thead><tr><th>الكود</th><th>المؤثر</th><th>💎</th><th>دخلوا من لينكه</th><th>خدوا الهدية</th><th>كمّل يوم</th><th>كمّل أسبوع</th><th>دفعوا</th><th>$</th><th></th></tr></thead><tbody id="pcT"></tbody></table></div></div>
+      <div class="card" style="margin-top:14px"><h3>🧪 تجارب A/B</h3>
+        <p class="mut small">التجربة بتقسم اللاعيبة <b>الجداد بس</b> نصين: نص بياخد A ونص بياخد B، وتشوف تحت مين كمّل ودفع أكتر. استنى لحد ما كل جانب يبقى فيه 100 لاعب على الأقل قبل ما تقرر، وبعدها دوس «اعتمد» على الأحسن فيبقى هو المتبع للكل.</p>
+        <div id="abL"></div></div>
     </section>
 
     <!-- offers report -->
@@ -366,6 +369,11 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
             <label class="ck"><input type="checkbox" data-k="daily"> 📊 تقرير كل ليلة الساعة 11:30 (الدخل، النشطين، الجداد، اللي رجعوا، الجواهر، الإعلانات)</label>
             <div class="row" style="margin:4px 0 8px"><button class="btn" id="orShow">👀 اعرض تقرير النهارده</button><button class="btn" id="orSend">📲 ابعته لموبايلي دلوقتي</button></div><pre id="orTxt" class="small" style="white-space:pre-wrap;margin:0" hidden></pre>
           </div></div>
+        <div class="card"><h3>📧 تقرير الأسبوع على الإيميل</h3>
+          <p class="mut small">كل يوم أحد الصبح (الساعة 9 بتوقيت القاهرة) يوصلك إيميل فيه: الفلوس، الشحنات، اللاعبين الجداد ورجعوا ولا لأ، جم منين، أكواد المؤثرين، كأس الدول، والحاجات المستنياك. الإيميل لازم يكون متأكَّد منه في Cloudflare Email Routing.</p>
+          <div class="row"><input id="wkTo" type="email" placeholder="الإيميل" style="flex:1;min-width:200px" dir="ltr"><label class="ck"><input type="checkbox" id="wkOn"> شغّال</label></div>
+          <div class="row" style="margin-top:8px"><button class="btn p" id="wkSave">احفظ</button><button class="btn" id="wkSend">📤 ابعته دلوقتي</button></div>
+          <p class="small" id="wkSt"></p></div>
       </div>
     </section>
 
@@ -531,7 +539,7 @@ function ago(t){if(!t)return '—';const s=(Date.now()-t)/1000;if(s<0){const m=-
   if(s<60)return 'دلوقتي';if(s<3600)return 'من '+Math.floor(s/60)+' د';if(s<86400)return 'من '+Math.floor(s/3600)+' س';if(s<86400*30)return 'من '+Math.floor(s/86400)+' يوم';return new Date(t).toLocaleDateString('ar-EG')}
 const when=t=>t?new Date(t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—';
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)}
-const ERR={forbidden:'المفتاح مش صحيح',bad_input:'البيانات مش مظبوطة',not_found:'مش موجود',gone:'الطلب اتقفل قبل كده',server_error:'مشكلة في السيرفر',net:'مفيش اتصال'};
+const ERR={no_mail:'ربط الإيميل مش موجود',no_address:'احفظ إيميل الأول',send:'الإيميل ماتبعتش (لازم يكون متأكَّد منه في Cloudflare)',forbidden:'المفتاح مش صحيح',bad_input:'البيانات مش مظبوطة',not_found:'مش موجود',gone:'الطلب اتقفل قبل كده',server_error:'مشكلة في السيرفر',net:'مفيش اتصال'};
 async function api(path,body){let r;try{r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,host:location.host,...(body||{})})})}catch(e){throw new Error('net')}
   const d=await r.json().catch(()=>({}));if(r.status==403&&d.error=='forbidden'&&path!='admin/check'){logout();throw new Error('forbidden')}if(!r.ok)throw new Error(d.error||'server_error');return d}
 async function act(path,body,ok){try{const d=await api(path,body);if(ok!==false)toast(ok||'✅ تم');return d}catch(e){toast('⚠️ '+(ERR[e.message]||e.message));return null}}
@@ -910,6 +918,7 @@ $('#scGo').addEventListener('click',async()=>{const k=$('#scK').value,once=docum
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const devName=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'📱 iPhone':/iPad/.test(u)?'📱 iPad':/Android/.test(u)?'📱 Android':/Mac/.test(u)?'💻 Mac':/Windows/.test(u)?'💻 Windows':'💻 جهاز'};
 async function mySub(){try{if(!('serviceWorker' in navigator))return null;const r=await navigator.serviceWorker.getRegistration('/');return r?await r.pushManager.getSubscription():null}catch(e){return null}}
+async function wkLoad(){const d=await api('admin/x/wk',{});$('#wkTo').value=d.to;$('#wkOn').checked=d.on;$('#wkSt').textContent=d.mail?'':'⚠️ ربط الإيميل (MAIL) مش موجود في الـ Worker'}
 LOAD.nt=async()=>{const sub=await mySub();const d=await api('admin/x/oprefs',{endpoint:sub?sub.endpoint:''});
   const on=d.devices.some(x=>x.me),can='serviceWorker' in navigator&&'PushManager' in window;
   $('#ntSt').innerHTML=!can?'<span class="tag red">المتصفح ده مش بيدعم الإشعارات</span>':on?'<span class="tag grn">✅ التنبيهات شغالة على الجهاز ده</span>':'<span class="tag">التنبيهات مش متفعّلة على الجهاز ده</span>';
@@ -1152,6 +1161,26 @@ document.querySelector('section[data-v="mk2"]').addEventListener('click',async e
     b.disabled=true;try{await api('admin/x/promo/set',{code,name:$('#pcN').value.trim(),gems:+$('#pcG').value,cap:+$('#pcCap').value,days:+$('#pcDy').value,on:1});toast('✅ اتحفظ: '+mkBase()+'c/'+code);$('#pcC').value='';$('#pcN').value='';await LOAD.mk2()}catch(x){toast('ماتحفظش: '+(x.message||x))}b.disabled=false;return}
   if(b.dataset.pced){const c=PCL.find(x=>x.code==b.dataset.pced);if(!c)return;$('#pcC').value=c.code;$('#pcN').value=c.name||'';$('#pcG').value=c.gems;$('#pcCap').value=c.cap;$('#pcDy').value=c.days;$('#pcC').scrollIntoView({block:'center'});return}
   if(b.dataset.pcon){const c=PCL.find(x=>x.code==b.dataset.pcon);if(!c)return;b.disabled=true;try{await api('admin/x/promo/set',{code:c.code,name:c.name,gems:c.gems,cap:c.cap,days:c.days,on:+b.dataset.on});await LOAD.mk2()}catch(x){toast(String(x.message||x))}b.disabled=false}});
+
+/* ===== A/B tests (mk2) ===== */
+const abP=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+async function abLoad(){const d=await api('admin/x/ab',{});const box=$('#abL');
+  box.innerHTML=d.list.map(t=>{const c=t.cfg,sd=v=>t.sides.find(x=>x.v==v)||{n:0},A=sd('a'),B=sd('b');
+    const st=c.win?`✅ معتمد: ${c.win.toUpperCase()} للكل`:c.on?`🟢 شغالة · ${100-c.pct}% A / ${c.pct}% B`:'⏸ واقفة (الكل بياخد A)';
+    const row=(lab,f)=>`<tr><td>${lab}</td><td class="num">${f(A)}</td><td class="num">${f(B)}</td></tr>`;
+    return `<div class="abt" style="border:1px solid var(--line,#2a2f3a);border-radius:12px;padding:12px;margin:8px 0"><b>${esc(t.ar)}</b><div class="mut small" style="margin:4px 0 8px">${st}</div>
+      <div class="tblw"><table class="tbl"><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody>
+      ${row('لاعبين',x=>int(x.n||0))}${row('عملوا حساب',x=>abP(x.acct,x.n))}${row('لعبوا 15 دقيقة',x=>abP(x.m15,x.n))}${row('رجعوا تاني يوم',x=>abP(x.d1,x.e1))}${row('رجعوا بعد أسبوع',x=>abP(x.d7,x.e7))}${row('دفعوا',x=>int(x.payers||0)+(x.n?' ('+abP(x.payers,x.n)+')':''))}${row('$',x=>(+x.usd||0).toFixed(2))}
+      </tbody></table></div>
+      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${c.on?`<button class="sec" data-abk="${t.k}" data-abon="0">⏸ وقّف التجربة</button>`:`<button class="pri" data-abk="${t.k}" data-abon="1">▶️ ابدأ التجربة</button>`}
+      <button class="sec" data-abk="${t.k}" data-abwin="a">اعتمد A للكل</button><button class="sec" data-abk="${t.k}" data-abwin="b">اعتمد B للكل</button>${c.win?`<button class="sec" data-abk="${t.k}" data-abwin="">إلغاء الاعتماد</button>`:''}</div></div>`}).join('')}
+{const ln=LOAD.nt;LOAD.nt=async()=>{await ln();try{await wkLoad()}catch(e){}}}
+$('#wkSave').addEventListener('click',async()=>{if(await act('admin/x/wk/set',{to:$('#wkTo').value.trim(),on:$('#wkOn').checked},'✅ اتحفظ'))wkLoad()});
+$('#wkSend').addEventListener('click',async e=>{e.target.disabled=true;const d=await act('admin/x/wk/send',{},'✅ الإيميل اتبعت، شوف الإنبوكس (أو الـ Spam)');e.target.disabled=false;if(!d)$('#wkSt').textContent='لو مفيش إيميل محفوظ احفظه الأول'});
+{const lm=LOAD.mk2;LOAD.mk2=async()=>{await lm();try{await abLoad()}catch(e){}}}
+$('#abL').addEventListener('click',async e=>{const b=e.target.closest('button[data-abk]');if(!b)return;const body={k:b.dataset.abk};
+  if(b.dataset.abon!=null)body.on=+b.dataset.abon;if(b.dataset.abwin!=null){body.win=b.dataset.abwin;if(body.win&&!confirmDo('كل اللاعيبة الجداد هياخدوا '+body.win.toUpperCase()+' من دلوقتي. متأكد؟'))return}
+  b.disabled=true;await act('admin/x/ab/set',body);await abLoad()});
 </script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import { abCfg } from './ab.js';
 import { wdNote } from './watch.js';
 // Player accounts (username + password, or Google), cloud saves, and the daily features:
 // login streak reward, three daily missions and a free daily wheel spin.
@@ -241,7 +242,7 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     const rows = (await db.prepare("SELECT name, value FROM settings WHERE name IN ('cf_beacon', 'px_meta', 'px_tt', 'ads_client', 'ads_test')").all()).results || [];
     const v = n => String((rows.find(r => r.name === n) || {}).value || '');
     return json({ google: await googleClient(env, db), cfb: v('cf_beacon'), px: { meta: v('px_meta'), tt: v('px_tt') },
-      ads: { client: v('ads_client'), test: v('ads_test') === '1' } });
+      ads: { client: v('ads_client'), test: v('ads_test') === '1' }, ab: await abCfg(db).catch(() => ({})) });
   }
   if (method !== 'POST') return null;
 

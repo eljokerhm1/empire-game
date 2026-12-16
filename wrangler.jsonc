@@ -14,5 +14,7 @@
   "triggers": { "crons": ["* * * * *"] },
   // Workers AI: chat translation (src/extra.js, chat/tr)
   "ai": { "binding": "AI" },
+  // weekly email report to the owner (src/wkmail.js); the address is in D1, only verified Email Routing addresses can receive
+  "send_email": [{ "name": "MAIL" }],
   "observability": { "enabled": true }
 }
