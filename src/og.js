@@ -42,7 +42,8 @@ export async function ogPage(request, env, url) {
     ['property', 'og:image:height', '630'], ['property', 'og:image:alt', t.alt], ['property', 'og:locale', t.locale],
     ['property', 'og:locale:alternate', t.alt_locale], ['name', 'twitter:card', 'summary_large_image'],
     ['name', 'twitter:title', t.title], ['name', 'twitter:description', t.desc], ['name', 'twitter:image', img],
-  ].map(([a, k, v]) => `<meta ${a}="${k}" content="${esc(v)}">`).join('\n');
+  ].map(([a, k, v]) => `<meta ${a}="${k}" content="${esc(v)}">`).join('\n')
+    + (/workers\.dev$/.test(url.hostname) ? '' : `\n<link rel="canonical" href="${url.origin}/${lang === 'en' ? '?lang=en' : ''}">`);
   const out = new HTMLRewriter().on('head', { element(e) { e.append(tags, { html: true }); } }).transform(res);
   const h = new Headers(out.headers);
   h.delete('etag');

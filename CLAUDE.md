@@ -179,3 +179,6 @@
   workers.dev address with `host` set, it posts this device's `egp-*`/`empire*` localStorage to `mig/put` (one-time code, 15 min) and
   opens `https://<host>/?…&mig=<code>`; on the new address it reads `mig/get` once (sync XHR, before the game starts) and fills
   localStorage only when it has no save yet. Other URL params (ref, lang, go, pn) are kept.
+- Domain: wealth-empires.com and www.wealth-empires.com are Worker custom domains of `empire-game`; www answers 301 to the bare
+  domain (src/worker.js), og.js adds `<link rel="canonical">` off workers.dev, public/robots.txt + sitemap.xml point to it.
+  Ads, store links and printed material use https://wealth-empires.com (`?lang=en` for Western ads).

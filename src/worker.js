@@ -13,6 +13,8 @@ import { rcCron } from './refcon.js';
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // www.wealth-empires.com -> wealth-empires.com (one address for links, search engines and saved games)
+    if (url.hostname.startsWith('www.')) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
     if (url.pathname.startsWith('/api/')) return handleApi(request, env, url.pathname.slice(5).replace(/\/+$/, ''));
     // the game page: add the link-preview tags (WhatsApp, Facebook, X ...)
     if ((url.pathname === '/' || url.pathname === '/index.html') && request.method === 'GET') {
@@ -31,6 +33,6 @@ export default {
   // every minute: queue "come back" reminders and send queued push notifications
   async scheduled(event, env, ctx) {
     // the weekly project auction closes on time even if nobody opens it, so the winner hears at once
-    ctx.waitUntil((async () => { try { await settlePauc(env.DB); } catch { /* table not there yet */ } try { await updCron(env.DB); } catch { /* tables not there yet */ } try { await adminCron(env.DB); } catch { /* panel tables not there yet */ } try { await paperCron(env); } catch { /* the paper is extra */ } try { await wdCron(env); } catch { /* the watchdog is extra */ } try { await cwarCron(env); } catch { /* alliance war tables not there yet */ } try { await rcCron(env); } catch { /* invite contest is extra */ } await pushCron(env, 'https://empire-game.uniteduae.workers.dev'); })());
+    ctx.waitUntil((async () => { try { await settlePauc(env.DB); } catch { /* table not there yet */ } try { await updCron(env.DB); } catch { /* tables not there yet */ } try { await adminCron(env.DB); } catch { /* panel tables not there yet */ } try { await paperCron(env); } catch { /* the paper is extra */ } try { await wdCron(env); } catch { /* the watchdog is extra */ } try { await cwarCron(env); } catch { /* alliance war tables not there yet */ } try { await rcCron(env); } catch { /* invite contest is extra */ } await pushCron(env, 'https://wealth-empires.com'); })());
   },
 };

@@ -2416,7 +2416,7 @@ const LUX=[
  [3,'طائرة مروحية','Helicopter',2e8],[3,'طائرة خاصة صغيرة','Light private jet',1e9],[3,'طائرة رجال أعمال','Business jet',8e9],[3,'طائرة ركاب خاصة','Private airliner',6e10],[3,'مكوك فضاء خاص','Private space shuttle',5e14],
  [4,'شقة على البحر','Seaside apartment',5e5],[4,'فيلا بمسبح','Villa with a pool',5e6],[4,'قصر','Palace',2e8],[4,'جزيرة خاصة','Private island',5e11],[4,'قصر على القمر','Palace on the Moon',1e17]
 ];
-const luxB=i=>Math.round(Math.log10(LUX[i][3]))*.5*LUX_K;
+const luxB=i=>Math.round(Math.round(Math.log10(LUX[i][3]))*.5*LUX_K*100)/100;
 const LUX_SELL=.95;
 const SO={ar:{coEmp:'موظفين',coBr:'فروع',coLv:'المستوى',coUp:'⬆️ طوّر الشركة بـ {c}',coBrB:'🏢 افتح فرع بـ {c}',coBrMax:'وصلت لأقصى عدد فروع',coHire:'👥 وظّف {n} بـ {c}',coFull:'افتح فرع علشان توظف أكتر',coHired:'وظّفت {n} في {c}',coOpened:'افتتحت الفرع رقم {b} لـ {n}',coNext:'التالي: {t}',coMaxT:'وصلت للقمة!',coTierUp:'🎉 {n} بقت {t}!',coT:['مشروع صغير','شركة ناشئة','شركة متوسطة','شركة كبرى','مجموعة إقليمية','شركة عالمية','تكتّل عملاق','إمبراطورية','أسطورة خرافية'],upsNote:'الترقيات دائمة: بتشتريها مرة واحدة وتفضل معاك ومش بتتباع. الزرار بيتفعّل لما يبقى معاك تمنها.',cardsNote:'البطاقات دي مش للبيع: بتتفتح لوحدها كل ما ثروتك توصل للرقم المكتوب عليها، وبتغيّر لقبك في اللعبة.',moodL:'📊 طلب السوق',moodH:'خلال ساعة',bizTr:'خلال ساعة',tab:'التفاعلات',more:'المزيد',cheap:'لقطة!',profit:'ربح ',
   perkTap:'+{v}% على كل نقرة',perkDef:'حماية من السرقة {v}%',perkInc:'+{v}% دخل إضافي',perkTax:'خصم ضرائب {v}%',perkEst:'حماية {a}% وخصم ضرائب {b}%',
@@ -2458,7 +2458,7 @@ const SO={ar:{coEmp:'موظفين',coBr:'فروع',coLv:'المستوى',coUp:'�
   race:'You',beat:'🏆 You passed {n}! Challenge won',back:'Cashback {v}%',classic:'CLASSIC'}};
 function SL(){return SO[S.lang]||SO.ar}
 
-function luxBonus(){return (S.lux||[]).reduce((a,i)=>a+(LUX[i]?luxB(i):0),0)}
+function luxBonus(){return Math.round((S.lux||[]).reduce((a,i)=>a+(LUX[i]?luxB(i):0),0)*100)/100}
 function luxValue(){return (S.lux||[]).reduce((a,i)=>a+(LUX[i]?luxPrice(i)*LUX_SELL:0),0)}
 function luxIcon(c){const p=[
  '<circle cx="20" cy="20" r="11" fill="#f2b632"/><circle cx="20" cy="20" r="8" fill="#fff8e7"/><path d="M20 20 V14 M20 20 L24 22" stroke="#10231c" stroke-width="2"/><rect x="16" y="3" width="8" height="6" rx="2" fill="#9aa5a0"/><rect x="16" y="31" width="8" height="6" rx="2" fill="#9aa5a0"/>',
