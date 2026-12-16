@@ -28,6 +28,16 @@
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:15px/1.6 'Readex Pro',Cairo,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
  background:radial-gradient(1200px 600px at 85% -10%,#f5c45118,transparent 60%),radial-gradient(900px 600px at 0% 20%,#10b98110,transparent 60%),radial-gradient(800px 500px at 50% 110%,#a78bfa12,transparent 60%),var(--bg);background-attachment:fixed}
+/* the background takes the colours of the player's wealth level (bgTier); browsers without color-mix keep the line above */
+@property --tc1{syntax:'<color>';inherits:true;initial-value:#f5c451}
+@property --tc2{syntax:'<color>';inherits:true;initial-value:#a78bfa}
+body{background:radial-gradient(1200px 650px at 85% -10%,color-mix(in srgb,var(--tc1) 32%,transparent),transparent 65%),radial-gradient(900px 600px at 0% 25%,color-mix(in srgb,var(--tc1) 18%,transparent),transparent 62%),
+  radial-gradient(900px 560px at 50% 112%,color-mix(in srgb,var(--tc2) 40%,transparent),transparent 65%),linear-gradient(180deg,color-mix(in srgb,var(--tc2) 16%,var(--bg)),color-mix(in srgb,var(--tc2) 5%,var(--bg)) 60%,color-mix(in srgb,var(--tc2) 12%,var(--bg)));
+  background-attachment:fixed;transition:--tc1 2.5s ease,--tc2 2.5s ease}
+@media (prefers-reduced-motion:reduce){body{transition:none}}
+/* the plain wealth card takes the level colours too (card skins keep their own) */
+.wrap.hero .bank{background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--tc1) 20%,#0c1322f2),transparent 62%),linear-gradient(135deg,color-mix(in srgb,var(--tc2) 16%,#1a2338f2),#0c1322f2 60%,color-mix(in srgb,var(--tc2) 22%,#151022f2));
+  border-color:color-mix(in srgb,var(--tc1) 40%,transparent);box-shadow:0 30px 60px -30px #000,0 0 0 1px color-mix(in srgb,var(--tc1) 16%,transparent) inset,0 0 40px -12px color-mix(in srgb,var(--tc1) 35%,transparent)}
 ::selection{background:#f5c45155}
 ::-webkit-scrollbar{width:10px;height:8px}::-webkit-scrollbar-thumb{background:#ffffff1f;border-radius:9px}::-webkit-scrollbar-track{background:transparent}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;color:var(--ink);transition:transform .12s,box-shadow .2s,background .2s,opacity .2s,border-color .2s}
@@ -1748,6 +1758,10 @@ function applyLang(){
 }
 
 let lastTier=-1;
+// background colours for each wealth level (TIERS order): a glow at the top and one at the bottom
+const BGT=[['#7fa38f','#3d6b55'],['#d98a46','#8a4a1c'],['#c9d4e0','#5d7088'],['#f5c451','#b8860b'],['#2fd27a','#0e7a4c'],
+  ['#4ea8de','#1d4ed8'],['#b07cf0','#6d28d9'],['#f0505a','#9f1239'],['#a3b1c6','#334155'],['#ffae34','#4f46e5']];
+function bgTier(ti){const c=BGT[ti]||BGT[0],b=document.body.style;b.setProperty('--tc1',c[0]);b.setProperty('--tc2',c[1])}
 function update(){
   const r=rate();
   document.querySelectorAll('#upList [data-u]').forEach(b=>{const i=+b.dataset.u;b.disabled=has(i)||S.cash<pay(UPS[i][0])});
@@ -1759,7 +1773,7 @@ function update(){
   if(ti!=lastTier){
     const t=TIERS[ti];$('#tier i').style.background=`linear-gradient(135deg,${t[1]},${t[2]})`;$('#tier span').textContent=TN[S.lang][ti];
     if(lastTier>=0&&ti>lastTier){toast(L().newTier+TN[S.lang][ti]);celebrate()}
-    lastTier=ti;renderCards();
+    lastTier=ti;renderCards();bgTier(ti);
   }
   const bizOn=!$('#t-biz').hidden;
   if(bizOn)SLOT.forEach((b,i)=>{
