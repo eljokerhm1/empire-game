@@ -1980,9 +1980,10 @@ function auInit(){
   musBus=ac.createGain();musBus.gain.value=0;musBus.connect(master);
   sfxBus=ac.createGain();sfxBus.gain.value=AU.sfx?.9:0;sfxBus.connect(master);
   musIn=ac.createGain();const mlp=ac.createBiquadFilter();mlp.type='lowpass';mlp.frequency.value=2600;mlp.Q.value=.3;musIn.connect(mlp);mlp.connect(musBus);
-  const rev=ac.createConvolver(),len=ac.sampleRate*3,ir=ac.createBuffer(2,len,ac.sampleRate);
-  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}
-  rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.32;musIn.connect(rev);rev.connect(rg);rg.connect(musBus);
+  // reverb; some phones refuse the buffer when the audio output changes rate (e.g. headphones plugged in): play without it then
+  try{const rev=ac.createConvolver(),len=ac.sampleRate*3,ir=ac.createBuffer(2,len,ac.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}
+    rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.32;musIn.connect(rev);rev.connect(rg);rg.connect(musBus)}catch(e){}
   dly=ac.createDelay(1.5);dly.delayTime.value=E8*3;const fb=ac.createGain();fb.gain.value=.18;const df=ac.createBiquadFilter();df.type='lowpass';df.frequency.value=1600;
   dly.connect(df);df.connect(fb);fb.connect(dly);df.connect(musIn);
   document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?ac.suspend():ac.resume()});
