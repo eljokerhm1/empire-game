@@ -213,7 +213,11 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
         <div class="card livec"><h3>🎁 جواهر زيادة على الشحن</h3><div class="st" id="lvGb"></div>
           <div class="row"><label class="f grow">النسبة %<input id="gbP" type="number" value="25" min="1" max="300"></label><label class="f grow">المدة (ساعات)<input id="gbH" type="number" value="48" min="1"></label></div>
           <p class="mut small">أي شحن يتوافق عليه أو يتدفع بالكارت أثناء العرض بياخد جواهر زيادة بالنسبة دي، وبيظهر للاعبين بانر بالعرض.</p>
-          <div class="row"><button class="btn p" id="gbGo">شغّل العرض</button><button class="btn r" id="gbStop">أوقفه</button></div></div>
+          <div class="row"><button class="btn p" id="gbGo">شغّل العرض</button><button class="btn r" id="gbStop">أوقفه</button></div>
+          <div class="saleq"><b>⚡ عرض سريع بضغطة واحدة</b>
+            <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px"><button class="btn" data-sale="25,2">+25% · ساعتين</button><button class="btn" data-sale="50,2">+50% · ساعتين</button><button class="btn" data-sale="50,6">+50% · 6 ساعات</button><button class="btn" data-sale="100,24">+100% · يوم</button></div>
+            <label class="ck" style="margin-top:6px"><input type="checkbox" id="saleP" checked> 📲 ابعت إشعار لكل اللاعبين إن العرض بدأ</label>
+            <p class="mut small" style="margin:4px 0 0">اللاعبين هيشوفوا عداد تنازلي فوق باقات الجواهر وعلى كل باقة الجواهر الزيادة. لو في عرض شغال، العرض الجديد بيحل مكانه.</p></div></div>
         <div class="card livec"><h3>📌 بانر رسالة ثابت</h3><div class="st" id="lvNt"></div>
           <label class="f">بالعربي<input id="ntAr" maxlength="160"></label><label class="f">بالإنجليزي<input id="ntEn" class="ltr" maxlength="160"></label>
           <label class="f">يفضل ظاهر (ساعات)<input id="ntH" type="number" value="24" min="1"></label>
@@ -679,6 +683,9 @@ async function setLive(live,ok){const d=await act('admin/x/live',{live},ok);if(d
 $('#evGo').addEventListener('click',()=>{const x=+$('#evX').value;setLive({ev:{x,hours:+$('#evH').value,ar:$('#evAr').value||`🚀 دخل مضاعف ×${x} لكل اللاعبين!`,en:$('#evEn').value||`🚀 ×${x} income for everyone!`}},'🚀 الحدث بدأ')});
 $('#evStop').addEventListener('click',()=>setLive({ev:null},'الحدث وقف'));
 $('#gbGo').addEventListener('click',()=>setLive({gb:{pct:+$('#gbP').value,hours:+$('#gbH').value}},'🎁 العرض شغال'));
+document.querySelectorAll('[data-sale]').forEach(b=>b.addEventListener('click',async()=>{const [pct,hours]=b.dataset.sale.split(',').map(Number),push=$('#saleP').checked;
+  if(!confirm(`تشغّل عرض +${pct}% جواهر على الشحن لمدة ${hours} ساعة${push?' وتبعت إشعار لكل اللاعبين':''}؟`))return;
+  const d=await act('admin/x/sale',{pct,hours,push},push?'🔥 العرض اشتغل والإشعار اتبعت':'🔥 العرض اشتغل');if(d&&d.live){try{drawLive(d.live)}catch(e){reload()}}}));
 $('#gbStop').addEventListener('click',()=>setLive({gb:null},'العرض وقف'));
 $('#ntGo').addEventListener('click',()=>{if(!$('#ntAr').value&&!$('#ntEn').value)return toast('اكتب الرسالة');setLive({notice:{ar:$('#ntAr').value||$('#ntEn').value,en:$('#ntEn').value||$('#ntAr').value,hours:+$('#ntH').value}},'📌 البانر ظاهر')});
 $('#ntStop').addEventListener('click',()=>setLive({notice:null},'البانر اتشال'));
@@ -941,7 +948,8 @@ function tapDraw(d){let c=$('#tapCard');if(!c){c=document.createElement('div');c
    <div class="row" style="margin-top:8px;align-items:center"><button class="btn pri" id="tapSave">💾 احفظ الأسعار</button><span class="mut small">السعر الجديد بيوصل للاعبين خلال دقيقة تقريبًا.</span></div>
    <p class="small" style="margin:10px 0 0">💎 اتصرف على قوة الضغط: ${int(tot)} جوهرة · 🎁 جرّبوا المساعد ببلاش: ${int(d.trial)} لاعب (عُرض على ${int(e('taptrial_show'))})</p>
    ${funnel([['فتحوا «قوة الضغط»',e('tap_open')],['شافوا عرض الضغط اليومي',e('tapoff_show')],['اشتروا العرض',(d.sold.off||{}).u||0]])}
-   <p class="mut small">🪙 العملة الذهبية: ظهرت لـ ${int(e('gold_show'))} لاعب، ومسكها ${int(e('gold_hit'))}، وضاعفها بإعلان ${int(e('gold_ad'))}.</p>`;
+   <p class="mut small">🪙 العملة الذهبية: ظهرت لـ ${int(e('gold_show'))} لاعب، ومسكها ${int(e('gold_hit'))}، وضاعفها بإعلان ${int(e('gold_ad'))}.</p>
+   <p class="mut small">🛡️ حماية الضغط: اتمسك ${int(e('tap_bot_fast')+e('tap_bot_even')+e('tap_bot_synth')+e('tap_bot_spot'))} لاعب (سريع جدًا ${int(e('tap_bot_fast'))} · منتظم زي الماكينة ${int(e('tap_bot_even'))} · نفس النقطة بالظبط ${int(e('tap_bot_spot'))} · ضغط بسكريبت ${int(e('tap_bot_synth'))}). اللي بيتمسك بياخد 5% بس من الضغط لمدة 5 دقايق ومن غير ما يعرف.</p>`;
   $('#tapSave').onclick=async()=>{const prices={};c.querySelectorAll('[data-tp]').forEach(i=>prices[i.dataset.tp]=+i.value);
     if(prices.off>=prices.x2&&!confirm('سعر العرض اليومي مش أرخص من سعر «ضغطة ×2». تحفظ كده؟'))return;
     try{tapDraw(await api('admin/x/tap/set',{prices,days:+$('#ofD').value}));toast('اتحفظت الأسعار ✅')}catch(x){toast('في سعر غلط: لازم كل سعر من 1 لـ 5000')}}}

@@ -18,7 +18,7 @@ import { growthAdmin, growthCron } from './growth.js';
 import { bkAdmin, bkAge } from './backup.js';
 import { tapPrices, tapPricesSet } from './tap.js';
 import { rmAdmin, rmCron, rmEidBonus, rmLive } from './ramadan.js';
-import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush, ownerReport } from './push.js';
+import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush, ownerReport, pushAll } from './push.js';
 
 const D = 86400000;
 const VIPS = ['silver', 'gold', 'royal'];
@@ -351,6 +351,20 @@ export async function adminRoute({ db, path, method, body, url, json, isAdmin, p
     return json({ error: 'bad_input' }, 400);
   }
 
+  // a quick gem sale: extra gems on every top-up for a few hours, with a note to every player
+  if (op === 'sale') {
+    const pct = Math.round(num(body.pct, 5, 200, 50)), hours = num(body.hours, 1, 72, 2);
+    await liveSet(db, { gb: { pct, hours } }, now);
+    let pushed = false;
+    if (body.push) {
+      const h = Math.round(hours);
+      await pushAll(db, `🔥 عرض الجواهر بدأ! +${pct}% جواهر زيادة على أي شحنة لمدة ${h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h + ' ساعات'} بس`,
+        `🔥 Gem sale is on! +${pct}% extra gems on every top-up for ${h === 1 ? '1 hour' : h + ' hours'} only`);
+      pushed = true;
+    }
+    await audit(db, 'sale', '', '', { pct, hours, push: pushed }).run();
+    return json({ ok: true, live: await liveGet(db, true), pushed });
+  }
   if (op === 'live') {
     const b = body.live || {};
     await liveSet(db, b, now);

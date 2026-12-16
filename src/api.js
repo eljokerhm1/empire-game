@@ -318,7 +318,7 @@ async function score(db, body) {
   }
   // weekly tap tournament: points so far this week, and last week's prize once
   let tpr = null;
-  try { tpr = await ttScore(db, id, body.tp, now, gemLog); } catch { /* the tournament is extra */ }
+  try { tpr = await ttScore(db, id, body.tp, now, gemLog, pushEvent, name); } catch { /* the tournament is extra */ }
   // invited friend reached a reward step (a million, a billion): tell the inviter their gems are waiting
   for (const [at, e] of [[1e6, 'refr'], [1e9, 'refr2']]) {
     if (row.wealth < at && w2 >= at) {

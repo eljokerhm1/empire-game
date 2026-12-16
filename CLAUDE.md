@@ -83,3 +83,11 @@
 
 ## Owner nightly report
 - push.js `ownerReport`: today (owner's time zone, `oalert.tz`) — money and top-ups, active, new, yesterday's new players who came back, gems spent (tap power share), rewarded ads watched (`ad_view` event), pending top-ups; ↑↓ against the last nightly report (`odaily_v`). Sent at 23:30 (`ownerDaily`, pref 'daily'). Panel (notifications view): «اعرض تقرير النهارده» / «ابعته لموبايلي دلوقتي» (`admin/x/oreport`, `send`).
+- Cup leagues (tapcup2): `tp_lg` = league by wealth when the player's week starts (`ttLeague`: <1e9 🌱 0, <1e13 ⚡ 1, else 👑 2); board, ranks and prizes are per league (`TT_PRIZES[lg]`, 40/25/15 · 60/40/25 · 80/50/30). Old week's league is kept in `tp_plg` for the prize.
+- Cup notes: `ttpass` when a player passes someone in their league (victim offline, ≥ 50 points, at most every 6 h via `tp_pn`); `ttWarn` in the push cron, once a week between 24 h and 2 h before the end: `tttop` to the top 3 (≥ TT_MIN), `ttnear` with the points needed to places 4–10.
+
+## Tap guard (never announce it)
+- `tapGuard(e)` in the coin handler: a scripted click (`isTrusted` false), 30 taps on the very same pixel (pointer clicks only, `e.detail > 0`), > ~22 taps/s over 30 taps, or a machine-even rhythm (CV < 4%) → taps earn 5% (`tgF()`) for 5 minutes, cup points too. Events `tap_bot_synth/spot/fast/even` show in the panel's «🚀 قوة الضغط» card.
+
+## Gem sale (quick)
+- Panel «🎁 جواهر زيادة على الشحن» card has one-click presets → `admin/x/sale {pct, hours, push}` = live `gb` + `pushAll` (each device in its language). The game's gem shop shows a countdown (`#saleBn`) and the extra gems on each pack when the sale is bigger than the player's own first/comeback offer (`salePct()`). The server already pays the biggest of these (`gemBonus`).

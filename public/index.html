@@ -911,6 +911,7 @@ nav button[aria-selected=true]{background:#ffffff0d;color:var(--ink);border-colo
 #ttDlg .sbox{max-width:460px;max-height:88vh;overflow:auto}.tcH{color:var(--mute);font-size:13px;margin:0}.tcL{display:flex;flex-direction:column;gap:6px}.tcM{color:var(--mute);font-size:13px}
 .tcMe{background:#f5c45118;border:1px solid #f5c45155;border-radius:12px;padding:8px 12px;text-align:center}.tcOl{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 .tcOl li{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#ffffff08;font-size:14px}.tcOl li.me{background:#10b98122;border:1px solid #10b98155}.tcOl li span{cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcLg{color:var(--gold,#f5c451);font-size:14px}.saleBn{animation:salep 2s ease-in-out infinite}@keyframes salep{50%{filter:brightness(1.25)}}@media (prefers-reduced-motion:reduce){.saleBn{animation:none}}
 </style>
 </head>
 <body class="onhome">
@@ -2091,7 +2092,7 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#setup').hidden&&!firstRu
 /* events */
 $('#coin').addEventListener('click',e=>{
   if(!adminOn){if(enNow()<1){enEmpty();return}S.en-=1}
-  const v=clickVal()*comboHit();earn(v);S.clicks++;tvHit();sfx('tap');dq('taps');burst(e.clientX||innerWidth/2,e.clientY||innerHeight/2);
+  const v=clickVal()*comboHit()*tapGuard(e);earn(v);S.clicks++;tvHit();sfx('tap');dq('taps');burst(e.clientX||innerWidth/2,e.clientY||innerHeight/2);
   const p=document.createElement('div');p.className='pop';p.textContent='+'+fmt(v);
   p.style.left=(e.clientX||innerWidth/2)-20+'px';p.style.top=(e.clientY||innerHeight/2)-20+'px';
   document.body.appendChild(p);setTimeout(()=>p.remove(),900);update();
@@ -6657,25 +6658,26 @@ setInterval(()=>{try{if(adminOn||document.hidden||!vipOn()||tpVipDay()===tpDay()
 /* ---- weekly tap tournament: points for taps (more with a tap boost) and for the auto-tapper; top 3 win gems ---- */
 const TTT={ar:{btn:'🏆 بطولة الضغط',h:'🏆 بطولة الضغط الأسبوعية',how:'كل ضغطة = نقطة (نقطتين مع ضغطة ×2، و3 مع ×3)، ومساعد الضغط بيجيبلك نقطة كل ثانية. أول 3 في آخر الأسبوع بياخدوا جواهر.',
   ends:'بتخلص بعد {t}',pz:'🥇 {a} 💎 · 🥈 {b} 💎 · 🥉 {c} 💎',me:'انت: #{r} · {s} نقطة',meNo:'لسه ماعندكش نقط الأسبوع ده، اضغط وابدأ!',n:'{n} لاعب في البطولة',pts:'{s} نقطة',
-  min:'لازم {m} نقطة على الأقل علشان تاخد جايزة',boost:'🚀 زوّد نقطك',won:'خلصت بطولة الضغط وانت #{r}! كسبت {g} 💎',load:'...',off:'مش قادر أجيب الترتيب دلوقتي'},
+  min:'لازم {m} نقطة على الأقل علشان تاخد جايزة',lg:['🌱 دوري المبتدئين','⚡ دوري المحترفين','👑 دوري العمالقة'],lgT:'انت في {l}: بتتنافس مع لاعبين في نفس مستواك',boost:'🚀 زوّد نقطك',won:'خلصت بطولة الضغط وانت #{r} في {l}! كسبت {g} 💎',load:'...',off:'مش قادر أجيب الترتيب دلوقتي'},
  en:{btn:'🏆 Tap cup',h:'🏆 Weekly tap cup',how:'Each tap = 1 point (2 with taps ×2, 3 with ×3), and the auto-tapper earns 1 point a second. The top 3 at the end of the week win gems.',
   ends:'Ends in {t}',pz:'🥇 {a} 💎 · 🥈 {b} 💎 · 🥉 {c} 💎',me:'You: #{r} · {s} points',meNo:'No points yet this week, start tapping!',n:'{n} players in the cup',pts:'{s} pts',
-  min:'You need at least {m} points to win a prize',boost:'🚀 Get more points',won:'The tap cup ended and you came #{r}! You won {g} 💎',load:'...',off:'Can\'t load the ranking right now'}};
+  min:'You need at least {m} points to win a prize',lg:['🌱 Rookie league','⚡ Pro league','👑 Giants league'],lgT:'You are in the {l}: you play against players at your level',boost:'🚀 Get more points',won:'The tap cup ended and you came #{r} in the {l}! You won {g} 💎',load:'...',off:'Can\'t load the ranking right now'}};
 const TT=()=>TTT[S.lang=='en'?'en':'ar'];
 const ttWeek=()=>Math.floor((Date.now()-4*864e5)/(7*864e5));
 function ttSt(){const w=ttWeek();if(!S.tpw||S.tpw.w!==w)S.tpw={w,s:0};return {w,s:Math.floor(S.tpw.s)}}
 function ttAdd(x){if(adminOn||!(x>0))return;ttSt();S.tpw.s+=x}
 const tapBoostX=()=>{const n=Date.now();let m=1;for(const x of S.mods||[])if(x.k=='tap'&&x.u>n&&x.m>1)m*=x.m;return Math.min(3,m)};
 // only taps that went through (the main tap handler runs first and counts S.clicks)
-let ttLastC=S.clicks||0;$('#coin').addEventListener('click',()=>{if((S.clicks||0)===ttLastC)return;ttLastC=S.clicks||0;ttAdd(tapBoostX())});
+let ttLastC=S.clicks||0;$('#coin').addEventListener('click',()=>{if((S.clicks||0)===ttLastC)return;ttLastC=S.clicks||0;ttAdd(tapBoostX()*tgF())});
 {const at=atapTick;atapTick=function(){const n=Date.now(),t0=S.atapT>0?S.atapT:n,end=Math.min(n,S.atap||0);if(end>t0){const dt=end-t0;ttAdd(dt/1000*(dt>5000?.5:1))}at()}}
-function ttWon(r){const A=TT();try{shopMe()}catch(e){}setTimeout(()=>{miniModal('ttWon','🏆',fill(A.won,{r:r.rank,g:r.gems}),'',[[S.lang=='en'?'Great!':'تمام 🎉','pri',null]]);try{celebrate()}catch(e){}},2500)}
+function ttWon(r){const A=TT();try{shopMe()}catch(e){}setTimeout(()=>{miniModal('ttWon','🏆',fill(A.won,{r:r.rank,g:r.gems,l:A.lg[r.lg]||A.lg[0]}),'',[[S.lang=='en'?'Great!':'تمام 🎉','pri',null]]);try{celebrate()}catch(e){}},2500)}
 async function ttOpen(){const A=TT();let m=$('#ttDlg');
   if(!m){m=H('div','modal');m.id='ttDlg';m.hidden=true;m.setAttribute('role','dialog');document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.hidden=true})}
   m.textContent='';const bx=H('div','sbox');bx.appendChild(H('h2','',A.h));const info=H('p','tcH',A.how);bx.appendChild(info);const body=H('div','tcL',A.load);bx.appendChild(body);
   const row=H('div','row');const go=H('button','pri',A.boost);go.addEventListener('click',()=>{m.hidden=true;tpOpen()});const c=H('button','sec',TW().close);c.addEventListener('click',()=>m.hidden=true);row.appendChild(go);row.appendChild(c);bx.appendChild(row);
   m.appendChild(bx);m.hidden=false;evLog('tt_open');try{await submit(true)}catch(e){}
   const {ok,d}=await xApi('tt/top',{});body.textContent='';if(!ok){body.textContent=A.off;return}
+  body.appendChild(H('b','tcLg',fill(A.lgT,{l:A.lg[d.lg]||A.lg[0]})));
   body.appendChild(H('div','tcM',fill(A.ends,{t:ldur((d.ends-Date.now())/1000)})+' · '+fill(A.n,{n:d.n})));
   body.appendChild(H('div','tcM',fill(A.pz,{a:d.prizes[0],b:d.prizes[1],c:d.prizes[2]})));
   const mi=d.me||{};body.appendChild(H('b','tcMe',mi.rank?fill(A.me,{r:mi.rank,s:mi.s.toLocaleString('en')}):A.meNo));
@@ -6685,6 +6687,29 @@ async function ttOpen(){const A=TT();let m=$('#ttDlg');
 $('#ttB').addEventListener('click',ttOpen);
 {const td=tpwDraw;tpwDraw=function(){td();const b=$('#ttB');if(b){const t=TT().btn;if(b.textContent!==t)b.textContent=t;b.hidden=adminOn}}}
 tpwDraw();
+
+/* ---- tap guard: auto-clickers and scripted taps quietly earn almost nothing (5%) for 5 minutes; never announced ---- */
+let tgT=[],tgP=[],tgUntil=0;
+function tgF(){return Date.now()<tgUntil?.05:1}
+function tgHit(k){const n=Date.now();if(tgUntil<n){try{evLog('tap_bot_'+k)}catch(e){}}tgUntil=n+5*60000}
+function tapGuard(e){if(adminOn)return 1;
+  if(e&&e.isTrusted===false){tgHit('synth');return tgF()}
+  // an auto-clicker hits the very same pixel every time; a finger never does 30 times in a row (keyboard clicks have detail 0)
+  if(e&&e.detail>0){tgP.push(e.clientX+','+e.clientY);if(tgP.length>30)tgP.shift();if(tgP.length>=30&&tgP.every(v=>v===tgP[0]))tgHit('spot')}
+  const n=performance.now();tgT.push(n);if(tgT.length>40)tgT.shift();
+  if(tgT.length>=30&&n-tgT[0]<20000){let m=0;const iv=[];for(let i=1;i<tgT.length;i++){iv.push(tgT[i]-tgT[i-1]);m+=tgT[i]-tgT[i-1]}m/=iv.length;
+    const sd=Math.sqrt(iv.reduce((a,b)=>a+(b-m)*(b-m),0)/iv.length);
+    if(m<45)tgHit('fast');                       // more than ~22 taps a second, 30 taps in a row
+    else if(m<400&&sd/m<.04)tgHit('even')}       // a machine-even rhythm (people always wobble more than 4%)
+  return tgF()}
+
+/* ---- gem sale (the owner's «عرض الجواهر»): countdown at the top of the gem shop and the extra gems on each pack ---- */
+const SALT={ar:{bn:'🔥 عرض الجواهر: +{p}% جواهر زيادة على أي شحنة · باقي {t}',ex:'+{g} 💎 عرض الجواهر'},en:{bn:'🔥 Gem sale: +{p}% extra gems on every top-up · {t} left',ex:'+{g} 💎 gem sale'}};
+const salePct=()=>{const g=LIVE&&LIVE.gb;return g&&g.until>Date.now()&&!secOff('pay')&&!adminOn?g.pct:0};
+{const vr=vRender;vRender=async function(){await vr();try{const p=salePct();if(vt!='gems'||payPack||!p||p<=(offOk()?offPct():0))return;const A=SALT[S.lang=='en'?'en':'ar'],cfg=await shopCfg();
+  const body=$('#vBody');if(!body||!$('#packs'))return;body.querySelector('#foBn')?.remove();
+  const bn=H('div','fobn saleBn');bn.id='saleBn';body.prepend(bn);const tick=()=>{if(!bn.isConnected){clearInterval(iv);return}const p2=salePct();if(!p2){bn.remove();clearInterval(iv);return}bn.textContent=fill(A.bn,{p:p2,t:ldur((LIVE.gb.until-Date.now())/1000)})};tick();const iv=setInterval(tick,1000);
+  [...$('#packs').children].forEach((c,i)=>{const pk=cfg.packs[i];if(!pk)return;c.querySelector('.foex')?.remove();const x=H('em','foex',fill(A.ex,{g:Math.floor(pk.gems*p/100).toLocaleString('en')}));c.insertBefore(x,c.querySelector('button'))})}catch(e){}}}
 }
 </script>
 </body>

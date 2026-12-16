@@ -10,6 +10,7 @@
 // queued notifications, a few dozen per run (Workers limit outgoing requests per invocation).
 
 import { featAdd } from './stats.js';
+import { ttWarn } from './tap.js';
 
 const H = 3600000;
 const EV = ['chest', 'con', 'en'];
@@ -62,6 +63,9 @@ const TXT = {
     ev_streak: '🔥 سلسلة دخولك {q} يوم هتضيع! استلم مكافأة النهارده قبل ما اليوم يخلص.',
     ev_frq: '👥 {n} بعتلك طلب صداقة! افتح «أصحابي» واقبله',
     ev_atap: '🤖 مساعد الضغط خلص شغله! ادخل شوف كسبلك قد إيه، وجدّده لو عايزه يكمّل',
+    ev_ttpass: '👆 {n} عدّاك في بطولة الضغط! ارجع اضغط واسترجع مركزك 🏆',
+    ev_tttop: '🏆 انت #{n} في بطولة الضغط! فاضل أقل من يوم، حافظ على مركزك',
+    ev_ttnear: '🏆 بطولة الضغط بتخلص بكرة! انت #{n} وفاضلك {q} نقطة وتدخل الجوايز',
     ev_fra: '👥 {n} قبل طلب صداقتك! تقدروا تتكلموا خاص دلوقتي 💬',
     ev_refj: '🤝 صاحبك {n} دخل اللعبة من لينك دعوتك! لما يوصل أول مليون هتاخدوا الاتنين جواهر 💎',
     ev_refr: '💎 صاحبك {n} وصل أول مليون! جواهر الدعوة مستنياك، ادخل خدها.',
@@ -103,6 +107,9 @@ const TXT = {
     ev_streak: '🔥 Your {q}-day login streak is about to break! Claim today\'s reward before the day ends.',
     ev_frq: '👥 {n} sent you a friend request! Open «My friends» to accept',
     ev_atap: '🤖 Your auto-tapper finished! Come see what it earned, and renew it if you want more',
+    ev_ttpass: '👆 {n} passed you in the tap cup! Come back and take your place back 🏆',
+    ev_tttop: '🏆 You are #{n} in the tap cup! Less than a day left, hold on to it',
+    ev_ttnear: '🏆 The tap cup ends tomorrow! You are #{n} and need {q} points to win a prize',
     ev_fra: '👥 {n} accepted your friend request! You can chat privately now 💬',
     ev_refj: '🤝 Your friend {n} joined from your invite link! When they reach their first million you both get gems 💎',
     ev_refr: '💎 Your friend {n} reached their first million! Your invite gems are waiting.',
@@ -345,6 +352,15 @@ export async function pushRoute({ db, path, method, body, url, json }) {
 }
 
 // Queue an owner message for every subscribed device.
+// one message to every device, each in its own language
+export async function pushAll(db, ar, en) {
+  await pushSetup(db);
+  const now = Date.now();
+  await db.batch([
+    db.prepare("UPDATE push_subs SET pending = ?1, pend_at = ?2 WHERE lang = 'en'").bind(JSON.stringify({ k: 'b', t: String(en || ar).slice(0, 200) }), now),
+    db.prepare("UPDATE push_subs SET pending = ?1, pend_at = ?2 WHERE lang != 'en'").bind(JSON.stringify({ k: 'b', t: String(ar || en).slice(0, 200) }), now),
+  ]);
+}
 export async function pushBroadcast(db, text) {
   await pushSetup(db);
   await db.prepare('UPDATE push_subs SET pending = ?1, pend_at = ?2')
@@ -395,6 +411,7 @@ export async function pushCron(env, site) {
     await db.prepare('CREATE TABLE IF NOT EXISTS push_ev (id INTEGER PRIMARY KEY AUTOINCREMENT, player TEXT NOT NULL, data TEXT NOT NULL, created INTEGER NOT NULL)').run();
     await auctionWarn(db, now);
     await atapDone(db, now);
+    try { await ttWarn(db, now, pushEvent); } catch { /* the cup is extra */ }
     const { results: evs } = await db.prepare('SELECT e.id, e.player, e.data, e.created, p.cur FROM push_ev e LEFT JOIN players p ON p.id = e.player ORDER BY e.id LIMIT 200').all();
     const done = [];
     for (const ev of evs) {
