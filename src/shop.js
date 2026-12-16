@@ -87,7 +87,7 @@ const UPD_CODE = [
   ['coach1', 'coach', '🎓 مستشارك الشخصي', 'لو وقفت شوية ومش عارف تعمل إيه، مستشارك هيطلعلك بنصيحة: اشتري هنا، بيع هنا وخد مكسبك، أو جمّع لحاجة أكبر — ومع كل نصيحة درس صغير في أصول التداول والتكبير.',
     '🎓 Your personal adviser', 'If you pause and are not sure what to do next, your adviser pops up with a move: buy here, sell here and lock in your profit, or save for something bigger, each with a short trading lesson.'],
   ['ret1', 'lb', '📋 ملخص رجوعك وملخص أسبوعك', 'لما ترجع اللعبة بعد غياب هتلاقي ملخص باللي حصل لأسهمك وأكتر سهم طلع في سوقك، ومستشارك يجهّزلك أول خطوة. وكل جمعة هيوصلك إشعار بثروتك كبرت قد إيه وترتيبك في بلدك.',
-    '📋 Return and weekly summaries', 'When you come back after a break you will see what your stocks did and your market\'s biggest mover, and your adviser will have your first move ready. Every week a notification tells you how much your wealth grew and your rank in your country.'],
+    '📋 Return and weekly summaries', 'Back after a break? See what your stocks did, your market\'s top mover and your adviser\'s first move. Each week a notification shows how your wealth grew and your rank in your country.'],
   ['ref2', 'share', '🤝 دعوة الصحاب بقت أحسن', 'دلوقتي لما صاحبك يوصل مليار هتاخد 100 جوهرة كمان، وهيوصلك إشعار أول ما يدخل وأول ما مكافأتك تجهز. وفي زرار مشاركة جديد. مكانها: ادعي صحابك.',
     '🤝 Better friend invites', 'When your friend reaches a billion you now get 100 more gems, and you get a notification when they join and when your reward is ready. There is a new share button too.'],
   ['streak1', 'daily', '🔥 سلسلة أيام الدخول', 'كل يوم تدخل فيه سلسلتك بتكبر 🔥 وفيه مكافآت كبيرة في يوم 3 و7 و14 و30 و60 و100. ولو فوّت يوم تقدر تنقذ سلسلتك بالجواهر. مكانها: المكافآت اليومية.',

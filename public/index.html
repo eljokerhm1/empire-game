@@ -889,7 +889,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
     </form>
     <div class="orl" data-ac="or"></div>
     <div id="gBtn" hidden></div>
-    <div class="alinks"><a href="/privacy.html" target="_blank" rel="noopener">Privacy · الخصوصية</a><a href="/terms.html" target="_blank" rel="noopener">Terms · الشروط</a></div>
+    <div class="alinks"><a href="/privacy.html" target="_blank" rel="noopener" data-ac="pvL">Privacy · الخصوصية</a><a href="/terms.html" target="_blank" rel="noopener" data-ac="tmL">Terms · الشروط</a></div>
   </div>
 </div>
 <div id="offDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="offT">
@@ -2885,7 +2885,7 @@ setInterval(()=>{if(!document.hidden){shopMe();loadAnn();if(OWNER&&!$('#t-admin'
 setInterval(()=>{if(!document.hidden){inbox();if(!$('#t-pm').hidden)pmLoad()}},60000);
 
 /* ---------- accounts, cloud save, daily reward / missions / wheel ---------- */
-const AC_={ar:{
+const AC_={ar:{pvL:'سياسة الخصوصية',tmL:'شروط الاستخدام',
   authT:'أهلاً بيك في الإمبراطورية 👑',authS:'اعمل حساب علشان تقدّمك يتحفظ وتلعب من أي جهاز.',signup:'حساب جديد',login:'تسجيل الدخول',
   user:'اسم المستخدم',userPh:'3–20 حرف أو رقم',pass:'كلمة السر',passPh:'8 أحرف على الأقل',go1:'أنشئ الحساب',go2:'ادخل',or:'أو',
   acct:'حسابك',linkG:'اربط حسابك بـ Gmail',gOn:'مربوط بـ Gmail ✓',logout:'تسجيل الخروج',noAcct:'لسه معملتش حساب',makeAcct:'اعمل حساب',
@@ -2900,7 +2900,7 @@ const AC_={ar:{
   misH:'مهام النهارده',bonus:'خلّص الـ 3 مهام وخد {g} جوهرة زيادة',take:'استلم',done:'تم ✓',resetIn:'المهام بتتجدد بعد {t}',
   m:{taps:'دوس على العملة {n} مرة',biz:'اشتري {n} مشروع',ups:'اشتري ترقية',stock:'اشتري أسهم {n} مرات',lux:'اشتري حاجة من المتجر',earn:'اكسب دخل {n} دقيقة',play:'العب {n} دقايق',spin:'لف عجلة الحظ',chest:'افتح خزنة'},
   won:'كسبت {r}!',ready:'🎁 مكافأتك اليومية جاهزة!',needAcct:'اعمل حساب الأول علشان المكافآت اليومية',gid:'Google Client ID (لتسجيل Gmail)',gSave:'احفظ',cfb:'📈 Cloudflare Web Analytics',cfbNote:'الصق الـ token من Cloudflare ← Web Analytics ← Add a site ← كود JS (قيمة "token"). سيبه فاضي واحفظ علشان تقفله.',stH:'📊 إحصائيات اللعبة',stRef:'تحديث',stL:{online:'أونلاين دلوقتي',players:'كل اللاعبين',new1:'جداد النهارده',act1:'نشطين 24 ساعة',ret:'رجعوا تاني يوم',paid:'إجمالي الإيرادات',new7:'جداد · 7 أيام',act7:'نشطين · 7 أيام',accounts:'الحسابات',chat1:'رسائل الشات · 24 ساعة',refs:'الدعوات',pend:'مدفوعات محتاجة مراجعة',vsY:'امبارح {n}',p1:'النهارده {v}',ofP:'{p}% من اللاعبين',cNew:'لاعبين جداد كل يوم',cRev:'الإيرادات كل يوم ($)',reg:'اللاعبين حسب المنطقة',top:'أغنى اللاعبين',rec:'آخر اللاعبين',at:'آخر تحديث {t}',none:'لسه مفيش بيانات',rg:{gulf:'الخليج',egypt:'مصر',west:'الغرب'},srcH:'🎯 اللاعبين جايين منين',srcC:['المصدر','اللاعبين','جداد 7 أيام','نشطين 7 أيام','رجعوا تاني يوم','دفعوا','الإيرادات'],srcN:{facebook:'فيسبوك',instagram:'إنستجرام',tiktok:'تيك توك',google:'جوجل',youtube:'يوتيوب',whatsapp:'واتساب',snapchat:'سناب شات',x:'إكس',invite:'دعوة صاحب',card:'📸 صورة الإمبراطورية',chal:'⚔️ لينك تحدي',direct:'مباشر',other:'مواقع تانية'}},bcH:'📢 رسالة لكل اللاعبين',bcMinL:'دقيقة',bcGo:'ابعت',bcOk:'اتبعتت ✓',pxH:'🎯 بيكسلات الإعلانات (Meta و TikTok)',pxNote:'الصق رقم الـ Pixel ID بس (أرقام لـ Meta، وحروف وأرقام لـ TikTok). الأحداث اللي بتتبعت: فتح الصفحة، أول لعب (Lead / SubmitForm)، عمل حساب (CompleteRegistration)، بداية الدفع (InitiateCheckout). سيبهم فاضيين واحفظ علشان تقفلهم.',lnkH:'🔗 روابط الإعلانات',lnkNote:'استخدم الروابط دي في الإعلانات والبوستات علشان الداشبورد يعرف كل لاعب جه منين.',copied:'اتنسخ ✓'},
- en:{
+ en:{pvL:'Privacy policy',tmL:'Terms of use',
   authT:'Welcome to the Empire 👑',authS:'Create an account so your progress is saved and you can play on any device.',signup:'New account',login:'Log in',
   user:'Username',userPh:'3–20 letters or numbers',pass:'Password',passPh:'At least 8 characters',go1:'Create account',go2:'Log in',or:'or',
   acct:'Your account',linkG:'Link your account to Gmail',gOn:'Linked to Gmail ✓',logout:'Log out',noAcct:'No account yet',makeAcct:'Create account',
