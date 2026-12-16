@@ -150,6 +150,8 @@
   /terms.html and /ads.txt. Each line links to the section that fixes it.
 
 ## First load
+- AdSense: the panel «cf» publisher id (settings 'ads_client') also goes into `/ads.txt` (src/worker.js) and a
+  `<meta name="google-adsense-account">` on the game page (src/og.js; part of the ETag) for Google's site check.
 - The game page has a weak ETag (file version + language, src/og.js) and answers 304, so a repeat visit downloads ~300 bytes.
 - sw.js: the game page is network-first, but when the network takes over 4 s it opens the saved copy (the new one is saved for next time).
 - `/api/auth/config` is fetched once (`cfgGet()`).

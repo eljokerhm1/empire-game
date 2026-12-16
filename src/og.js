@@ -31,7 +31,11 @@ export async function ogPage(request, env, url) {
   if (!res.ok || !(res.headers.get('content-type') || '').includes('text/html')) return res;
   const lang = ogLang(request, url), t = OG[lang], img = `${url.origin}/og-${lang}.jpg`;
   const fe = String(res.headers.get('etag') || '').replace(/^W\//, '').replace(/"/g, '');
-  const tag = fe ? `W/"${fe}-${lang}"` : '';
+  // AdSense site check: Google reads this meta tag (publisher id set in the panel; public anyway, it is in /ads.txt)
+  let pub = '';
+  try { pub = String((await env.DB.prepare("SELECT value FROM settings WHERE name = 'ads_client'").first('value')) || ''); } catch { /* no table yet */ }
+  if (!/^ca-pub-\d{10,20}$/.test(pub)) pub = '';
+  const tag = fe ? `W/"${fe}-${lang}${pub ? '-' + pub.slice(-6) : ''}"` : '';
   if (tag && (request.headers.get('if-none-match') || '').split(',').map(s => s.trim()).includes(tag)) {
     return new Response(null, { status: 304, headers: { etag: tag, vary: 'Accept-Language', 'cache-control': 'no-cache' } });
   }
@@ -43,6 +47,7 @@ export async function ogPage(request, env, url) {
     ['property', 'og:locale:alternate', t.alt_locale], ['name', 'twitter:card', 'summary_large_image'],
     ['name', 'twitter:title', t.title], ['name', 'twitter:description', t.desc], ['name', 'twitter:image', img],
   ].map(([a, k, v]) => `<meta ${a}="${k}" content="${esc(v)}">`).join('\n')
+    + (pub ? `\n<meta name="google-adsense-account" content="${pub}">` : '')
     + (/workers\.dev$/.test(url.hostname) ? '' : `\n<link rel="canonical" href="${url.origin}/${lang === 'en' ? '?lang=en' : ''}">`);
   const out = new HTMLRewriter().on('head', { element(e) { e.append(tags, { html: true }); } }).transform(res);
   const h = new Headers(out.headers);
