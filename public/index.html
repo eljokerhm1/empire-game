@@ -6536,6 +6536,15 @@ $('#dmSend').addEventListener('click',dmSend);$('#dmIn').addEventListener('keydo
 $('#dmClose').addEventListener('click',dmClose);$('#dmBox').addEventListener('click',e=>{if(e.target.id=='dmBox')dmClose()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-t="soc"],[data-bb="soc"],[data-s3="soc"]'))setTimeout(frLoad,0)});
 setTimeout(frLoad,6000);setInterval(()=>{if(!document.hidden)frLoad()},90000);
+
+/* a page reload comes back to the same section, inner tab and scroll place (sessionStorage: a new visit still opens on Home) */
+{const K='empire-view';
+ const keep=()=>{try{const t=document.querySelector('.shell>nav [data-t][aria-selected=true]');sessionStorage.setItem(K,JSON.stringify({t:t&&t.dataset.t,s:sub3,y:Math.round(scrollY)}))}catch(e){}};
+ addEventListener('pagehide',keep);document.addEventListener('visibilitychange',()=>{if(document.hidden)keep()});
+ let v=null;try{v=JSON.parse(sessionStorage.getItem(K)||'null')}catch(e){}
+ if(v&&v.t&&v.t!='home'&&v.t!='admin')setTimeout(()=>{try{if(!tabOk(v.t))return;const b=navB(v.t);if(!b||b.classList.contains('lk'))return;
+   for(const t in TAB3)if(v.s&&TAB3[t].includes(v.s[t]))sub3[t]=v.s[t];
+   b.click();setTimeout(()=>scrollTo(0,v.y||0),450)}catch(e){}},600)}
 }
 </script>
 </body>

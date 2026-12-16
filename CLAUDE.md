@@ -67,3 +67,5 @@
 - «أبطال اليوم»: /api/top?kind=today (gd_d/gd_base rolled on the first score of the day, day = UTC+4); boards return
   `online` (players seen in the last 3 min).
 - Invite tiers: REF_TIERS in src/extra.js (3 → +20 💎, 10 → +100 💎 for friends who reached 1M; claims reft3/reft10).
+- Reload keeps the view: the section, inner tab (sub3) and scroll go to sessionStorage 'empire-view' on pagehide and are
+  restored on load; a new visit (new session) still opens on Home.
