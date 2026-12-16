@@ -23,6 +23,8 @@ import { autoKeys, autoOn } from './autopay.js';
 import { mainHost, mainHostSeen } from './mig.js';
 import { promoList, promoSet } from './promo.js';
 import { wkAdmin } from './wkmail.js';
+import { pppAdmin, STARTER } from './price.js';
+import { nyAdmin, nyBonus, nyCron, nyLive } from './newyear.js';
 import { abAdmin } from './ab.js';
 import { rmAdmin, rmCron, rmEidBonus, rmLive } from './ramadan.js';
 import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush, ownerReport, pushAll } from './push.js';
@@ -80,6 +82,8 @@ export async function gemBonus(db, gems, player, at) {
     let pct = l.gb ? l.gb.pct : 0, why = 'topup bonus';
     const e = await rmEidBonus(db);
     if (e > pct) { pct = e; why = 'eid bonus'; }
+    const ny = await nyBonus(db);
+    if (ny > pct) { pct = ny; why = 'newyear bonus'; }
     // the comeback offer counts for a top-up asked for while it ran (a manual one may be approved later), once
     let back = false;
     if (player) {
@@ -88,7 +92,10 @@ export async function gemBonus(db, gems, player, at) {
     }
     if (player && l.first && l.first.on && l.first.pct > pct) {
       const pg = await db.prepare('SELECT paid_gems FROM players WHERE id = ?1').bind(player).first('paid_gems');
-      if (!pg) { pct = l.first.pct; why = 'first bonus'; back = false; }
+      // the starter pack does not use up the first top-up offer
+      const onlyStarter = pg && pg <= STARTER.gems && !(await db.prepare(`SELECT COUNT(*) AS n FROM payments WHERE player = ?1
+        AND status IN ('approved', 'paid') AND pack != 'starter'`).bind(player).first('n'));
+      if (!pg || onlyStarter) { pct = l.first.pct; why = 'first bonus'; back = false; }
     }
     if (back) await db.prepare('UPDATE players SET cb_until = 0 WHERE id = ?1').bind(player).run();
     return { n: Math.floor(gems * pct / 100), why };
@@ -119,7 +126,7 @@ export async function adminRoute({ db, env, path, method, body, url, json, isAdm
     let pay = true;
     try { if (payOn) pay = await payOn(); } catch { /* keep it on */ }
     return json({ ev: l.ev, gb: l.gb ? { pct: l.gb.pct, until: l.gb.until } : null, maint: l.maint, off: l.off || [], pay, chatOff: !!l.chatOff, notice: l.notice,
-      first: l.first && l.first.on ? { pct: l.first.pct } : null, rm, tap: await tapPrices(db).catch(() => null), host: await mainHost(db) });
+      first: l.first && l.first.on ? { pct: l.first.pct } : null, rm, tap: await tapPrices(db).catch(() => null), host: await mainHost(db), ny: await nyLive(db).catch(() => null) });
   }
   if (method !== 'POST' || !path.startsWith('admin/x/')) return null;
   if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
@@ -128,7 +135,7 @@ export async function adminRoute({ db, env, path, method, body, url, json, isAdm
   if (body.host) { try { await mainHostSeen(db, body.host); } catch { /* not needed */ } }
   const sx = op.startsWith('sup/') ? await supAdmin(db, op, body, json, audit) : op.startsWith('rm/') ? await rmAdmin(db, op, body, json, audit)
     : /^(ai|mod|paper)(\/|$)/.test(op) ? await aiAdmin(env, db, op, body, json, audit) : op.startsWith('wd/') ? await wdAdmin(env, db, op, body, json, audit)
-    : op.startsWith('err/') ? await errAdmin(db, op, body, json, audit) : op === 'newp' ? await growthAdmin(db, op, body, json) : op === 'bk' ? await bkAdmin(db, body, json, audit) : /^ab(\/|$)/.test(op) ? await abAdmin(db, op, body, json, audit) : /^wk(\/|$)/.test(op) ? await wkAdmin(env, db, op, body, json, audit, 'https://wealth-empires.com') : null;
+    : op.startsWith('err/') ? await errAdmin(db, op, body, json, audit) : op === 'newp' ? await growthAdmin(db, op, body, json) : op === 'bk' ? await bkAdmin(db, body, json, audit) : /^ab(\/|$)/.test(op) ? await abAdmin(db, op, body, json, audit) : /^wk(\/|$)/.test(op) ? await wkAdmin(env, db, op, body, json, audit, 'https://wealth-empires.com') : /^ppp(\/|$)/.test(op) ? await pppAdmin(db, op, body, json, audit) : /^ny(\/|$)/.test(op) ? await nyAdmin(db, op, body, json, audit) : null;
   if (sx) return sx;
 
   // marketing (panel «mk2»): players per source with day-1 / day-7 return and money, influencer codes
@@ -624,6 +631,7 @@ export async function adminCron(db) {
   try { await adminSetup(db); } catch { return; }
   const now = Date.now();
   try { await rmCron(db, now); } catch { /* Ramadan tables not there yet */ }
+  try { await nyCron(db, now); } catch { /* New Year event is extra */ }
   try { await errCron(db, now); } catch { /* none yet */ }
   try { await growthCron(db, now); } catch { /* none yet */ }
   const { results } = await db.prepare('SELECT * FROM sched WHERE enabled = 1').all();

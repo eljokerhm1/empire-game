@@ -24,6 +24,7 @@ import { gemBonus, liveGet } from './admin.js';
 //   POST /api/admin/autopay/set   {ziina, paypalId, paypalSecret, test}  '' keeps a key, '-' deletes it
 
 import { pushBroadcast, pushUpdate, ownerAlert } from './push.js';
+import { pppCfg, pppPct, priced, STARTER, starterCan, starterVip } from './price.js';
 import { autoKeys, autoOn, saveAutoKeys, createCheckout, checkPaid, PayError } from './autopay.js';
 
 // Real-money packs (USD; shown converted for each currency).
@@ -57,7 +58,7 @@ export const CHESTS = {
 };
 export const FRAMES = { fire: 150, neon: 200, diamond: 300, royal: 600 };
 // frames won in events: worn when owned, never sold
-const PRIZE_FRAMES = ['hilal'];
+const PRIZE_FRAMES = ['hilal', 'ny'];
 // economy update (lower late-game multipliers): 50 gems for everyone who was already playing
 const GIFTS = { econ1: { gems: 50, before: Date.parse('2026-12-14T16:00:00Z') } };
 const OFFLINE_X2_GEMS = 20;
@@ -119,6 +120,8 @@ const UPD_CODE = [
   ['ccup1', 'lb', '🌍 كأس الدول', 'كل أسبوع البلاد بتتنافس: نمو ثروتك الأسبوع ده = نقط لبلدك. لاعيبة البلد الكسبانة بياخدوا جواهر. الترتيب فوق لوحة الترتيب.', '🌍 Country Cup', 'Every week countries compete: your wealth growth this week = points for your country. Players of the winning country get gems. See it on top of the leaderboard.'],
   ['rlink1', 'share', '🔗 لينك دعوة قصير', 'لينك الدعوة بقى قصير وباسمك، زي wealth-empires.com/r/karim. سهل تحطه في البايو، وتقدر تغيّر اسمه من «تحدَّ أصدقاءك».', '🔗 Short invite link', 'Your invite link is now short and has your name, like wealth-empires.com/r/karim. Easy to put in your bio, and you can change it in «Challenge friends».'],
   ['vid1', 'share', '🎬 فيديو إمبراطوريتي', 'اعمل فيديو 10 ثواني لإمبراطوريتك بلينكك وانشره على تيك توك أو الستوري. تلاقيه تحت صورة الثروة في «تحدَّ أصدقاءك».', '🎬 My empire video', 'Make a 10-second video of your empire with your link and post it on TikTok or your story. Find it under the wealth card in «Challenge friends».'],
+  ['ny1', 'home', '🎆 حدث رأس السنة', 'عدّاد لليلة رأس السنة في الصفحة الرئيسية، و12 بالليل: ألعاب نارية + هدية جواهر + تحدي السنة الجديدة وجايزته إطار 🎆 وجواهر.', '🎆 New Year event', 'A New Year countdown on Home. At midnight: fireworks, a gem gift and the New Year challenge with the 🎆 frame and gems as prizes.'],
+  ['starter1', 'vip', '🎁 باقة البداية', 'عرض مرة واحدة بس: جواهر كتير + VIP أيام ببلاش بسعر صغير. تلاقيها في المتجر ← الجواهر.', '🎁 Starter pack', 'A once-only offer: lots of gems + free VIP days for a small price. Find it in Shop → Gems.'],
   ['guide1', 'share', '📘 دليل اللعبة', 'دليل كامل للعبة: البداية، الاستثمار، الأسواق، التحالفات، المسابقات والجواهر. تلاقيه في «تحدَّ أصدقاءك» ← حسابك، وفي الدعم الفني.', '📘 Game guide', 'A full guide: getting started, investing, markets, alliances, contests and gems. Find it in «Challenge friends» → your account, and in Support.'],
   ['refcon1', 'share', '🏆 مسابقة الدعوات الشهرية', 'كل شهر: أكتر 10 جابوا أصحاب حقيقيين للعبة ياخدوا جواهر، الأول 300 💎 والتاني 200 والتالت 100. شوف ترتيبك في «ادعي صاحبك».', '🏆 Monthly invite contest', 'Every month the top 10 who bring real friends win gems: 300 💎 for 1st, 200 for 2nd, 100 for 3rd. See your place in «Invite friends».'],
   ['cwar1', 'clan', '⚔️ حرب التحالفات الأسبوعية', 'كل أسبوع تحالفك (3 أعضاء أو أكتر) بيتقابل مع تحالف قريب منه في القوة. اللي أعضاؤه ثروتهم بتكبر أسرع يكسب، وكل عضو ياخد 15 💎. شوفها في «تحالفي».', '⚔️ Weekly alliance war', 'Every week your alliance (3+ members) meets one of similar power. The side whose members grow faster wins, and each member gets 15 💎. See it in «My alliance».'],
@@ -222,10 +225,12 @@ export async function shopSetup(db) {
 async function credit(db, pay, name) {
   const r = await db.prepare("UPDATE payments SET status = 'approved', decided = ?2 WHERE id = ?1 AND status = 'open'").bind(pay.id, Date.now()).run();
   if (!r.meta.changes) return 0;
-  const bx = await gemBonus(db, pay.gems, pay.player, pay.created), extra = bx.n;
+  const st = pay.pack === STARTER.id;
+  const bx = st ? { n: 0, why: '' } : await gemBonus(db, pay.gems, pay.player, pay.created), extra = bx.n;
   await db.batch([
     db.prepare('UPDATE players SET gems = gems + ?2, paid_gems = paid_gems + ?3 WHERE id = ?1').bind(pay.player, pay.gems + extra, pay.gems),
     log(db, pay.player, pay.gems, 'card payment ' + pay.id),
+    ...(st ? [starterVip(db, pay.player)] : []),
     ...(extra ? [log(db, pay.player, extra, bx.why), db.prepare('UPDATE payments SET bonus = ?2, bonus_gems = ?3 WHERE id = ?1').bind(pay.id, bx.why.split(' ')[0], extra)] : []),
   ]);
   await ownerAlert(db, 'card', `💵 دفع بالكارت: ${name || pay.player_name || '?'} · ${pay.gems} 💎 · $${pay.usd}`, '/admin.html#pay');
@@ -235,7 +240,7 @@ async function credit(db, pay, name) {
 // The watchdog's fix for card payments the player paid but never came back to confirm: ask the provider and add the gems.
 export async function cardSweep(env, db) {
   const k = await autoKeys(env, db), now = Date.now(), out = { checked: 0, paid: [], failed: 0 };
-  const { results } = await db.prepare(`SELECT id, player, player_name, gems, usd, ext, provider, created FROM payments
+  const { results } = await db.prepare(`SELECT id, player, player_name, pack, gems, usd, ext, provider, created FROM payments
     WHERE status = 'open' AND provider != '' AND created > ?1 AND created < ?2 ORDER BY created LIMIT 20`).bind(now - 2 * DAY, now - 10 * 60000).all();
   for (const pay of results) {
     out.checked++;
@@ -292,7 +297,9 @@ async function me(db, p) {
     boost_until: row.boost_until > now ? row.boost_until : 0, boost_x: row.boost_until > now ? row.boost_x : 1,
     cb: row.cb_until > now ? { until: row.cb_until, pct: row.cb_pct } : null,
     vip_mo: row.vip_mo, trial: await trialInfo(db, p.id, row, now), early: { days: VIP_EARLY_DAYS, win: VIP_EARLY_WIN },
-    payments: results,
+    payments: results, starter: await starterCan(db, p.id).catch(() => false),
+    // paid gems without the starter pack (the first top-up offer still counts after it)
+    paid_x: Math.max(0, row.paid_gems - (results.some(x => x.pack === STARTER.id && (x.status === 'approved' || x.status === 'paid')) ? STARTER.gems : 0)),
   };
 }
 
@@ -342,10 +349,11 @@ function cleanText(raw, max) {
   return raw.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
-export async function shopRoute({ db, env = {}, path, method, url, body, player, isAdmin, json }) {
+export async function shopRoute({ db, env = {}, path, method, url, body, player, isAdmin, json, country = '' }) {
+  const pct = async () => { try { return pppPct(await pppCfg(db), country); } catch { return 0; } };
   if (method === 'GET' && path === 'shop/config') {
-    const k = await autoKeys(env, db);
-    return json({ packs: PACKS, vip: VIP, chests: CHESTS, frames: FRAMES, announce: ANNOUNCE_GEMS, methods: await methods(db), auto: autoOn(k), test: k.test });
+    const k = await autoKeys(env, db), off = await pct();
+    return json({ packs: PACKS.map(x => priced(x, off)), ppp: off, starter: priced(STARTER, off), vip: VIP, chests: CHESTS, frames: FRAMES, announce: ANNOUNCE_GEMS, methods: await methods(db), auto: autoOn(k), test: k.test });
   }
   if (method === 'GET' && path === 'updates') {
     await updSetup(db);
@@ -377,10 +385,12 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
       const ok = body.ok === true, now = Date.now();
       const r = await db.prepare("UPDATE payments SET status = ?2, decided = ?3 WHERE id = ?1 AND status = 'pending'").bind(pay.id, ok ? 'approved' : 'rejected', now).run();
       if (!r.meta.changes) return json({ error: 'gone' }, 409);
-      const bx = ok ? await gemBonus(db, pay.gems, pay.player, pay.created) : { n: 0 }, extra = bx.n;
+      const st = pay.pack === STARTER.id;
+      const bx = ok && !st ? await gemBonus(db, pay.gems, pay.player, pay.created) : { n: 0 }, extra = bx.n;
       if (ok) await db.batch([
         db.prepare('UPDATE players SET gems = gems + ?2, paid_gems = paid_gems + ?3 WHERE id = ?1').bind(pay.player, pay.gems + extra, pay.gems),
         log(db, pay.player, pay.gems, 'payment ' + pay.id),
+        ...(st ? [starterVip(db, pay.player)] : []),
         ...(extra ? [log(db, pay.player, extra, bx.why), db.prepare('UPDATE payments SET bonus = ?2, bonus_gems = ?3 WHERE id = ?1').bind(pay.id, bx.why.split(' ')[0], extra)] : []),
       ]);
       return json({ ok: true });
@@ -447,8 +457,15 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
 
   if ((what === 'pay' || what === 'checkout') && await payOff(db)) return json({ error: 'maint' }, 503);
 
+  // a pack at this visitor's price; the starter pack only while the player can still buy it
+  const packFind = async id => {
+    const off = await pct();
+    if (id === STARTER.id) return (await starterCan(db, p.id)) ? priced(STARTER, off) : null;
+    const b = PACKS.find(x => x.id === id);
+    return b ? priced(b, off) : null;
+  };
   if (what === 'pay') {
-    const pack = PACKS.find(x => x.id === body.pack);
+    const pack = await packFind(body.pack);
     const list = await methods(db), m = list.find(x => x.name === body.method);
     const ref = cleanText(body.ref, 120), cur = cleanText(body.cur, 3).toLowerCase() || 'usd';
     if (!pack || !m || ref.length < 3) return json({ error: 'bad_input' }, 400);
@@ -461,7 +478,7 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
   }
 
   if (what === 'checkout') {
-    const pack = PACKS.find(x => x.id === body.pack), provider = String(body.provider || '');
+    const pack = await packFind(body.pack), provider = String(body.provider || '');
     const k = await autoKeys(env, db);
     if (!pack || !autoOn(k)[provider]) return json({ error: 'bad_input' }, 400);
     const now = Date.now();
@@ -483,7 +500,7 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
 
   if (what === 'confirm') {
     const k = await autoKeys(env, db);
-    const { results } = await db.prepare(`SELECT id, player, gems, usd, ext, provider FROM payments
+    const { results } = await db.prepare(`SELECT id, player, pack, gems, usd, ext, provider, created FROM payments
       WHERE player = ?1 AND status = 'open' AND created > ?2 ORDER BY created DESC LIMIT 5`).bind(p.id, Date.now() - 2 * DAY).all();
     let added = 0;
     for (const pay of results) {

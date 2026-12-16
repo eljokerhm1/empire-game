@@ -1,3 +1,4 @@
+import { nyRoute } from './newyear.js';
 import { liveGet } from './admin.js';
 // Alliances, weekly leagues, the weekly auction, hostile takeovers, player IPOs, cities to visit,
 // titles, achievements / battle pass / quick-challenge gems, and card & coin skins.
@@ -423,7 +424,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     return json({ s: out });
   }
 
-  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev|fr|tt|adv|promo|cc|ab)\//.test(path);
+  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev|fr|tt|adv|promo|cc|ab|ny)\//.test(path);
   if (!known) return null;
   const me = await player(body);
   if (!me) return json({ error: 'not_yours' }, 403);
@@ -605,6 +606,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
   if (path === 'ref/slug') return slugSet(db, me, body.slug, json);
   if (path === 'promo/use') return promoUse(db, me, body, json);
   if (path === 'ab/join') return abJoin(db, me, body, json);
+  if (path.startsWith('ny/')) return nyRoute(db, me, path, json);
   if (path === 'cc/state') return json({ ok: true, ...(await ccState(db, me)) });
   if (path === 'ref/contest') return json({ ok: true, ...(await rcState(db, me)) });
   if (path === 'ref/state' || path === 'ref/claim') {

@@ -367,6 +367,7 @@ nav [data-t].mtB,#bbar [data-bb].mtB{opacity:.6}nav [data-t].mtB span::after{con
 .fr-fire{background:linear-gradient(90deg,#ff7a18,#ff3d5a);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .fr-neon{color:#22d3ee!important;text-shadow:none}
 .fr-diamond{background:linear-gradient(90deg,#7dd3fc,#c7d2fe,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.fr-ny{background:linear-gradient(90deg,#f472b6,#facc15,#38bdf8,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .fr-hilal{background:linear-gradient(90deg,#fde68a,#34d399,#fde68a);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .fr-royal{background:linear-gradient(90deg,#c084fc,#f5c451);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .vb{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:0 8px;margin-inline-start:6px;vertical-align:middle;color:#111}
@@ -971,6 +972,22 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .ccbar{height:6px;background:rgba(255,255,255,.07);border-radius:4px;margin:4px 0;overflow:hidden}.ccbar i{display:block;height:100%;background:linear-gradient(90deg,#c9962a,#f5c451);border-radius:4px}
 .ccs{font-size:13px;white-space:nowrap}.vdbtn{width:100%;margin-top:8px}.vdbox{max-width:420px}.vdv{width:100%;max-height:60vh;border-radius:14px;background:#000;display:block;margin:8px auto}
 .augift{background:rgba(245,196,81,.12);border:1px solid rgba(245,196,81,.4);border-radius:12px;padding:8px 12px;margin:6px 0 10px;font-weight:600;text-align:center}
+
+/* starter pack + country prices */
+.stcard{border:1px solid #f7bd2b88;background:linear-gradient(135deg,#2a1f05,#101a2e);border-radius:16px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.stcard h3{margin:0;font-size:18px;color:#f7bd2b}.stcard .stl{display:flex;gap:10px;flex-wrap:wrap;font-weight:700}.stcard .stp{font-size:20px;font-weight:800}
+.stcard .stv{font-size:12px;color:#94a3b8}.stcard .stb{background:#f7bd2b;color:#2a1a00;border:0;border-radius:12px;padding:10px;font-weight:800;cursor:pointer}
+.pppn{background:#0e2a1d;border:1px solid #16a34a66;color:#bbf7d0;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:14px}
+.gpo{color:#94a3b8;font-size:13px}
+
+/* New Year (ny1) */
+.nybox{position:relative;max-width:860px;margin:0 auto 10px;border-radius:var(--r);border:1px solid #f472b655;background:radial-gradient(120% 140% at 15% 0%,#3b1d4a 0%,#0f1a2e 55%,#0b1222 100%);padding:14px 16px;overflow:hidden}
+.nybox h3{margin:0 0 4px;font-size:18px;color:#fde68a}.nybox .sub{color:#cbd5e1;font-size:14px}.nybox .cd{display:flex;gap:8px;margin:10px 0;justify-content:center}
+.nybox .cd div{background:#ffffff12;border:1px solid #ffffff22;border-radius:10px;min-width:58px;text-align:center;padding:6px 4px}.nybox .cd b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.nybox .cd small{color:#94a3b8;font-size:11px}
+.nybox .go{width:100%;margin-top:10px;background:linear-gradient(90deg,#f472b6,#facc15);color:#2a1a00;border:0;border-radius:12px;padding:11px;font-weight:800;cursor:pointer}
+.nybox .nyme{margin-top:10px;background:#ffffff0d;border-radius:10px;padding:8px 10px;font-size:14px}.nybox .nyl{margin-top:8px;font-size:13px;color:#cbd5e1}.nybox .nyl div{display:flex;justify-content:space-between;padding:2px 0}
+.nybox .nyl .me{color:#fde68a;font-weight:700}.nybox .gb{margin-top:8px;font-size:13px;color:#bbf7d0}
+#fwC{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
 </style>
 </head>
 <body class="onhome">
@@ -1107,6 +1124,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
     <div id="hmis" class="hmis" hidden></div>
     <div id="quick" class="quick" hidden></div>
     <div id="rmBox" class="rmbox" hidden></div>
+    <div id="nyBox" class="nybox" hidden></div>
     <button id="vday" class="vday" hidden></button>
     <div id="adr" class="adr" hidden></div>
     <div id="appBar" class="appbar" hidden><div class="abi">📲</div><div class="abt"><b id="abT"></b><small id="abS"></small></div><div class="abb"><button class="pri" id="abInst"></button><button class="sec" id="abNot"></button></div><button class="abx" id="abX" aria-label="Close">✕</button></div>
@@ -2665,7 +2683,7 @@ function renderLb(){
     const li=document.createElement('li');if(p.id==me.id)li.className='me';
     const rk=document.createElement('span');rk.className='rk';rk.textContent=i+1;
     const nm=document.createElement('span');nm.className='nm';const nmT=document.createElement('span');nmT.textContent=String(p.name);
-    if(/^(fire|neon|diamond|royal|hilal)$/.test(p.frame||''))nmT.className='fr-'+p.frame;else if(/^(silver|gold|royal)$/.test(p.vip||''))nmT.className='vn-'+p.vip;nm.appendChild(nmT);
+    if(/^(fire|neon|diamond|royal|hilal|ny)$/.test(p.frame||''))nmT.className='fr-'+p.frame;else if(/^(silver|gold|royal)$/.test(p.vip||''))nmT.className='vn-'+p.vip;if(p.frame=='ny')nmT.textContent+=' 🎆';nm.appendChild(nmT);
     if(/^(silver|gold|royal)$/.test(p.vip||'')){const vb=document.createElement('span');vb.className='vb '+p.vip;vb.textContent='VIP';nm.appendChild(vb)}
     if(p.lvl>0){const lb=document.createElement('span');lb.className='lvb'+(p.lvl>=5?' hi':'');lb.textContent='★'+p.lvl;nm.appendChild(lb)}
     try{exLbDecor(nm,p)}catch(e){}
@@ -2682,7 +2700,7 @@ function ctlLbRender(d){const A=BL(),en=S.lang=='en';lbEndT();
   const ol=$('#lbList');ol.textContent='';
   d.players.forEach((p,i)=>{const li=document.createElement('li');if(p.id==me.id)li.className='me';
     const rk=H('span','rk',String(i+1)),nm=H('span','nm'),nmT=H('span','',String(p.name));
-    if(/^(fire|neon|diamond|royal|hilal)$/.test(p.frame||''))nmT.className='fr-'+p.frame;else if(/^(silver|gold|royal)$/.test(p.vip||''))nmT.className='vn-'+p.vip;nm.appendChild(nmT);
+    if(/^(fire|neon|diamond|royal|hilal|ny)$/.test(p.frame||''))nmT.className='fr-'+p.frame;else if(/^(silver|gold|royal)$/.test(p.vip||''))nmT.className='vn-'+p.vip;if(p.frame=='ny')nmT.textContent+=' 🎆';nm.appendChild(nmT);
     if(/^(silver|gold|royal)$/.test(p.vip||'')){const vb=H('span','vb '+p.vip,'VIP');nm.appendChild(vb)}
     const am=(p.am||[]).map(id=>{const x=amDef(id);return x?(AMFL[x[1]]?AMFL[x[1]]+' ':'')+(en?x[4]:x[3]):id}),co=(p.co||[]).map(String),sp=en?', ':'، ';
     const sm=H('small','',(p.id==me.id?A.you+' · ':'')+[am.length?'🏗️ '+am.join(sp):'',co.length?'🏢 '+co.join(sp):''].filter(Boolean).join(' · '));nm.appendChild(sm);
@@ -2850,7 +2868,7 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   chestT:{bronze:'خزنة برونزية',silver:'خزنة فضية',gold:'خزنة ذهبية'},open:'افتح بـ {g} 💎',odds:'الاحتمالات:',
   rw:{cash:'فلوس = دخل {h} ساعة',boost:'مضاعف دخل ×{x} لمدة {h} ساعة',lux:'قطعة فاخرة من المتجر',gems:'{g} جوهرة'},
   won:{cash:'ربحت {v}!',boost:'ربحت مضاعف ×{x} لمدة {h} ساعة!',lux:'ربحت {n}!',gems:'ربحت {g} جوهرة!'},
-  frameN:{fire:'إطار النار',neon:'إطار النيون',diamond:'إطار الألماس',royal:'الإطار الملكي',hilal:'🌙 إطار الهلال (جايزة رمضان)'},frameNone:'بدون إطار',wear:'البس',wearing:'تلبسه الآن',buyF:'اشترِ بـ {g} 💎',frameNote:'الإطار يظهر على اسمك في الترتيب العام وفي الإعلانات.',
+  frameN:{fire:'إطار النار',neon:'إطار النيون',diamond:'إطار الألماس',royal:'الإطار الملكي',hilal:'🌙 إطار الهلال (جايزة رمضان)',ny:'🎆 إطار رأس السنة (جايزة التحدي)'},frameNone:'بدون إطار',wear:'البس',wearing:'تلبسه الآن',buyF:'اشترِ بـ {g} 💎',frameNote:'الإطار يظهر على اسمك في الترتيب العام وفي الإعلانات.',
   annH:'إعلان يظهر لكل اللاعبين 24 ساعة',annPh:'اكتب رسالتك (120 حرفاً)',annGo:'انشر بـ {g} 💎',annOk:'تم نشر إعلانك!',annNow:'الإعلانات الحالية',annNone:'لا توجد إعلانات الآن.',
   e:{maint:'🛠️ الشحن تحت الصيانة دلوقتي، جرّب بعدين',no_gems:'جواهرك لا تكفي',not_yours:'حسابك لم يتسجّل بعد، العب دقيقة وجرّب',bad_code:'الكود غير صحيح أو انتهى',code_used:'استخدمت هذا الكود من قبل',have_better:'عندك VIP أعلى بالفعل',slow_down:'انتظر قليلاً قبل إعلان جديد',too_many:'عندك 5 طلبات قيد المراجعة',bad_input:'تأكد من البيانات',banned:'حسابك موقوف',provider_error:'شركة الدفع رفضت الطلب، جرّب طريقة تانية',provider_down:'شركة الدفع لا ترد الآن، جرّب بعد قليل'},
   aPayH:'طلبات شحن الجواهر',aNoPay:'لا توجد طلبات.',approve:'موافقة',reject:'رفض',aMethH:'طرق الدفع',aMethNote:'تظهر للاعبين عند الشحن. اكتب الاسم (مثلاً: تحويل بنكي، Ziina، PayPal) والتفاصيل (رقم الحساب أو الرابط وأي تعليمات).',
@@ -2865,7 +2883,7 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   chestT:{bronze:'Bronze chest',silver:'Silver chest',gold:'Gold chest'},open:'Open for {g} 💎',odds:'Odds:',
   rw:{cash:'Money = {h} h of income',boost:'Income ×{x} for {h} h',lux:'A luxury item from the shop',gems:'{g} gems'},
   won:{cash:'You won {v}!',boost:'You won a ×{x} boost for {h} h!',lux:'You won {n}!',gems:'You won {g} gems!'},
-  frameN:{fire:'Fire frame',neon:'Neon frame',diamond:'Diamond frame',royal:'Royal frame',hilal:'🌙 Crescent frame (Ramadan prize)'},frameNone:'No frame',wear:'Wear',wearing:'Wearing',buyF:'Buy for {g} 💎',frameNote:'Your frame shows on your name on the leaderboard and in announcements.',
+  frameN:{fire:'Fire frame',neon:'Neon frame',diamond:'Diamond frame',royal:'Royal frame',hilal:'🌙 Crescent frame (Ramadan prize)',ny:'🎆 New Year frame (challenge prize)'},frameNone:'No frame',wear:'Wear',wearing:'Wearing',buyF:'Buy for {g} 💎',frameNote:'Your frame shows on your name on the leaderboard and in announcements.',
   annH:'An announcement every player sees for 24 hours',annPh:'Write your message (120 characters)',annGo:'Post for {g} 💎',annOk:'Your announcement is live!',annNow:'Current announcements',annNone:'No announcements right now.',
   e:{maint:'🛠️ Top-ups are under maintenance, try again later',no_gems:'Not enough gems',not_yours:'Your account is not registered yet, play a minute and try again',bad_code:'Code is wrong or used up',code_used:'You already used this code',have_better:'You already have a higher VIP',slow_down:'Wait a bit before another announcement',too_many:'You have 5 requests being checked',bad_input:'Check what you entered',banned:'Your account is suspended',provider_error:'The payment company refused, try another method',provider_down:'The payment company is not answering, try again shortly'},
   aPayH:'Gem purchase requests',aNoPay:'No requests.',approve:'Approve',reject:'Reject',aMethH:'Payment methods',aMethNote:'Players see these when buying gems. Enter the name (e.g. Bank transfer, Ziina, PayPal) and the details (account number or link, plus any instructions).',
@@ -2899,10 +2917,10 @@ async function vRender(){
   st.textContent='';const g=SH.gems;
   if(vt=='gems'){
     if(secOff('pay'))payPack=null;
-    if(payPack){const pk=cfg.packs.find(x=>x.id==payPack);
+    if(payPack){const pk=[...cfg.packs,...(cfg.starter?[cfg.starter]:[])].find(x=>x.id==payPack);if(!pk){payPack=null;return vRender()}
       const au=cfg.auto||{},anyAuto=au.ziina||au.paypal;
       body.innerHTML=`<div class="panel"><h2></h2><div id="pauto"></div><b></b><div id="pmeth" class="subt"></div><div class="pbox" id="pdet"></div><button class="sec" id="pcopy"></button><label for="pref"></label><input id="pref" maxlength="120"><div class="row"><button class="pri" id="psend"></button><button class="sec" id="pback"></button></div></div>`;
-      body.querySelector('h2').textContent=fill(VL().payH,{p:realPrice(pk.usd),g:pk.gems})+(offOk()?' '+fill(offTx('pay'),{g:offGems(pk.gems).toLocaleString('en')}):'');body.querySelector('b').textContent=anyAuto?VL().manualH:VL().payPick;
+      body.querySelector('h2').textContent=fill(VL().payH,{p:realPrice(pk.usd),g:pk.gems})+(pk.id=='starter'?' '+fill(stT().vip,{d:pk.vipDays}):offOk()?' '+fill(offTx('pay'),{g:offGems(pk.gems).toLocaleString('en')}):'');body.querySelector('b').textContent=anyAuto?VL().manualH:VL().payPick;
       if(anyAuto){const box=$('#pauto'),h=document.createElement('p');h.textContent=VL().autoH+(cfg.test?' — '+VL().testMode:'');box.appendChild(h);
         [['ziina',VL().payZiina,(pk.usd*3.6725).toFixed(2)+(S.lang=='ar'?' درهم':' AED')],['paypal',VL().payPaypal,S.lang=='ar'?pk.usd.toFixed(2)+' دولار':'$'+pk.usd.toFixed(2)]].forEach(([pv,lbl,pr])=>{if(!au[pv])return;
           const b=document.createElement('button');b.className='pri';b.style.cssText='width:100%;margin-bottom:8px';b.textContent=fill(lbl,{p:pr});
@@ -2922,10 +2940,11 @@ async function vRender(){
     body.innerHTML=`${offOk()?'<div class="fobn" id="foBn"></div>':''}<div class="grid" id="packs"></div><p class="note"></p><div class="panel" style="margin-top:12px"><h2></h2><div class="row"><input id="rc" maxlength="13" style="flex:1 1 200px;text-transform:uppercase"><button class="sec" id="rcGo"></button></div></div><h2 style="margin:16px 0 8px;font-size:26px;color:var(--g2)"></h2><div id="reqs" class="lb"></div>`;
     cfg.packs.forEach((pk,i)=>{const c=document.createElement('div');c.className='vcard';const best=Math.round((pk.gems/pk.usd)/(cfg.packs[0].gems/cfg.packs[0].usd)*100-100);
       c.innerHTML=`<h3 class="gemc">${GEM}<span></span></h3><span class="gp"></span><small></small><button></button>`;
-      c.querySelector('h3 span').textContent=pk.gems.toLocaleString('en');c.querySelector('.gp').textContent=realPrice(pk.usd);
+      c.querySelector('h3 span').textContent=pk.gems.toLocaleString('en');c.querySelector('.gp').textContent=realPrice(pk.usd);if(pk.full&&pk.full>pk.usd){const o=document.createElement('s');o.className='gpo';o.textContent=realPrice(pk.full);c.querySelector('.gp').after(o)}
       c.querySelector('small').textContent=best>0?'+'+best+'%':'';c.querySelector('button').textContent=VL().buyPack;
       if(offOk()){const x=document.createElement('em');x.className='foex';x.textContent=fill(offTx('extra'),{g:offGems(pk.gems).toLocaleString('en')});c.insertBefore(x,c.querySelector('button'))}
       c.querySelector('button').addEventListener('click',()=>{payPack=pk.id;vRender()});$('#packs').appendChild(c)});
+    stShopCard(cfg,body);
     if(secOff('pay')){const A=mtT(),bn=document.createElement('div');bn.className='payMt';bn.innerHTML='<b></b><span></span>';bn.querySelector('b').textContent=A.pay;bn.querySelector('span').textContent=A.payB;
       body.prepend(bn);$('#packs').querySelectorAll('button').forEach(b=>{b.disabled=true;b.textContent=A.btn})}
     body.querySelector('.note').textContent=VL().approx;if($('#foBn')){$('#foBn').textContent=offBanner();const k=foOk()?'first_shop':'back_shop';if(!window['_'+k]){window['_'+k]=1;evLog(k)}}
@@ -2966,7 +2985,7 @@ async function vRender(){
   }
   if(vt=='frame'){
     body.innerHTML='<p class="note"></p><div class="grid" id="frs"></div>';body.querySelector('.note').textContent=VL().frameNote;
-    [['',0],...Object.entries(cfg.frames),...((SH.frames||[]).includes('hilal')?[['hilal',0]]:[])].forEach(([k,price])=>{const c=document.createElement('div');c.className='vcard'+(SH.frame==k?' on':'');
+    [['',0],...Object.entries(cfg.frames),...((SH.frames||[]).includes('hilal')?[['hilal',0]]:[]),...((SH.frames||[]).includes('ny')?[['ny',0]]:[])].forEach(([k,price])=>{const c=document.createElement('div');c.className='vcard'+(SH.frame==k?' on':'');
       c.innerHTML='<h3></h3><span class="gp"></span><button></button>';const h=c.querySelector('h3');h.textContent=lbName();if(k)h.className='fr-'+k;
       c.querySelector('.gp').textContent=k?VL().frameN[k]:VL().frameNone;const owned=!k||SH.frames.includes(k),b=c.querySelector('button');
       b.textContent=SH.frame==k?VL().wearing:owned?VL().wear:fill(VL().buyF,{g:price});b.disabled=SH.frame==k||(!owned&&g<price);
@@ -2984,7 +3003,7 @@ async function vRender(){
 let ANN=[],annI=0;
 async function loadAnn(){try{ANN=(await api('announcements')).list||[];{const ad=ANN.filter(a=>a.adm);if(ad.length)ANN=ad}annI=0;showAnn();if(vt=='ann'&&!$('#t-vip').hidden)drawAnnList()}catch(e){}}
 function showAnn(){ANN=ANN.filter(a=>!a.expires||a.expires>Date.now());const a=ANN[annI%Math.max(ANN.length,1)];$('#ann').hidden=!a;if(!a)return;
-  const w=$('#annWho');w.textContent=String(a.name)+':';w.className='who'+(/^(fire|neon|diamond|royal|hilal)$/.test(a.frame)?' fr-'+a.frame:'');$('#annTxt').textContent=String(a.text)}
+  const w=$('#annWho');w.textContent=String(a.name)+':';w.className='who'+(/^(fire|neon|diamond|royal|hilal|ny)$/.test(a.frame)?' fr-'+a.frame:'');$('#annTxt').textContent=String(a.text)}
 function drawAnnList(){const box=$('#annList');if(!box)return;box.textContent='';if(!ANN.length){box.textContent=VL().annNone;return}
   ANN.forEach(a=>{const d=document.createElement('div');d.className='preq';const t=document.createElement('span');t.textContent=String(a.name)+': '+String(a.text);d.appendChild(t);
     if(OWNER){const x=document.createElement('button');x.className='sellb';x.textContent=VL().remove;x.addEventListener('click',async()=>{await fetch('/api/admin/announce/remove',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:ADMIN_KEY,id:a.id})});loadAnn()});d.appendChild(x)}
@@ -6337,7 +6356,7 @@ function mtDraw(){const A=mtT(),L=LIVE||{},key=JSON.stringify([L.off||[],L.pay,S
     if(cv){cv.hidden=!on;cv.querySelector('b').textContent=A.t;cv.querySelector('p').textContent=A.b}});
   document.querySelectorAll('nav [data-t],#bbar [data-bb]').forEach(b=>b.classList.toggle('mtB',secOff(b.dataset.t||b.dataset.bb)));
   if(key!=mtKey){mtKey=key;if(!$('#t-vip').hidden)vRender()}}
-async function lvLoad(){try{const r=await fetch('/api/live',{cache:'no-store'});if(r.ok){const old=lvEvX();LIVE=await r.json();lvDraw();if(lvEvX()!=old)update();rmLoad()}}catch(e){}}
+async function lvLoad(){try{const r=await fetch('/api/live',{cache:'no-store'});if(r.ok){const old=lvEvX();LIVE=await r.json();lvDraw();if(lvEvX()!=old)update();rmLoad();try{nyLoad()}catch(e){}}}catch(e){}}
 setTimeout(lvLoad,1500);setInterval(()=>{if(!document.hidden)lvLoad()},60000);setInterval(()=>{if(!document.hidden&&LIVE&&(LIVE.ev||LIVE.gb))lvDraw()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)lvLoad()});
 /* a gift or a personal message from the owner, through the inbox */
@@ -6362,7 +6381,7 @@ const FOX={ar:{bn:'🎁 عرض أول شحنة: هتاخد ضعف الجواهر
   popT:'A one-time offer!',popB:'Your first top-up gets double gems 🔥\nThe {g} 💎 pack brings you {d} 💎',popBP:'Your first top-up gets +{p}% extra gems 🔥\nThe {g} 💎 pack brings you {d} 💎',popGo:'See the packs',popNo:'Later'}};
 function foT(){return FOX[S.lang=='en'?'en':'ar']}
 function foPct(){const f=LIVE&&LIVE.first;return f?Math.max(0,+f.pct||0):0}
-function foOk(){return !!(foPct()&&typeof SH!='undefined'&&SH&&!SH.paid&&!adminOn&&!secOff('pay'))}
+function foOk(){return !!(foPct()&&typeof SH!='undefined'&&SH&&!(SH.paid_x??SH.paid)&&!adminOn&&!secOff('pay'))}
 function foGems(g){return Math.floor(g*foPct()/100)}
 function foBanner(){const p=foPct();return p==100?foT().bn:fill(foT().bnP,{p})}
 function miniModal(id,icon,title,body,btns){let m=$('#'+id);
@@ -7149,6 +7168,83 @@ function mvTick(){try{const at=+localStorage.getItem('empire-moved')||0;if(!at||
   const l=H('button','sec',A.mvLater);l.addEventListener('click',()=>m.remove());const g=H('button','pri',A.mvGo);g.addEventListener('click',()=>{m.remove();evLog('moved_inst');try{instGo()}catch(e){}});
   row.append(l,g);bx.appendChild(row);m.appendChild(bx);document.body.appendChild(m)}catch(e){}}
 setTimeout(mvTick,20000);
+
+/* ---- starter pack (starter1) and country prices (ppp1) ---- */
+const STPX={ar:{h:'🎁 باقة البداية',sub:'مرة واحدة بس في اللعبة كلها',g:'{g} 💎',v:'👑 VIP فضي {d} أيام',vip:'+ VIP {d} أيام',btn:'اشتريها بـ {p}',x:'×{n} قيمة الباقة العادية',
+  pop:'عرض ليك انت بس: {g} 💎 + VIP {d} أيام بسعر {p}. العرض ده مرة واحدة بس.',go:'شوف العرض',later:'بعدين',ppp:'🏷️ أسعار خاصة لبلدك: خصم {p}% على كل الباقات'},
+ en:{h:'🎁 Starter pack',sub:'Only once in the whole game',g:'{g} 💎',v:'👑 Silver VIP for {d} days',vip:'+ VIP for {d} days',btn:'Buy for {p}',x:'×{n} the value of a normal pack',
+  pop:'Just for you: {g} 💎 + {d} days of VIP for {p}. This offer comes only once.',go:'See the offer',later:'Later',ppp:'🏷️ Special prices for your country: {p}% off every pack'}};
+function stT(){return STPX[S.lang=='en'?'en':'ar']}
+function stShopCard(cfg,body){const A=stT();
+  if(cfg.ppp>0){const n=document.createElement('div');n.className='pppn';n.textContent=fill(A.ppp,{p:cfg.ppp});body.prepend(n)}
+  const st=cfg.starter;if(!st||!SH||!SH.starter||secOff('pay'))return;
+  const base=cfg.packs[0],x=Math.max(2,Math.round((st.gems/st.usd)/(base.gems/base.usd)));
+  const c=document.createElement('div');c.className='stcard';
+  c.innerHTML='<h3></h3><span class="stv"></span><div class="stl"><span></span><span></span></div><span class="stv"></span><div class="stp"></div><button class="stb"></button>';
+  const sp=c.querySelectorAll('span');c.querySelector('h3').textContent=A.h;sp[0].textContent=A.sub;sp[1].textContent=fill(A.g,{g:st.gems.toLocaleString('en')});sp[2].textContent=fill(A.v,{d:st.vipDays});
+  sp[3].textContent=fill(A.x,{n:x});c.querySelector('.stp').textContent=realPrice(st.usd);
+  const b=c.querySelector('button');b.textContent=fill(A.btn,{p:realPrice(st.usd)});b.addEventListener('click',()=>{evLog('st_go');payPack='starter';vRender()});
+  const g=body.querySelector('#packs');if(g)g.before(c);else body.prepend(c)}
+// pop-up after an hour of play, at most twice, 20 h apart
+let stAskT=0;
+async function stAsk(){if(adminOn||secOff('pay'))return;let a;try{a=JSON.parse(localStorage.getItem('empire-st-ask')||'{"n":0,"t":0}')}catch(e){a={n:0,t:0}}
+  if(a.n>=2||Date.now()-a.t<20*3600e3)return;if(+(localStorage.getItem('empire-pt')||0)<3600)return;
+  if([...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.getClientRects().length>0))return;
+  if(!SH||!SH.starter)return;const cfg=await shopCfg();if(!cfg||!cfg.starter)return;const st=cfg.starter,A=stT();
+  try{localStorage.setItem('empire-st-ask',JSON.stringify({n:a.n+1,t:Date.now()}))}catch(e){}evLog('st_show');
+  const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="sbox stpop"><h2></h2><p></p><div class="row"><button class="pri"></button><button class="sec"></button></div></div>';
+  m.querySelector('h2').textContent=A.h;m.querySelector('p').textContent=fill(A.pop,{g:st.gems,d:st.vipDays,p:realPrice(st.usd)});
+  const [go,later]=m.querySelectorAll('button');go.textContent=A.go;later.textContent=A.later;
+  later.addEventListener('click',()=>m.remove());go.addEventListener('click',()=>{m.remove();evLog('st_go');vt='gems';navGo('vip');setTimeout(()=>{const b=document.querySelector('#vTabs [data-vt="gems"]');if(b)b.click()},150)});
+  document.body.appendChild(m)}
+setInterval(()=>{if(!document.hidden)stAsk().catch(()=>{})},60000);
+
+/* ---- New Year event (ny1): countdown, fireworks, gift, challenge ---- */
+const NYX={ar:{h:'🎆 رأس السنة',pre:'الساعة 12 بالليل: ألعاب نارية، هدية {g} 💎، وتحدي السنة الجديدة',d:'يوم',hh:'ساعة',m:'دقيقة',sx:'ثانية',
+  party:'🎆 سنة سعيدة {y}!',gift:'🎁 خد هدية السنة الجديدة: {g} 💎',got:'✅ خدت هديتك. كل سنة وانت طيب!',ch:'🏆 تحدي السنة الجديدة: كبّر ثروتك لحد {e}. أول {t} ياخدوا {p} 💎 + إطار 🎆',
+  me:'نموّك: +{p}% · ترتيبك #{r}',meNo:'التحدي للإمبراطوريات اللي ثروتها {m} أو أكتر لما دخلت. كمّل والسنة الجاية تبقى فيه!',left:'فاضل {t}',gb:'💎 +{p}% جواهر على أي شحن لحد {d}',
+  done:'🏆 نتيجة تحدي السنة الجديدة',e:{taken:'خدتها خلاص',not_now:'الحدث مش شغال دلوقتي',off:'مفيش اتصال، جرّب تاني'}},
+ en:{h:'🎆 New Year',pre:'At midnight: fireworks, a {g} 💎 gift and the New Year challenge',d:'days',hh:'hrs',m:'min',sx:'sec',
+  party:'🎆 Happy New Year {y}!',gift:'🎁 Take your New Year gift: {g} 💎',got:'✅ Gift taken. Happy New Year!',ch:'🏆 New Year challenge: grow your wealth until {e}. The top {t} win {p} 💎 + the 🎆 frame',
+  me:'Your growth: +{p}% · rank #{r}',meNo:'The challenge is for empires worth {m} or more when they joined. Keep growing!',left:'{t} left',gb:'💎 +{p}% gems on every top-up until {d}',
+  done:'🏆 New Year challenge results',e:{taken:'Already taken',not_now:'The event is not running now',off:'No connection, try again'}}};
+function nyT(){return NYX[S.lang=='en'?'en':'ar']}
+var NY=null,NYAT=0,NYBUSY=0;
+async function nyLoad(force){const L=LIVE&&LIVE.ny;if(!L||!me||adminOn){NY=null;nyDraw();return}
+  if(!force&&NY&&Date.now()-NYAT<60000)return nyDraw();NYAT=Date.now();
+  const {ok,d}=await xApi('ny/state');if(ok){const was=NY&&NY.phase;NY=d;nyDraw();if(d.phase=='party'){let k='';try{k=localStorage.getItem('empire-ny-fw')||''}catch(e){}
+    if(k!=d.day&&!$('#t-home').hidden){try{localStorage.setItem('empire-ny-fw',d.day)}catch(e){}setTimeout(()=>fwShow(was=='pre'?14000:6000),600)}}}}
+function nyDate(t){return new Date(t-1).toLocaleDateString(S.lang=='en'?'en-GB':'ar-EG',{day:'numeric',month:'long'})}
+function nyDraw(){const b=$('#nyBox');if(!b)return;const A=nyT(),r=NY;if(!r||r.phase=='off'){b.hidden=true;return}b.hidden=false;
+  const E=v=>String(v).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  if(r.phase=='pre'){const t=Math.max(0,r.at-Date.now()),dd=Math.floor(t/864e5),hh=Math.floor(t/36e5)%24,mm=Math.floor(t/6e4)%60,ss=Math.floor(t/1e3)%60;
+    b.innerHTML=`<h3>${A.h} ${E(r.season)}</h3><div class="cd">${[[dd,A.d],[hh,A.hh],[mm,A.m],[ss,A.sx]].map(([v,l])=>`<div><b>${String(v).padStart(2,'0')}</b><small>${l}</small></div>`).join('')}</div><div class="sub">${fill(A.pre,{g:r.gems})}</div>`;return}
+  if(r.phase=='done'){const L=(r.res&&r.res.list)||[];b.innerHTML=`<h3>${A.done}</h3><div class="nyl">${L.slice(0,5).map((x,i)=>`<div><span>${['🥇','🥈','🥉'][i]||i+1+'.'} ${E(x.name)}</span><b dir="ltr">+${x.pct}%</b></div>`).join('')}</div>`+
+    (r.me&&r.me.ok?`<div class="nyme">${fill(A.me,{p:r.me.pct,r:r.me.rank})}</div>`:'');return}
+  const endT=r.endAt,gbEnd=r.at+r.gbDays*864e5;
+  let h=`<h3>${fill(A.party,{y:E(r.season)})}</h3>`+(r.gift?`<div class="sub">${A.got}</div>`:`<button class="go" data-ny="gift">${fill(A.gift,{g:r.gems})}</button>`);
+  h+=`<div class="sub" style="margin-top:10px">${fill(A.ch,{e:nyDate(endT),t:r.top,p:r.prize})} · ${fill(A.left,{t:endT-Date.now()>2*864e5?Math.ceil((endT-Date.now())/864e5)+' '+A.d:rmLeft(endT)})}</div>`;
+  if(r.me)h+=`<div class="nyme">${r.me.ok?fill(A.me,{p:r.me.pct,r:r.me.rank}):fill(A.meNo,{m:money(r.min)})}</div>`;
+  if(r.board&&r.board.length)h+=`<div class="nyl">${r.board.slice(0,3).map((x,i)=>`<div class="${x.me?'me':''}"><span>${['🥇','🥈','🥉'][i]} ${E(x.name)}</span><b dir="ltr">+${x.pct}%</b></div>`).join('')}</div>`;
+  if(r.gb>0&&Date.now()<gbEnd)h+=`<div class="gb">${fill(A.gb,{p:r.gb,d:nyDate(gbEnd)})}</div>`;
+  b.innerHTML=h}
+$('#nyBox').addEventListener('click',async e=>{const btn=e.target.closest('[data-ny]');if(!btn||NYBUSY)return;NYBUSY=1;btn.disabled=true;const A=nyT();
+  const {ok,d}=await xApi('ny/gift');NYBUSY=0;if(!ok){toast(A.e[d.error]||A.e.off);btn.disabled=false;nyLoad(true);return}
+  NY=d;NYAT=Date.now();nyDraw();evLog('ny_gift');try{shopMe()}catch(er){}toast('🎆 +'+d.got+' 💎',5000);fwShow(6000);try{sfx('level')}catch(er){}});
+setInterval(()=>{if(document.hidden||!NY)return;if(NY.phase=='pre'){if(Date.now()>=NY.at)nyLoad(true);else nyDraw()}},1000);
+setInterval(()=>{if(!document.hidden&&NY&&NY.phase=='party')nyLoad()},60000);
+// fireworks over the screen (skipped when the phone asks for less motion)
+function fwShow(ms){if(calm.matches||$('#fwC'))return;const c=document.createElement('canvas');c.id='fwC';document.body.appendChild(c);
+  const x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),weak=(navigator.hardwareConcurrency||8)<=4;let W,Hh;const rs=()=>{W=c.width=innerWidth*dpr;Hh=c.height=innerHeight*dpr};rs();
+  const P=[],C=['#facc15','#f472b6','#38bdf8','#34d399','#fb923c','#a78bfa'],end=Date.now()+ms;let next=0,raf;
+  const burst=()=>{const cx=W*(.15+Math.random()*.7),cy=Hh*(.12+Math.random()*.35),col=C[Math.random()*C.length|0],n=weak?28:55;
+    for(let i=0;i<n;i++){const a=Math.PI*2*i/n,v=(1.5+Math.random()*2.5)*dpr;P.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:col})}};
+  const step=()=>{const now=Date.now();if(now<end&&now>=next){burst();next=now+(weak?700:420)}
+    x.clearRect(0,0,W,Hh);for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.045*dpr;p.vx*=.985;p.l-=.012;if(p.l<=0){P.splice(i,1);continue}
+      x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.2*dpr,0,7);x.fill()}
+    if(now<end||P.length)raf=requestAnimationFrame(step);else c.remove()};
+  addEventListener('resize',rs,{once:true});step()}
+{const ug=updGo;updGo=function(k){if(k=='ny'){const t=document.querySelector('nav [data-t="home"]');if(t)t.click();setTimeout(()=>{const b=$('#nyBox');if(b&&!b.hidden)b.scrollIntoView({behavior:'smooth',block:'center'})},400);return}return ug.apply(this,arguments)}}
 }
 </script>
 </body>

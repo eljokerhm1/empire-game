@@ -223,3 +223,20 @@
   Facts in the guide must match the game; update them when a rule there changes (alliance challenge, cups, VIP trial…).
 - public/creators.html: creator kit (promo videos in public/creators/, logo, covers, captions with copy buttons, how to ask for a code
   by email, posting rules: no "real money" claims, no ad-click requests).
+
+## Country prices (ppp1) and starter pack (starter1) — src/price.js
+- Pack prices in USD get a % off by the visitor's IP country (`request.cf.country`, passed to shopRoute as `country`; local tests:
+  `PPP_TEST=EG` in .dev.vars), never by the chosen currency. Settings 'ppp' {on, c: {EG: 50, …}} (max 70), panel «of» card «🏷️ أسعار حسب البلد».
+  `priceOf` rounds to friendly prices and never goes under $0.99 (payment fees). shop/config returns priced packs (`full` = list price), `ppp`;
+  shop/pay and shop/checkout use the same price (`packFind`).
+- Starter pack `STARTER` (400 💎 + 3 days VIP silver, or 3 days more on the current plan; $0.99): once per player (`starterCan`: no approved/
+  pending/open starter payment). No top-up bonus on it, and it does not use up the first top-up offer (gemBonus `onlyStarter`, shop/me `paid_x`).
+  Game: `stShopCard` on top of the gem packs, pop-up `stAsk` after 1 h of play (max 2, 20 h apart; st_show/st_go).
+
+## New Year event (ny1, src/newyear.js)
+- Settings 'ny' over NY_DEF (season 2027, countdown from `pre`, challenge until `end`), panel «rm» (now «المواسم») card «🎆 رأس السنة».
+  Phases by the player's time zone (from currency): pre = countdown card `#nyBox`; party (1 Jan → end) = gift `ny/gift` once (gemlog
+  'new year <season>'), fireworks (`fwShow`, skipped for reduced motion), challenge (table `ny`: base = wealth when first opened, growth % capped
+  NY_CAP); done = results. `nyBonus` = top-up bonus `gb` % for `gbDays` from 1 Jan (in gemBonus, 'newyear bonus'). `nyCron` (from adminCron):
+  31 Dec evening push, midnight push per currency, and after the end the top `top` with base ≥ `min` get `prize` 💎 + frame 'ny' (🎆 after the
+  name, claims 'ny:<season>'), results in settings 'ny_res'. `/api/live` returns `ny`; updGo 'ny' opens Home at the card.

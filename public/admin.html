@@ -150,7 +150,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
     <button class="nav" data-s="lv">🎛️ التحكم المباشر <span class="bd" id="bdLive"></span></button>
     <button class="nav" data-s="sp">🛟 الدعم الفني <span class="bd" id="bdSup"></span></button>
     <button class="nav" data-s="sc">🗓️ الأحداث المتجدولة</button>
-    <button class="nav" data-s="rm">🌙 رمضان والعيد</button>
+    <button class="nav" data-s="rm">🎆 المواسم (رأس السنة ورمضان)</button>
     <button class="nav" data-s="pay">💳 المدفوعات <span class="bd" id="bdPay"></span></button>
     <button class="nav" data-s="ch">💬 الشات <span class="bd" id="bdMod"></span></button>
     <button class="nav" data-s="wd">🩺 المراقب <span class="bd" id="bdWd"></span></button>
@@ -264,6 +264,18 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
 
     <!-- ramadan -->
     <section data-v="rm">
+      <div class="card" style="margin-bottom:14px"><h3>🎆 رأس السنة <span class="mut small" id="nySt"></span></h3>
+        <p class="mut small">من تاريخ «يبدأ العدّاد» كارت عدّاد في الصفحة الرئيسية. 12 بالليل (بتوقيت بلد كل لاعب): ألعاب نارية + هدية جواهر + تحدي السنة الجديدة لحد «آخر يوم». أول اللاعبين نمواً ياخدوا جواهر + إطار 🎆. وكمان زيادة جواهر على الشحن أول أيام السنة.</p>
+        <div class="grid g3" style="gap:8px">
+          <label>شغّال <input type="checkbox" id="nyOn"></label>
+          <label>يبدأ العدّاد <input type="date" id="nyPre"></label><label>آخر يوم للتحدي <input type="date" id="nyEnd"></label>
+          <label>هدية (💎) <input type="number" id="nyG" min="0" max="500"></label>
+          <label>زيادة الشحن % <input type="number" id="nyGb" min="0" max="200"></label><label>أيام زيادة الشحن <input type="number" id="nyGd" min="0" max="7"></label>
+          <label>عدد الفايزين <input type="number" id="nyTop" min="0" max="100"></label><label>جايزة الفايز (💎) <input type="number" id="nyP" min="0" max="1000"></label>
+          <label>أقل ثروة للتحدي <input type="number" id="nyMin" min="0"></label>
+        </div>
+        <div class="row" style="margin-top:8px"><button class="btn p" id="nySave">احفظ</button></div>
+        <div class="list" id="nyB" style="margin-top:8px"></div></div>
       <p class="mut" style="margin-top:0">كل يوم في رمضان اللاعب بياخد هدية على الإفطار (بتوقيت بلده حسب عملته)، وجوايز كبيرة عند 10 و20 و30 يوم، وفي العيد عيدية وجواهر زيادة على الشحن. إعلان البداية والعيد وتذكير الإفطار بيتبعتوا لوحدهم. <b>التواريخ تقريبية حسب الرؤية، ظبطها لما تتأكد.</b></p>
       <div class="grid g2" style="align-items:start">
         <div class="card"><h3>⚙️ الإعدادات</h3><div class="st" id="rmSt"></div>
@@ -317,6 +329,16 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
         <span class="mut small">الأرقام بعدد اللاعبين (كل لاعب مرة). الأحداث اللي قبل التحديث ده مش متسجلة.</span></div>
       <div class="kpis" id="ofK"></div>
       <div class="grid g2" id="ofG" style="align-items:start"></div>
+          <div class="grid g2" style="margin-top:14px;align-items:start">
+        <div class="card"><h3>🏷️ أسعار حسب البلد</h3>
+          <p class="mut small">خصم على سعر الجواهر بالدولار للاعبين اللي في البلاد دي (بيتعرف من الإنترنت بتاعهم، مش من العملة اللي اختاروها، فمحدش يقدر يغيّر عملته علشان ياخد الخصم). أقصى خصم 70%. الكود حرفين زي EG مصر، MA المغرب، SA السعودية.</p>
+          <label class="ck"><input type="checkbox" id="ppOn"> شغّال</label>
+          <div class="list" id="ppL" style="margin:8px 0"></div>
+          <div class="row"><input id="ppC" placeholder="كود البلد (EG)" maxlength="2" style="width:120px;text-transform:uppercase" dir="ltr"><input id="ppP" type="number" min="1" max="70" placeholder="%" style="width:80px"><button class="btn" id="ppAdd">ضيف/عدّل</button></div>
+          <div class="row" style="margin-top:8px"><button class="btn p" id="ppSave">احفظ</button></div></div>
+        <div class="card"><h3>🎁 باقة البداية</h3><div id="stK" class="mut"></div>
+          <p class="mut small">مرة واحدة لكل لاعب: جواهر + VIP فضي أيام قليلة (أو أيام زيادة على باقته لو مشترك). بتظهر في المتجر لأي حد لسه ماشتراهاش، ورسالة عرض بعد ساعة لعب (مرتين بالكتير). عليها خصم البلد كمان، ومن غير مكافأة الشحن.</p></div>
+      </div>
     </section>
 
     <!-- device errors -->
@@ -558,7 +580,7 @@ function logout(){try{localStorage.removeItem(AK)}catch(e){}KEY='';location.relo
 $('#outB').addEventListener('click',()=>{if(confirmDo('تخرج من لوحة التحكم على الجهاز ده؟'))logout()});
 
 /* ---------- navigation ---------- */
-const TITLES={mk2:'التسويق والإعلانات',go:'جاهزية الإطلاق',wd:'المراقب',ai:'الذكاء الاصطناعي',nw:'اللاعبين الجداد والسرعة',of:'نجاح العروض',er:'أخطاء الأجهزة',sp:'الدعم الفني',rm:'رمضان والعيد',sc:'الأحداث المتجدولة',nt:'تنبيهات موبايلي',ov:'نظرة عامة',pl:'اللاعبين',lv:'التحكم المباشر',pay:'المدفوعات',ch:'الشات',mk:'السوق الحر',bc:'الإعلانات والهدايا',ac:'مكافحة الغش',st:'الإحصائيات',cf:'الإعدادات',lg:'سجل الأدمن'};
+const TITLES={mk2:'التسويق والإعلانات',go:'جاهزية الإطلاق',wd:'المراقب',ai:'الذكاء الاصطناعي',nw:'اللاعبين الجداد والسرعة',of:'نجاح العروض',er:'أخطاء الأجهزة',sp:'الدعم الفني',rm:'المواسم: رأس السنة ورمضان',sc:'الأحداث المتجدولة',nt:'تنبيهات موبايلي',ov:'نظرة عامة',pl:'اللاعبين',lv:'التحكم المباشر',pay:'المدفوعات',ch:'الشات',mk:'السوق الحر',bc:'الإعلانات والهدايا',ac:'مكافحة الغش',st:'الإحصائيات',cf:'الإعدادات',lg:'سجل الأدمن'};
 const LOAD={};let VIEW='ov';
 function go(v){if(!TITLES[v])v='ov';VIEW=v;$$('#side .nav[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==v));$$('main section').forEach(s=>s.classList.toggle('hidden',s.dataset.v!=v));
   $('#ttl').textContent=TITLES[v];$('#side').classList.remove('on');if(location.hash!='#'+v)history.replaceState(null,'','#'+v);reload()}
@@ -984,6 +1006,9 @@ $('#spT').addEventListener('click',async e=>{const b=e.target.closest('button');
 
 /* ---------- ramadan ---------- */
 const RPH={pre:['لسه مابدأش','blu'],rm:['شغال: رمضان','gold'],eid:['شغال: العيد','grn'],off:['خلص / بره المواعيد','']};
+async function nyAdm(){const d=await api('admin/x/ny/get',{}),c=d.cfg;$('#nyOn').checked=!!c.on;$('#nyPre').value=c.pre;$('#nyEnd').value=c.end;$('#nyG').value=c.gems;$('#nyGb').value=c.gb;$('#nyGd').value=c.gbDays;$('#nyTop').value=c.top;$('#nyP').value=c.prize;$('#nyMin').value=c.min;
+  $('#nySt').textContent={off:'· مش شغال دلوقتي',pre:'· العدّاد شغال',party:'· الحفلة والتحدي شغالين',done:'· التحدي خلص'}[d.phase]+` · ${int(d.st.players)} لاعب في التحدي · ${int(d.st.gifts)} خدوا الهدية`;
+  $('#nyB').innerHTML=d.board.map((r,i)=>`<div class="row" style="justify-content:space-between"><span>${i+1}. ${esc(r.name)}</span><b dir="ltr">+${r.pct}%</b></div>`).join('')}
 LOAD.rm=async()=>{const d=await api('admin/x/rm/get');const c=d.cfg,p=d.phase,s=d.st||{};
   $('#rmOn').checked=!!c.on;$('#rmS').value=c.start;$('#rmE').value=c.end;$('#rmEid').value=c.eid;$('#rmG').value=c.gems;$('#rmC').value=c.cashH;$('#rmEG').value=c.eidGems;$('#rmEC').value=c.eidCashH;$('#rmEB').value=c.eidGb;
   const x=RPH[p.phase]||[p.phase,''];$('#rmSt').innerHTML=`<span class="tag ${c.on?x[1]:'red'}">${c.on?x[0]:'متوقف'}</span>`+(p.phase=='rm'?` <span class="tag">يوم ${p.dayNo} من ${p.days}</span>`:'');
@@ -1027,6 +1052,10 @@ function funnel(steps){const top=Math.max(1,steps[0][1]||0);let prev=null;
   return '<div class="fun">'+steps.map(([l,v])=>{v=+v||0;const pc=prev==null?'':(prev?Math.round(v/prev*100)+'%':'—');prev=v;
     return `<div class="st"><span>${esc(l)}</span><div class="br"><i style="width:${Math.max(v?2:0,v/top*100)}%"></i></div><b>${int(v)} <span class="pc">${pc}</span></b></div>`}).join('')+'</div>'}
 const usd=v=>'$'+(+v||0).toLocaleString('en-US',{maximumFractionDigits:2});
+let PPC={};
+function ppDraw(){$('#ppL').innerHTML=Object.entries(PPC).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row" style="justify-content:space-between"><b dir="ltr">${esc(k)}</b><span>${int(v)}%</span><button class="btn r" data-ppdel="${esc(k)}">شيل</button></div>`).join('')||'<span class="mut">مفيش بلاد</span>'}
+async function ppLoad(){const d=await api('admin/x/ppp',{});PPC={...d.cfg.c};$('#ppOn').checked=!!d.cfg.on;ppDraw();const st=d.starter;
+  $('#stK').innerHTML=`<b>${int(st.gems)} 💎 + VIP ${int(st.vipDays)} أيام بـ $${st.usd}</b><br>طلبات: ${int(st.n||0)} · اتدفعت: ${int(st.done||0)} · الدخل: $${st.sold||0}`}
 LOAD.of=async()=>{const d=await api('admin/x/offers',{days:+$('#ofD').value}),e=k=>(d.ev[k]||{}).u||0,P=d.pay,p=k=>P[k]||{n:0,u:0,usd:0,g:0};
   const tot=Object.values(P).reduce((a,r)=>({n:a.n+r.n,usd:a.usd+(+r.usd||0)}),{n:0,usd:0}),withO=tot.usd-(+p('none').usd||0);
   $('#ofK').innerHTML=[['💵 كل الدخل',usd(tot.usd),'gold'],['🎯 دخل جه مع عرض',usd(withO)+(tot.usd?` (${Math.round(withO/tot.usd*100)}%)`:''),'good'],['🧾 عدد الشحنات',int(tot.n)],['🆕 لاعبين جداد',int(d.firstNew)]]
@@ -1174,6 +1203,12 @@ async function abLoad(){const d=await api('admin/x/ab',{});const box=$('#abL');
       </tbody></table></div>
       <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${c.on?`<button class="sec" data-abk="${t.k}" data-abon="0">⏸ وقّف التجربة</button>`:`<button class="pri" data-abk="${t.k}" data-abon="1">▶️ ابدأ التجربة</button>`}
       <button class="sec" data-abk="${t.k}" data-abwin="a">اعتمد A للكل</button><button class="sec" data-abk="${t.k}" data-abwin="b">اعتمد B للكل</button>${c.win?`<button class="sec" data-abk="${t.k}" data-abwin="">إلغاء الاعتماد</button>`:''}</div></div>`}).join('')}
+{const lr=LOAD.rm;LOAD.rm=async()=>{await lr();try{await nyAdm()}catch(e){}}}
+$('#nySave').addEventListener('click',async()=>{if(await act('admin/x/ny/set',{cfg:{on:$('#nyOn').checked,pre:$('#nyPre').value,end:$('#nyEnd').value,gems:+$('#nyG').value,gb:+$('#nyGb').value,gbDays:+$('#nyGd').value,top:+$('#nyTop').value,prize:+$('#nyP').value,min:+$('#nyMin').value}},'✅ اتحفظ'))nyAdm()});
+{const lo=LOAD.of;LOAD.of=async()=>{await lo();try{await ppLoad()}catch(e){}}}
+$('#ppAdd').addEventListener('click',()=>{const c=$('#ppC').value.trim().toUpperCase(),p=+$('#ppP').value;if(!/^[A-Z]{2}$/.test(c)||!(p>0&&p<=70)){toast('اكتب كود حرفين ونسبة من 1 لـ 70');return}PPC[c]=p;$('#ppC').value='';$('#ppP').value='';ppDraw()});
+$('#ppL').addEventListener('click',e=>{const b=e.target.closest('[data-ppdel]');if(!b)return;delete PPC[b.dataset.ppdel];ppDraw()});
+$('#ppSave').addEventListener('click',async()=>{if(await act('admin/x/ppp/set',{on:$('#ppOn').checked,c:PPC},'✅ الأسعار اتحفظت'))ppLoad()});
 {const ln=LOAD.nt;LOAD.nt=async()=>{await ln();try{await wkLoad()}catch(e){}}}
 $('#wkSave').addEventListener('click',async()=>{if(await act('admin/x/wk/set',{to:$('#wkTo').value.trim(),on:$('#wkOn').checked},'✅ اتحفظ'))wkLoad()});
 $('#wkSend').addEventListener('click',async e=>{e.target.disabled=true;const d=await act('admin/x/wk/send',{},'✅ الإيميل اتبعت، شوف الإنبوكس (أو الـ Spam)');e.target.disabled=false;if(!d)$('#wkSt').textContent='لو مفيش إيميل محفوظ احفظه الأول'});

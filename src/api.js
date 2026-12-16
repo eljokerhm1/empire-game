@@ -364,7 +364,7 @@ export async function handleApi(request, env, path) {
       if (so) return so;
       const ex = await extraRoute({ db, path, method: 'GET', url, json });
       if (ex) return ex;
-      const r = await shopRoute({ db, env, path, method: 'GET', url, json });
+      const r = await shopRoute({ db, env, path, method: 'GET', url, json, country: env.PPP_TEST || request.cf?.country || '' });
       if (r) return r;
     }
     if (request.method === 'GET' && path === 'top') return await top(db, url);
@@ -390,7 +390,7 @@ export async function handleApi(request, env, path) {
       if (so) return so;
       const ex = await extraRoute({ db, path, method: 'POST', url, body, json, player: b => player(db, b), env });
       if (ex) return ex;
-      const r = await shopRoute({ db, env, path, method: 'POST', url, body, json,
+      const r = await shopRoute({ db, env, path, method: 'POST', url, body, json, country: env.PPP_TEST || request.cf?.country || '',
         player: b => player(db, b), isAdmin: key => isAdmin(env, key) });
       if (r) return r;
     }
