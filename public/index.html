@@ -9,11 +9,12 @@
 <script>
 /* moving to the game's own domain (src/mig.js): the old address hands this device's game to the new one */
 (function(){try{var q=new URLSearchParams(location.search),c=q.get('mig');
-  if(c&&/^[0-9a-f]{32}$/.test(c)){q.delete('mig');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}
+  if(c&&/^[0-9a-f]{32}$/.test(c)){q.delete('mig');if(q.get('pwa')){q.delete('pwa');try{localStorage.setItem('empire-moved-pwa','1')}catch(e){}}try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}
     var x=new XMLHttpRequest();x.open('GET','/api/mig/get?c='+c,false);x.send();
+    if(x.status==200){try{localStorage.setItem('empire-moved',String(Date.now()))}catch(e){}}
     if(x.status==200&&!localStorage.getItem('egp-empire-v1')){var d=JSON.parse(x.responseText).data||{};for(var k in d)if(/^(egp-|empire)/.test(k))localStorage.setItem(k,d[k])}}
   else if(/\.workers\.dev$/.test(location.hostname)){fetch('/api/live',{cache:'no-store'}).then(function(r){return r.json()}).then(function(l){var t=l&&l.host;if(!t||t===location.host||!/^[a-z0-9.-]+$/.test(t))return;
-    var go=function(c){if(c)q.set('mig',c);location.replace('https://'+t+'/'+(q.toString()?'?'+q:'')+location.hash)},d={},n=0;
+    var go=function(c){if(c){q.set('mig',c);try{if(matchMedia('(display-mode: standalone)').matches)q.set('pwa','1')}catch(e){}}location.replace('https://'+t+'/'+(q.toString()?'?'+q:'')+location.hash)},d={},n=0;
     for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(egp-|empire)/.test(k)){d[k]=localStorage.getItem(k);n++}}
     if(!n)return go('');
     fetch('/api/mig/put',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({data:d})}).then(function(r){return r.json()}).then(function(x){if(x&&x.c)go(x.c)}).catch(function(){})}).catch(function(){})}
@@ -959,6 +960,17 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .rcl li.me{outline:1px solid rgba(242,193,78,.55);border-radius:10px}
 #advDlg .advc{max-width:440px}#advDlg .advo{white-space:pre-line;line-height:1.7;margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);min-height:40px}
 #advDlg .advo:empty{display:none}#advDlg .advo.busy{opacity:.7}#advDlg .advl{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px}#advDlg .advn{display:block;margin-top:8px}#advDlg #advVip{margin-top:8px;width:100%}
+
+/* marketing: gift code, short link, country cup, empire video */
+.slrow{margin:6px 0 2px}.slrow .row{margin-top:6px}.linkb{background:none;border:0;color:var(--gold,#f5c451);padding:4px 0;font:inherit;font-size:13px;cursor:pointer}
+.cccard{margin-bottom:14px;cursor:default}.cccard .cch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.cccard h3{margin:0}
+.cccard .cch small{opacity:.7;font-size:12px}.cctop{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.ccchip{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:4px 10px;font-size:13px}
+.ccchip.me{border-color:rgba(245,196,81,.6)}.ccbox{max-width:460px}.ccmine{background:rgba(245,196,81,.08);border:1px solid rgba(245,196,81,.3);border-radius:12px;padding:10px 12px;margin:8px 0}
+.cclist{display:flex;flex-direction:column;gap:6px;margin:10px 0}.ccrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.03)}
+.ccrow.me{background:rgba(245,196,81,.1);outline:1px solid rgba(245,196,81,.35)}.ccrk{width:18px;text-align:center;opacity:.7}.ccfl{font-size:24px}.ccmid{flex:1;min-width:0}.ccmid small{opacity:.65;font-size:11px}
+.ccbar{height:6px;background:rgba(255,255,255,.07);border-radius:4px;margin:4px 0;overflow:hidden}.ccbar i{display:block;height:100%;background:linear-gradient(90deg,#c9962a,#f5c451);border-radius:4px}
+.ccs{font-size:13px;white-space:nowrap}.vdbtn{width:100%;margin-top:8px}.vdbox{max-width:420px}.vdv{width:100%;max-height:60vh;border-radius:14px;background:#000;display:block;margin:8px auto}
+.augift{background:rgba(245,196,81,.12);border:1px solid rgba(245,196,81,.4);border-radius:12px;padding:8px 12px;margin:6px 0 10px;font-weight:600;text-align:center}
 </style>
 </head>
 <body class="onhome">
@@ -1478,7 +1490,9 @@ try{const s=levy1(JSON.parse(localStorage.getItem(KEY)));if(s){S=Object.assign(f
 while(S.own.length<SLOT.length)S.own.push(0);
 // a first visit takes the language of the link (?lang=en from an ad), else the phone's
 if(!S.lang){const ql=(new URLSearchParams(location.search).get('lang')||'').toLowerCase();S.lang=ql=='en'||ql=='ar'?ql:/^ar/i.test(navigator.language||'')?'ar':'en'}
-if(!S.cur)S.cur=S.lang=='en'?'usd':'aed';
+// first visit: the currency of the phone's time zone (Cairo → pound, Riyadh → riyal ...), else by language
+if(!S.cur){let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+  S.cur={'Africa/Cairo':'egp','Asia/Riyadh':'sar','Asia/Dubai':'aed','Asia/Kuwait':'kwd','Asia/Qatar':'qar','Asia/Bahrain':'bhd','Asia/Muscat':'omr'}[z]||(/^Europe\//.test(z)&&!/London|Moscow|Istanbul|Kiev|Kyiv|Minsk/.test(z)?'eur':'')||(S.lang=='en'?'usd':'aed')}
 
 const L=()=>T[S.lang];
 const C=()=>CUR[S.cur];
@@ -2510,7 +2524,11 @@ renderBiz();applyLang();
 {let adm=false;try{adm=localStorage.getItem(KEY+'-mode')=='1'&&!!localStorage.getItem(KEY+'-akey')}catch(e){}
  const gone=(Date.now()-S.t)/1000;if(!firstRun&&!adm&&gone>30)setTimeout(()=>{if(!adminOn)offShow(gone)},900)}
 if(firstRun)openSetup();
-{let seen='';try{seen=localStorage.getItem('empire-intro')||''}catch(e){}if(firstRun&&!seen&&!/[?&]nointro/.test(location.search))introShow()}
+{let seen='';try{seen=localStorage.getItem('empire-intro')||''}catch(e){}if(firstRun&&!seen&&!/[?&]nointro/.test(location.search)&&!adVisit())introShow()}
+/* a visitor from an ad already watched the story in the ad: straight to the game (setup is one tap), event n_ad */
+function adVisit(){try{const q=new URLSearchParams(location.search),v=(q.get('src')||q.get('utm_source')||'').toLowerCase();
+  return /^(fb|facebook|ig|instagram|tt|tiktok|sc|snapchat|yt|youtube|google|x|twitter|ad|ads|c-)/.test(v)||['fbclid','ttclid','gclid','sccid','code'].some(k=>q.get(k))}catch(e){return false}}
+if(firstRun&&adVisit())setTimeout(()=>{try{evLog('n_ad')}catch(e){}},3000);
 
 /* admin: only the artifact's owner sees it; it plays on a separate test save */
 const A={ar:{login:'دخول',bad:'المفتاح غير صحيح',wrong_key:'المفتاح غير صحيح',no_key:'السيرفر لا يجد ADMIN_KEY. تأكد من إضافته في Cloudflare ثم انتظر دقيقة.',key_too_short:'ADMIN_KEY في Cloudflare أقصر من 12 حرفاً. غيّره لمفتاح أطول.',out:'خروج من الأدمن',title:'لوحة الأدمن',intro:'تظهر لك وحدك بعد إدخال مفتاح الأدمن. وضع الأدمن يلعب على حفظ تجريبي منفصل، فتقدّمك الحقيقي لا يتأثر.',on:'تشغيل وضع الأدمن (حفظ تجريبي منفصل)',free:'كل شيء مجاني (شراء بلا حدود)',money:'أضف فلوس',speed:'سرعة اللعب',skip:'قدّم الوقت',h1:'+ ساعة',d1:'+ يوم',w1:'+ أسبوع',unlock:'افتح كل شيء',biz10:'+10 من كل مشروع',biz100:'+100 من كل مشروع',ups:'كل الترقيات',cards:'كل البطاقات',rep:'+100 نفوذ',resetH:'إعادة',reset:'امسح الحفظ التجريبي',note:'إطفاء وضع الأدمن يرجّعك لحفظك العادي كما تركته.',onT:'وضع الأدمن شغّال',offT:'رجعت لحفظك العادي'},
@@ -4686,7 +4704,7 @@ async function refTry(){let c='';try{c=localStorage.getItem('empire-ref')||''}ca
   if(ok){toast(fill(XL().refJoined,{v:money(1e6)}));try{localStorage.removeItem('empire-ref')}catch(e){}}
   else if(d&&['already','self','too_late','not_found','limit','bad_input'].includes(d.error)){try{localStorage.removeItem('empire-ref')}catch(e){}}}
 async function refLoad(){if(!me||!ACCT){refD=null;refDraw();rcDraw(null);return}const {ok,d}=await xApi('ref/state');refD=ok?d:null;refDraw();try{const r=await xApi('ref/contest');rcDraw(r.ok?r.d:null)}catch(e){}}
-function refLink(){return refD?location.origin+'/?ref='+refD.code:''}
+function refLink(){return refD?(refD.slug?location.origin+'/r/'+refD.slug:location.origin+'/?ref='+refD.code):''}
 function refDraw(){const A=XL(),box=$('#refBox');if(!box)return;
   $('#refP').textContent=fill(A.refP,{v:money(refD?refD.at:1e6),g:refD?refD.gems:50});
   if(!refD){box.innerHTML=`<p class="note">${A.refNeed}</p>`;return}
@@ -6959,6 +6977,164 @@ async function advAsk(){const A=AV(),o=document.querySelector('#advDlg .advo'),b
 
 function advCard(){const c=$('#advC');if(!c)return;const A=AV();c.hidden=!(me&&S.own&&S.own.some(x=>x>0));$('#advK').textContent=A.t.replace(/^💡\s*/,'');$('#advH').textContent=A.home}
 $('#advC').addEventListener('click',advOpen);setTimeout(advCard,2000);setInterval(advCard,60000);
+/* ================= marketing: gift codes, short invite link, country cup, empire video, reinstall banner ================= */
+const MKG={ar:{pcH:'🎁 عندك كود هدية؟',pcPh:'اكتب الكود',pcGo:'استلم',pcOk:'🎁 مبروك! خدت {g} 💎',
+  pcE:{not_found:'الكود ده مش موجود أو خلص',full:'الكود ده خلص',too_late:'الكود ده للاعبين الجداد بس',already:'إنت استخدمت كود هدية قبل كده',no_account:'اعمل حساب الأول عشان تستلم الهدية',bad_input:'الكود مش صح',off:'مفيش نت، جرّب تاني'},
+  pcWH:'🎁 هدية من {n}!',pcWH0:'🎁 عندك هدية!',pcWP:'الكود {c} هيديك {g} 💎 ببلاش.',pcWAcc:'اعمل حساب في ثواني عشان تستلمها، وكمان لعبتك تفضل محفوظة.',pcWGo:'تمام',pcWMake:'اعمل حساب واستلم',
+  slH:'🔗 لينكك القصير',slEd:'✏️ غيّر اسم اللينك',slPh:'مثلاً karim',slSave:'احفظ',slOk:'✅ اتغيّر',slE:{taken:'الاسم ده محجوز، جرّب غيره',bad_input:'من 3 لـ 20: حروف إنجليزي صغيرة أو أرقام أو -'},
+  ccH:'🌍 كأس الدول',ccSub:'كل أسبوع البلاد بتتنافس. نسبة نمو ثروتك الأسبوع ده = نقطك لبلدك (لحد {a} نقطة)، وبيتحسب أحسن {b} لاعب في كل بلد.',
+  ccMe:'{f} بلدك في المركز {p} · نقطك: {s}',ccFresh:'إنت لسه جديد، هتشارك من الأسبوع الجاي',ccPrize:'🏆 كل لاعب جاب {m} نقط أو أكتر: البلد الأولى {x} 💎 · التانية {y} 💎 · التالتة {z} 💎',
+  ccEnd:'⏳ باقي {t}',ccNew:'الأسبوع لسه بادئ: أول ما ثروتك تكبر، نقطك بتتحسب لبلدك 🚀',ccOpen:'شوف الترتيب',ccLast:'🏅 الأسبوع اللي فات: {l}',ccPl:'{n} لاعب',ccPts:'{s} نقطة',ccClose:'قفل',ccTip:'كبّر ثروتك الأسبوع ده عشان ترفع بلدك 🚀',
+  ccN:{aed:'الإمارات',sar:'السعودية',egp:'مصر',kwd:'الكويت',qar:'قطر',bhd:'البحرين',omr:'عُمان',usd:'أمريكا',eur:'أوروبا'},
+  vdBtn:'🎬 فيديو إمبراطوريتي',vdMaking:'بنعمل الفيديو… {p}%',vdH:'🎬 فيديو إمبراطوريتي',vdP:'فيديو 10 ثواني تنزّله على تيك توك أو الستوري. فيه لينكك، وأي حد يدخل منه يتحسب دعوة ليك.',
+  vdShare:'📤 شارك',vdDl:'⬇️ نزّل الفيديو',vdNo:'جهازك مش بيدعم عمل الفيديو. نزّل الصورة بدله.',vdW:'ثروتي',vdR:'/ ثانية',vdCta:'دورك!',vdCta2:'ابني إمبراطوريتك من الصفر',vdFree:'العب ببلاش',vdHid:'خليك في الصفحة لحد ما الفيديو يخلص',
+  mvH:'🌐 اللعبة نقلت لعنوانها الجديد',mvP:'لعبتك اتنقلت معاك. ثبّت اللعبة من العنوان الجديد عشان تفتح على طول من الشاشة الرئيسية.',mvGo:'📲 ثبّت اللعبة',mvLater:'بعدين'},
+ en:{pcH:'🎁 Got a gift code?',pcPh:'Enter the code',pcGo:'Redeem',pcOk:'🎁 Nice! You got {g} 💎',
+  pcE:{not_found:'This code does not exist or has ended',full:'This code has run out',too_late:'This code is for new players only',already:'You already used a gift code',no_account:'Create an account first to get the gift',bad_input:'That code is not right',off:'No connection, try again'},
+  pcWH:'🎁 A gift from {n}!',pcWH0:'🎁 You have a gift!',pcWP:'Code {c} gives you {g} 💎 for free.',pcWAcc:'Create an account in seconds to get it, and keep your game saved too.',pcWGo:'OK',pcWMake:'Create account & get it',
+  slH:'🔗 Your short link',slEd:'✏️ Change link name',slPh:'e.g. karim',slSave:'Save',slOk:'✅ Changed',slE:{taken:'That name is taken, try another',bad_input:'3 to 20: small English letters, numbers or -'},
+  ccH:'🌍 Country Cup',ccSub:'Every week countries compete. Your wealth growth this week in % = your points for your country (up to {a}). The best {b} players of each country count.',
+  ccMe:'{f} Your country is #{p} · your points: {s}',ccFresh:'You are new: you join from next week',ccPrize:'🏆 Every player with {m}+ points: 1st country {x} 💎 · 2nd {y} 💎 · 3rd {z} 💎',
+  ccEnd:'⏳ {t} left',ccNew:'The week just started: as soon as your wealth grows, your points count for your country 🚀',ccOpen:'See the ranking',ccLast:'🏅 Last week: {l}',ccPl:'{n} players',ccPts:'{s} pts',ccClose:'Close',ccTip:'Grow your wealth this week to lift your country 🚀',
+  ccN:{aed:'UAE',sar:'Saudi Arabia',egp:'Egypt',kwd:'Kuwait',qar:'Qatar',bhd:'Bahrain',omr:'Oman',usd:'USA',eur:'Europe'},
+  vdBtn:'🎬 My empire video',vdMaking:'Making the video… {p}%',vdH:'🎬 My empire video',vdP:'A 10-second video for TikTok or your story. It has your link, so anyone who joins from it counts as your invite.',
+  vdShare:'📤 Share',vdDl:'⬇️ Download video',vdNo:'Your device cannot make the video. Download the picture instead.',vdW:'My wealth',vdR:'/ sec',vdCta:'Your turn!',vdCta2:'Build your empire from zero',vdFree:'Play free',vdHid:'Stay on this page until the video is done',
+  mvH:'🌐 The game moved to its new address',mvP:'Your game moved with you. Install it from the new address so it opens straight from your home screen.',mvGo:'📲 Install the game',mvLater:'Later'}};
+const MT=()=>MKG[S.lang]||MKG.ar;
+const CCF={aed:'🇦🇪',sar:'🇸🇦',egp:'🇪🇬',kwd:'🇰🇼',qar:'🇶🇦',bhd:'🇧🇭',omr:'🇴🇲',usd:'🇺🇸',eur:'🇪🇺'};
+
+/* ---- gift codes (?code= or /c/CODE) ---- */
+{const q=new URLSearchParams(location.search),c=(q.get('code')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length>=3&&c.length<=16){try{if(!localStorage.getItem('empire-code-done'))localStorage.setItem('empire-code',c)}catch(e){}}}
+const pcGet=()=>{try{return localStorage.getItem('empire-code')||''}catch(e){return ''}};
+const pcEnd=()=>{try{localStorage.removeItem('empire-code');localStorage.setItem('empire-code-done','1')}catch(e){}};
+async function pcUse(c,manual){const A=MT();if(!me)return false;const {ok,d}=await xApi('promo/use',{code:c});
+  if(ok){toast(fill(A.pcOk,{g:d.got}));sfx('level');evLog('promo_ok');pcEnd();try{shopMe()}catch(e){}return true}
+  const e=d&&d.error;if(['not_found','full','too_late','already','bad_input'].includes(e)){if(!manual||e=='already')pcEnd();else if(c==pcGet())pcEnd()}
+  if(manual||e!='no_account')toast(A.pcE[e]||A.pcE.off);return false}
+async function pcTry(){const c=pcGet();if(!c||!me||!ACCT||adminOn)return;await pcUse(c,false)}
+async function pcWelcome(){const c=pcGet();if(!c)return;try{if(localStorage.getItem('empire-code-w')==c)return}catch(e){return}
+  const busy=()=>!$('#setup').hidden||(()=>{const i=$('#intro');return !!(i&&!i.hidden)})()||[...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.getClientRects().length>0)||!(S&&S.tut);
+  if(busy()){setTimeout(pcWelcome,4000);return}
+  let d;try{const r=await fetch('/api/promo/who?c='+encodeURIComponent(c));if(!r.ok){pcEnd();return}d=await r.json()}catch(e){setTimeout(pcWelcome,15000);return}
+  if(busy()){setTimeout(pcWelcome,4000);return}
+  try{localStorage.setItem('empire-code-w',c)}catch(e){}evLog('promo_welcome');
+  const A=MT(),m=H('div','modal'),bx=H('div','sbox resbox');m.style.zIndex=10030;m.id='pcWM';
+  bx.append(H('h2','',d.name?fill(A.pcWH,{n:String(d.name).slice(0,30)}):A.pcWH0),H('p','',fill(A.pcWP,{c:d.code,g:d.gems})));
+  if(!ACCT)bx.appendChild(H('p','note',A.pcWAcc));
+  const row=H('div','row');row.style.justifyContent='flex-end';row.style.gap='8px';
+  const go=H('button',ACCT?'pri':'sec',A.pcWGo);go.addEventListener('click',()=>{m.remove();if(ACCT)pcTry()});row.appendChild(go);
+  if(!ACCT){const mk=H('button','pri',A.pcWMake);mk.addEventListener('click',()=>{m.remove();evLog('promo_acc');try{showAuth()}catch(e){}});row.appendChild(mk)}
+  bx.appendChild(row);m.appendChild(bx);document.body.appendChild(m)}
+/* the sign-up box tells a code visitor about the gift; the gift comes right after the account is made */
+let PCW=null;async function pcAuthNote(){const c=pcGet(),bx=$('#auth .sbox');if(!bx)return;let n=$('#auGift');if(!c){if(n)n.remove();return}
+  if(!PCW||PCW.code!=c){try{const r=await fetch('/api/promo/who?c='+encodeURIComponent(c));if(!r.ok){pcEnd();return}PCW=await r.json()}catch(e){return}}
+  if(!n){n=H('p','augift');n.id='auGift';const t=$('#auT');if(t)t.after(n);else bx.prepend(n)}
+  n.textContent=fill(S.lang=='en'?'🎁 Create your account and get {g} 💎 from code {c}':'🎁 اعمل حسابك وخد {g} 💎 هدية من الكود {c}',{g:PCW.gems,c:PCW.code})}
+{const sa=showAuth;showAuth=function(){const r=sa.apply(this,arguments);pcAuthNote();return r}}
+{const jn=joined;joined=function(){const r=jn.apply(this,arguments);setTimeout(pcTry,1500);return r}}
+setTimeout(pcWelcome,2500);setTimeout(pcTry,9000);setInterval(()=>{if(!document.hidden&&pcGet())pcTry()},60000);
+/* the box in «invite friends» to type a code */
+{const sh=$('#t-share');if(sh){const p=H('div','panel pcbox');p.style.marginBottom='16px';p.id='pcBox';
+  p.innerHTML=`<h2></h2><div class="row"><input id="pcIn" maxlength="16" dir="ltr" autocomplete="off" autocapitalize="characters"><button class="pri" id="pcBtn"></button></div>`;
+  const rc=$('#rcBox');if(rc&&rc.parentNode==sh)rc.after(p);else sh.appendChild(p);
+  const tx=()=>{const A=MT();p.querySelector('h2').textContent=A.pcH;$('#pcIn').placeholder=A.pcPh;$('#pcBtn').textContent=A.pcGo;if(!$('#pcIn').value&&pcGet())$('#pcIn').value=pcGet()};tx();
+  $('#pcBtn').addEventListener('click',async()=>{const c=$('#pcIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<3){toast(MT().pcE.bad_input);return}
+    if(!ACCT){try{localStorage.setItem('empire-code',c)}catch(e){}toast(MT().pcE.no_account);try{showAuth()}catch(e){}return}
+    const b=$('#pcBtn');b.disabled=true;evLog('promo_try');if(await pcUse(c,true))$('#pcIn').value='';b.disabled=false})}}
+
+/* ---- short invite link /r/<name> ---- */
+{const rd=refDraw;refDraw=function(){rd.apply(this,arguments);const box=$('#refBox');if(!box||!refD||!refD.slug||$('#slRow'))return;const A=MT();
+  const r=H('div','slrow');r.id='slRow';const ed=H('button','linkb',A.slEd);r.appendChild(ed);
+  const f=H('div','row');f.hidden=true;const inp=H('input','');inp.maxLength=20;inp.dir='ltr';inp.placeholder=A.slPh;inp.value=refD.slug;
+  const sv=H('button','pri',A.slSave);f.append(inp,sv);r.appendChild(f);
+  ed.addEventListener('click',()=>{f.hidden=!f.hidden;if(!f.hidden)inp.focus()});
+  sv.addEventListener('click',async()=>{const v=inp.value.trim().toLowerCase();if(!/^[a-z0-9][a-z0-9-]{2,19}$/.test(v)){toast(A.slE.bad_input);return}
+    sv.disabled=true;const {ok,d}=await xApi('ref/slug',{slug:v});sv.disabled=false;
+    if(ok){refD.slug=d.slug;toast(A.slOk);evLog('slug_set');refDraw()}else toast(A.slE[d&&d.error]||A.slE.bad_input)});
+  const u=$('#refUrl');if(u)u.after(r);else box.appendChild(r)}}
+
+/* ---- country cup ---- */
+let CCD=null,CCT=0;
+async function ccLoad(force){if(!me||adminOn)return;if(!force&&CCD&&Date.now()-CCT<60000){ccCard();return}
+  const {ok,d}=await xApi('cc/state');if(!ok)return;CCD=d;CCT=Date.now();ccCard();const dl=$('#ccDlg');if(dl&&!dl.hidden)ccDraw()}
+function ccLeft(){return CCD?ldur(Math.max(0,(CCD.end-Date.now())/1000)):''}
+function ccCard(){const lb=$('#t-lb');if(!lb||!CCD)return;let c=$('#ccCard');const A=MT(),d=CCD;
+  if(!c){c=H('div','panel cccard');c.id='ccCard';lb.prepend(c);c.addEventListener('click',e=>{if(e.target.closest('button'))ccOpen()})}
+  const me1=d.me,top3=d.list.slice(0,3).map((r,i)=>`<span class="ccchip${me1&&r.cur==me1.cur?' me':''}">${['🥇','🥈','🥉'][i]} ${CCF[r.cur]} ${A.ccN[r.cur]} <b dir="ltr">${Math.round(r.s)}</b></span>`).join('');
+  c.innerHTML=`<div class="cch"><h3>${A.ccH}</h3><small>${fill(A.ccEnd,{t:ccLeft()})}</small></div><div class="cctop">${d.list.some(r=>r.s>0)?top3:'<small class="note">'+A.ccNew+'</small>'}</div>`+
+    `<p class="note">${me1?(me1.fresh?A.ccFresh:fill(A.ccMe,{f:CCF[me1.cur]||'🌍',p:me1.place||'—',s:me1.pts})):''}</p><button class="sec">${A.ccOpen}</button>`}
+function ccOpen(){evLog('cc_open');let m=$('#ccDlg');if(!m){m=H('div','modal');m.id='ccDlg';m.innerHTML='<div class="sbox ccbox"></div>';document.body.appendChild(m);
+  m.addEventListener('click',e=>{if(e.target==m||e.target.closest('[data-ccx]'))m.hidden=true})}
+  m.hidden=false;ccDraw();ccLoad(true)}
+function ccDraw(){const m=$('#ccDlg');if(!m||!CCD)return;const A=MT(),d=CCD,bx=m.querySelector('.sbox'),mx=Math.max(1,...d.list.map(r=>r.s));
+  const rows=d.list.map((r,i)=>`<div class="ccrow${d.me&&r.cur==d.me.cur?' me':''}"><span class="ccrk">${i+1}</span><span class="ccfl">${CCF[r.cur]}</span><div class="ccmid"><b>${A.ccN[r.cur]}</b><div class="ccbar"><i style="width:${Math.max(2,r.s/mx*100)}%"></i></div><small>${fill(A.ccPl,{n:r.n})}</small></div><b class="ccs" dir="ltr">${fill(A.ccPts,{s:Math.round(r.s)})}</b></div>`).join('');
+  const last=d.last&&d.last.list&&d.last.list.length?`<p class="note">${fill(A.ccLast,{l:d.last.list.map((r,i)=>['🥇','🥈','🥉'][i]+' '+CCF[r.cur]+' '+A.ccN[r.cur]).join(' · ')})}</p>`:'';
+  bx.innerHTML=`<h2>${A.ccH}</h2><p class="note">${fill(A.ccSub,{a:d.cap,b:d.top})}</p>`+
+    (d.me?`<div class="ccmine">${d.me.fresh?A.ccFresh:fill(A.ccMe,{f:CCF[d.me.cur]||'🌍',p:d.me.place||'—',s:d.me.pts})}<br><small>${A.ccTip}</small></div>`:'')+
+    `<div class="cclist">${rows}</div><p class="note">${fill(A.ccPrize,{m:d.min,x:d.gems[0],y:d.gems[1],z:d.gems[2]})}</p><p class="note">${fill(A.ccEnd,{t:ccLeft()})}</p>${last}`+
+    `<div class="row" style="justify-content:flex-end"><button class="sec" data-ccx>${A.ccClose}</button></div>`}
+{const b=navB('lb');if(b)b.addEventListener('click',()=>setTimeout(()=>ccLoad(),300))}
+setInterval(()=>{if(!document.hidden&&$('#t-lb')&&!$('#t-lb').hidden)ccLoad()},60000);
+{const ug=updGo;updGo=function(k){if(k=='cc'){const t=navB('lb');if(t)t.click();setTimeout(ccOpen,400);return}return ug.apply(this,arguments)}}
+
+/* ---- my empire video (10 s, vertical, for TikTok / stories) ---- */
+function vdMime(){if(!window.MediaRecorder)return '';for(const t of ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'])try{if(MediaRecorder.isTypeSupported(t))return t}catch(e){}return ''}
+let VD_BUSY=false;
+async function vdMake(btn){const A=MT();if(VD_BUSY)return;const mime=vdMime(),cv0=document.createElement('canvas');
+  if(!mime||!cv0.captureStream){toast(A.vdNo);return}VD_BUSY=true;evLog('vid_make');const lab=btn.textContent;
+  try{
+  // the story card (already drawn by the share panel) is the middle of the video
+  const keep=WC_FMT;WC_FMT='story';await wcDraw();const card=document.createElement('canvas');card.width=1080;card.height=1920;card.getContext('2d').drawImage($('#wcCan'),0,0);WC_FMT=keep;await wcDraw();
+  const W=720,Hh=1280,cv=cv0;cv.width=W;cv.height=Hh;const x=cv.getContext('2d'),ar=S.lang=='ar',F=(w,s)=>`${w} ${s}px "Readex Pro", Cairo, system-ui, sans-serif`;
+  const nw=Math.max(0,netWorth()),rt=Math.max(0,rate()),nm=(S.name||'').trim()||lbName();
+  let link=location.host;try{if(!refD&&me&&ACCT){const r=await xApi('ref/state');if(r.ok)refD=r.d}}catch(e){}
+  if(refD&&refD.slug)link=location.host+'/r/'+refD.slug;else if(refD&&refD.code)link=location.host+'/?ref='+refD.code;
+  const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3),T=10;
+  const stars=Array.from({length:40},(_,i)=>[(i*97)%W,(i*233)%Hh,1+(i%3)]);
+  const txt=(s,y,font,col,al)=>{x.font=font;x.fillStyle=col;x.textAlign=al||'center';x.direction=ar?'rtl':'ltr';x.fillText(s,W/2,y)};
+  const draw=t=>{const g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#0b1020');g.addColorStop(1,'#1c1406');x.fillStyle=g;x.fillRect(0,0,W,Hh);
+    x.globalAlpha=.5;x.fillStyle='#f5c451';for(const [sx,sy,r] of stars){x.beginPath();x.arc(sx,(sy+t*20*r)%Hh,r,0,7);x.fill()}x.globalAlpha=1;
+    if(t<3.4){const a=Math.min(1,t/.5);x.globalAlpha=a;txt('👑',230,F(400,110),'#fff');txt(gameName(),330,F(800,52),'#f5c451');
+      txt(nm,430,F(600,40),'#ffffff');txt(A.vdW,590,F(500,38),'#c9c3b4');
+      const v=nw*ease((t-.4)/2.4);txt(money(v),690,F(800,v>=1e15?60:72),'#ffd76a');
+      if(rt>0&&t>1.8){x.globalAlpha=Math.min(1,(t-1.8)/.5);txt('+'+money(rt)+' '+A.vdR,770,F(600,34),'#4ade80')}x.globalAlpha=1}
+    else if(t<8){const p=ease((t-3.4)/1.2),z=1.12-.12*p;x.globalAlpha=Math.min(1,(t-3.4)/.6);
+      const w2=W*z,h2=Hh*z;x.drawImage(card,(W-w2)/2,(Hh-h2)/2,w2,h2);x.globalAlpha=1}
+    else{x.drawImage(card,0,0,W,Hh);x.fillStyle='rgba(8,10,20,'+Math.min(.82,(t-8)*1.6)+')';x.fillRect(0,0,W,Hh);x.globalAlpha=Math.min(1,(t-8)/.4);
+      txt(A.vdCta,470,F(800,80),'#ffffff');txt(A.vdCta2,550,F(500,36),'#e6dfcf');
+      x.fillStyle='#f5c451';const bw=360,bh=96,bx=(W-bw)/2,by=640;x.beginPath();x.roundRect?x.roundRect(bx,by,bw,bh,48):x.rect(bx,by,bw,bh);x.fill();
+      txt(A.vdFree,by+63,F(800,42),'#1b1406');x.direction='ltr';txt(link,840,F(700,link.length>28?30:36),'#ffd76a');x.globalAlpha=1}};
+  draw(0);const st=cv.captureStream(30),rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:5e6}),ch=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);
+  rec.start(250);const t0=performance.now();let warned=false;
+  await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000;if(document.hidden&&!warned){warned=true;toast(A.vdHid)}
+      draw(Math.min(t,T));btn.textContent=fill(A.vdMaking,{p:Math.min(99,Math.floor(t/T*100))});if(t>=T){res();return}
+      (document.hidden?setTimeout:requestAnimationFrame)(step,33)};step()});
+  rec.stop();await done;st.getTracks().forEach(k=>k.stop());
+  const ext=/mp4/.test(mime)?'mp4':'webm',blob=new Blob(ch,{type:mime.split(';')[0]});vdShow(blob,ext);evLog('vid_ok')
+  }catch(e){toast(A.vdNo)}finally{VD_BUSY=false;btn.textContent=lab}}
+function vdShow(blob,ext){const A=MT(),url=URL.createObjectURL(blob),file=new File([blob],'wealth-empire.'+ext,{type:blob.type});
+  const m=H('div','modal'),bx=H('div','sbox vdbox');m.style.zIndex=10030;
+  const v=document.createElement('video');v.src=url;v.controls=true;v.autoplay=true;v.muted=true;v.loop=true;v.playsInline=true;v.className='vdv';
+  bx.append(H('h2','',A.vdH),v,H('p','note',A.vdP));const row=H('div','row');row.style.gap='8px';
+  if(navigator.canShare&&(()=>{try{return navigator.canShare({files:[file]})}catch(e){return false}})()){const sh=H('button','pri',A.vdShare);sh.addEventListener('click',async()=>{evLog('vid_share');try{await navigator.share({files:[file],title:gameName(),text:XL().refShare||gameName()})}catch(e){}});row.appendChild(sh)}
+  const dl=H('button','sec',A.vdDl);dl.addEventListener('click',()=>{evLog('vid_dl');const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove()});row.appendChild(dl);
+  const cl=H('button','sec','✕');cl.addEventListener('click',()=>{m.remove();URL.revokeObjectURL(url)});row.appendChild(cl);
+  bx.appendChild(row);m.appendChild(bx);document.body.appendChild(m)}
+{const dl=$('#wcDl');if(dl){const b=H('button','pri vdbtn','');b.id='vdBtn';b.type='button';const r=H('div','row');r.appendChild(b);dl.parentNode.after(r);
+  const tx=()=>{if(!VD_BUSY)b.textContent=MT().vdBtn};tx();b.addEventListener('click',()=>vdMake(b))}}
+
+/* ---- moved from the old address: install from the new one ---- */
+function mvTick(){try{const at=+localStorage.getItem('empire-moved')||0;if(!at||isStandalone()||adminOn)return;
+  const n=+localStorage.getItem('empire-moved-n')||0,last=+localStorage.getItem('empire-moved-l')||0;
+  if(n>=3||Date.now()-last<20*3600000||Date.now()-at>30*864e5)return;
+  if(!S.tut||!$('#setup').hidden||!$('#auth').hidden||[...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.getClientRects().length>0)){setTimeout(mvTick,8000);return}
+  localStorage.setItem('empire-moved-n',n+1);localStorage.setItem('empire-moved-l',Date.now());evLog('moved_show');
+  const A=MT(),m=H('div','modal'),bx=H('div','sbox resbox');m.style.zIndex=10030;
+  bx.append(H('h2','',A.mvH),H('p','',A.mvP));const row=H('div','row');row.style.justifyContent='flex-end';row.style.gap='8px';
+  const l=H('button','sec',A.mvLater);l.addEventListener('click',()=>m.remove());const g=H('button','pri',A.mvGo);g.addEventListener('click',()=>{m.remove();evLog('moved_inst');try{instGo()}catch(e){}});
+  row.append(l,g);bx.appendChild(row);m.appendChild(bx);document.body.appendChild(m)}catch(e){}}
+setTimeout(mvTick,20000);
 }
 </script>
 </body>

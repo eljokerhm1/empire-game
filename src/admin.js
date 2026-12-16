@@ -21,6 +21,7 @@ import { bkAdmin, bkAge } from './backup.js';
 import { tapPrices, tapPricesSet } from './tap.js';
 import { autoKeys, autoOn } from './autopay.js';
 import { mainHost, mainHostSeen } from './mig.js';
+import { promoList, promoSet } from './promo.js';
 import { rmAdmin, rmCron, rmEidBonus, rmLive } from './ramadan.js';
 import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush, ownerReport, pushAll } from './push.js';
 
@@ -127,6 +128,26 @@ export async function adminRoute({ db, env, path, method, body, url, json, isAdm
     : /^(ai|mod|paper)(\/|$)/.test(op) ? await aiAdmin(env, db, op, body, json, audit) : op.startsWith('wd/') ? await wdAdmin(env, db, op, body, json, audit)
     : op.startsWith('err/') ? await errAdmin(db, op, body, json, audit) : op === 'newp' ? await growthAdmin(db, op, body, json) : op === 'bk' ? await bkAdmin(db, body, json, audit) : null;
   if (sx) return sx;
+
+  // marketing (panel «mk2»): players per source with day-1 / day-7 return and money, influencer codes
+  if (op === 'mkt') {
+    const days = Math.max(1, Math.min(365, Math.floor(Number(body.days) || 30))), from = now - days * D;
+    const { results: srcs } = await db.prepare(`SELECT COALESCE(NULLIF(p.src, ''), 'direct') AS s, COUNT(*) AS n,
+        SUM(p.created < ?2) AS e1, SUM(p.created < ?2 AND p.updated > p.created + ?4) AS d1,
+        SUM(p.created < ?3) AS e7, SUM(p.created < ?3 AND p.updated > p.created + 7 * ?4) AS d7,
+        SUM(m.usd IS NOT NULL) AS payers, ROUND(SUM(COALESCE(m.usd, 0)), 2) AS usd
+      FROM players p LEFT JOIN (SELECT player, SUM(usd) AS usd FROM payments WHERE status IN ('approved', 'paid') GROUP BY player) m ON m.player = p.id
+      WHERE p.created > ?1 GROUP BY s ORDER BY n DESC LIMIT 40`).bind(from, now - D, now - 7 * D, D).all();
+    let codes = [];
+    try { codes = await promoList(db); } catch { codes = []; }
+    return json({ ok: true, days, srcs, codes });
+  }
+  if (op === 'promo/set') {
+    const r = await promoSet(db, body);
+    if (r.error) return json(r, 400);
+    await audit(db, 'promo', '', r.code, { gems: body.gems, cap: body.cap, days: body.days, on: body.on, name: body.name }).run();
+    return json(r);
+  }
 
   // launch checklist: what is set up and what still needs the owner (domain and legal pages are checked by the panel itself)
   if (op === 'ready') {

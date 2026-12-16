@@ -4,7 +4,7 @@
   "main": "src/worker.js",
   "compatibility_date": "2025-06-01",
   // the game page goes through the Worker first, so it can add the link-preview tags in the visitor's language (src/og.js)
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/", "/index.html"] },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/", "/index.html", "/r/*", "/c/*"] },
   "d1_databases": [
     { "binding": "DB", "database_name": "empire", "database_id": "b7efaa08-0519-4ca3-9703-d5cbc34baabb" }
   ],

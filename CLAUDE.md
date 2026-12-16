@@ -182,3 +182,23 @@
 - Domain: wealth-empires.com and www.wealth-empires.com are Worker custom domains of `empire-game`; www answers 301 to the bare
   domain (src/worker.js), og.js adds `<link rel="canonical">` off workers.dev, public/robots.txt + sitemap.xml point to it.
   Ads, store links and printed material use https://wealth-empires.com (`?lang=en` for Western ads).
+
+## Marketing (panel «mk2» = 📣 التسويق والإعلانات)
+- Ad links: `?src=<platform>[_<campaign>]` (`&lang=en` for the West); the game keeps the first visit's source in `empire-src` and the
+  server in `players.src`. `admin/x/mkt {days}` = per source: players, day-1 / day-7 return, payers, $; plus the influencer codes.
+- Ad visitors (`adVisit()`: src of an ad platform, `c-*`, fbclid/ttclid/gclid or ?code) skip the story intro; event `n_ad`.
+  First-visit currency comes from the phone's time zone (Cairo → egp, Riyadh → sar …).
+- Influencer codes (promo1, src/promo.js): tables `promo` / `promo_use` (one code per player ever). Link `/c/CODE` → `/?code=CODE&src=c-code`.
+  `GET promo/who?c=`, `promo/use {code}` (needs an account; only players younger than `days`; `cap` uses; gemlog 'promo CODE').
+  Game: `empire-code` in localStorage, line in the sign-up box (`#auGift`), gift right after `joined()`, welcome card, «🎁 عندك كود هدية؟» box
+  in «تحدَّ أصدقاءك». Panel: `admin/x/promo/set {code,name,gems,cap,days,on}`.
+- Short invite links (rlink1, src/slug.js): `players.rslug` (unique, Latin, made from the name), `/r/<slug>` → `/?ref=<code>&src=invite`;
+  `ref/state` returns `slug`, `ref/slug {slug}` changes it. `refLink()` uses it.
+- Country cup (ccup1, src/ccup.js): country = currency. Points = this week's wealth growth % (cap CC_CAP 100), country score = its best
+  CC_TOP (50) players. `ccupCron` (settings 'cc_w') pays the top 3 countries' players with ≥ CC_MIN points CC_GEMS 10/6/3 (claims 'ccup:<w>',
+  gemlog 'country cup <w>', push ev_ccwin → `/?go=cc`), last week in settings 'cc_last'. Game: card `#ccCard` on top of the leaderboard, `#ccDlg`.
+- Empire video (vid1): `vdMake()` records 10 s of canvas (counter → the story wealth card → call to action with the short link) with
+  MediaRecorder (mp4 where supported, else webm); share with files or download. Button `#vdBtn` under the wealth card.
+- Moved players: the head script sets `empire-moved` after a migration; `mvTick()` asks them (max 3 times, 20 h apart, 30 days) to install
+  the game from the new address (`instGo()`).
+- Note: `fill()` in index.html only replaces one-letter placeholders ({n}, {g} …).

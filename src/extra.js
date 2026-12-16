@@ -26,6 +26,9 @@ import { vipLevel, openChest, CHESTS } from './shop.js';
 import { chatGuard, advRoute } from './ai.js';
 import { cwarState } from './cwar.js';
 import { rcState } from './refcon.js';
+import { slugMine, slugSet } from './slug.js';
+import { promoWho, promoUse } from './promo.js';
+import { ccState } from './ccup.js';
 import { nmkOf } from './api.js';
 import { pushEvent } from './push.js';
 import { featAdd } from './stats.js';
@@ -320,6 +323,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
       if (results.length !== 1) return json({ error: 'not_found' }, 404);
       return json({ name: results[0].name, gems: REF_GEMS, at: REF_AT, gems2: REF_GEMS2I, at2: REF_AT2 });
     }
+    if (path === 'promo/who') return promoWho(db, url, json);
     if (path === 'ex/city') {
       const id = url.searchParams.get('id') || '';
       if (!ID_RE.test(id)) return json({ error: 'bad_id' }, 400);
@@ -418,7 +422,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     return json({ s: out });
   }
 
-  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev|fr|tt|adv)\//.test(path);
+  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev|fr|tt|adv|promo|cc)\//.test(path);
   if (!known) return null;
   const me = await player(body);
   if (!me) return json({ error: 'not_yours' }, 403);
@@ -597,6 +601,9 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     return json({ ok: true });
   }
   if (path === 'adv/ask' || path === 'adv/state') return advRoute(env, db, me, path, body, json);
+  if (path === 'ref/slug') return slugSet(db, me, body.slug, json);
+  if (path === 'promo/use') return promoUse(db, me, body, json);
+  if (path === 'cc/state') return json({ ok: true, ...(await ccState(db, me)) });
   if (path === 'ref/contest') return json({ ok: true, ...(await rcState(db, me)) });
   if (path === 'ref/state' || path === 'ref/claim') {
     const { results } = await db.prepare(`SELECT r.invitee, r.paid_r, r.paid_r2, p.name, p.wealth, p.banned FROM refs r JOIN players p ON p.id = r.invitee
@@ -639,7 +646,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
       const g = await db.prepare('SELECT gems FROM players WHERE id = ?1').bind(me.id).first('gems');
       return json({ ok: true, got: gems, gems: g });
     }
-    return json({ code: refCode(me.id), gems: REF_GEMS, at: REF_AT, max: REF_MAX, gems2: REF_GEMS2, gems2i: REF_GEMS2I, at2: REF_AT2,
+    return json({ code: refCode(me.id), slug: await slugMine(db, me).catch(() => ''), gems: REF_GEMS, at: REF_AT, max: REF_MAX, gems2: REF_GEMS2, gems2i: REF_GEMS2I, at2: REF_AT2,
       list: results.map(r => ({ name: r.name, done: r.wealth >= REF_AT, paid: !!r.paid_r, done2: r.wealth >= REF_AT2, paid2: !!r.paid_r2 })),
       ready: ready.length + ready2.length + (meReady ? 1 : 0) + (meReady2 ? 1 : 0) + tReady.length, readyGems, qual, tiers,
       inviter: mine ? { name: mine.name, paid: !!mine.paid_i, ready: meReady || meReady2, paid2: !!mine.paid_i2 } : null });
