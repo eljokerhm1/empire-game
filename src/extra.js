@@ -127,6 +127,8 @@ const PASS_FREE = { 5: 2, 10: 3, 15: 3, 20: 5, 25: 5, 30: 10 };
 const PASS_PREM = { 3: 5, 8: 10, 13: 10, 18: 15, 23: 20, 28: 30 };
 const PASS_SKINS = { 15: 'card_aurora', 30: 'coin_fire' };
 const PASS_GEMS = 300, CHAL_PER_DAY = 3;
+// tap power bought with gems: [gems, minutes]; 'off' is the once-a-day half-price offer shown after a lot of tapping
+export const TAP_ITEMS = { x2: [20, 30], off: [10, 30], a1h: [30, 60], a1d: [200, 1440] };
 export const SKINS = { card_metal: 150, card_emerald: 250, card_ruby: 250, card_diamond: 500, coin_silver: 100, coin_emerald: 200, coin_diamond: 400 };
 
 let ready = false;
@@ -694,8 +696,9 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     return json({ ok: true, got: gems, skin, gems: g });
   }
   if (path === 'gem/buy') {
-    let cost, key, skin = '';
-    if (body.kind === 'pass') { cost = PASS_GEMS; key = 'pass:' + monthOf(now) + ':buy'; }
+    let cost, key, skin = '', min = 0;
+    if (body.kind === 'tap' && Object.hasOwn(TAP_ITEMS, body.key)) { [cost, min] = TAP_ITEMS[body.key]; key = body.key === 'off' ? 'tapoff:' + dayOf(now) : 'tap:' + body.key + ':' + now; }
+    else if (body.kind === 'pass') { cost = PASS_GEMS; key = 'pass:' + monthOf(now) + ':buy'; }
     else if (body.kind === 'skin' && SKINS[body.key]) { cost = SKINS[body.key]; skin = body.key; key = 'skin:' + skin; }
     else return json({ error: 'bad_input' }, 400);
     const have = await db.prepare('SELECT 1 AS a FROM claims WHERE player = ?1 AND key = ?2').bind(me.id, key).first('a');
@@ -707,7 +710,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
       (SELECT 1 FROM json_each(players.skins) WHERE value = ?2)`).bind(me.id, skin));
     await db.batch(st);
     const g = await db.prepare('SELECT gems, skins FROM players WHERE id = ?1').bind(me.id).first();
-    return json({ ok: true, gems: g.gems, skins: JSON.parse(g.skins || '[]') });
+    return json({ ok: true, gems: g.gems, skins: JSON.parse(g.skins || '[]'), min });
   }
   if (path === 'gem/wear') {
     const p = await db.prepare('SELECT skins FROM players WHERE id = ?1').bind(me.id).first();

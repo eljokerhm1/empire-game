@@ -69,3 +69,9 @@
 - Invite tiers: REF_TIERS in src/extra.js (3 → +20 💎, 10 → +100 💎 for friends who reached 1M; claims reft3/reft10).
 - Reload keeps the view: the section, inner tab (sub3) and scroll go to sessionStorage 'empire-view' on pagehide and are
   restored on load; a new visit (new session) still opens on Home.
+
+## Tap power (tapp1)
+- `#tpw` under the tap bars: «🚀 قوة الضغط» opens `#tpDlg`. Options: a rewarded ad (`adGrant('tap')` = addMod('tap',2,10), shown only when ads are on or a VIP skip is left; also a `data-ad="tap"` button on the home ad card), ×2 taps 30 min, auto-tapper 1 h / 1 day.
+- Gems are taken by the server: `gem/buy {kind:'tap', key}` with `TAP_ITEMS` in src/extra.js ([gems, minutes]; client copy `TP_ITEMS` must match). Claims key `tap:<key>:<ms>`; the half-price `off` uses `tapoff:<day>` so it works once a day.
+- Auto-tapper: `S.atap` (end ms) / `S.atapT` (last credit). `atapTick` each second credits `clickVal()*2` per second; gaps over 5 s (closed/hidden) get half. No energy, no vault/missions/combo.
+- Offer: after 150 taps in one session (then every 100 more), once a day (localStorage `empire-tapoff`), only when no ×2 tap boost is on and no window is open.
