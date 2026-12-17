@@ -1,6 +1,7 @@
 import { abCfg } from './ab.js';
 import { nameClean, nameProblem, nameWrite, contactClean, contactTaken } from './names.js';
 import { wdNote } from './watch.js';
+import { pwmOn, pwmSend, pwmCheck } from './pwmail.js';
 // Player accounts (username + password, or Google), cloud saves, and the daily features:
 // login streak reward, three daily missions and a free daily wheel spin.
 //
@@ -244,7 +245,7 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     const rows = (await db.prepare("SELECT name, value FROM settings WHERE name IN ('cf_beacon', 'px_meta', 'px_tt', 'ads_client', 'ads_test')").all()).results || [];
     const v = n => String((rows.find(r => r.name === n) || {}).value || '');
     return json({ google: await googleClient(env, db), cfb: v('cf_beacon'), px: { meta: v('px_meta'), tt: v('px_tt') },
-      ads: { client: v('ads_client'), test: v('ads_test') === '1' }, ab: await abCfg(db).catch(() => ({})) });
+      ads: { client: v('ads_client'), test: v('ads_test') === '1' }, ab: await abCfg(db).catch(() => ({})), pwmail: await pwmOn(db, env).catch(() => false) });
   }
   if (method !== 'POST') return null;
 
@@ -318,6 +319,29 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     return json({ ok: true, username, name: nm });
   }
 
+  // forgot password (pwmail1): a 6-digit code to the account's email, then a new password with it
+  if (path === 'auth/forgot' || path === 'auth/reset') {
+    const login = typeof body.login === 'string' ? body.login.normalize('NFKC').trim().slice(0, 120) : '';
+    if (!login) return json({ error: 'bad_input' }, 400);
+    const cols = 'SELECT player, uname, email, lock_until FROM accounts WHERE ';
+    let acc = await db.prepare(cols + 'ukey = ?1').bind(ukeyOf(login)).first();
+    if (!acc) { const ct = contactClean(login); if (ct.email) acc = await db.prepare(cols + 'lower(email) = ?1 LIMIT 1').bind(ct.email).first(); }
+    if (path === 'auth/forgot') {
+      if (!(await pwmOn(db, env))) return json({ error: 'no_mail' }, 400);
+      const r = await pwmSend(db, env, acc, body.lang);
+      if (r.error === 'too_many') return json({ error: 'too_many' }, 429);
+      if (r.error) return json({ error: 'mail_fail' }, 502);
+      return json(r);
+    }
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (password.length < 8 || password.length > 200) return json({ error: 'short_password' }, 400);
+    if (!acc || !(await pwmCheck(db, acc.player, body.code))) return json({ error: 'bad_code' }, 403);
+    const ban = await db.prepare('SELECT banned FROM players WHERE id = ?1').bind(acc.player).first('banned');
+    if (ban) return json({ error: 'banned' }, 403);
+    await db.prepare('UPDATE accounts SET pass = ?2, tmp_until = 0, fails = 0, lock_until = 0 WHERE player = ?1').bind(acc.player, await hashPass(password)).run();
+    await db.prepare('DELETE FROM sessions WHERE player = ?1').bind(acc.player).run();   // every other device is signed out
+    return json({ ok: true, id: acc.player, token: await session(db, acc.player), username: acc.uname });
+  }
   if (path === 'auth/login') {
     const username = typeof body.username === 'string' ? body.username.normalize('NFKC').trim() : '';
     const password = typeof body.password === 'string' ? body.password : '';

@@ -6287,7 +6287,8 @@ const PWX={ar:{forgot:'نسيت كلمة السر؟',sup:'اكتبلنا اسم 
   save:'Save',later:'Later',done:'✅ Password changed; any other device signed in to your account was signed out',e:{short_password:'The password needs at least 8 characters',same:'The two passwords do not match',wrong_login:'The current password is wrong',off:'No connection, try again'},btn:'🔑 Change password'}};
 function pwT(){return PWX[S.lang=='en'?'en':'ar']}
 function pwForgotDraw(){const b=$('#auForgot');if(!b)return;b.textContent=pwT().forgot;b.hidden=authMode!='login'}
-$('#auForgot').addEventListener('click',()=>{$('#auth').hidden=true;evLog('pw_forgot');supOpen().then(()=>{SUPV='new';SUPC='acc';supDraw();const t=$('#supTx');if(t)t.placeholder=pwT().sup})});
+function pwSupport(){$('#auth').hidden=true;supOpen().then(()=>{SUPV='new';SUPC='acc';supDraw();const t=$('#supTx');if(t)t.placeholder=pwT().sup})}
+$('#auForgot').addEventListener('click',async()=>{evLog('pw_forgot');let on=false;try{on=!!(await cfgGet()).pwmail}catch(e){}if(on)pwmDlg();else pwSupport()});
 function pwDlg(must){const A=pwT();let m=$('#pwDlg');
   if(!m){m=document.createElement('div');m.id='pwDlg';m.className='modal';m.hidden=true;m.setAttribute('role','dialog');document.body.appendChild(m)}
   m.innerHTML=`<div class="sbox" style="max-width:420px"><div style="font-size:42px;text-align:center">🔑</div><h2></h2><p class="ps"></p>
@@ -6655,7 +6656,7 @@ function vipHub(){const A=VH(),v=vipOn();evLog('vip_hub');
   if(v=='gold'||v=='royal')item(A.chat,'',A.chatGo,()=>{close();navGo('chat');setTimeout(()=>{const b=document.querySelector('#chRooms [data-ch="vip"]');if(b)b.click()},300)});
   bx.appendChild(list);
   bx.appendChild(H('p','vhs',A.always));const ul=H('ul','vhl');const p=VHP[v]||VHP.silver;
-  [fill(A.inc,{p:p.inc}),fill(A.off,{h:p.off}),fill(A.en,{p:Math.round(x.en*100)}),x.ch?fill(A.ch,{p:Math.round(x.ch*100)}):'',v!='silver'?fill(A.guard,{p:v=='royal'?50:25}):'',x.fee?fill(A.fee,{p:Math.round(x.fee*100)}):'',A.badge]
+  [fill(A.inc,{p:p.inc}),fill(A.off,{h:p.off}),fill(A.en,{p:Math.round(x.en*100)}),x.ch?fill(A.ch,{p:Math.round(x.ch*100)}):'',v!='silver'?fill(A.guard,{p:v=='royal'?50:25}):'',x.fee?fill(A.fee,{p:Math.round(x.fee*100)}):'',S.lang=='en'?'🤖 Official papers renew themselves':'🤖 الأوراق الرسمية بتتجدد لوحدها',A.badge]
     .filter(Boolean).forEach(t=>ul.appendChild(H('li','',t)));bx.appendChild(ul);
   const row=H('div','row');const rn=H('button','sec',A.renew);rn.addEventListener('click',()=>{close();vipShop()});const c=H('button','pri',A.close);c.addEventListener('click',close);row.appendChild(rn);row.appendChild(c);bx.appendChild(row);
   m.appendChild(bx);m.hidden=false}
@@ -7247,6 +7248,50 @@ $('#adLo').addEventListener('input',e=>{if(e.target.id!='loP'||!loUi||!adId)retu
 setInterval(()=>{try{if(!adminOn)loCheck()}catch(e){}},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{loCheck()}catch(e){}});
 setTimeout(()=>{try{loCheck()}catch(e){}},2500);
+
+/* ---- forgot password by an email code (pwmail1) ---- */
+const PWM={ar:{t:'نسيت كلمة السر',s1:'اكتب اسم المستخدم أو الإيميل اللي سجلت بيه، وهنبعتلك كود على الإيميل.',login:'اسم المستخدم أو الإيميل',send:'ابعتلي الكود',
+  s2:'لو الحساب ده عليه إيميل، هيوصلك كود من 6 أرقام خلال دقيقة (بص في الـ Spam كمان).',code:'الكود',nw:'كلمة السر الجديدة (8 أحرف على الأقل)',save:'غيّر وادخل',again:'ابعت كود تاني',
+  sup:'مسجلتش بإيميل؟ كلّم الدعم',back:'رجوع',done:'✅ كلمة السر اتغيرت ودخلت على حسابك',
+  e:{bad_code:'الكود غلط أو انتهى، اطلب كود جديد',too_many:'طلبت أكواد كتير، استنى ساعة وجرّب تاني',short_password:'كلمة السر لازم 8 أحرف على الأقل',mail_fail:'الإيميل مااتبعتش دلوقتي، جرّب كمان شوية أو كلّم الدعم',no_mail:'الخدمة مش متاحة دلوقتي، كلّم الدعم',banned:'الحساب ده موقوف',off:'مفيش اتصال، جرّب تاني'}},
+ en:{t:'Forgot password',s1:'Type the username or email you signed up with and we will email you a code.',login:'Username or email',send:'Send me the code',
+  s2:'If this account has an email, a 6-digit code arrives within a minute (check Spam too).',code:'Code',nw:'New password (at least 8 characters)',save:'Change and sign in',again:'Send another code',
+  sup:'No email on the account? Contact support',back:'Back',done:'✅ Password changed and you are signed in',
+  e:{bad_code:'Wrong or expired code, ask for a new one',too_many:'Too many codes asked, wait an hour and try again',short_password:'The password needs at least 8 characters',mail_fail:'The email could not be sent now, try later or contact support',no_mail:'Not available right now, contact support',banned:'This account is suspended',off:'No connection, try again'}}};
+function pwmDlg(){const A=PWM[S.lang=='en'?'en':'ar'];let m=$('#pwmDlg');
+  if(!m){m=document.createElement('div');m.id='pwmDlg';m.className='modal';m.setAttribute('role','dialog');document.body.appendChild(m)}
+  $('#auth').hidden=true;m.hidden=false;let login=($('#auUser')&&$('#auUser').value.trim())||'';
+  const close=()=>{m.hidden=true;$('#auth').hidden=false};
+  const err=(x)=>{const e=m.querySelector('.pwerr');if(e)e.textContent=A.e[x]||A.e.off};
+  const step1=()=>{m.innerHTML=`<div class="sbox" style="max-width:420px"><div style="font-size:42px;text-align:center">🔑</div><h2>${A.t}</h2><p class="ps">${A.s1}</p>
+    <label for="pmL">${A.login}</label><input id="pmL" autocomplete="username" dir="auto" maxlength="120"><p class="pwerr" role="alert" style="color:#f87171;min-height:1.2em;margin:6px 0"></p>
+    <div class="row"><button class="pri" id="pmGo">${A.send}</button><button class="sec" id="pmX">${A.back}</button></div><button type="button" class="pwlnk" id="pmSup" style="margin-top:10px">${A.sup}</button></div>`;
+    $('#pmL').value=login;$('#pmX').onclick=close;$('#pmSup').onclick=()=>{m.hidden=true;pwSupport()};
+    $('#pmGo').onclick=async()=>{login=$('#pmL').value.trim();if(!login){$('#pmL').focus();return}const b=$('#pmGo');b.disabled=true;
+      try{const d=await post('auth/forgot',{login,lang:S.lang=='en'?'en':'ar'});evLog('pw_code');step2(d.dev_code)}catch(x){err(x.message)}b.disabled=false}};
+  const step2=(dev)=>{m.innerHTML=`<div class="sbox" style="max-width:420px"><div style="font-size:42px;text-align:center">📧</div><h2>${A.t}</h2><p class="ps">${A.s2}</p>
+    <label for="pmC">${A.code}</label><input id="pmC" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" style="letter-spacing:6px;text-align:center;font-size:1.3em">
+    <label for="pmP">${A.nw}</label><input id="pmP" type="password" autocomplete="new-password" maxlength="200"><p class="pwerr" role="alert" style="color:#f87171;min-height:1.2em;margin:6px 0"></p>
+    <div class="row"><button class="pri" id="pmSave">${A.save}</button><button class="sec" id="pmAg">${A.again}</button></div><button type="button" class="pwlnk" id="pmX" style="margin-top:10px">${A.back}</button></div>`;
+    if(dev)$('#pmC').value=dev;$('#pmX').onclick=close;$('#pmAg').onclick=step1;
+    $('#pmSave').onclick=async()=>{const code=$('#pmC').value.replace(/\D/g,''),password=$('#pmP').value;if(password.length<8){err('short_password');return}const b=$('#pmSave');b.disabled=true;
+      try{const d=await post('auth/reset',{login,code,password});evLog('pw_reset');credSave(d.username,password);m.hidden=true;toast(A.done);await adopt(d)}catch(x){err(x.message);b.disabled=false}}};
+  step1()}
+
+/* ---- papers: VIP auto-renew + a phone note before one runs out ---- */
+const LGA={ar:{on:'🤖 تجديد أوتوماتيك (VIP): شغّال',off:'🤖 تجديد أوتوماتيك (VIP): واقف',vip:'🤖 تجديد أوتوماتيك للأوراق · ميزة VIP',done:'🤖 الـ VIP جدّدلك {n} أوتوماتيك',cash:'🤖 الفلوس مش كفاية علشان الـ VIP يجدد {n}، جدّدها بنفسك لما تقدر'},
+ en:{on:'🤖 Auto-renew (VIP): on',off:'🤖 Auto-renew (VIP): off',vip:'🤖 Auto-renew papers · a VIP perk',done:'🤖 VIP renewed your {n} automatically',cash:'🤖 Not enough cash for VIP to renew your {n}; renew it yourself when you can'}};
+const lgAutoOn=()=>!!vipOn()&&S.lgAuto!==0;
+function lgAutoRun(){if(!lgAutoOn()||!S.lic)return;const n=Date.now(),A=LGA[S.lang=='en'?'en':'ar'];
+  lgNeed().filter(d=>lgUntil(d.k)-n<30*60000).sort((a,b)=>lgUntil(a.k)-lgUntil(b.k)).forEach(d=>{const u=lgUntil(d.k);if(lgRenew(d.k,true)){toast(fill(A.done,{n:LGT().n[d.k]}));evLog('lg_auto')}else{S.lgAF=S.lgAF||{};if(S.lgAF[d.k]!==u){S.lgAF[d.k]=u;toast(fill(A.cash,{n:LGT().n[d.k]}),6000)}}})}
+{const o=lgDraw;lgDraw=function(){o.apply(this,arguments);const box=$('#lgC');if(!box||!box.firstChild)return;const A=LGA[S.lang=='en'?'en':'ar'];
+  let b=box.querySelector('.lgau');const t=vipOn()?(lgAutoOn()?A.on:A.off):A.vip;
+  if(!b){b=document.createElement('button');b.className='sec lgau';b.style.cssText='width:100%;margin-top:8px';box.appendChild(b)}if(b.textContent!==t)b.textContent=t}}
+$('#lgC').addEventListener('click',e=>{if(!e.target.closest('.lgau'))return;if(!vipOn()){evLog('lg_auto_vip');try{vipHub()}catch(x){}return}S.lgAuto=lgAutoOn()?0:1;save();if(S.lgAuto)lgAutoRun();const box=$('#lgC');if(box)box.dataset.h='';lgDraw()});
+setInterval(()=>{try{if(S&&S.best>=1e5)lgAutoRun()}catch(e){}},5000);
+setTimeout(()=>{try{if(S&&S.best>=1e5)lgAutoRun()}catch(e){}},1200);
+// phone note 30 minutes before the first needed paper runs out (not when VIP renews them)
+{const o=ntNext;ntNext=function(){let e=o.apply(this,arguments);try{if(S.best>=1e5&&!lgAutoOn()){const n=Date.now();for(const d of lgNeed()){const u=lgUntil(d.k);if(u<=n+90000)continue;const t=Math.max(u-30*60000,n+61000);if(!e||t<e[0])e=[t,'lic']}}}catch(x){}return e}}
 
 }
 </script>

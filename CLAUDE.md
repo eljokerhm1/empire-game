@@ -303,3 +303,20 @@
   Not for live/fant markets. `loCheck` (every 5 s, on return) scans `priceAt` minute by minute from `k` and fills at the target price
   (`loFill`; fails with a toast if cash/shares are gone). `ntNext` is wrapped: `loNext` = the next crossing within 3 days → push/when
   kind 'lim' (src/push.js text 'lim', opens `/?go=mkt`). Events lim_set / lim_fill.
+
+## Papers: VIP auto-renew + reminder (lgvip1)
+- `lgAutoRun` (every 5 s and on load): while `vipOn()` and `S.lgAuto !== 0`, papers with < 30 min left are renewed (`lgRenew` silent);
+  no cash → one toast per paper per expiry (`S.lgAF`). Button `.lgau` at the end of `#lgC` (VIP: on/off; not VIP: opens `vipHub()`).
+  VIP hub perk line. `ntNext` wrapped: 30 min before the first needed paper runs out → push/when kind 'lic' (opens `/?go=biz`), not when auto-renew is on.
+
+## Forgot password by email code (pwmail1, src/pwmail.js)
+- Player mail goes through Resend (send_email only reaches verified addresses). Settings 'mail_api' {key, from} (secret: left out of
+  backups, never returned), panel «nt» card «🔑 نسيت كلمة السر» (`admin/x/pwm`, `pwm/set {apiKey, from, clear}`, `pwm/test {to}`).
+  The sender domain must be verified in Resend. `auth/config` returns `pwmail`; the game's «نسيت كلمة السر؟» opens `pwmDlg` when on,
+  else Support as before. `auth/forgot {login, lang}` (always ok, never says whether the account exists; 3 codes/h per account, MAIL_DAY
+  300/day total), `auth/reset {login, code, password}` (table pw_codes, hashed, 15 min, 5 tries; signs out every device, returns a session).
+  Local tests: TR_FAKE without a key = fake send, the answer carries `dev_code`. No UPD entry until the owner turns it on.
+
+## Wealth spread (panel «pl»)
+- Card «📊 الثروة متوزعة إزاي» (`admin/x/wdist {act}`, src/growth.js `wdistAdmin`): registered players by powers of ten of best wealth,
+  median, richest, share held by the top 1% / 10%.

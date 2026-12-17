@@ -17,13 +17,14 @@ import { aiAdmin } from './ai.js';
 import { wdAdmin } from './watch.js';
 import { resetPass } from './account.js';
 import { errAdmin, errCron, errCount } from './errs.js';
-import { growthAdmin, growthCron } from './growth.js';
+import { growthAdmin, wdistAdmin, growthCron } from './growth.js';
 import { bkAdmin, bkAge } from './backup.js';
 import { tapPrices, tapPricesSet } from './tap.js';
 import { autoKeys, autoOn } from './autopay.js';
 import { mainHost, mainHostSeen } from './mig.js';
 import { promoList, promoSet } from './promo.js';
 import { wkAdmin } from './wkmail.js';
+import { pwmAdmin } from './pwmail.js';
 import { pppAdmin, STARTER } from './price.js';
 import { nyAdmin, nyBonus, nyCron, nyLive } from './newyear.js';
 import { abAdmin } from './ab.js';
@@ -138,7 +139,7 @@ export async function adminRoute({ db, env, path, method, body, url, json, isAdm
   if (body.host) { try { await mainHostSeen(db, body.host); } catch { /* not needed */ } }
   const sx = op.startsWith('sup/') ? await supAdmin(db, op, body, json, audit) : op.startsWith('rm/') ? await rmAdmin(db, op, body, json, audit)
     : /^(ai|mod|paper)(\/|$)/.test(op) ? await aiAdmin(env, db, op, body, json, audit) : op.startsWith('wd/') ? await wdAdmin(env, db, op, body, json, audit)
-    : op.startsWith('err/') ? await errAdmin(db, op, body, json, audit) : op === 'newp' ? await growthAdmin(db, op, body, json) : op === 'bk' ? await bkAdmin(db, body, json, audit) : /^ab(\/|$)/.test(op) ? await abAdmin(db, op, body, json, audit) : /^wk(\/|$)/.test(op) ? await wkAdmin(env, db, op, body, json, audit, 'https://wealth-empires.com') : /^ppp(\/|$)/.test(op) ? await pppAdmin(db, op, body, json, audit) : /^ny(\/|$)/.test(op) ? await nyAdmin(db, op, body, json, audit) : null;
+    : op.startsWith('err/') ? await errAdmin(db, op, body, json, audit) : op === 'newp' ? await growthAdmin(db, op, body, json) : op === 'wdist' ? await wdistAdmin(db, body, json) : op === 'bk' ? await bkAdmin(db, body, json, audit) : /^ab(\/|$)/.test(op) ? await abAdmin(db, op, body, json, audit) : /^pwm(\/|$)/.test(op) ? await pwmAdmin(env, db, op, body, json, audit) : /^wk(\/|$)/.test(op) ? await wkAdmin(env, db, op, body, json, audit, 'https://wealth-empires.com') : /^ppp(\/|$)/.test(op) ? await pppAdmin(db, op, body, json, audit) : /^ny(\/|$)/.test(op) ? await nyAdmin(db, op, body, json, audit) : null;
   if (sx) return sx;
 
   // marketing (panel «mk2»): players per source with day-1 / day-7 return and money, influencer codes

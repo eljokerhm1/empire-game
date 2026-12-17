@@ -118,3 +118,16 @@ export async function growthAdmin(db, op, body, json) {
 
   return json({ ok: true, days, start, total, ms, ret: { e1: ret.e1 || 0, d1: ret.d1 || 0, e7: ret.e7 || 0, d7: ret.d7 || 0, back: ret.back || 0 }, acct, paid, splits, perf });
 }
+
+// Wealth spread (panel «pl» card): registered, not banned players with wealth > 0, grouped by powers of ten of their best wealth.
+// `act` = seen in the last 7 days. Also the median and the share of all wealth held by the top 1% and 10%.
+export async function wdistAdmin(db, body, json) {
+  const now = Date.now(), act = !!body.act;
+  const { results } = await db.prepare(`SELECT wealth FROM players WHERE wealth > 0 AND banned = 0 AND id IN (SELECT player FROM accounts)
+    ${act ? 'AND updated > ?1' : 'AND ?1 = ?1'} ORDER BY wealth DESC LIMIT 50000`).bind(now - 7 * 86400000).all();
+  const w = results.map(r => r.wealth), n = w.length, b = {};
+  for (const v of w) { const k = Math.max(0, Math.floor(Math.log10(v))); b[k] = (b[k] || 0) + 1; }
+  const sum = w.reduce((a, v) => a + v, 0), part = f => n ? w.slice(0, Math.max(1, Math.round(n * f))).reduce((a, v) => a + v, 0) / sum : 0;
+  return json({ ok: true, n, buckets: (() => { const ks = Object.keys(b).map(Number); if (!ks.length) return []; const out = []; for (let k = Math.min(...ks); k <= Math.max(...ks); k++) out.push([k, b[k] || 0]); return out; })(),
+    median: n ? w[Math.floor(n / 2)] : 0, top: n ? w[0] : 0, top1: part(0.01), top10: part(0.1) });
+}

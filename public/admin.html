@@ -209,6 +209,10 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
           </select>
         </div>
       </div>
+      <details class="card" id="wdC" style="margin-bottom:12px"><summary><b>📊 الثروة متوزعة إزاي</b> <span class="mut small">(اللاعبين اللي عندهم حساب)</span></summary>
+        <div class="row" style="margin:8px 0"><label class="ck"><input type="checkbox" id="wdAct"> النشطين آخر 7 أيام بس</label></div>
+        <div id="wdS" class="small" style="margin-bottom:8px"></div><div id="wdB"></div>
+        <p class="mut small" style="margin:8px 0 0">كل سطر = عدد اللاعبين اللي أعلى ثروة ليهم في المدى ده (بعملة كل لاعب). لو الأغلبية واقفة في أول سطرين يبقى البداية صعبة؛ ولو أعلى 1% ماسكين أغلب الفلوس يبقى الكبار بيكبروا بسرعة زيادة.</p></details>
       <div class="mut small" id="pTot" style="margin-bottom:8px"></div>
       <div class="tblw"><table class="tbl"><thead><tr><th>اللاعب</th><th>العملة</th><th>أعلى ثروة</th><th>الثروة دلوقتي</th><th>💎</th><th>آخر ظهور</th><th>انضم</th><th>المصدر</th></tr></thead><tbody id="pT"></tbody></table></div>
       <div class="row" style="margin-top:12px;justify-content:center"><button class="btn" id="pPrev">السابق</button><button class="btn" id="pNext">التالي</button></div>
@@ -407,6 +411,12 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
           <div class="row"><input id="wkTo" type="email" placeholder="الإيميل" style="flex:1;min-width:200px" dir="ltr"><label class="ck"><input type="checkbox" id="wkOn"> شغّال</label></div>
           <div class="row" style="margin-top:8px"><button class="btn p" id="wkSave">احفظ</button><button class="btn" id="wkSend">📤 ابعته دلوقتي</button></div>
           <p class="small" id="wkSt"></p></div>
+        <div class="card"><h3>🔑 «نسيت كلمة السر» بكود على الإيميل</h3>
+          <p class="mut small">اللاعب يكتب اسمه أو إيميله ويوصله كود من 6 أرقام يغيّر بيه كلمة السر لوحده. محتاج حساب في Resend (resend.com) والدومين wealth-empires.com متأكَّد فيه، وبعدها حط الـ API key هنا (بيبدأ بـ re_). المفتاح مش بيظهر تاني ولا بيتبعت للعبة. من غيره الزرار بيودي اللاعب للدعم زي الأول.</p>
+          <div class="row"><input id="pmKey" type="password" autocomplete="off" placeholder="API key (re_…)" style="flex:1;min-width:200px" dir="ltr"></div>
+          <div class="row" style="margin-top:8px"><input id="pmFrom" placeholder="Wealth Empire &lt;no-reply@wealth-empires.com&gt;" style="flex:1;min-width:200px" dir="ltr"></div>
+          <div class="row" style="margin-top:8px"><button class="btn p" id="pmSave">احفظ</button><input id="pmTo" type="email" placeholder="إيميل للتجربة" style="flex:1;min-width:160px" dir="ltr"><button class="btn" id="pmTest">📤 ابعت كود تجربة</button><button class="btn" id="pmOff">إيقاف</button></div>
+          <p class="small" id="pmSt"></p></div>
       </div>
     </section>
 
@@ -572,7 +582,7 @@ function ago(t){if(!t)return '—';const s=(Date.now()-t)/1000;if(s<0){const m=-
   if(s<60)return 'دلوقتي';if(s<3600)return 'من '+Math.floor(s/60)+' د';if(s<86400)return 'من '+Math.floor(s/3600)+' س';if(s<86400*30)return 'من '+Math.floor(s/86400)+' يوم';return new Date(t).toLocaleDateString('ar-EG')}
 const when=t=>t?new Date(t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—';
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)}
-const ERR={no_mail:'ربط الإيميل مش موجود',no_address:'احفظ إيميل الأول',send:'الإيميل ماتبعتش (لازم يكون متأكَّد منه في Cloudflare)',forbidden:'المفتاح مش صحيح',bad_input:'البيانات مش مظبوطة',not_found:'مش موجود',gone:'الطلب اتقفل قبل كده',server_error:'مشكلة في السيرفر',net:'مفيش اتصال'};
+const ERR={rs_nokey:'حط مفتاح Resend الأول واحفظ',rs_send:'الإيميل ماتبعتش: اتأكد من المفتاح وإن الدومين متأكَّد في Resend',no_mail:'ربط الإيميل مش موجود',no_address:'احفظ إيميل الأول',send:'الإيميل ماتبعتش (لازم يكون متأكَّد منه في Cloudflare)',forbidden:'المفتاح مش صحيح',bad_input:'البيانات مش مظبوطة',not_found:'مش موجود',gone:'الطلب اتقفل قبل كده',server_error:'مشكلة في السيرفر',net:'مفيش اتصال'};
 async function api(path,body){let r;try{r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,host:location.host,...(body||{})})})}catch(e){throw new Error('net')}
   const d=await r.json().catch(()=>({}));if(r.status==403&&d.error=='forbidden'&&path!='admin/check'){logout();throw new Error('forbidden')}if(!r.ok)throw new Error(d.error||'server_error');return d}
 async function act(path,body,ok){try{const d=await api(path,body);if(ok!==false)toast(ok||'✅ تم');return d}catch(e){toast('⚠️ '+(ERR[e.message]||e.message));return null}}
@@ -643,6 +653,10 @@ function detail(l){let d;try{d=JSON.parse(l.detail)}catch(e){return l.detail}if(
 let pOff=0,pTimer=0;
 function pFlags(p){const f=[];if(p.banned)f.push('<span class="tag red">محظور</span>');if(p.ac_f&&!p.trust)f.push('<span class="tag org">غش؟</span>');if(p.vip)f.push(`<span class="tag gold">${esc(p.vip)}</span>`);
   if(p.paid_gems)f.push('<span class="tag grn">دافع</span>');if(p.mute_until>Date.now())f.push('<span class="tag pur">مكتوم</span>');if(Date.now()-p.updated<5*60000)f.push('<span class="tag grn">● أونلاين</span>');if(!p.uname)f.push('<span class="tag">ضيف</span>');return f.join(' ')}
+async function wdLoad(){const d=await api('admin/x/wdist',{act:$('#wdAct').checked});const mx=Math.max(1,...d.buckets.map(b=>b[1]));
+  $('#wdS').innerHTML=`لاعبين: <b>${d.n}</b> · النص (الوسيط): <b>${big(d.median)}</b> · الأغنى: <b>${big(d.top)}</b> · أعلى 1% ماسكين <b>${Math.round(d.top1*100)}%</b> من الثروة · أعلى 10% ماسكين <b>${Math.round(d.top10*100)}%</b>`;
+  $('#wdB').innerHTML=d.buckets.map(([k,c])=>`<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span style="width:120px;flex:none;text-align:left" dir="ltr" class="small">${big(Math.pow(10,k))} – ${big(Math.pow(10,k+1))}</span><div style="flex:1;background:rgba(148,163,184,.12);border-radius:6px;height:18px"><div style="width:${(c/mx*100).toFixed(1)}%;height:100%;background:#f5b301;border-radius:6px"></div></div><span class="small" style="width:80px;flex:none">${c} (${Math.round(c/d.n*100)}%)</span></div>`).join('')||'<p class="mut small">مفيش لاعبين لسه</p>'}
+$('#wdC').addEventListener('toggle',()=>{if($('#wdC').open)wdLoad().catch(e=>toast('⚠️ '+e.message))});$('#wdAct').addEventListener('change',()=>wdLoad().catch(()=>{}));
 LOAD.pl=async()=>{const d=await api('admin/x/players',{q:$('#pq').value.trim(),f:$('#pf').value,sort:$('#ps').value,off:pOff});
   $('#pTot').textContent=int(d.total)+' لاعب'+(d.total>50?` · عرض ${pOff+1}-${pOff+d.list.length}`:'');
   $('#pT').innerHTML=d.list.map(p=>`<tr class="ck" data-pid="${esc(p.id)}"><td><b dir="auto">${esc(p.name)}</b>${p.uname?` <span class="mut small ltr">@${esc(p.uname)}</span>`:''}<div style="margin-top:3px">${pFlags(p)}</div></td>
@@ -1225,6 +1239,11 @@ $('#ppAdd').addEventListener('click',()=>{const c=$('#ppC').value.trim().toUpper
 $('#ppL').addEventListener('click',e=>{const b=e.target.closest('[data-ppdel]');if(!b)return;delete PPC[b.dataset.ppdel];ppDraw()});
 $('#ppSave').addEventListener('click',async()=>{if(await act('admin/x/ppp/set',{on:$('#ppOn').checked,c:PPC},'✅ الأسعار اتحفظت'))ppLoad()});
 {const ln=LOAD.nt;LOAD.nt=async()=>{await ln();try{await wkLoad()}catch(e){}}}
+async function pmLoad(){const d=await api('admin/x/pwm',{});$('#pmFrom').value=d.from;$('#pmSt').textContent=d.on?`✅ شغال · اتبعت النهارده ${d.today} من ${d.max}`:'⏸️ مش متوصّل: «نسيت كلمة السر» بيودي للدعم'}
+{const ln=LOAD.nt;LOAD.nt=async()=>{await ln();try{await pmLoad()}catch(e){}}}
+$('#pmSave').addEventListener('click',async()=>{if(await act('admin/x/pwm/set',{apiKey:$('#pmKey').value.trim(),from:$('#pmFrom').value.trim()},'✅ اتحفظ')){$('#pmKey').value='';pmLoad()}});
+$('#pmTest').addEventListener('click',async()=>{if(await act('admin/x/pwm/test',{to:$('#pmTo').value.trim()},'📤 اتبعت، بص على الإيميل'))pmLoad()});
+$('#pmOff').addEventListener('click',async()=>{if(!confirmDo('توقف إيميلات «نسيت كلمة السر» وتمسح المفتاح؟'))return;if(await act('admin/x/pwm/set',{clear:true},'⏸️ اتوقف'))pmLoad()});
 $('#wkSave').addEventListener('click',async()=>{if(await act('admin/x/wk/set',{to:$('#wkTo').value.trim(),on:$('#wkOn').checked},'✅ اتحفظ'))wkLoad()});
 $('#wkSend').addEventListener('click',async e=>{e.target.disabled=true;const d=await act('admin/x/wk/send',{},'✅ الإيميل اتبعت، شوف الإنبوكس (أو الـ Spam)');e.target.disabled=false;if(!d)$('#wkSt').textContent='لو مفيش إيميل محفوظ احفظه الأول'});
 {const lm=LOAD.mk2;LOAD.mk2=async()=>{await lm();try{await abLoad()}catch(e){}}}
