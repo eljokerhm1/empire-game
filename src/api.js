@@ -1,4 +1,6 @@
 import { aiRoute } from './ai.js';
+import OWNER_HTML from './owner/ui.html';
+import OWNER_JS from './owner/ui.txt';
 import { wdNote, wdAdminFail, wdBlocked } from './watch.js';
 import { shopSetup, shopRoute, payReady, vipLevel, openChest, CHESTS, log as gemLog } from './shop.js';
 import { accountSetup, accountRoute, tokOk } from './account.js';
@@ -182,12 +184,14 @@ async function gwRoll(db, id, cw) {
 // «today's champions»: the same board for the current day (gd_base = wealth when the player's first score of the day came in)
 const dayNow = t => Math.floor((t + 4 * 3600000) / DAY_MS);
 const ONLINE_MS = 3 * 60000;
+// boards show registered players only (guests with no account are left out)
+const ACC_ONLY = ' AND wealth > 0 AND id IN (SELECT player FROM accounts)';
 const onlineNow = db => db.prepare('SELECT COUNT(*) AS n FROM players WHERE banned = 0 AND updated > ?1').bind(Date.now() - ONLINE_MS).first('n').catch(() => 0);
 async function growthTop(db, url, today) {
   const cw = weekOf(Date.now()), ws = weekStart(cw), cd = dayNow(Date.now());
   const bw = boardWhere(url, 1), bind = bw.b;
-  const where = today ? `banned = 0 AND gd_d = ${cd} AND gd_base > 0 AND wealth > gd_base` + bw.w
-    : `banned = 0 AND gw_w = ${cw} AND gw_base > 0 AND created < ${ws} AND wealth > gw_base` + bw.w;
+  const where = ACC_ONLY.slice(5) + ' AND ' + (today ? `banned = 0 AND gd_d = ${cd} AND gd_base > 0 AND wealth > gd_base` + bw.w
+    : `banned = 0 AND gw_w = ${cw} AND gw_base > 0 AND created < ${ws} AND wealth > gw_base` + bw.w);
   const base = today ? 'gd_base' : 'gw_base';
   const { results } = await db.prepare(
     `SELECT id, name, wealth, cur, frame, title, wealth / ${base} - 1 AS g, (SELECT c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = players.id) AS clan,
@@ -220,7 +224,7 @@ async function top(db, url) {
   if (url.searchParams.get('kind') === 'growth') return growthTop(db, url);
   if (url.searchParams.get('kind') === 'today') return growthTop(db, url, true);
   const bw = boardWhere(url, 1), bind = bw.b;
-  const where = 'banned = 0' + bw.w;
+  const where = 'banned = 0' + ACC_ONLY + bw.w;
   const { results } = await db.prepare(
     `SELECT id, name, wealth, cur, frame, title, (SELECT c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = players.id) AS clan, CASE WHEN vip_until > ${Date.now()} THEN vip ELSE '' END AS vip, paid_gems
      FROM players WHERE ${where} ORDER BY wealth DESC, updated ASC LIMIT 100`
@@ -307,7 +311,7 @@ async function score(db, body) {
   if (row.gd_d !== cd) { try { await db.prepare('UPDATE players SET gd_base = MAX(wealth, ?3), gd_d = ?2 WHERE id = ?1').bind(id, cd, GW_MIN).run(); } catch { /* the board is extra */ } }
   let io = {};
   try { io = JSON.parse(row.intl || '{}'); } catch { /* none */ }
-  await db.prepare(`UPDATE players SET name = ?2, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0, home = ?7, nmk = ?8, ${acSql}
+  await db.prepare(`UPDATE players SET name = CASE WHEN nm_set = 1 THEN name ELSE ?2 END, wealth = MAX(wealth, ?3), cur = ?4, region = ?5, updated = ?6, grants = 0, home = ?7, nmk = ?8, ${acSql}
     WHERE id = ?1`).bind(id, name, w2, cur, CURS[cur], now, HOME[cur] || '', nmkOf(cur, io), acB, ...acArgs).run();
   // the owner hears about a player's first suspicious jump (later ones only show in the panel)
   if (acArgs.length && !row.ac_f) await ownerAlert(db, 'sus', `🛡️ علامة غش جديدة: ${name} (ثروته قفزت ×${Math.round(Math.pow(10, acArgs[0] + 0)).toLocaleString('en-US')} فوق الطبيعي)`, '/admin.html#ac');
@@ -414,6 +418,13 @@ export async function handleApi(request, env, path) {
     if (path === 'admin/market/remove') {
       if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
       return await marketRemove(db, body);
+    }
+    // the in-game owner tools: never part of the game page, sent only with the right key
+    if (path === 'admin/ui') {
+      if (!(await isAdmin(env, body.key))) return json({ error: 'forbidden' }, 403);
+      const p = body.token ? await player(db, body) : null;
+      if (p) await ownerIds(db, p.id);
+      return new Response(JSON.stringify({ html: OWNER_HTML, js: OWNER_JS }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
     }
     if (path === 'admin/check') {
       if (!(await isAdmin(env, body.key))) return json({ ok: false, error: await adminProblem(env) }, 403);

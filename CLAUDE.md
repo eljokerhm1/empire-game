@@ -246,3 +246,25 @@
   NY_CAP); done = results. `nyBonus` = top-up bonus `gb` % for `gbDays` from 1 Jan (in gemBonus, 'newyear bonus'). `nyCron` (from adminCron):
   31 Dec evening push, midnight push per currency, and after the end the top `top` with base ≥ `min` get `prize` 💎 + frame 'ny' (🎆 after the
   name, claims 'ny:<season>'), results in settings 'ny_res'. `/api/live` returns `ny`; updGo 'ny' opens Home at the card.
+
+## Owner tools bundle (no admin code in the game page)
+- The in-game owner tools (old admin tab) live in src/owner/ui.html + src/owner/ui.txt (imported as text by src/api.js).
+  `POST /api/admin/ui {key}` returns {html, js} only with a valid admin key; the page's `ownLoad()` (device with `egp-empire-v1-akey`)
+  fills `#t-tools` and runs the bundle (`ownRun`). Players' page has no admin strings, endpoints or labels. Log in from /admin.html
+  (the old `#admin` hash login is gone). Player features must never go into ui.txt (the 👑 `ctlBadge` slipped in once).
+
+## Accounts and names (name1 / nmcard1 / acct2, src/names.js)
+- Play needs an account (`AUTH_MUST`; the A/B 'acct' late-auth side is no longer used). Sign-up asks: game name, username, password,
+  email or phone (`contactClean`, unique by `contactTaken`, columns accounts.email / accounts.phone). Login takes username, email or phone.
+  After sign-up/login the game calls `credSave` (Credential Management API) so the phone offers to keep the password.
+- Name: chosen at sign-up, one free change (`nm_free`), then a card for NAME_CARD_GEMS (100) 💎 (`nm/card`, shop «frame» tab). `nm/state|set|card`,
+  history in `name_log`; /api/score keeps the name once `nm_set`. NAME_BAD blocks admin/support/official-looking names.
+- Leaderboards (`top`, growth/today) list registered players with wealth > 0 only (`ACC_ONLY` in src/api.js).
+- Google sign-in shows only when the panel has a Google OAuth client id (settings 'google_client_id').
+
+## Player report
+- Panel player drawer «📄 تقرير اللاعب» → `admin/x/preport` (account, contact, play days, payments, gems by reason, social, safety, names, features); printable.
+
+## Candles (cndl1)
+- `cndl(f,t,span,N,W,H,pad,samp)` in index.html draws OHLC candles from `priceAt`; used by the stock rows, the index chart `#ixG` and the
+  stock window `#adG`, with the legend `cndLeg`. The radar «اشتري» opens that market and the first stock's window.

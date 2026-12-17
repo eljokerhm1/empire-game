@@ -1,0 +1,217 @@
+/* owner tools: sent by the server only to a device with the admin key (POST /api/admin/ui), run inside the game's scope */
+Object.assign(V.ar,{aNoPay:'لا توجد طلبات.',mDet:'التفاصيل والتعليمات',mName:'اسم الطريقة',approve:'موافقة',reject:'رفض',aAutoH:'الدفع الأوتوماتيك (Ziina و PayPal)',aAutoNote:'المفاتيح بتتحفظ في قاعدة البيانات ومش بتظهر لأي لاعب. اترك الخانة فاضية لو مش عاوز تغيّرها، واكتب - لمسحها.',aAutoSave:'احفظ المفاتيح',aCodeCount:'عدد الأكواد',aCodeGems:'جواهر لكل كود',aCodeGo:'أنشئ الأكواد',aCodeH:'إنشاء أكواد جواهر',aCodeUses:'عدد مرات الاستخدام',aMethH:'طرق الدفع',aMethNote:'تظهر للاعبين عند الشحن. اكتب الاسم (مثلاً: تحويل بنكي، Ziina، PayPal) والتفاصيل (رقم الحساب أو الرابط وأي تعليمات).',aPayH:'طلبات شحن الجواهر',aPpId:'PayPal Client ID',aPpSec:'PayPal Secret',aTest:'وضع التجربة (Sandbox / test) بدون فلوس حقيقية',aZiina:'مفتاح Ziina API',offT:'مش متفعّل'});Object.assign(V.en,{aNoPay:'No requests.',mDet:'Details and instructions',mName:'Method name',approve:'Approve',reject:'Reject',aAutoH:'Automatic payments (Ziina & PayPal)',aAutoNote:'Keys are stored in the database and never shown to players. Leave a box empty to keep it, type - to delete it.',aAutoSave:'Save keys',aCodeCount:'Number of codes',aCodeGems:'Gems per code',aCodeGo:'Create codes',aCodeH:'Create gem codes',aCodeUses:'Uses per code',aMethH:'Payment methods',aMethNote:'Players see these when buying gems. Enter the name (e.g. Bank transfer, Ziina, PayPal) and the details (account number or link, plus any instructions).',aPayH:'Gem purchase requests',aPpId:'PayPal Client ID',aPpSec:'PayPal Secret',aTest:'Test mode (sandbox) with no real money',aZiina:'Ziina API key',offT:'Not set up'});
+/* admin: only the artifact's owner sees it; it plays on a separate test save */
+const A={ar:{login:'دخول',bad:'المفتاح غير صحيح',wrong_key:'المفتاح غير صحيح',no_key:'السيرفر لا يجد ADMIN_KEY. تأكد من إضافته في Cloudflare ثم انتظر دقيقة.',key_too_short:'ADMIN_KEY في Cloudflare أقصر من 12 حرفاً. غيّره لمفتاح أطول.',out:'خروج من الأدمن',title:'لوحة الأدمن',intro:'تظهر لك وحدك بعد إدخال مفتاح الأدمن. وضع الأدمن يلعب على حفظ تجريبي منفصل، فتقدّمك الحقيقي لا يتأثر.',on:'تشغيل وضع الأدمن (حفظ تجريبي منفصل)',free:'كل شيء مجاني (شراء بلا حدود)',money:'أضف فلوس',speed:'سرعة اللعب',skip:'قدّم الوقت',h1:'+ ساعة',d1:'+ يوم',w1:'+ أسبوع',unlock:'افتح كل شيء',biz10:'+10 من كل مشروع',biz100:'+100 من كل مشروع',ups:'كل الترقيات',cards:'كل البطاقات',rep:'+100 نفوذ',resetH:'إعادة',reset:'امسح الحفظ التجريبي',note:'إطفاء وضع الأدمن يرجّعك لحفظك العادي كما تركته.',onT:'وضع الأدمن شغّال',offT:'رجعت لحفظك العادي'},
+ en:{login:'Log in',bad:'Wrong key',wrong_key:'Wrong key',no_key:'The server has no ADMIN_KEY. Add it in Cloudflare, then wait a minute.',key_too_short:'ADMIN_KEY in Cloudflare is shorter than 12 characters. Change it to a longer one.',out:'Log out of admin',title:'Admin panel',intro:'Only you see this, after entering the admin key. Admin mode plays on a separate test save, so your real progress is untouched.',on:'Admin mode (separate test save)',free:'Everything free (unlimited buying)',money:'Add money',speed:'Game speed',skip:'Skip time',h1:'+1 hour',d1:'+1 day',w1:'+1 week',unlock:'Unlock everything',biz10:'+10 of each business',biz100:'+100 of each business',ups:'All upgrades',cards:'All cards',rep:'+100 influence',resetH:'Reset',reset:'Erase test save',note:'Turning admin mode off returns you to your normal save exactly as you left it.',onT:'Admin mode on',offT:'Back to your normal save'}};
+const AL=()=>A[S.lang];
+function adminText(){document.querySelectorAll('[data-a]').forEach(el=>el.textContent=AL()[el.dataset.a])}
+function adminUI(){
+  $('#aOn').checked=adminOn;$('#aFree').checked=!!S.free;$('#aTools').hidden=!adminOn;
+  $('#admBadge').hidden=!adminOn;
+  document.querySelectorAll('#aSpeed button').forEach(b=>b.classList.toggle('on',+b.dataset.s==speed));
+}
+function swapSave(on){
+  save();adminOn=on;speed=1;
+  try{localStorage.setItem(KEY+'-mode',on?'1':'0')}catch(e){}
+  const keep={cur:S.cur,lang:S.lang,name:S.name};let n=null;
+  try{n=JSON.parse(localStorage.getItem(keyNow()))}catch(e){}
+  S=Object.assign(fresh(),keep,n||{});while(S.own.length<SLOT.length)S.own.push(0);
+  applyLang();adminText();adminUI();save();toast(on?AL().onT:AL().offT);if(typeof renderLb=='function')renderLb();
+}
+function refresh(){renderUps();drawCity();lastTier=-1;update();save()}
+/* admin login: the key is checked by the server (ADMIN_KEY secret) */
+let adminErr='';
+// this device's game account, read straight from storage (the check runs before `me` is set up)
+function gameMe(){try{const m=JSON.parse(localStorage.getItem('empire-player')||'null');return m&&m.id&&m.token?{id:m.id,token:m.token}:{}}catch(e){return {}}}
+async function adminCheck(key){
+  try{const r=await fetch('/api/admin/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,...gameMe()})});if(r.ok)return true;const d=await r.json().catch(()=>({}));adminErr=d.error||'';return r.status>=500?null:false}catch(e){adminErr='';return null}
+}
+function becomeAdmin(key){
+  setTimeout(()=>{try{$('#aShop').hidden=false;$('#aDash').hidden=false;aShopLoad()}catch(e){}},0);
+  OWNER=true;ADMIN_KEY=key;$('#admTab').hidden=false;
+  document.querySelectorAll('#t-tools .sw,#t-tools #aTools').forEach(el=>el.style.display='');
+  adminText();renderLb();
+  let m=false;try{m=localStorage.getItem(KEY+'-mode')=='1'}catch(e){}
+  if(m)swapSave(true);else adminUI();
+}
+$('#aOn').addEventListener('change',e=>{if(OWNER)swapSave(e.target.checked)});
+$('#aFree').addEventListener('change',e=>{if(!adminOn)return;S.free=e.target.checked;update();save()});
+$('#aTools').addEventListener('click',e=>{
+  if(!adminOn)return;const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.add)earn(+b.dataset.add);
+  else if(b.dataset.mul)earn(S.cash*(+b.dataset.mul-1));
+  else if(b.dataset.s){speed=+b.dataset.s;adminUI();return}
+  else if(b.dataset.skip)earn(rate()*+b.dataset.skip);
+  else if(b.id=='aBiz10'||b.id=='aBiz100'){const k=b.id=='aBiz10'?10:100;S.own=S.own.map(o=>o+k)}
+  else if(b.id=='aUps')S.ups=UPS.map((u,i)=>i);
+  else if(b.id=='aCards')S.best=Math.max(S.best,TIERS.at(-1)[0]);
+  else if(b.id=='aRep')S.rep+=100;
+  else if(b.id=='aReset'){S=Object.assign(fresh(),{cur:S.cur,lang:S.lang,name:S.name,free:S.free})}
+  refresh();adminUI();
+});
+/* admin: payments, methods, codes */
+async function adminPost(path,body){const r=await fetch('/api/admin/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:ADMIN_KEY,...body})});const d=await r.json().catch(()=>({}));if(!r.ok)throw d.error||'off';return d}
+async function aShopLoad(){
+  if(!OWNER)return;vText();aStats();
+  let d;try{d=await adminPost('pay/list',{})}catch(e){return}
+  const box=$('#aPays');box.textContent='';if(!d.list.length)box.textContent=VL().aNoPay;
+  d.list.forEach(r=>{const c=document.createElement('div');c.className='areq';
+    const t=document.createElement('b');t.textContent=`${r.player_name} · ${r.gems} 💎 · $${r.usd} (${String(r.cur).toUpperCase()})`;
+    const m=document.createElement('span');m.textContent=`${r.method} · ${r.ref} · ${dateStr(r.created)} ${timeStr(r.created)}`;
+    const st=document.createElement('span');st.className='st-'+r.status;st.textContent=VL().st[r.status]||r.status;c.append(t,m,st);
+    if(r.status=='pending'){const row=document.createElement('div');row.className='row';
+      [[true,VL().approve,'sec'],[false,VL().reject,'sellb']].forEach(([ok,lbl,cls])=>{const b=document.createElement('button');b.className=cls;b.textContent=lbl;
+        b.addEventListener('click',async()=>{b.disabled=true;try{await adminPost('pay/decide',{id:r.id,ok})}catch(e){}aShopLoad()});row.appendChild(b)});c.appendChild(row)}
+    box.appendChild(c)});
+  aAuto(d);
+  const ms=$('#aMeths');ms.textContent='';const list=[...(d.methods||[])];while(list.length<4)list.push({name:'',details:''});
+  list.forEach((m,i)=>{const c=document.createElement('div');c.className='areq';c.innerHTML=`<input class="amN" maxlength="40"><textarea class="amD" rows="3" maxlength="600"></textarea>`;
+    c.querySelector('.amN').value=m.name;c.querySelector('.amN').placeholder=VL().mName;c.querySelector('.amD').value=m.details;c.querySelector('.amD').placeholder=VL().mDet;ms.appendChild(c)});
+}
+function aAuto(d){const a=d.auto||{};$('#aZst').textContent=a.ziina?VL().on:VL().offT;$('#aPst').textContent=a.paypal?VL().on:VL().offT;$('#aTst').checked=!!d.test}
+$('#aAutoGo').addEventListener('click',async()=>{try{const d=await adminPost('autopay/set',{ziina:$('#aZk').value,paypalId:$('#aPi').value,paypalSecret:$('#aPs').value,test:$('#aTst').checked});
+  ['#aZk','#aPi','#aPs'].forEach(x=>$(x).value='');aAuto(d);CFG=null;toast(VL().saved)}catch(e){toast(VL().off)}});
+$('#aMethSave').addEventListener('click',async()=>{const methods=[...document.querySelectorAll('#aMeths .areq')].map(c=>({name:c.querySelector('.amN').value.trim(),details:c.querySelector('.amD').value.trim()})).filter(m=>m.name);
+  try{await adminPost('methods/set',{methods});CFG=null;toast(VL().saved)}catch(e){toast(VL().off)}});
+$('#acGo').addEventListener('click',async()=>{try{const d=await adminPost('codes/create',{gems:+$('#acG').value,uses:+$('#acU').value,count:+$('#acN').value});$('#acOut').value=d.codes.join('\n')}catch(e){toast(VL().e.bad_input)}});
+$('#gidGo').addEventListener('click',async()=>{try{const d=await adminPost('google/set',{clientId:$('#gid').value.trim()});GCID=d.google;toast(VL().saved);acctBox()}catch(e){toast(VL().e.bad_input)}});
+$('#cfbGo').addEventListener('click',async()=>{try{const d=await adminPost('cfb/set',{token:$('#cfbIn').value.trim()});$('#cfbIn').value=d.cfb;cfbLoad(d.cfb);toast(VL().saved)}catch(e){toast(VL().e.bad_input)}});
+const SVGN='http://www.w3.org/2000/svg';
+function svgE(t,a){const e=document.createElementNS(SVGN,t);for(const k in a)e.setAttribute(k,a[k]);return e}
+function dTip(){let t=$('#dTip');if(!t){t=H('div','dtip');t.id='dTip';t.hidden=true;document.body.appendChild(t)}return t}
+/* one-series bar chart: 14 days, rounded data-ends on the baseline, hover tooltip */
+function dBars(title,rows,today,fmt){const L=AL_().stL,box=H('div','dcard');box.appendChild(H('h3','',title));
+  const vals=[];for(let k=13;k>=0;k--){const d=today-k,r=rows.find(x=>x.d==d);vals.push({d,v:r?+r.n:0})}
+  const max=Math.max(...vals.map(x=>x.v));if(!max){box.appendChild(H('p','note',L.none));return box}
+  const W=320,Ht=120,pb=18,pt=12,bw=W/14,sv=svgE('svg',{viewBox:`0 0 ${W} ${Ht}`,class:'dsvg',role:'img','aria-label':title});
+  sv.appendChild(svgE('line',{x1:0,x2:W,y1:pt,y2:pt,class:'dgrid'}));const mx=svgE('text',{x:W-2,y:pt-3,class:'dax','text-anchor':'end'});mx.textContent=fmt(max);sv.appendChild(mx);
+  const tip=dTip();
+  vals.forEach((x,k)=>{const h=(Ht-pb-pt)*x.v/max,X=k*bw+3,w=bw-6,y=Ht-pb-h,r=Math.min(4,h,w/2);
+    const g=svgE('g',{class:'dbar'+(k==13?' now':'')});
+    if(h>0)g.appendChild(svgE('path',{d:`M${X},${Ht-pb}V${y+r}Q${X},${y} ${X+r},${y}H${X+w-r}Q${X+w},${y} ${X+w},${y+r}V${Ht-pb}Z`}));
+    const hit=svgE('rect',{x:k*bw,y:0,width:bw,height:Ht,class:'dhit'});g.appendChild(hit);
+    const lab=dateStr((x.d+.5)*86400000-new Date().getTimezoneOffset()*-60000);
+    g.addEventListener('pointerenter',e=>{tip.textContent=lab+' · '+fmt(x.v);tip.hidden=false;const b=hit.getBoundingClientRect();tip.style.left=(b.left+b.width/2)+'px';tip.style.top=(b.top+window.scrollY+(Ht-pb-h)/Ht*b.height-8)+'px';g.classList.add('on')});
+    g.addEventListener('pointerleave',()=>{tip.hidden=true;g.classList.remove('on')});sv.appendChild(g);
+    if(k==0||k==7||k==13){const t=svgE('text',{x:k*bw+bw/2,y:Ht-4,class:'dax','text-anchor':'middle'});t.textContent=lab;sv.appendChild(t)}});
+  sv.appendChild(svgE('line',{x1:0,x2:W,y1:Ht-pb,y2:Ht-pb,class:'dbase'}));box.appendChild(sv);return box}
+let aStT=0;
+async function aStats(){if(!OWNER)return;fetch('/api/auth/config',{cache:'no-store'}).then(r=>r.json()).then(c=>{$('#cfbIn').value=c.cfb||'';$('#pxMeta').value=c.px?.meta||'';$('#pxTt').value=c.px?.tt||''}).catch(()=>{});aLinks();
+  let d;try{d=await adminPost('stats',{tz:-new Date().getTimezoneOffset()/60})}catch(e){return}
+  const L=AL_().stL,t=d.st,box=$('#aStats');box.textContent='';const nf=n=>Number(n).toLocaleString(S.lang=='ar'?'ar-EG':'en-US');
+  $('#aStAt').textContent=xf(L.at,{t:timeStr(Date.now())});
+  const tile=(ic,k,v,sub,cls)=>{const c=H('div','dk'+(cls?' '+cls:''));c.appendChild(H('span','dl',ic+' '+L[k]));c.appendChild(H('b','',String(v)));if(sub)c.appendChild(H('small','',sub));return c};
+  const ret=t.retB?Math.round(t.retK/t.retB*100)+'%':'—';
+  const hero=H('div','dkpi hero');
+  hero.append(tile('🟢','online',nf(t.online),'','live'),tile('👥','players',nf(t.players)),
+    tile('✨','new1',nf(t.new1),(t.new1>=t.newY?'▲ ':'▼ ')+xf(L.vsY,{n:nf(t.newY)}),t.new1>=t.newY?'up':'down'),
+    tile('🔥','act1',nf(t.act1)),tile('🔁','ret',ret,t.retB?nf(t.retK)+' / '+nf(t.retB):''),
+    tile('💰','paid','$'+nf(t.paid),xf(L.p1,{v:'$'+nf(t.paid1)})));
+  const sec=H('div','dkpi');
+  sec.append(tile('📅','new7',nf(t.new7)),tile('📈','act7',nf(t.act7)),tile('🔐','accounts',nf(t.accounts),t.players?xf(L.ofP,{p:Math.round(t.accounts/t.players*100)}):''),
+    tile('💬','chat1',nf(t.chat1)),tile('🤝','refs',nf(t.refs)),tile(t.pend?'⚠️':'✅','pend',nf(t.pend),'',t.pend?'warn':''));
+  box.append(hero,sec);
+  const ch=H('div','dcharts');ch.append(dBars(L.cNew,d.days||[],d.today,nf),dBars(L.cRev,d.rev||[],d.today,v=>'$'+nf(v)));box.appendChild(ch);
+  const low=H('div','dcharts');
+  const rg=H('div','dcard');rg.appendChild(H('h3','',L.reg));const tot=(d.regions||[]).reduce((a,r)=>a+r.n,0);
+  if(!tot)rg.appendChild(H('p','note',L.none));
+  (d.regions||[]).forEach(r=>{const row=H('div','drg');const pc=Math.round(r.n/tot*100);row.appendChild(H('span','',(L.rg[r.region]||r.region)));
+    const tr=H('div','dtr');const f=H('div','');setW(f,Math.max(2,pc));tr.appendChild(f);row.appendChild(tr);row.appendChild(H('b','',nf(r.n)+' · '+pc+'%'));rg.appendChild(row)});
+  const lists=H('div','dcard');lists.appendChild(H('h3','',L.top));const ol=H('ol','dlist');
+  (d.top||[]).forEach(p=>{const li=H('li','');li.appendChild(H('span','',String(p.name)));li.appendChild(H('b','',money(p.wealth,p.cur)));ol.appendChild(li)});lists.appendChild(ol);
+  lists.appendChild(H('h3','',L.rec));const ul=H('ul','dlist');
+  (d.recent||[]).forEach(p=>{const li=H('li','');li.appendChild(H('span','',String(p.name)));li.appendChild(H('small','',String(p.cur).toUpperCase()+' · '+dateStr(p.created)+' '+timeStr(p.created)));ul.appendChild(li)});lists.appendChild(ul);
+  low.append(rg,lists);box.appendChild(low);
+  if(d.srcs&&d.srcs.length){const sc=H('div','dcard dsrc');sc.appendChild(H('h3','',L.srcH));const tb=H('table','');const hd=H('tr','');
+    L.srcC.forEach(x=>hd.appendChild(H('th','',x)));tb.appendChild(hd);const mx=Math.max(...d.srcs.map(r=>r.n));
+    d.srcs.forEach(r=>{const tr=H('tr','');const c0=H('td','');c0.appendChild(H('b','',(SRCI[r.s]||'🔗')+' '+(L.srcN[r.s]||r.s)));const br=H('div','dtr');const f=H('div','');setW(f,Math.max(3,r.n/mx*100));br.appendChild(f);c0.appendChild(br);tr.appendChild(c0);
+      [nf(r.n),nf(r.n7||0),nf(r.a7||0),r.rb?Math.round(r.rk/r.rb*100)+'%':'—',nf(r.payers||0),'$'+nf(Math.round((r.usd||0)*100)/100)].forEach(v=>tr.appendChild(H('td','',v)));tb.appendChild(tr)});
+    const wr=H('div','dscroll');wr.appendChild(tb);sc.appendChild(wr);box.appendChild(sc)}
+  if(d.gem)try{gemFlowDraw(box,d.gem,nf)}catch(e){}
+  if(d.feat)try{featDraw(box,d.feat,nf)}catch(e){}
+  clearTimeout(aStT);aStT=setTimeout(()=>{if(!$('#aDash').hidden&&document.visibilityState=='visible'&&$('#aDash').offsetParent)aStats()},60000)}
+$('#aStGo').addEventListener('click',aStats);
+$('#pxGo').addEventListener('click',async()=>{try{const d=await adminPost('pixels/set',{meta:$('#pxMeta').value.trim(),tt:$('#pxTt').value.trim()});$('#pxMeta').value=d.px.meta;$('#pxTt').value=d.px.tt;toast(VL().saved)}catch(e){toast(VL().e.bad_input)}});
+function aLinks(){const box=$('#aLinks');if(!box||box.childElementCount)return;
+  ['facebook','instagram','tiktok','whatsapp','youtube','snapchat'].forEach(k=>{const u=location.origin+'/?src='+k,r=H('div','row');
+    const i=H('input','');i.value=u;i.readOnly=true;i.dir='ltr';i.style.flex='1 1 200px';const b=H('button','sec',(SRCI[k]||'')+' '+(AL_().stL.srcN[k]||k));
+    b.addEventListener('click',()=>{try{navigator.clipboard.writeText(u).catch(()=>{})}catch(e){}i.select();toast(AL_().copied)});r.append(i,b);box.appendChild(r)})}
+$('#bcGo').addEventListener('click',async()=>{const text=$('#bcIn').value.trim();if(!text)return;try{await adminPost('announce/post',{text,minutes:+$('#bcMin').value||5});$('#bcIn').value='';toast(AL_().bcOk);loadAnn()}catch(e){toast(VL().e.bad_input)}});
+$('#adsGo').addEventListener('click',async()=>{try{const d=await adminPost('ads/set',{client:$('#adsIn').value.trim(),test:$('#adsTest').checked});$('#adsIn').value=d.ads.client;toast(VL().saved)}catch(e){toast(VL().e.bad_input)}});
+/* admin: publish an update */
+function updAdmin(){const host=$('#aShop'),anchor=$('#bcGo');if(!host||!anchor||$('#uaBox'))return;const A=UL(),en=S.lang=='en';
+  const w=H('div','');w.id='uaBox';w.innerHTML=`<h2>${A.aH}</h2>
+   <div class="row"><input id="uaArT" maxlength="80" dir="rtl" placeholder="${A.aArT}" style="flex:1 1 260px"></div>
+   <div class="row"><textarea id="uaArB" rows="2" maxlength="300" dir="rtl" placeholder="${A.aArB}" style="flex:1 1 260px"></textarea></div>
+   <div class="row"><input id="uaEnT" maxlength="80" dir="ltr" placeholder="${A.aEnT}" style="flex:1 1 260px"></div>
+   <div class="row"><textarea id="uaEnB" rows="2" maxlength="300" dir="ltr" placeholder="${A.aEnB}" style="flex:1 1 260px"></textarea></div>
+   <div class="row"><span>${A.aGo}</span><select id="uaGo"><option value="">${A.aNoGo}</option>${Object.keys(UPGN).map(k=>`<option value="${k}">${UPGN[k][en?1:0]}</option>`).join('')}</select></div>
+   <div class="row"><label style="display:flex;align-items:center;gap:8px;flex:1 1 220px"><input type="checkbox" id="uaPush" checked style="width:20px;height:20px;flex:none"> ${A.aPush}</label><button class="pri" id="uaSend">${A.aSend}</button></div>
+   <h3>${A.aList}</h3><div id="uaList"></div>`;
+  anchor.closest('.row').after(w);
+  const draw=()=>{const l=$('#uaList');if(!l)return;l.innerHTML=(UPD||[]).map(u=>`<div class="row" style="justify-content:space-between"><span>#${u.id} ${amE(en?u.en_t:u.ar_t)} ${u.go?'→ '+amE(u.go):''}</span><button class="sellb" data-uadel="${u.id}">${A.aDel}</button></div>`).join('')};
+  draw();updLoad().then(draw);
+  w.addEventListener('click',async e=>{const x=e.target.closest('[data-uadel]');if(x){try{await adminPost('upd/remove',{id:+x.dataset.uadel});await updLoad();draw()}catch(er){toast(VL().e.bad_input)}return}
+    if(e.target.id!='uaSend')return;const v=i=>$(i).value.trim(),body={ar_t:v('#uaArT'),ar_b:v('#uaArB'),en_t:v('#uaEnT'),en_b:v('#uaEnB'),go:$('#uaGo').value,push:$('#uaPush').checked};
+    if(!body.ar_t&&!body.en_t)return;e.target.disabled=true;try{await adminPost('upd/post',body);['#uaArT','#uaArB','#uaEnT','#uaEnB'].forEach(i=>$(i).value='');toast(A.aOk);await updLoad();draw()}catch(er){toast(VL().e.bad_input)}e.target.disabled=false})}
+setInterval(()=>{const a=$('#aShop');if(a&&!a.hidden)updAdmin()},1500);
+
+/* ================= admin: players the anti-cheat marked ================= */
+function susAdmin(){const host=$('#aShop');if(!host||$('#susBox'))return;const en=S.lang=='en';
+  const T=en?{h:'🛡️ Suspicious players',p:'Players whose wealth jumped far faster than the game allows. Their record is held at the allowed level. Ban them, or mark them trusted if the jump was honest.',none:'No suspicious players.',ban:'Ban',unban:'Unban',trust:'Trusted ✓',n:'{f} jumps · last ×{x} · {t}',banned:'(banned)',ref:'Refresh'}
+   :{h:'🛡️ لاعبين مشتبه فيهم',p:'لاعبين ثروتهم قفزت أسرع بكتير من المسموح في اللعبة. رقمهم في الترتيب واقف عند الحد المسموح. احظرهم، أو علّم عليهم «موثوق» لو القفزة طبيعية.',none:'مفيش لاعبين مشتبه فيهم.',ban:'احظر',unban:'فك الحظر',trust:'موثوق ✓',n:'{f} قفزات · آخر قفزة ×{x} · {t}',banned:'(محظور)',ref:'تحديث'};
+  const w=H('div','');w.id='susBox';w.innerHTML=`<h2>${T.h}</h2><p class="note">${T.p}</p><div id="susList"></div><button class="sec" id="susRef">${T.ref}</button>`;host.appendChild(w);
+  const fx=x=>{const m=Math.pow(10,+x||0);return m<1e4?m.toFixed(m<10?1:0):m.toExponential(1)};
+  const load=async()=>{const l=$('#susList');try{const d=await adminPost('sus/list',{});
+    l.innerHTML=d.list.length?d.list.map(p=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line2);padding:6px 0"><span><b>${amE(p.name)}</b> ${p.banned?T.banned:''}<br><small class="note">${money(+p.wealth,CUR[p.cur]?p.cur:'usd')} · ${fill(T.n,{f:p.ac_f,x:fx(p.ac_x),t:new Date(p.ac_t).toLocaleString(en?'en-GB':'ar-EG')})}</small></span><span><button class="sellb" data-susban="${p.id}" data-b="${p.banned?0:1}">${p.banned?T.unban:T.ban}</button> <button class="sec" data-sustr="${p.id}">${T.trust}</button></span></div>`).join(''):`<p class="note">${T.none}</p>`}catch(e){l.textContent=String(e)}};
+  w.addEventListener('click',async e=>{const b=e.target.closest('[data-susban],[data-sustr],#susRef');if(!b)return;b.disabled=true;
+    try{if(b.dataset.susban)await adminPost('ban',{id:b.dataset.susban,ban:b.dataset.b=='1'});else if(b.dataset.sustr)await adminPost('sus/trust',{id:b.dataset.sustr})}catch(er){toast(String(er))}b.disabled=false;load()});
+  load()}
+setInterval(()=>{const a=$('#aShop');if(a&&!a.hidden)susAdmin()},1500);
+// owner's dashboard: feature usage table
+const FTX={ar:{h:'📊 استخدام المميزات',c:['الميزة','النهارده','لاعيبة','7 أيام','لاعيبة'],subs:'📲 أجهزة مفعّل عليها الإشعارات: {n} ({p} لاعب)',
+  g:{co:'🎓 المستشار',ret:'📋 ملخص الرجوع',push:'🔔 الإشعارات',ref:'🤝 الدعوات',upd:'🆕 إيه الجديد',tab:'🗂️ الأقسام (أكتر فتح)'},
+  k:{co_show:'ظهرت نصيحة',co_go:'داس «وديني»',co_later:'داس «مش دلوقتي»',co_off:'قفل النصايح',ret_show:'شاف الملخص',ps_w:'اتبعت: أسبوعي',po_w:'اتفتح: أسبوعي',ps_u:'اتبعت: تحديثات',po_u:'اتفتح: تحديثات',ps_e:'اتبعت: أحداث',po_e:'اتفتح: أحداث',ps_rem:'اتبعت: تذكير',po_rem:'اتفتح: تذكير',ps_b:'اتبعت: رسالة منك',po_b:'اتفتح: رسالة منك',
+   ref_copy:'نسخ اللينك',ref_wa:'بعت واتساب',ref_share:'شارك',ref_welcome:'صاحب فتح اللينك',ref_acc:'عمل حساب من الترحيب',ref_join:'صاحب انضم',ref_r1:'صاحب وصل مليون',ref_r2:'صاحب وصل مليار',ref_claim:'خد جواهر الدعوة',upd_auto:'ظهرت لوحدها',upd_open:'فتحها بنفسه',upd_go:'داس «روح جرّبها»'},
+  rate:'نسبة الضغط',open:'نسبة الفتح',none:'لسه مفيش أرقام — هتبدأ تظهر أول ما اللاعيبة يلعبوا.'},
+ en:{h:'📊 Feature usage',c:['Feature','Today','Players','7 days','Players'],subs:'📲 Devices with notifications on: {n} ({p} players)',
+  g:{co:'🎓 Adviser',ret:'📋 Return summary',push:'🔔 Notifications',ref:'🤝 Invites',upd:'🆕 What\'s new',tab:'🗂️ Sections (most opened)'},
+  k:{co_show:'Tip shown',co_go:'Tapped "Take me there"',co_later:'Tapped "Not now"',co_off:'Turned tips off',ret_show:'Saw the summary',ps_w:'Sent: weekly',po_w:'Opened: weekly',ps_u:'Sent: updates',po_u:'Opened: updates',ps_e:'Sent: events',po_e:'Opened: events',ps_rem:'Sent: reminders',po_rem:'Opened: reminders',ps_b:'Sent: your message',po_b:'Opened: your message',
+   ref_copy:'Copied link',ref_wa:'Sent on WhatsApp',ref_share:'Shared',ref_welcome:'Friend opened a link',ref_acc:'Made account from welcome',ref_join:'Friend joined',ref_r1:'Friend reached a million',ref_r2:'Friend reached a billion',ref_claim:'Claimed invite gems',upd_auto:'Shown automatically',upd_open:'Opened by player',upd_go:'Tapped "Try it"'},
+  rate:'Tap rate',open:'Open rate',none:'No numbers yet. They appear once players start playing.'}};
+function featDraw(box,f,nf){const A=FTX[S.lang]||FTX.ar,c=H('div','dcard dsrc');c.appendChild(H('h3','',A.h));
+  c.appendChild(H('p','note',fill(A.subs,{n:nf(f.subs||0),p:nf(f.subP||0)})));
+  const M={};(f.list||[]).forEach(r=>M[r.k]=r);if(!(f.list||[]).length){c.appendChild(H('p','note',A.none));box.appendChild(c);return}
+  const tb=H('table','');const hd=H('tr','');A.c.forEach(x=>hd.appendChild(H('th','',x)));tb.appendChild(hd);
+  const row=(lab,r,cls)=>{const tr=H('tr',cls||'');tr.appendChild(H('td','',lab));const z=r||{};[z.n1||0,z.u1||0,z.n7||0,z.u7||0].forEach(v=>tr.appendChild(H('td','',typeof v=='string'?v:nf(v))));tb.appendChild(tr)};
+  const grp=t=>{const tr=H('tr','fg');const td=H('td','',t);td.colSpan=5;tr.appendChild(td);tb.appendChild(tr)};
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+  const ratio=(lab,a,b)=>{const tr=H('tr','fr');tr.appendChild(H('td','',lab));const x=M[a]||{},y=M[b]||{};[pct(x.n1||0,y.n1||0),'',pct(x.n7||0,y.n7||0),''].forEach(v=>tr.appendChild(H('td','',v)));tb.appendChild(tr)};
+  grp(A.g.co);['co_show','co_go','co_later','co_off'].forEach(k=>row(A.k[k],M[k]));ratio(A.rate,'co_go','co_show');
+  grp(A.g.ret);row(A.k.ret_show,M.ret_show);
+  grp(A.g.push);['w','u','e','rem','b'].forEach(k=>{if(!M['ps_'+k]&&!M['po_'+k])return;row(A.k['ps_'+k],M['ps_'+k]);row(A.k['po_'+k],M['po_'+k]);ratio(A.open,'po_'+k,'ps_'+k)});
+  grp(A.g.ref);['ref_copy','ref_wa','ref_share','ref_welcome','ref_acc','ref_join','ref_r1','ref_r2','ref_claim'].forEach(k=>row(A.k[k],M[k]));
+  grp(A.g.upd);['upd_auto','upd_open','upd_go'].forEach(k=>row(A.k[k],M[k]));
+  const tabs=(f.list||[]).filter(r=>r.k.startsWith('tab_')).sort((a,b)=>b.u7-a.u7).slice(0,12);
+  if(tabs.length){grp(A.g.tab);tabs.forEach(r=>{const t=r.k.slice(4);let nm=t;try{nm=gLabel(t)||t}catch(e){}row(nm,r)})}
+  const wr=H('div','dscroll');wr.appendChild(tb);c.appendChild(wr);box.appendChild(c)}
+// owner's dashboard: where gems came from and went to in the last 7 days
+const GFX={ar:{h:'💎 حركة الجواهر (آخر 7 أيام)',c:['المصدر / الاستخدام','دخل','خرج','لاعيبة'],free:'🎁 مجانية اتوزعت',bought:'💳 اتشرت بفلوس',spent:'🛒 اتصرفت',held:'🏦 مع اللاعيبة النشطين: {g} (متوسط {a} للاعب)',ratio:'المجاني ÷ المصروف: {r}',none:'لسه مفيش حركة جواهر.',
+  k:{bought:'💳 شراء بفلوس',daily:'🎁 مكافأة الدخول',streak:'🔥 مكافآت السلسلة',mission:'✅ المهام اليومية',chal:'⚡ التحديات السريعة',wheel:'🎡 العجلة (مجاني)',stage:'🏅 المراحل',ach:'🏆 الإنجازات',pass:'🎫 الباس',league:'🏟️ الدوري',growth:'📈 جايزة النمو',clan:'🛡️ التحالف',referral:'🤝 الدعوات',chestprize:'🎁 جوايز الصناديق',vipday:'👑 هدية VIP اليومية',code:'🎟️ أكواد',gift:'🎁 هدايا',
+   vip:'👑 اشتراك VIP',chest:'📦 فتح صناديق',frame:'🖼️ إطارات',skin:'🎨 سكنات',passbuy:'🎫 شراء الباس',spin:'🎡 لفة عجلة بفلوس',offline:'⏱️ مضاعفة أرباح الغياب',ipo:'🏛️ إدراج شركة',announcement:'📢 إعلانات',rescue:'🔥 إنقاذ سلسلة'}},
+ en:{h:'💎 Gem flow (last 7 days)',c:['Source / use','In','Out','Players'],free:'🎁 Free gems given',bought:'💳 Bought with money',spent:'🛒 Spent',held:'🏦 Held by active players: {g} (avg {a} each)',ratio:'Free ÷ spent: {r}',none:'No gem activity yet.',
+  k:{bought:'💳 Bought with money',daily:'🎁 Daily login',streak:'🔥 Streak rewards',mission:'✅ Daily missions',chal:'⚡ Quick challenges',wheel:'🎡 Wheel (free)',stage:'🏅 Stages',ach:'🏆 Achievements',pass:'🎫 Pass',league:'🏟️ League',growth:'📈 Growth prize',clan:'🛡️ Alliance',referral:'🤝 Invites',chestprize:'🎁 Chest prizes',vipday:'👑 VIP daily gift',code:'🎟️ Codes',gift:'🎁 Gifts',
+   vip:'👑 VIP',chest:'📦 Chests',frame:'🖼️ Frames',skin:'🎨 Skins',passbuy:'🎫 Pass purchase',spin:'🎡 Paid wheel spin',offline:'⏱️ Offline ×2',ipo:'🏛️ Company listing',announcement:'📢 Announcements',rescue:'🔥 Streak rescue'}}};
+function gemFlowDraw(box,g,nf){const A=GFX[S.lang]||GFX.ar,c=H('div','dcard dsrc');c.appendChild(H('h3','',A.h));const L=g.list||[];
+  if(!L.length){c.appendChild(H('p','note',A.none));box.appendChild(c);return}
+  const bought=L.filter(r=>r.k=='bought').reduce((a,r)=>a+r.gi,0),free=L.filter(r=>r.k!='bought').reduce((a,r)=>a+r.gi,0),spent=L.reduce((a,r)=>a+r.go,0);
+  const kp=H('div','dkpi');[[A.free,free],[A.bought,bought],[A.spent,spent]].forEach(([t,v])=>{const d=H('div','dk');d.appendChild(H('span','dl',t));d.appendChild(H('b','',nf(v)));kp.appendChild(d)});c.appendChild(kp);
+  c.appendChild(H('p','note',fill(A.held,{g:nf(g.held||0),a:nf(g.act?Math.round(g.held/g.act):0)})+' · '+fill(A.ratio,{r:spent?(free/spent).toFixed(2):'—'})));
+  const tb=H('table','');const hd=H('tr','');A.c.forEach(x=>hd.appendChild(H('th','',x)));tb.appendChild(hd);
+  L.slice().sort((a,b)=>(b.gi+b.go)-(a.gi+a.go)).forEach(r=>{const tr=H('tr','');tr.appendChild(H('td','',A.k[r.k]||r.k));[r.gi?'+'+nf(r.gi):'',r.go?'−'+nf(r.go):'',nf(r.p)].forEach(v=>tr.appendChild(H('td','',v)));tb.appendChild(tr)});
+  const wr=H('div','dscroll');wr.appendChild(tb);c.appendChild(wr);box.appendChild(c)}
+
+cfgGet().then(c=>{$('#adsIn').value=c.ads?.client||'';$('#adsTest').checked=!!c.ads?.test}).catch(()=>{});
+$('#admBadge').textContent='ADMIN';$('#admTab').querySelector('span').textContent='Admin';
+Object.assign(window,{adminText,adminUI,swapSave,aShopLoad,aStats,updAdmin,susAdmin,adminPost,becomeAdmin,gemFlowDraw,featDraw,aLinks});
+becomeAdmin(__k);

@@ -1,0 +1,60 @@
+    <div class="panel apanel">
+      <h2 data-a="title"></h2>
+      <p data-a="intro"></p>
+      <a class="sec" id="aPanelL" href="/admin.html" style="display:inline-block;text-decoration:none;padding:10px 16px;margin-bottom:10px">🎛️ لوحة التحكم الكاملة / Full control panel</a>
+      <label class="sw"><input type="checkbox" id="aOn"><span data-a="on"></span></label>
+      <div id="aTools">
+        <label class="sw"><input type="checkbox" id="aFree"><span data-a="free"></span></label>
+        <h3 data-a="money"></h3>
+        <div class="row abtn"><button data-add="1e6">+1M</button><button data-add="1e9">+1B</button><button data-add="1e12">+1T</button><button data-add="1e15">+1Qa</button><button data-mul="1000">×1000</button></div>
+        <h3 data-a="speed"></h3>
+        <div class="row abtn" id="aSpeed"><button data-s="1">×1</button><button data-s="10">×10</button><button data-s="100">×100</button><button data-s="1000">×1000</button></div>
+        <h3 data-a="skip"></h3>
+        <div class="row abtn"><button data-skip="3600" data-a="h1"></button><button data-skip="86400" data-a="d1"></button><button data-skip="604800" data-a="w1"></button></div>
+        <h3 data-a="unlock"></h3>
+        <div class="row abtn"><button id="aBiz10" data-a="biz10"></button><button id="aBiz100" data-a="biz100"></button><button id="aUps" data-a="ups"></button><button id="aCards" data-a="cards"></button><button id="aRep" data-a="rep"></button></div>
+        <h3 data-a="resetH"></h3>
+        <div class="row abtn"><button id="aReset" data-a="reset"></button></div>
+      </div>
+      <p class="note" data-a="note"></p>
+    </div>
+    <div class="panel apanel" id="aDash" hidden style="margin-top:16px">
+      <div class="dhd"><h2 data-ac="stH"></h2><small id="aStAt"></small><button class="sec" id="aStGo" data-ac="stRef"></button></div>
+      <div id="aStats"></div>
+    </div>
+    <div class="panel apanel" id="aShop" hidden style="margin-top:16px">
+      <h2 data-v="aPayH"></h2>
+      <div id="aPays"></div>
+      <h2 data-ac="gid"></h2>
+      <div class="row"><input id="gid" placeholder="xxxx.apps.googleusercontent.com" style="flex:1 1 240px"><button class="sec" id="gidGo" data-ac="gSave"></button></div>
+      <h2 data-ac="bcH"></h2>
+      <div class="row"><textarea id="bcIn" rows="2" maxlength="200" dir="auto" style="flex:1 1 260px"></textarea></div>
+      <div class="row"><input id="bcMin" type="number" min="1" max="1440" value="5" style="width:90px"><span data-ac="bcMinL"></span><button class="pri" id="bcGo" data-ac="bcGo"></button></div>
+      <h2 data-ac="cfb"></h2>
+      <p class="note" data-ac="cfbNote"></p>
+      <div class="row"><input id="cfbIn" placeholder="token" dir="ltr" style="flex:1 1 240px"><button class="sec" id="cfbGo" data-ac="gSave"></button></div>
+      <h2 data-ac="pxH"></h2>
+      <p class="note" data-ac="pxNote"></p>
+      <div class="row"><input id="pxMeta" placeholder="Meta Pixel ID (123456789012345)" dir="ltr" inputmode="numeric" style="flex:1 1 200px"><input id="pxTt" placeholder="TikTok Pixel ID (C1AB2CD3EF4GH5IJ6KL7)" dir="ltr" style="flex:1 1 200px"><button class="sec" id="pxGo" data-ac="gSave"></button></div>
+      <h2>🎬 Google AdSense (rewarded ads)</h2>
+      <p class="note">Publisher ID من حساب AdSense (ca-pub-…). لازم الموقع يكون متوافق عليه في AdSense ومفعّل فيه «إعلانات ألعاب H5». «إعلانات تجريبية» بتعرض إعلانات Google التجريبية لحد ما الحساب يتوافق عليه. سيبه فاضي علشان تخفي الإعلانات.</p>
+      <div class="row"><input id="adsIn" placeholder="ca-pub-1234567890123456" dir="ltr" style="flex:1 1 240px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="adsTest"> Test ads</label><button class="sec" id="adsGo" data-ac="gSave"></button></div>
+      <h2 data-ac="lnkH"></h2>
+      <p class="note" data-ac="lnkNote"></p>
+      <div id="aLinks" class="dlinks"></div>
+      <h2 data-v="aAutoH"></h2>
+      <p class="note" data-v="aAutoNote"></p>
+      <label><span data-v="aZiina"></span> · <b id="aZst"></b><input id="aZk" type="password" autocomplete="off"></label>
+      <label><span data-v="aPpId"></span> · <b id="aPst"></b><input id="aPi" type="password" autocomplete="off"></label>
+      <label><span data-v="aPpSec"></span><input id="aPs" type="password" autocomplete="off"></label>
+      <label style="display:flex;gap:8px;align-items:center"><input id="aTst" type="checkbox" style="width:auto"><span data-v="aTest"></span></label>
+      <button class="sec" id="aAutoGo" data-v="aAutoSave"></button>
+      <h2 data-v="aMethH"></h2>
+      <p class="note" data-v="aMethNote"></p>
+      <div id="aMeths"></div>
+      <button class="sec" id="aMethSave" data-v="save"></button>
+      <h2 data-v="aCodeH"></h2>
+      <div class="row"><label style="flex:1 1 120px"><span data-v="aCodeGems"></span><input id="acG" type="number" min="1" value="500"></label><label style="flex:1 1 120px"><span data-v="aCodeUses"></span><input id="acU" type="number" min="1" value="1"></label><label style="flex:1 1 120px"><span data-v="aCodeCount"></span><input id="acN" type="number" min="1" max="50" value="1"></label></div>
+      <button class="sec" id="acGo" data-v="aCodeGo"></button>
+      <textarea id="acOut" rows="3" readonly></textarea>
+    </div>

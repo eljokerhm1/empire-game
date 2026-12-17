@@ -1,4 +1,5 @@
 import { abCfg } from './ab.js';
+import { nameClean, nameProblem, nameWrite, contactClean, contactTaken } from './names.js';
 import { wdNote } from './watch.js';
 // Player accounts (username + password, or Google), cloud saves, and the daily features:
 // login streak reward, three daily missions and a free daily wheel spin.
@@ -64,6 +65,7 @@ export async function accountSetup(db) {
   try { await db.prepare('ALTER TABLE daily ADD COLUMN best INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
   // a temporary password set by the owner (support) works until tmp_until, and the player must then choose a new one
   try { await db.prepare('ALTER TABLE accounts ADD COLUMN tmp_until INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
+  try { await db.prepare('ALTER TABLE accounts ADD COLUMN phone TEXT').run(); } catch { /* exists */ }
   ready = true;
 }
 
@@ -297,23 +299,37 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     if (password.length < 8 || password.length > 200) return json({ error: 'short_password' }, 400);
     const ukey = ukeyOf(username);
     if (await db.prepare('SELECT 1 AS t FROM accounts WHERE ukey = ?1').bind(ukey).first('t')) return json({ error: 'taken' }, 409);
-    const p = await ensurePlayer(db, body, cleanName(body.name) || username);
+    const ct = contactClean(body.contact);
+    if (ct.error) return json({ error: ct.error }, 400);
+    if (await contactTaken(db, ct)) return json({ error: 'contact_taken' }, 409);
+    const nm = nameClean(body.name), nbad = await nameProblem(db, nm, typeof body.id === 'string' ? body.id : '');
+    if (nbad) return json({ error: nbad }, 400);
+    const p = await ensurePlayer(db, body, nm);
     if (p.error) return json({ error: p.error }, 403);
     const has = await db.prepare('SELECT ukey FROM accounts WHERE player = ?1').bind(p.id).first();
     if (has && has.ukey) return json({ error: 'has_account' }, 409);
     const pass = await hashPass(password);
     try {
-      if (has) await db.prepare('UPDATE accounts SET ukey = ?2, uname = ?3, pass = ?4 WHERE player = ?1').bind(p.id, ukey, username, pass).run();
-      else await db.prepare('INSERT INTO accounts (player, ukey, uname, pass, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(p.id, ukey, username, pass, Date.now()).run();
+      if (has) await db.prepare('UPDATE accounts SET ukey = ?2, uname = ?3, pass = ?4, email = COALESCE(email, ?5), phone = ?6 WHERE player = ?1').bind(p.id, ukey, username, pass, ct.email || null, ct.phone || null).run();
+      else await db.prepare('INSERT INTO accounts (player, ukey, uname, pass, email, phone, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)').bind(p.id, ukey, username, pass, ct.email || null, ct.phone || null, Date.now()).run();
     } catch { return json({ error: 'taken' }, 409); }
-    return json({ ok: true, username });
+    const old = (await db.prepare('SELECT name FROM players WHERE id = ?1').bind(p.id).first('name')) || '';
+    await nameWrite(db, p.id, old, nm, 'signup');
+    return json({ ok: true, username, name: nm });
   }
 
   if (path === 'auth/login') {
     const username = typeof body.username === 'string' ? body.username.normalize('NFKC').trim() : '';
     const password = typeof body.password === 'string' ? body.password : '';
     if (!username || !password || password.length > 200) return json({ error: 'wrong_login' }, 400);
-    const acc = await db.prepare('SELECT player, uname, pass, fails, lock_until, tmp_until FROM accounts WHERE ukey = ?1').bind(ukeyOf(username)).first();
+    // the login box takes the username, or the email / phone number given at sign-up
+    const cols = 'SELECT player, uname, pass, fails, lock_until, tmp_until FROM accounts WHERE ';
+    let acc = await db.prepare(cols + 'ukey = ?1').bind(ukeyOf(username)).first();
+    if (!acc) {
+      const ct = contactClean(username);
+      if (ct.email) acc = await db.prepare(cols + 'lower(email) = ?1 AND pass IS NOT NULL LIMIT 1').bind(ct.email).first();
+      else if (ct.phone) acc = await db.prepare(cols + "phone IS NOT NULL AND substr(replace(phone,'+',''), -9) = ?1 LIMIT 1").bind(ct.phone.replace(/^\+/, '').slice(-9)).first();
+    }
     const now = Date.now();
     if (acc && acc.lock_until > now) return json({ error: 'locked', wait: Math.ceil((acc.lock_until - now) / 60000) }, 429);
     if (!acc || !(await checkPass(password, acc.pass))) {
@@ -372,7 +388,8 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     const acc = await db.prepare('SELECT uname, email, google, pass FROM accounts WHERE player = ?1').bind(me.id).first();
     let reset = 0;
     try { reset = (await db.prepare('SELECT reset_at FROM players WHERE id = ?1').bind(me.id).first('reset_at')) || 0; } catch { /* older table */ }
-    return json({ known: true, reset, account: acc ? { username: acc.uname, google: !!acc.google, email: acc.email || '', password: !!acc.pass } : null });
+    const nmr = await db.prepare('SELECT name, nm_set FROM players WHERE id = ?1').bind(me.id).first();
+    return json({ known: true, reset, name: nmr ? nmr.name : '', nmSet: !!(nmr && nmr.nm_set), account: acc ? { username: acc.uname, google: !!acc.google, email: acc.email || '', password: !!acc.pass } : null });
   }
   // choose a new password: after a temporary one no old password is asked for; otherwise the current one is
   if (path === 'auth/passwd') {

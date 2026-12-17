@@ -988,6 +988,8 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .nybox .nyme{margin-top:10px;background:#ffffff0d;border-radius:10px;padding:8px 10px;font-size:14px}.nybox .nyl{margin-top:8px;font-size:13px;color:#cbd5e1}.nybox .nyl div{display:flex;justify-content:space-between;padding:2px 0}
 .nybox .nyl .me{color:#fde68a;font-weight:700}.nybox .gb{margin-top:8px;font-size:13px;color:#bbf7d0}
 #fwC{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+#auNmW,#auCtW{display:contents}#auCtW[hidden]{display:none}#auNmW[hidden]{display:none}.nmro{cursor:pointer}.nmbox input{width:100%}.nmerr{color:#ff8a8a;min-height:1.2em;font-size:14px}.nmcard{margin-bottom:12px}
+.cndleg{font-size:11.5px;color:var(--mute,#94a3b8);margin:4px 2px 0;line-height:1.5}
 </style>
 </head>
 <body class="onhome">
@@ -1010,8 +1012,10 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
     <p class="ps" data-ac="authS"></p>
     <div class="subt" id="auTabs"><button data-am="signup" data-ac="signup"></button><button data-am="login" data-ac="login"></button></div>
     <form id="auForm">
+      <div id="auNmW"><label for="auName" data-nm="lbl"></label><input id="auName" maxlength="20" autocomplete="nickname" dir="auto" data-nmp="ph"></div>
       <label for="auUser" data-ac="user"></label><input id="auUser" autocomplete="username" maxlength="20" data-acp="userPh">
       <label for="auPass" data-ac="pass"></label><input id="auPass" type="password" autocomplete="new-password" maxlength="200" data-acp="passPh">
+      <div id="auCtW"><label for="auCt" data-nm="ct"></label><input id="auCt" autocomplete="email" maxlength="120" dir="ltr" data-nmp="ctPh"></div>
       <p id="auErr" role="alert"></p>
       <button type="button" id="auForgot" class="pwlnk" hidden></button>
       <button class="pri" id="auGo"></button>
@@ -1056,7 +1060,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
       <button class="hbtn strk" id="strkChip" hidden type="button" aria-label="streak">🔥<span></span></button>
       <button class="hbtn" id="stChip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4M4 4h12l-2 4 2 4H4"/></svg><span></span></button>
       <span class="tier" id="tier"><i></i><span></span></span>
-      <span class="badge" id="admBadge" hidden>ADMIN</span>
+      <span class="badge" id="admBadge" hidden></span>
       <button class="hbtn ic" id="musBtn" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
       <button class="hbtn gemc" id="gemChip" aria-label="Gems"></button>
       <button class="hbtn" id="openSetup"></button>
@@ -1114,7 +1118,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
   <button role="tab" data-t="share" aria-selected="false"><i class="ti"></i><span data-k="tShare"></span></button>
   <button type="button" id="supBtn" class="updb"><i class="ti">🛟</i><span id="supL"></span><b class="updDot" id="supDot" hidden></b></button>
   <button type="button" id="updBtn" class="updb"><i class="ti">🆕</i><span id="updL"></span><b class="updDot" id="updDot" hidden></b></button>
-  <button role="tab" data-t="admin" aria-selected="false" class="adm" id="admTab" hidden><i class="ti"></i><span>Admin</span></button>
+  <button role="tab" data-t="tools" aria-selected="false" class="adm" id="admTab" hidden><i class="ti"></i><span></span></button>
 </div></nav>
 <main>
   <div class="subt gbar" id="gbar" hidden></div>
@@ -1302,69 +1306,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
     <ol class="lb" id="lbList"></ol>
     <p class="note" id="lbNote"></p>
   </section>
-  <section id="t-admin" hidden>
-    <div class="panel apanel">
-      <h2 data-a="title"></h2>
-      <p data-a="intro"></p>
-      <a class="sec" id="aPanelL" href="/admin.html" style="display:inline-block;text-decoration:none;padding:10px 16px;margin-bottom:10px">🎛️ لوحة التحكم الكاملة / Full control panel</a>
-      <form id="aLogin" class="row" hidden><input id="aKey" type="password" autocomplete="current-password" style="flex:1 1 220px"><button class="sec" data-a="login"></button></form>
-      <label class="sw"><input type="checkbox" id="aOn"><span data-a="on"></span></label>
-      <div id="aTools">
-        <label class="sw"><input type="checkbox" id="aFree"><span data-a="free"></span></label>
-        <h3 data-a="money"></h3>
-        <div class="row abtn"><button data-add="1e6">+1M</button><button data-add="1e9">+1B</button><button data-add="1e12">+1T</button><button data-add="1e15">+1Qa</button><button data-mul="1000">×1000</button></div>
-        <h3 data-a="speed"></h3>
-        <div class="row abtn" id="aSpeed"><button data-s="1">×1</button><button data-s="10">×10</button><button data-s="100">×100</button><button data-s="1000">×1000</button></div>
-        <h3 data-a="skip"></h3>
-        <div class="row abtn"><button data-skip="3600" data-a="h1"></button><button data-skip="86400" data-a="d1"></button><button data-skip="604800" data-a="w1"></button></div>
-        <h3 data-a="unlock"></h3>
-        <div class="row abtn"><button id="aBiz10" data-a="biz10"></button><button id="aBiz100" data-a="biz100"></button><button id="aUps" data-a="ups"></button><button id="aCards" data-a="cards"></button><button id="aRep" data-a="rep"></button></div>
-        <h3 data-a="resetH"></h3>
-        <div class="row abtn"><button id="aReset" data-a="reset"></button></div>
-      </div>
-      <p class="note" data-a="note"></p>
-    </div>
-    <div class="panel apanel" id="aDash" hidden style="margin-top:16px">
-      <div class="dhd"><h2 data-ac="stH"></h2><small id="aStAt"></small><button class="sec" id="aStGo" data-ac="stRef"></button></div>
-      <div id="aStats"></div>
-    </div>
-    <div class="panel apanel" id="aShop" hidden style="margin-top:16px">
-      <h2 data-v="aPayH"></h2>
-      <div id="aPays"></div>
-      <h2 data-ac="gid"></h2>
-      <div class="row"><input id="gid" placeholder="xxxx.apps.googleusercontent.com" style="flex:1 1 240px"><button class="sec" id="gidGo" data-ac="gSave"></button></div>
-      <h2 data-ac="bcH"></h2>
-      <div class="row"><textarea id="bcIn" rows="2" maxlength="200" dir="auto" style="flex:1 1 260px"></textarea></div>
-      <div class="row"><input id="bcMin" type="number" min="1" max="1440" value="5" style="width:90px"><span data-ac="bcMinL"></span><button class="pri" id="bcGo" data-ac="bcGo"></button></div>
-      <h2 data-ac="cfb"></h2>
-      <p class="note" data-ac="cfbNote"></p>
-      <div class="row"><input id="cfbIn" placeholder="token" dir="ltr" style="flex:1 1 240px"><button class="sec" id="cfbGo" data-ac="gSave"></button></div>
-      <h2 data-ac="pxH"></h2>
-      <p class="note" data-ac="pxNote"></p>
-      <div class="row"><input id="pxMeta" placeholder="Meta Pixel ID (123456789012345)" dir="ltr" inputmode="numeric" style="flex:1 1 200px"><input id="pxTt" placeholder="TikTok Pixel ID (C1AB2CD3EF4GH5IJ6KL7)" dir="ltr" style="flex:1 1 200px"><button class="sec" id="pxGo" data-ac="gSave"></button></div>
-      <h2>🎬 Google AdSense (rewarded ads)</h2>
-      <p class="note">Publisher ID من حساب AdSense (ca-pub-…). لازم الموقع يكون متوافق عليه في AdSense ومفعّل فيه «إعلانات ألعاب H5». «إعلانات تجريبية» بتعرض إعلانات Google التجريبية لحد ما الحساب يتوافق عليه. سيبه فاضي علشان تخفي الإعلانات.</p>
-      <div class="row"><input id="adsIn" placeholder="ca-pub-1234567890123456" dir="ltr" style="flex:1 1 240px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="adsTest"> Test ads</label><button class="sec" id="adsGo" data-ac="gSave"></button></div>
-      <h2 data-ac="lnkH"></h2>
-      <p class="note" data-ac="lnkNote"></p>
-      <div id="aLinks" class="dlinks"></div>
-      <h2 data-v="aAutoH"></h2>
-      <p class="note" data-v="aAutoNote"></p>
-      <label><span data-v="aZiina"></span> · <b id="aZst"></b><input id="aZk" type="password" autocomplete="off"></label>
-      <label><span data-v="aPpId"></span> · <b id="aPst"></b><input id="aPi" type="password" autocomplete="off"></label>
-      <label><span data-v="aPpSec"></span><input id="aPs" type="password" autocomplete="off"></label>
-      <label style="display:flex;gap:8px;align-items:center"><input id="aTst" type="checkbox" style="width:auto"><span data-v="aTest"></span></label>
-      <button class="sec" id="aAutoGo" data-v="aAutoSave"></button>
-      <h2 data-v="aMethH"></h2>
-      <p class="note" data-v="aMethNote"></p>
-      <div id="aMeths"></div>
-      <button class="sec" id="aMethSave" data-v="save"></button>
-      <h2 data-v="aCodeH"></h2>
-      <div class="row"><label style="flex:1 1 120px"><span data-v="aCodeGems"></span><input id="acG" type="number" min="1" value="500"></label><label style="flex:1 1 120px"><span data-v="aCodeUses"></span><input id="acU" type="number" min="1" value="1"></label><label style="flex:1 1 120px"><span data-v="aCodeCount"></span><input id="acN" type="number" min="1" max="50" value="1"></label></div>
-      <button class="sec" id="acGo" data-v="aCodeGo"></button>
-      <textarea id="acOut" rows="3" readonly></textarea>
-    </div>
-  </section>
+  <section id="t-tools" hidden></section>
 </main>
 </div>
 <div id="sellDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="sdT">
@@ -1901,7 +1843,7 @@ function applyLang(){
   $('#presNote').textContent=L().presNote+money(1e10);
   SLOT.forEach((b,i)=>$('#bt'+i).textContent=bizName(i));
   renderUps();lastTier=-1;drawCity();readChallenge();update();
-  if(typeof OWNER!='undefined'&&OWNER)adminText();
+  if(typeof OWNER!='undefined'&&OWNER&&typeof adminText=='function')adminText();
   try{lvDraw()}catch(e){}
   if(typeof bText=='function'){try{bText();renderLb()}catch(e){}}
   try{ecoLang()}catch(e){}
@@ -2325,8 +2267,7 @@ function updMkt(){
   m.list.forEach(x=>{const id=x[0],p=priceAt(id,t),p0=priceAt(id,t-180),ch=(p/p0-1)*100;
     const pp=$('#pp-'+id);if(!pp)return;const pt=pmoney(p);if(pp.textContent!=pt){const up=p>=(+pp.dataset.p||p);pp.textContent=pt;if(pp.dataset.p){reflash(pp,up?'tu':'td',['tu','td'])}pp.dataset.p=p}
     const pc=$('#pc-'+id);pc.textContent=(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'% · '+EL().ch;pc.className=ch>=0?'up1':'dn1';
-    let pts=[];let lo=1e99,hi=0;for(let j=0;j<=40;j++){const v=priceAt(id,t-360+j*9);pts.push(v);lo=Math.min(lo,v);hi=Math.max(hi,v)}
-    const sp=$('#sp-'+id);sp.innerHTML=`<polyline fill="none" stroke="${ch>=0?'#10b981':'#ef3340'}" stroke-width="2" points="${pts.map((v,j)=>(j*120/(pts.length-1)).toFixed(1)+','+(34-(v-lo)/(hi-lo||1)*32).toFixed(1)).join(' ')}"/>`;
+    const sp=$('#sp-'+id);sp.innerHTML=cndl(tt=>priceAt(id,tt),t,360,16,120,36,2,4).svg;
     const h=S.stocks[id];$('#po-'+id).textContent=uw(h&&h.q?fill(EL().own,{q:qfmt(h.q),v:money(h.q*p)}):EL().none,id);
     const b=document.querySelector(`[data-sb="${id}"]`),sb=document.querySelector(`[data-ss="${id}"]`);
     b.disabled=S.cash<pay(p*(1+FEE())*sqN(id));sb.disabled=!(h&&h.q);
@@ -2549,75 +2490,22 @@ function adVisit(){try{const q=new URLSearchParams(location.search),v=(q.get('sr
   return /^(fb|facebook|ig|instagram|tt|tiktok|sc|snapchat|yt|youtube|google|x|twitter|ad|ads|c-)/.test(v)||['fbclid','ttclid','gclid','sccid','code'].some(k=>q.get(k))}catch(e){return false}}
 if(firstRun&&adVisit())setTimeout(()=>{try{evLog('n_ad')}catch(e){}},3000);
 
-/* admin: only the artifact's owner sees it; it plays on a separate test save */
-const A={ar:{login:'دخول',bad:'المفتاح غير صحيح',wrong_key:'المفتاح غير صحيح',no_key:'السيرفر لا يجد ADMIN_KEY. تأكد من إضافته في Cloudflare ثم انتظر دقيقة.',key_too_short:'ADMIN_KEY في Cloudflare أقصر من 12 حرفاً. غيّره لمفتاح أطول.',out:'خروج من الأدمن',title:'لوحة الأدمن',intro:'تظهر لك وحدك بعد إدخال مفتاح الأدمن. وضع الأدمن يلعب على حفظ تجريبي منفصل، فتقدّمك الحقيقي لا يتأثر.',on:'تشغيل وضع الأدمن (حفظ تجريبي منفصل)',free:'كل شيء مجاني (شراء بلا حدود)',money:'أضف فلوس',speed:'سرعة اللعب',skip:'قدّم الوقت',h1:'+ ساعة',d1:'+ يوم',w1:'+ أسبوع',unlock:'افتح كل شيء',biz10:'+10 من كل مشروع',biz100:'+100 من كل مشروع',ups:'كل الترقيات',cards:'كل البطاقات',rep:'+100 نفوذ',resetH:'إعادة',reset:'امسح الحفظ التجريبي',note:'إطفاء وضع الأدمن يرجّعك لحفظك العادي كما تركته.',onT:'وضع الأدمن شغّال',offT:'رجعت لحفظك العادي'},
- en:{login:'Log in',bad:'Wrong key',wrong_key:'Wrong key',no_key:'The server has no ADMIN_KEY. Add it in Cloudflare, then wait a minute.',key_too_short:'ADMIN_KEY in Cloudflare is shorter than 12 characters. Change it to a longer one.',out:'Log out of admin',title:'Admin panel',intro:'Only you see this, after entering the admin key. Admin mode plays on a separate test save, so your real progress is untouched.',on:'Admin mode (separate test save)',free:'Everything free (unlimited buying)',money:'Add money',speed:'Game speed',skip:'Skip time',h1:'+1 hour',d1:'+1 day',w1:'+1 week',unlock:'Unlock everything',biz10:'+10 of each business',biz100:'+100 of each business',ups:'All upgrades',cards:'All cards',rep:'+100 influence',resetH:'Reset',reset:'Erase test save',note:'Turning admin mode off returns you to your normal save exactly as you left it.',onT:'Admin mode on',offT:'Back to your normal save'}};
-const AL=()=>A[S.lang];
-function adminText(){document.querySelectorAll('[data-a]').forEach(el=>el.textContent=AL()[el.dataset.a])}
-function adminUI(){
-  $('#aOn').checked=adminOn;$('#aFree').checked=!!S.free;$('#aTools').hidden=!adminOn;
-  $('#admBadge').hidden=!adminOn;
-  document.querySelectorAll('#aSpeed button').forEach(b=>b.classList.toggle('on',+b.dataset.s==speed));
-}
-function swapSave(on){
-  save();adminOn=on;speed=1;
-  try{localStorage.setItem(KEY+'-mode',on?'1':'0')}catch(e){}
-  const keep={cur:S.cur,lang:S.lang,name:S.name};let n=null;
-  try{n=JSON.parse(localStorage.getItem(keyNow()))}catch(e){}
-  S=Object.assign(fresh(),keep,n||{});while(S.own.length<SLOT.length)S.own.push(0);
-  applyLang();adminText();adminUI();save();toast(on?AL().onT:AL().offT);if(typeof renderLb=='function')renderLb();
-}
-function refresh(){renderUps();drawCity();lastTier=-1;update();save()}
-/* admin login: the key is checked by the server (ADMIN_KEY secret) */
-let adminErr='';
-// this device's game account, read straight from storage (the check runs before `me` is set up)
+/* owner device: the tools come from the server only with the right key (nothing about them is in this page) */
+/* ================= 👑 badge next to controllers' names (leaderboard, chat) ================= */
+var CTLM={},CTLAt=0;
+function ctlBadge(id){const n=CTLM&&CTLM[id];if(!n)return '';const t=S.lang=='en'?`Controls ${n}`:`مسيطر على ${n}`;return `<span class="ctlb" dir="ltr" title="${t}">👑${n>1?' ×'+n:''}</span>`}
+async function ctlMapLoad(){if(Date.now()-CTLAt<150000)return;CTLAt=Date.now();try{const d=await (await fetch('/api/ctl/top',{cache:'no-store'})).json();const old=JSON.stringify(CTLM);CTLM=d.all||{};
+  if(JSON.stringify(CTLM)!=old){try{if(!$('#t-lb').hidden&&lbKind!='ctl')renderLb()}catch(e){}try{if(!$('#t-chat').hidden){const b=$('#chList');if(b)b.innerHTML='';chDraw()}}catch(e){}}}catch(e){CTLAt=0}}
+setTimeout(ctlMapLoad,2500);setInterval(ctlMapLoad,60000);
+
+async function ownLoad(){let key=null;try{key=localStorage.getItem(KEY+'-akey')}catch(e){}if(!key)return;
+  for(let i=0;i<4;i++){let r=null;try{r=await fetch('/api/admin/ui',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,...gameMe()})})}catch(e){}
+    if(r&&r.ok){try{const d=await r.json();$('#t-tools').innerHTML=d.html;ownRun(d.js,key)}catch(e){}return}
+    if(r&&(r.status==403||r.status==429)){if(r.status==403)try{localStorage.removeItem(KEY+'-akey')}catch(e){}return}
+    await new Promise(z=>setTimeout(z,3000*(i+1)))}}
+function ownRun(js,__k){eval(js)}
 function gameMe(){try{const m=JSON.parse(localStorage.getItem('empire-player')||'null');return m&&m.id&&m.token?{id:m.id,token:m.token}:{}}catch(e){return {}}}
-async function adminCheck(key){
-  try{const r=await fetch('/api/admin/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,...gameMe()})});if(r.ok)return true;const d=await r.json().catch(()=>({}));adminErr=d.error||'';return r.status>=500?null:false}catch(e){adminErr='';return null}
-}
-function becomeAdmin(key){
-  setTimeout(()=>{try{$('#aShop').hidden=false;$('#aDash').hidden=false;aShopLoad()}catch(e){}},0);
-  OWNER=true;ADMIN_KEY=key;$('#admTab').hidden=false;$('#aLogin').hidden=true;
-  document.querySelectorAll('#t-admin .sw,#t-admin #aTools').forEach(el=>el.style.display='');
-  adminText();renderLb();
-  let m=false;try{m=localStorage.getItem(KEY+'-mode')=='1'}catch(e){}
-  if(m)swapSave(true);else adminUI();
-}
-function showLogin(){
-  $('#admTab').hidden=false;$('#aLogin').hidden=false;adminText();
-  document.querySelectorAll('#t-admin .sw,#t-admin #aTools').forEach(el=>el.style.display='none');
-  $('#admTab').click();$('#aKey').focus();
-}
-$('#aLogin').addEventListener('submit',async e=>{
-  e.preventDefault();const key=$('#aKey').value.trim();
-  if(await adminCheck(key)){try{localStorage.setItem(KEY+'-akey',key)}catch(err){}$('#aKey').value='';becomeAdmin(key);history.replaceState(null,'',location.pathname)}
-  else toast(AL()[adminErr]||AL().bad);
-});
-(async()=>{
-  let key=null;try{key=localStorage.getItem(KEY+'-akey')}catch(e){}
-  let ok=key?await adminCheck(key):false;
-  for(let i=0;key&&ok===null&&i<3;i++){await new Promise(r=>setTimeout(r,3000*(i+1)));ok=await adminCheck(key)}
-  if(ok)return becomeAdmin(key);
-  if(key&&ok===false&&adminErr=='wrong_key')try{localStorage.removeItem(KEY+'-akey')}catch(e){}
-  if(key&&!ok){$('#admTab').hidden=false;$('#aLogin').hidden=false;adminText()}
-  if(location.hash=='#admin')showLogin();
-})();
-addEventListener('hashchange',()=>{if(location.hash=='#admin'&&!OWNER)showLogin()});
-$('#aOn').addEventListener('change',e=>{if(OWNER)swapSave(e.target.checked)});
-$('#aFree').addEventListener('change',e=>{if(!adminOn)return;S.free=e.target.checked;update();save()});
-$('#aTools').addEventListener('click',e=>{
-  if(!adminOn)return;const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.add)earn(+b.dataset.add);
-  else if(b.dataset.mul)earn(S.cash*(+b.dataset.mul-1));
-  else if(b.dataset.s){speed=+b.dataset.s;adminUI();return}
-  else if(b.dataset.skip)earn(rate()*+b.dataset.skip);
-  else if(b.id=='aBiz10'||b.id=='aBiz100'){const k=b.id=='aBiz10'?10:100;S.own=S.own.map(o=>o+k)}
-  else if(b.id=='aUps')S.ups=UPS.map((u,i)=>i);
-  else if(b.id=='aCards')S.best=Math.max(S.best,TIERS.at(-1)[0]);
-  else if(b.id=='aRep')S.rep+=100;
-  else if(b.id=='aReset'){S=Object.assign(fresh(),{cur:S.cur,lang:S.lang,name:S.name,free:S.free})}
-  refresh();adminUI();
-});
+ownLoad();
 requestAnimationFrame(tick);
 
 /* ---------- global leaderboard ---------- */
@@ -2708,7 +2596,7 @@ function ctlLbRender(d){const A=BL(),en=S.lang=='en';lbEndT();
     const w=H('span','w gold','👑 '+p.n);w.title=(p.am||[]).length+' '+A.cAm+' · '+(p.co||[]).length+' '+A.cCo;
     li.append(rk,nm,w);li.dataset.pid=p.id;li.tabIndex=0;li.classList.add('clk');ol.appendChild(li)})}
 async function ban(id){
-  try{const r=await fetch('/api/admin/ban',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:ADMIN_KEY,id})});if(r.ok){toast(BL().hidden);loadLb()}}catch(e){}
+  try{await adminPost('ban',{id});toast(BL().hidden);loadLb()}catch(e){}
 }
 function gwPzDraw(){const e=$('#gwPz');if(!e)return;const d=lbData,on=lbKind=='growth'&&d&&d.prizes;e.hidden=!on;if(!on)return;const A=BL();
   e.innerHTML='';e.appendChild(H('b','',A.gPz));d.prizes.forEach((x,i)=>{const r=H('div','lgr');r.appendChild(H('span','',A.gPzR[i]));r.appendChild(H('span','gold',lgPzTxt(x)));e.appendChild(r)});
@@ -2811,7 +2699,7 @@ function pmRender(){
     if(mine){b.className='x';b.textContent=PL().cancel;b.addEventListener('click',()=>pmCancel(l,b))}
     else{b.textContent=fill(PL().buy,{p:money(+l.price)});b.disabled=adminOn||S.cash<l.price;b.addEventListener('click',()=>pmBuy(l,b))}
     row.appendChild(b);
-    if(OWNER){const d=document.createElement('button');d.className='del';d.textContent=PL().del;d.addEventListener('click',async()=>{try{await fetch('/api/admin/market/remove',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:ADMIN_KEY,listing:l.id})});pmLoad()}catch(e){}});row.appendChild(d)}
+    if(OWNER){const d=document.createElement('button');d.className='del';d.textContent=PL().del;d.addEventListener('click',async()=>{try{await adminPost('market/remove',{listing:l.id});pmLoad()}catch(e){}});row.appendChild(d)}
     card.append(ico,info,row);box.appendChild(card);
   });
 }
@@ -2872,8 +2760,8 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   frameN:{fire:'إطار النار',neon:'إطار النيون',diamond:'إطار الألماس',royal:'الإطار الملكي',hilal:'🌙 إطار الهلال (جايزة رمضان)',ny:'🎆 إطار رأس السنة (جايزة التحدي)'},frameNone:'بدون إطار',wear:'البس',wearing:'تلبسه الآن',buyF:'اشترِ بـ {g} 💎',frameNote:'الإطار يظهر على اسمك في الترتيب العام وفي الإعلانات.',
   annH:'إعلان يظهر لكل اللاعبين 24 ساعة',annPh:'اكتب رسالتك (120 حرفاً)',annGo:'انشر بـ {g} 💎',annOk:'تم نشر إعلانك!',annNow:'الإعلانات الحالية',annNone:'لا توجد إعلانات الآن.',
   e:{maint:'🛠️ الشحن تحت الصيانة دلوقتي، جرّب بعدين',no_gems:'جواهرك لا تكفي',not_yours:'حسابك لم يتسجّل بعد، العب دقيقة وجرّب',bad_code:'الكود غير صحيح أو انتهى',code_used:'استخدمت هذا الكود من قبل',have_better:'عندك VIP أعلى بالفعل',slow_down:'انتظر قليلاً قبل إعلان جديد',too_many:'عندك 5 طلبات قيد المراجعة',bad_input:'تأكد من البيانات',banned:'حسابك موقوف',provider_error:'شركة الدفع رفضت الطلب، جرّب طريقة تانية',provider_down:'شركة الدفع لا ترد الآن، جرّب بعد قليل'},
-  aPayH:'طلبات شحن الجواهر',aNoPay:'لا توجد طلبات.',approve:'موافقة',reject:'رفض',aMethH:'طرق الدفع',aMethNote:'تظهر للاعبين عند الشحن. اكتب الاسم (مثلاً: تحويل بنكي، Ziina، PayPal) والتفاصيل (رقم الحساب أو الرابط وأي تعليمات).',
-  mName:'اسم الطريقة',mDet:'التفاصيل والتعليمات',save:'احفظ طرق الدفع',saved:'تم الحفظ',aCodeH:'إنشاء أكواد جواهر',aCodeGems:'جواهر لكل كود',aCodeUses:'عدد مرات الاستخدام',aCodeCount:'عدد الأكواد',aCodeGo:'أنشئ الأكواد',remove:'حذف',aAutoH:'الدفع الأوتوماتيك (Ziina و PayPal)',aAutoNote:'المفاتيح بتتحفظ في قاعدة البيانات ومش بتظهر لأي لاعب. اترك الخانة فاضية لو مش عاوز تغيّرها، واكتب - لمسحها.',aZiina:'مفتاح Ziina API',aPpId:'PayPal Client ID',aPpSec:'PayPal Secret',aTest:'وضع التجربة (Sandbox / test) بدون فلوس حقيقية',aAutoSave:'احفظ المفاتيح',on:'شغّال ✓',offT:'مش متفعّل'},
+  
+  save:'احفظ طرق الدفع',saved:'تم الحفظ',remove:'حذف',on:'شغّال ✓',},
  en:{tab:'VIP & Gems',bal:'Your gems',status:'Status',tGems:'Get gems',tVip:'VIP',tChest:'Chests',tFrame:'Frames',tAnn:'Announcement',
   none:'Regular player',until:'until {d}',forever:'forever',boost:' · ×{x} boost until {t}',loading:'Loading…',off:'The shop is unavailable right now. Try again shortly.',
   approx:'The price in your currency is approximate, based on exchange rates.',buyPack:'Buy',payH:'Pay {p} to get {g} gems',payPick:'Choose a payment method',payRef:'Transaction number or sender name',payRefPh:'e.g. the transfer reference or your name as it appears',paySend:'Send request',payBack:'Back',
@@ -2887,8 +2775,8 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   frameN:{fire:'Fire frame',neon:'Neon frame',diamond:'Diamond frame',royal:'Royal frame',hilal:'🌙 Crescent frame (Ramadan prize)',ny:'🎆 New Year frame (challenge prize)'},frameNone:'No frame',wear:'Wear',wearing:'Wearing',buyF:'Buy for {g} 💎',frameNote:'Your frame shows on your name on the leaderboard and in announcements.',
   annH:'An announcement every player sees for 24 hours',annPh:'Write your message (120 characters)',annGo:'Post for {g} 💎',annOk:'Your announcement is live!',annNow:'Current announcements',annNone:'No announcements right now.',
   e:{maint:'🛠️ Top-ups are under maintenance, try again later',no_gems:'Not enough gems',not_yours:'Your account is not registered yet, play a minute and try again',bad_code:'Code is wrong or used up',code_used:'You already used this code',have_better:'You already have a higher VIP',slow_down:'Wait a bit before another announcement',too_many:'You have 5 requests being checked',bad_input:'Check what you entered',banned:'Your account is suspended',provider_error:'The payment company refused, try another method',provider_down:'The payment company is not answering, try again shortly'},
-  aPayH:'Gem purchase requests',aNoPay:'No requests.',approve:'Approve',reject:'Reject',aMethH:'Payment methods',aMethNote:'Players see these when buying gems. Enter the name (e.g. Bank transfer, Ziina, PayPal) and the details (account number or link, plus any instructions).',
-  mName:'Method name',mDet:'Details and instructions',save:'Save payment methods',saved:'Saved',aCodeH:'Create gem codes',aCodeGems:'Gems per code',aCodeUses:'Uses per code',aCodeCount:'Number of codes',aCodeGo:'Create codes',remove:'Remove',aAutoH:'Automatic payments (Ziina & PayPal)',aAutoNote:'Keys are stored in the database and never shown to players. Leave a box empty to keep it, type - to delete it.',aZiina:'Ziina API key',aPpId:'PayPal Client ID',aPpSec:'PayPal Secret',aTest:'Test mode (sandbox) with no real money',aAutoSave:'Save keys',on:'On ✓',offT:'Not set up'}};
+  
+  save:'Save payment methods',saved:'Saved',remove:'Remove',on:'On ✓',}};
 const VL=()=>V[S.lang];
 const RATES={usd:[1,'$',1],eur:[.92,'€',1],aed:[3.6725,'AED',0],sar:[3.75,'SAR',0],kwd:[.31,'KWD',0],qar:[3.64,'QAR',0],bhd:[.376,'BHD',0],omr:[.385,'OMR',0],egp:[50,'EGP',0]};
 const RATES_AR={aed:'درهم',sar:'ريال',kwd:'دينار',qar:'ريال',bhd:'دينار',omr:'ريال',usd:'دولار',eur:'يورو',egp:'جنيه'};
@@ -3007,34 +2895,9 @@ function showAnn(){ANN=ANN.filter(a=>!a.expires||a.expires>Date.now());const a=A
   const w=$('#annWho');w.textContent=String(a.name)+':';w.className='who'+(/^(fire|neon|diamond|royal|hilal|ny)$/.test(a.frame)?' fr-'+a.frame:'');$('#annTxt').textContent=String(a.text)}
 function drawAnnList(){const box=$('#annList');if(!box)return;box.textContent='';if(!ANN.length){box.textContent=VL().annNone;return}
   ANN.forEach(a=>{const d=document.createElement('div');d.className='preq';const t=document.createElement('span');t.textContent=String(a.name)+': '+String(a.text);d.appendChild(t);
-    if(OWNER){const x=document.createElement('button');x.className='sellb';x.textContent=VL().remove;x.addEventListener('click',async()=>{await fetch('/api/admin/announce/remove',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:ADMIN_KEY,id:a.id})});loadAnn()});d.appendChild(x)}
+    if(OWNER){const x=document.createElement('button');x.className='sellb';x.textContent=VL().remove;x.addEventListener('click',async()=>{try{await adminPost('announce/remove',{id:a.id})}catch(e){}loadAnn()});d.appendChild(x)}
     box.appendChild(d)})}
 setInterval(()=>{if(ANN.length>1){annI++;showAnn()}},8000);
-/* admin: payments, methods, codes */
-async function adminPost(path,body){const r=await fetch('/api/admin/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:ADMIN_KEY,...body})});const d=await r.json().catch(()=>({}));if(!r.ok)throw d.error||'off';return d}
-async function aShopLoad(){
-  if(!OWNER)return;vText();aStats();
-  let d;try{d=await adminPost('pay/list',{})}catch(e){return}
-  const box=$('#aPays');box.textContent='';if(!d.list.length)box.textContent=VL().aNoPay;
-  d.list.forEach(r=>{const c=document.createElement('div');c.className='areq';
-    const t=document.createElement('b');t.textContent=`${r.player_name} · ${r.gems} 💎 · $${r.usd} (${String(r.cur).toUpperCase()})`;
-    const m=document.createElement('span');m.textContent=`${r.method} · ${r.ref} · ${dateStr(r.created)} ${timeStr(r.created)}`;
-    const st=document.createElement('span');st.className='st-'+r.status;st.textContent=VL().st[r.status]||r.status;c.append(t,m,st);
-    if(r.status=='pending'){const row=document.createElement('div');row.className='row';
-      [[true,VL().approve,'sec'],[false,VL().reject,'sellb']].forEach(([ok,lbl,cls])=>{const b=document.createElement('button');b.className=cls;b.textContent=lbl;
-        b.addEventListener('click',async()=>{b.disabled=true;try{await adminPost('pay/decide',{id:r.id,ok})}catch(e){}aShopLoad()});row.appendChild(b)});c.appendChild(row)}
-    box.appendChild(c)});
-  aAuto(d);
-  const ms=$('#aMeths');ms.textContent='';const list=[...(d.methods||[])];while(list.length<4)list.push({name:'',details:''});
-  list.forEach((m,i)=>{const c=document.createElement('div');c.className='areq';c.innerHTML=`<input class="amN" maxlength="40"><textarea class="amD" rows="3" maxlength="600"></textarea>`;
-    c.querySelector('.amN').value=m.name;c.querySelector('.amN').placeholder=VL().mName;c.querySelector('.amD').value=m.details;c.querySelector('.amD').placeholder=VL().mDet;ms.appendChild(c)});
-}
-function aAuto(d){const a=d.auto||{};$('#aZst').textContent=a.ziina?VL().on:VL().offT;$('#aPst').textContent=a.paypal?VL().on:VL().offT;$('#aTst').checked=!!d.test}
-$('#aAutoGo').addEventListener('click',async()=>{try{const d=await adminPost('autopay/set',{ziina:$('#aZk').value,paypalId:$('#aPi').value,paypalSecret:$('#aPs').value,test:$('#aTst').checked});
-  ['#aZk','#aPi','#aPs'].forEach(x=>$(x).value='');aAuto(d);CFG=null;toast(VL().saved)}catch(e){toast(VL().off)}});
-$('#aMethSave').addEventListener('click',async()=>{const methods=[...document.querySelectorAll('#aMeths .areq')].map(c=>({name:c.querySelector('.amN').value.trim(),details:c.querySelector('.amD').value.trim()})).filter(m=>m.name);
-  try{await adminPost('methods/set',{methods});CFG=null;toast(VL().saved)}catch(e){toast(VL().off)}});
-$('#acGo').addEventListener('click',async()=>{try{const d=await adminPost('codes/create',{gems:+$('#acG').value,uses:+$('#acU').value,count:+$('#acN').value});$('#acOut').value=d.codes.join('\n')}catch(e){toast(VL().e.bad_input)}});
 $('#vTabs').addEventListener('click',e=>{const b=e.target.closest('[data-vt]');if(!b)return;vt=b.dataset.vt;payPack=null;document.querySelectorAll('#vTabs button').forEach(x=>x.classList.toggle('on',x==b));vRender()});
 $('#gemChip').addEventListener('click',()=>document.querySelector('nav [data-t="vip"]').click());
 document.querySelector('nav [data-t="vip"]').addEventListener('click',()=>{shopMe().then(vRender);vRender();if(SH&&(SH.payments||[]).some(r=>r.status=='open'))payConfirm(false)});
@@ -3045,7 +2908,7 @@ async function payConfirm(show){try{const d=await api('shop/confirm',{});setShop
     setTimeout(async()=>{document.querySelector('nav [data-t="vip"]').click();if(!paid){toast(VL().payCancel);return}
       if(!await payConfirm(false))setTimeout(()=>payConfirm(true),6000)},1500)}}
 setTimeout(()=>{shopMe();loadAnn()},4000);
-setInterval(()=>{if(!document.hidden){shopMe();loadAnn();if(OWNER&&!$('#t-admin').hidden)aShopLoad()}},60000);
+setInterval(()=>{if(!document.hidden){shopMe();loadAnn();if(OWNER&&!$('#t-tools').hidden&&typeof aShopLoad=='function')aShopLoad()}},60000);
 setInterval(()=>{if(!document.hidden){inbox();if(!$('#t-pm').hidden)pmLoad()}},60000);
 
 /* ---------- accounts, cloud save, daily reward / missions / wheel ---------- */
@@ -3081,7 +2944,7 @@ const AC_={ar:{pvL:'سياسة الخصوصية',tmL:'شروط الاستخدا�
   won:'You won {r}!',ready:'🎁 Your daily reward is ready!',needAcct:'Create an account first to get daily rewards',gid:'Google Client ID (for Gmail sign-in)',gSave:'Save',cfb:'📈 Cloudflare Web Analytics',cfbNote:'Paste the token from Cloudflare → Web Analytics → Add a site → JS snippet (the value of "token"). Leave empty and save to turn it off.',stH:'📊 Game stats',stRef:'Refresh',stL:{online:'Online now',players:'Total players',new1:'New today',act1:'Active 24h',ret:'Came back next day',paid:'Total revenue',new7:'New · 7 days',act7:'Active · 7 days',accounts:'Accounts',chat1:'Chat msgs · 24h',refs:'Referrals',pend:'Payments to review',vsY:'yesterday {n}',p1:'today {v}',ofP:'{p}% of players',cNew:'New players per day',cRev:'Revenue per day ($)',reg:'Players by region',top:'Richest players',rec:'Latest players',at:'Updated {t}',none:'No data yet',rg:{gulf:'Gulf',egypt:'Egypt',west:'West'},srcH:'🎯 Where players come from',srcC:['Source','Players','New 7d','Active 7d','Came back','Payers','Revenue'],srcN:{facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',google:'Google',youtube:'YouTube',whatsapp:'WhatsApp',snapchat:'Snapchat',x:'X',invite:'Friend invite',card:'📸 Empire card',chal:'⚔️ Challenge link',direct:'Direct',other:'Other sites'}},bcH:'📢 Message to all players',bcMinL:'minutes',bcGo:'Send',bcOk:'Sent ✓',pxH:'🎯 Ad pixels (Meta & TikTok)',pxNote:'Paste the Pixel ID only (numbers for Meta, letters+numbers for TikTok). Events sent: page view, first play (Lead / SubmitForm), sign-up (CompleteRegistration), checkout (InitiateCheckout). Leave empty and save to turn off.',lnkH:'🔗 Ad links',lnkNote:'Use these links in your ads and posts so the dashboard knows where each player came from.',copied:'Copied ✓'}};
 const AL_=()=>AC_[S.lang];
 let ACCT=null,DS=null,authMode='signup',GCID='',gLoaded=false,lastPush='',wheelRot=0,spinBusy=false,readyShown=false;
-const isAdminDevice=()=>{try{return location.hash=='#admin'||!!localStorage.getItem(KEY+'-akey')}catch(e){return false}};
+const isAdminDevice=()=>{try{return OWNER||!!localStorage.getItem(KEY+'-akey')}catch(e){return false}};
 async function post(path,body){const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
   let d={};try{d=await r.json()}catch(e){}if(!r.ok){const er=new Error(d.error||'off');er.d=d;throw er}return d}
 const aErr=e=>fill(AL_().e[e.message]||AL_().e.off,{w:e.d?.wait||10});
@@ -3115,13 +2978,15 @@ async function adopt(d){
   try{const g=await post('save/get',{id:d.id,token:d.token});if(g.data){S=Object.assign(fresh(),JSON.parse(g.data));localStorage.setItem(KEY,g.data);localStorage.removeItem(KEY+'-mode')}}catch(e){}
   location.reload()}
 function joined(d){ACCT={username:d.username,google:!!d.google};$('#auth').hidden=true;
-  if(!S.name){S.name=d.username;save()}toast(fill(AL_().welcome,{n:d.username}));celebrate();cloudPush(true);dLoad();acctBox();try{submit(true)}catch(e){}}
+  if(d.name){S.name=d.name;save()}nmSync();if(!d.name)setTimeout(nmCheck,1200);toast(fill(AL_().welcome,{n:d.name||d.username}));celebrate();cloudPush(true);dLoad();acctBox();try{submit(true)}catch(e){}}
 $('#auTabs').addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;authMode=b.dataset.am;$('#auErr').textContent='';acText()});
 $('#auForm').addEventListener('submit',async e=>{e.preventDefault();const username=$('#auUser').value.trim(),password=$('#auPass').value,btn=$('#auGo');
   $('#auErr').textContent='';btn.disabled=true;
-  try{if(authMode=='signup'){const d=await post('auth/register',{id:me.id,token:me.token,username,password,name:S.name,cur:S.cur,wealth:S.best,src:srcGet()});pxEv('reg');joined(d)}
-      else{const d=await post('auth/login',{username,password});$('#auErr').textContent=AL_().loading;if(d.tmp)try{localStorage.setItem('empire-pw-new','1')}catch(er){}await adopt(d)}}
+  try{if(authMode=='signup'){const d=await post('auth/register',{id:me.id,token:me.token,username,password,name:($('#auName').value||'').trim(),contact:($('#auCt').value||'').trim(),cur:S.cur,wealth:S.best,src:srcGet()});pxEv('reg');credSave(username,password,d.name);joined(d)}
+      else{const d=await post('auth/login',{username,password});credSave(username,password);$('#auErr').textContent=AL_().loading;if(d.tmp)try{localStorage.setItem('empire-pw-new','1')}catch(er){}await adopt(d)}}
   catch(err){$('#auErr').textContent=aErr(err);sfx('err')}btn.disabled=false});
+// ask the browser / phone password manager to keep the login (Chrome and Android; others use the form's autocomplete)
+function credSave(id,password,name){try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id,password,name:name||id})).catch(()=>{})}catch(e){}}
 function gButton(sel){
   const el=$(sel);if(!el||!GCID)return;el.hidden=false;
   const draw=()=>{try{google.accounts.id.initialize({client_id:GCID,callback:gDone,ux_mode:'popup'});el.textContent='';
@@ -3140,8 +3005,8 @@ async function authInit(){
   try{const c=await cfgGet();GCID=c.google||'';cfbLoad(c.cfb);pxLoad(c.px);ABC=c.ab||{};setTimeout(abSync,8000)}catch(e){}
   let d;try{d=await post('auth/me',{id:me.id,token:me.token})}catch(e){acctBox();return}
   if(d&&d.reset>(S.rs||0)&&!adminOn){rsDo(d.reset);return}
-  ACCT=d.account;acctBox();
-  if(ACCT){dLoad();cloudPush()}else if(!isAdminDevice()){if(abV('acct')=='b')abLater();else showAuth()}
+  ACCT=d.account;acctBox();if(d.name&&ACCT&&!adminOn){S.name=d.name;save();nmSync()}
+  if(ACCT){dLoad();cloudPush();if(!d.nmSet&&!isAdminDevice())setTimeout(()=>nmOpen(true),1500)}else if(!isAdminDevice()){AUTH_MUST=true;showAuth()}
 }
 /* the admin started this player over from zero: drop the old game on this device (name, currency and language stay) */
 let rsGone=false;
@@ -3231,8 +3096,6 @@ function dRender(){
 }
 document.querySelector('nav [data-t="daily"]').addEventListener('click',()=>{dRender();dLoad()});
 setInterval(()=>{if(!$('#t-daily').hidden&&!spinBusy&&DS)document.querySelectorAll('#mList .mrow').length&&dRender()},5000);
-/* admin: Google client id */
-$('#gidGo').addEventListener('click',async()=>{try{const d=await adminPost('google/set',{clientId:$('#gid').value.trim()});GCID=d.google;toast(VL().saved);acctBox()}catch(e){toast(VL().e.bad_input)}});
 acText();authInit();
 
 /* ---------- taxes & policy UI, offline earnings, stages, market news ---------- */
@@ -3602,9 +3465,7 @@ function mixDraw(){const A=LV_(),lv=PICKM.includes(mkt),m=mktM(),t=tickNow();let
   $('#ixHi').textContent=fill(A.hi,{v:fmtV(hi)});$('#ixLo').textContent=fill(A.lo,{v:fmtV(lo)});
   let a=1e99,b=-1e99;pts.forEach(x=>{a=Math.min(a,x);b=Math.max(b,x)});const r=b-a||1,n=pts.length-1;
   const xy=pts.map((x,j)=>[(j/n*300).toFixed(1),(84-(x-a)/r*76).toFixed(1)]),line=xy.map(p=>p.join(',')).join(' '),col=up?'#10b981':'#ef3340';
-  $('#ixG').innerHTML=`<defs><linearGradient id="ixF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`+
-    `<path d="M0,90 L${line.replace(/ /g,' L')} L300,90Z" fill="url(#ixF)"/><polyline points="${line}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/>`+
-    `<circle class="ixd" cx="${xy[n][0]}" cy="${xy[n][1]}" r="3.5" fill="${col}"/>`;
+  {const cd=cndl(f,t,span,40,300,90,4,6);$('#ixG').innerHTML=cd.svg;cndLeg('#ixG')}
   $('#mIdx').classList.toggle('dn',!up);
   document.querySelectorAll('#stkList [data-pick]').forEach(c=>c.classList.toggle('pk',lv&&c.dataset.pick==livePick))}
 const IDXK=()=>['local',...['gulf','egypt','west'].filter(k=>k!=localKey()),'world','live','fant'];
@@ -4815,7 +4676,7 @@ $('#t-chat').addEventListener('click',async e=>{const A=XL();
   const tb=e.target.closest('[data-trt]');if(tb){const id=+tb.dataset.trt,k=id+':'+S.lang;evLog('chat_tr_flip');if(CHTR[k]&&(chTrOn()||CHMAN.has(id))){CHORIG.has(id)?CHORIG.delete(id):CHORIG.add(id)}else{CHMAN.add(id);CHORIG.delete(id);delete CHTRF[id]}chDraw();return}
   if(e.target.id=='chTrB'){S.chTr=chTrOn()?0:1;save();evLog(S.chTr?'chat_tr_on':'chat_tr_off');toast(S.chTr?A.chTrT1:A.chTrT0);chDraw();return}
   if(e.target.id=='chUnm'){chMute=[];try{localStorage.removeItem('empire-mute')}catch(x){}chDraw();return}
-  const del=e.target.closest('[data-chdel]');if(del&&OWNER){await fetch('/api/admin/chat/del',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:ADMIN_KEY,msg:+del.dataset.chdel})});
+  const del=e.target.closest('[data-chdel]');if(del&&OWNER){try{await adminPost('chat/del',{msg:+del.dataset.chdel})}catch(x){}
     Object.keys(chMsgs).forEach(k=>chMsgs[k]=chMsgs[k].filter(m=>m.id!=+del.dataset.chdel));chDraw()}});
 navB('chat').addEventListener('click',()=>{navB('chat').classList.remove('dot');chDraw();chPoll()});
 setInterval(()=>{if(chOpen())chPoll()},4000);
@@ -4829,65 +4690,9 @@ function introShow(){const ar=(S.lang||((navigator.language||'').toLowerCase().s
   const close=()=>{if(closed)return;closed=true;try{localStorage.setItem('empire-intro','1')}catch(e){}box.style.transition='opacity .5s';box.style.opacity=0;setTimeout(()=>box.remove(),520);removeEventListener('message',onMsg)};
   const onMsg=e=>{if(e.origin==location.origin&&e.data=='intro-done')close()};
   addEventListener('message',onMsg);$('#introSkip').addEventListener('click',close)}
-/* Cloudflare Web Analytics + admin stats */
+/* Cloudflare Web Analytics */
 function cfbLoad(t){if(!t||!/^[\w-]{16,64}$/.test(t)||document.getElementById('cfbS'))return;
   const e=document.createElement('script');e.id='cfbS';e.defer=true;e.src='https://static.cloudflareinsights.com/beacon.min.js';e.setAttribute('data-cf-beacon',JSON.stringify({token:t}));document.head.appendChild(e)}
-$('#cfbGo').addEventListener('click',async()=>{try{const d=await adminPost('cfb/set',{token:$('#cfbIn').value.trim()});$('#cfbIn').value=d.cfb;cfbLoad(d.cfb);toast(VL().saved)}catch(e){toast(VL().e.bad_input)}});
-const SVGN='http://www.w3.org/2000/svg';
-function svgE(t,a){const e=document.createElementNS(SVGN,t);for(const k in a)e.setAttribute(k,a[k]);return e}
-function dTip(){let t=$('#dTip');if(!t){t=H('div','dtip');t.id='dTip';t.hidden=true;document.body.appendChild(t)}return t}
-/* one-series bar chart: 14 days, rounded data-ends on the baseline, hover tooltip */
-function dBars(title,rows,today,fmt){const L=AL_().stL,box=H('div','dcard');box.appendChild(H('h3','',title));
-  const vals=[];for(let k=13;k>=0;k--){const d=today-k,r=rows.find(x=>x.d==d);vals.push({d,v:r?+r.n:0})}
-  const max=Math.max(...vals.map(x=>x.v));if(!max){box.appendChild(H('p','note',L.none));return box}
-  const W=320,Ht=120,pb=18,pt=12,bw=W/14,sv=svgE('svg',{viewBox:`0 0 ${W} ${Ht}`,class:'dsvg',role:'img','aria-label':title});
-  sv.appendChild(svgE('line',{x1:0,x2:W,y1:pt,y2:pt,class:'dgrid'}));const mx=svgE('text',{x:W-2,y:pt-3,class:'dax','text-anchor':'end'});mx.textContent=fmt(max);sv.appendChild(mx);
-  const tip=dTip();
-  vals.forEach((x,k)=>{const h=(Ht-pb-pt)*x.v/max,X=k*bw+3,w=bw-6,y=Ht-pb-h,r=Math.min(4,h,w/2);
-    const g=svgE('g',{class:'dbar'+(k==13?' now':'')});
-    if(h>0)g.appendChild(svgE('path',{d:`M${X},${Ht-pb}V${y+r}Q${X},${y} ${X+r},${y}H${X+w-r}Q${X+w},${y} ${X+w},${y+r}V${Ht-pb}Z`}));
-    const hit=svgE('rect',{x:k*bw,y:0,width:bw,height:Ht,class:'dhit'});g.appendChild(hit);
-    const lab=dateStr((x.d+.5)*86400000-new Date().getTimezoneOffset()*-60000);
-    g.addEventListener('pointerenter',e=>{tip.textContent=lab+' · '+fmt(x.v);tip.hidden=false;const b=hit.getBoundingClientRect();tip.style.left=(b.left+b.width/2)+'px';tip.style.top=(b.top+window.scrollY+(Ht-pb-h)/Ht*b.height-8)+'px';g.classList.add('on')});
-    g.addEventListener('pointerleave',()=>{tip.hidden=true;g.classList.remove('on')});sv.appendChild(g);
-    if(k==0||k==7||k==13){const t=svgE('text',{x:k*bw+bw/2,y:Ht-4,class:'dax','text-anchor':'middle'});t.textContent=lab;sv.appendChild(t)}});
-  sv.appendChild(svgE('line',{x1:0,x2:W,y1:Ht-pb,y2:Ht-pb,class:'dbase'}));box.appendChild(sv);return box}
-let aStT=0;
-async function aStats(){if(!OWNER)return;fetch('/api/auth/config',{cache:'no-store'}).then(r=>r.json()).then(c=>{$('#cfbIn').value=c.cfb||'';$('#pxMeta').value=c.px?.meta||'';$('#pxTt').value=c.px?.tt||''}).catch(()=>{});aLinks();
-  let d;try{d=await adminPost('stats',{tz:-new Date().getTimezoneOffset()/60})}catch(e){return}
-  const L=AL_().stL,t=d.st,box=$('#aStats');box.textContent='';const nf=n=>Number(n).toLocaleString(S.lang=='ar'?'ar-EG':'en-US');
-  $('#aStAt').textContent=xf(L.at,{t:timeStr(Date.now())});
-  const tile=(ic,k,v,sub,cls)=>{const c=H('div','dk'+(cls?' '+cls:''));c.appendChild(H('span','dl',ic+' '+L[k]));c.appendChild(H('b','',String(v)));if(sub)c.appendChild(H('small','',sub));return c};
-  const ret=t.retB?Math.round(t.retK/t.retB*100)+'%':'—';
-  const hero=H('div','dkpi hero');
-  hero.append(tile('🟢','online',nf(t.online),'','live'),tile('👥','players',nf(t.players)),
-    tile('✨','new1',nf(t.new1),(t.new1>=t.newY?'▲ ':'▼ ')+xf(L.vsY,{n:nf(t.newY)}),t.new1>=t.newY?'up':'down'),
-    tile('🔥','act1',nf(t.act1)),tile('🔁','ret',ret,t.retB?nf(t.retK)+' / '+nf(t.retB):''),
-    tile('💰','paid','$'+nf(t.paid),xf(L.p1,{v:'$'+nf(t.paid1)})));
-  const sec=H('div','dkpi');
-  sec.append(tile('📅','new7',nf(t.new7)),tile('📈','act7',nf(t.act7)),tile('🔐','accounts',nf(t.accounts),t.players?xf(L.ofP,{p:Math.round(t.accounts/t.players*100)}):''),
-    tile('💬','chat1',nf(t.chat1)),tile('🤝','refs',nf(t.refs)),tile(t.pend?'⚠️':'✅','pend',nf(t.pend),'',t.pend?'warn':''));
-  box.append(hero,sec);
-  const ch=H('div','dcharts');ch.append(dBars(L.cNew,d.days||[],d.today,nf),dBars(L.cRev,d.rev||[],d.today,v=>'$'+nf(v)));box.appendChild(ch);
-  const low=H('div','dcharts');
-  const rg=H('div','dcard');rg.appendChild(H('h3','',L.reg));const tot=(d.regions||[]).reduce((a,r)=>a+r.n,0);
-  if(!tot)rg.appendChild(H('p','note',L.none));
-  (d.regions||[]).forEach(r=>{const row=H('div','drg');const pc=Math.round(r.n/tot*100);row.appendChild(H('span','',(L.rg[r.region]||r.region)));
-    const tr=H('div','dtr');const f=H('div','');setW(f,Math.max(2,pc));tr.appendChild(f);row.appendChild(tr);row.appendChild(H('b','',nf(r.n)+' · '+pc+'%'));rg.appendChild(row)});
-  const lists=H('div','dcard');lists.appendChild(H('h3','',L.top));const ol=H('ol','dlist');
-  (d.top||[]).forEach(p=>{const li=H('li','');li.appendChild(H('span','',String(p.name)));li.appendChild(H('b','',money(p.wealth,p.cur)));ol.appendChild(li)});lists.appendChild(ol);
-  lists.appendChild(H('h3','',L.rec));const ul=H('ul','dlist');
-  (d.recent||[]).forEach(p=>{const li=H('li','');li.appendChild(H('span','',String(p.name)));li.appendChild(H('small','',String(p.cur).toUpperCase()+' · '+dateStr(p.created)+' '+timeStr(p.created)));ul.appendChild(li)});lists.appendChild(ul);
-  low.append(rg,lists);box.appendChild(low);
-  if(d.srcs&&d.srcs.length){const sc=H('div','dcard dsrc');sc.appendChild(H('h3','',L.srcH));const tb=H('table','');const hd=H('tr','');
-    L.srcC.forEach(x=>hd.appendChild(H('th','',x)));tb.appendChild(hd);const mx=Math.max(...d.srcs.map(r=>r.n));
-    d.srcs.forEach(r=>{const tr=H('tr','');const c0=H('td','');c0.appendChild(H('b','',(SRCI[r.s]||'🔗')+' '+(L.srcN[r.s]||r.s)));const br=H('div','dtr');const f=H('div','');setW(f,Math.max(3,r.n/mx*100));br.appendChild(f);c0.appendChild(br);tr.appendChild(c0);
-      [nf(r.n),nf(r.n7||0),nf(r.a7||0),r.rb?Math.round(r.rk/r.rb*100)+'%':'—',nf(r.payers||0),'$'+nf(Math.round((r.usd||0)*100)/100)].forEach(v=>tr.appendChild(H('td','',v)));tb.appendChild(tr)});
-    const wr=H('div','dscroll');wr.appendChild(tb);sc.appendChild(wr);box.appendChild(sc)}
-  if(d.gem)try{gemFlowDraw(box,d.gem,nf)}catch(e){}
-  if(d.feat)try{featDraw(box,d.feat,nf)}catch(e){}
-  clearTimeout(aStT);aStT=setTimeout(()=>{if(!$('#aDash').hidden&&document.visibilityState=='visible'&&$('#aDash').offsetParent)aStats()},60000)}
-$('#aStGo').addEventListener('click',aStats);
 /* ad source (first visit) + Meta / TikTok pixels */
 const SRCI={facebook:'📘',instagram:'📸',tiktok:'🎵',google:'🔎',youtube:'▶️',whatsapp:'💬',snapchat:'👻',x:'✖️',invite:'🤝',direct:'🏠'};
 function srcGet(){try{let v=localStorage.getItem('empire-src');if(v)return v;
@@ -4910,11 +4715,6 @@ function pxEv(k,pk){try{
   if(k=='reg'){if(PXS.meta)fbq('track','CompleteRegistration');if(PXS.tt)ttq.track('CompleteRegistration')}
   else if(k=='start'){if(PXS.meta)fbq('track','Lead');if(PXS.tt)ttq.track('SubmitForm')}
   else if(k=='pay'){const v=pk&&+pk.usd||0;if(PXS.meta)fbq('track','InitiateCheckout',{value:v,currency:'USD'});if(PXS.tt)ttq.track('InitiateCheckout',{value:v,currency:'USD'})}}catch(e){}}
-$('#pxGo').addEventListener('click',async()=>{try{const d=await adminPost('pixels/set',{meta:$('#pxMeta').value.trim(),tt:$('#pxTt').value.trim()});$('#pxMeta').value=d.px.meta;$('#pxTt').value=d.px.tt;toast(VL().saved)}catch(e){toast(VL().e.bad_input)}});
-function aLinks(){const box=$('#aLinks');if(!box||box.childElementCount)return;
-  ['facebook','instagram','tiktok','whatsapp','youtube','snapchat'].forEach(k=>{const u=location.origin+'/?src='+k,r=H('div','row');
-    const i=H('input','');i.value=u;i.readOnly=true;i.dir='ltr';i.style.flex='1 1 200px';const b=H('button','sec',(SRCI[k]||'')+' '+(AL_().stL.srcN[k]||k));
-    b.addEventListener('click',()=>{try{navigator.clipboard.writeText(u)}catch(e){}i.select();toast(AL_().copied)});r.append(i,b);box.appendChild(r)})}
 /* notice for the one-time 90% levy */
 function levShow(){if(!S.levCut||adminOn)return;const cut=S.levCut;delete S.levCut;save();
   const ar=S.lang=='ar',d=H('div','modal');d.style.zIndex='10050';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
@@ -4925,7 +4725,6 @@ function levShow(){if(!S.levCut||adminOn)return;const cut=S.levCut;delete S.levC
   bx.appendChild(H('p','note',ar?'مشاريعك وشركاتك وعقاراتك وأسهمك ماتلمستش. استثمر فلوسك علشان تحميها من الضرايب.':'Your businesses, companies, properties and shares were not touched. Invest your cash to protect it from taxes.'));
   const ok=H('button','pri',ar?'تمام':'OK');ok.style.width='100%';ok.addEventListener('click',()=>d.remove());bx.appendChild(ok);d.appendChild(bx);document.body.appendChild(d)}
 setTimeout(levShow,1200);
-$('#bcGo').addEventListener('click',async()=>{const text=$('#bcIn').value.trim();if(!text)return;try{await adminPost('announce/post',{text,minutes:+$('#bcMin').value||5});$('#bcIn').value='';toast(AL_().bcOk);loadAnn()}catch(e){toast(VL().e.bad_input)}});
 /* ================= front-page bar: install the app + turn on notifications ================= */
 const ABL={ar:{both:'ثبّت اللعبة وفعّل الإشعارات',inst:'ثبّت اللعبة على موبايلك',not:'فعّل الإشعارات',
   sBoth:'افتحها زي أي تطبيق، وهنقولك أول ما خزنتك تتملى أو مكافأتك تجهز.',sInst:'افتحها زي أي تطبيق من الشاشة الرئيسية، من غير متصفح.',sNot:'هنقولك أول ما خزنتك تتملى أو مكافأتك اليومية تجهز.',
@@ -5085,7 +4884,7 @@ function adDraw(){const id=adId;if(!id||$('#adet').hidden)return;const A=ADT(),s
   $('#adTg').innerHTML=`<span class="r${r+1}">⚠️ ${A.risk}: ${A.r[r]}</span><span class="${ch1>.5?'up1':ch1<-.5?'dn1':''}">${A.tr}: ${ch1>.5?A.tu:ch1<-.5?A.td:A.tf}</span>`;
   $('#adRg').innerHTML=A.rg.map(([k,n])=>`<button data-r="${k}" class="${k==adR?'on':''}">${n}</button>`).join('');
   const Y=v=>(140-(v-lo)/(hi-lo||1)*130).toFixed(1),xy=pts.map((v,j)=>(j*300/N).toFixed(1)+','+Y(v)).join(' ');
-  $('#adG').innerHTML=`<defs><linearGradient id="adF" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><line x1="0" x2="300" y1="${Y(av)}" y2="${Y(av)}" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1" opacity=".6"/><polygon fill="url(#adF)" points="0,150 ${xy} 300,150"/><polyline fill="none" stroke="${col}" stroke-width="2.2" points="${xy}"/>`;
+  {const cd=cndl(tt=>priceAt(id,tt),t,span,48,300,150,6,6);$('#adG').innerHTML=cd.svg+`<line x1="0" x2="300" y1="${cd.Y(av).toFixed(1)}" y2="${cd.Y(av).toFixed(1)}" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1" opacity=".6" vector-effect="non-scaling-stroke"/>`;cndLeg('#adG')}
   $('#adSt').innerHTML=`<div><small>${A.hi}</small><b class="up1">${pmoney(hi)}</b></div><div><small>${A.av}</small><b>${pmoney(av)}</b></div><div><small>${A.lo}</small><b class="dn1">${pmoney(lo)}</b></div>`;
   $('#adD').textContent=A.d[st.mk]+'. '+A.rd[r];
   const h=S.stocks[id];
@@ -5330,8 +5129,7 @@ $('#adr').addEventListener('click',e=>{if(e.target.closest('[data-adt]')){adOpen
   if(k=='chest'&&!chList().some(c=>c.u>Date.now())){toast(A.noChest);return}
   adPlay('reward_'+k,()=>{adGrant(k);adOpenCard=false})});
 setInterval(()=>{if(!document.hidden&&(adsOn||adSkipLeft())&&!$('#t-home').hidden)advDraw()},1000);
-cfgGet().then(c=>{adsInit(c.ads);if(OWNER){$('#adsIn').value=c.ads?.client||'';$('#adsTest').checked=!!c.ads?.test}}).catch(()=>{});
-$('#adsGo').addEventListener('click',async()=>{try{const d=await adminPost('ads/set',{client:$('#adsIn').value.trim(),test:$('#adsTest').checked});$('#adsIn').value=d.ads.client;toast(VL().saved)}catch(e){toast(VL().e.bad_input)}});
+cfgGet().then(c=>{adsInit(c.ads)}).catch(()=>{});
 
 /* ---- phone calls can offer a rewarded ad (bigger reward than the home card: 20 minutes of income) ---- */
 Object.assign(CALLT.ar,{adOff:['عندي ليك عرض حلو 😉','اتفرج على إعلان قصير وأنا أحوّلك {v} على طول 🎬'],adR:['🎬 ماشي، وريني','⏭️ مش دلوقتي'],adE:'اتفضل يا معلم، وصلتك 💸',adNo:'براحتك، العرض هيرجع تاني 😉',adFail:'ولا يهمك، الإعلان مش جاهز دلوقتي. المرة الجاية 👍'});
@@ -5357,14 +5155,14 @@ const RDL={ar:{t:'📡 رادار السوق',crash:'انهيار في {m}',rall
   lockT:'📡 رادار السوق · VIP',lockD:'اعرف الانهيار الجاي قبل ما يحصل واحمي فلوسك',
   sold:'🛡️ بعت كل أسهمك في {m} بـ {v}',autoSold:'🛡️ الحماية التلقائية باعت أسهمك في {m} بـ {v} قبل الانهيار',
   warn:'📡 الرادار: انهيار في {m} بعد {t} وعندك فيه {v}. افتح الأسواق واحمي فلوسك',
-  dip:'📡 {m} في القاع دلوقتي، الأسعار رخيصة لو حابب ترجع تشتري',tease:'📉 السوق وقع! رادار VIP كان هيقولك قبلها 😉'},
+  dip:'📡 {m} في القاع دلوقتي، الأسعار رخيصة لو حابب ترجع تشتري',tease:'📉 السوق وقع! رادار VIP كان هيقولك قبلها 😉',pick:'📈 اختار السهم واشتري قبل الصعود'},
  en:{t:'📡 Market radar',crash:'Crash on {m}',rally:'Rally on {m}',in:'in {t}',now:'Live now · {t}',size:'up to {p}%',sizeL:'Size shown for Gold VIP',
   held:'You hold {v}',prot:'🛡️ Protect',top:'💰 Sell at the top',buy:'📈 Buy',none:'No events expected soon, the market is calm',
   auto:'🛡️ Auto-protect: sells seconds before a crash',upS:'Gold sees 3 events and their size →',upG:'Royal: auto-protect →',
   lockT:'📡 Market radar · VIP',lockD:'See the next crash before it happens and protect your money',
   sold:'🛡️ Sold all your {m} holdings for {v}',autoSold:'🛡️ Auto-protect sold your {m} holdings for {v} before the crash',
   warn:'📡 Radar: crash on {m} in {t} and you hold {v}. Open Markets to protect it',
-  dip:'📡 {m} is at the bottom now, prices are cheap if you want to buy back',tease:'📉 The market dropped! VIP radar would have told you first 😉'}};
+  dip:'📡 {m} is at the bottom now, prices are cheap if you want to buy back',tease:'📉 The market dropped! VIP radar would have told you first 😉',pick:'📈 Pick a stock and buy before the rally'}};
 const RD=()=>RDL[S.lang]||RDL.ar;
 const radN=()=>({silver:1,gold:3,royal:5})[vipOn()]||0;
 const radMk=mk=>S.lang=='ar'?MKT[mk].ar:MKT[mk].en;
@@ -5398,7 +5196,8 @@ function radDraw(){const box=$('#radar');if(!box||$('#t-mkt').hidden)return;cons
 $('#radar').addEventListener('click',e=>{const A=$('#radar');
   if(A.classList.contains('lock')||e.target.closest('#rUp')){e.preventDefault();document.querySelector('nav [data-t="vip"]').click();setTimeout(()=>{const b=document.querySelector('#vTabs [data-vt="vip"]');if(b)b.click()},50);return}
   const p=e.target.closest('[data-rp]');if(p){radSell(p.dataset.rp,false);radSig='';radDraw();return}
-  const g=e.target.closest('[data-rg]');if(g){const mk=g.dataset.rg;mkt=mk==localKey()?'local':mk;renderMkt();radSig='';radDraw();return}
+  const g=e.target.closest('[data-rg]');if(g){const mk=g.dataset.rg;mkt=mk==localKey()?'local':mk;renderMkt();radSig='';radDraw();
+    setTimeout(()=>{const l=$('#stkList');if(!l)return;l.scrollIntoView({behavior:'smooth',block:'start'});const r=l.querySelector('[data-pick]');if(r)setTimeout(()=>r.click(),450);toast(RD().pick,3500)},80);return}
   const au=e.target.closest('#rAuto');if(au){S.radAuto=au.checked;save()}});
 /* alerts: VIP gets one warning per crash that hits what they hold; royal auto-protect; non-VIP a gentle teaser at most once a day */
 setInterval(()=>{try{radDraw();if(document.hidden)return;const v=vipOn(),t=Date.now(),tk=tickNow();
@@ -5770,7 +5569,7 @@ function meOpen(){const A=ME(),d=H('div','modal');d.id='meDlg';const bx=H('div',
     if(k=='pf')$('#isrc').click();else if(k=='st')$('#stChip').click();else if(k=='set')$('#openSetup').click();else fsGo(k)});go.appendChild(b)});
   bx.appendChild(go);
   if(OWNER||OWNME){const ad=H('div','mego meadm');const a1=H('button','sec','🛠️ '+(S.lang=='en'?'Admin':'الأدمن'));
-    a1.addEventListener('click',()=>{d.remove();if(OWNER){$('#admTab').hidden=false;$('#admTab').click()}else showLogin()});
+    a1.addEventListener('click',()=>{d.remove();if(OWNER){$('#admTab').hidden=false;$('#admTab').click()}else location.href='/admin.html'});
     const a2=H('button','sec','🎛️ '+(S.lang=='en'?'Control panel':'لوحة التحكم'));a2.addEventListener('click',()=>{d.remove();location.href='/admin.html'});
     ad.append(a1,a2);bx.appendChild(ad)}
   if(tabOk('share')){const cb=H('button','pri mecard',(WCX[S.lang]||WCX.ar).me);cb.addEventListener('click',()=>{d.remove();evLog('card_open');updGo('card')});bx.appendChild(cb)}
@@ -6101,43 +5900,6 @@ try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',
 {const q=new URLSearchParams(location.search),g=q.get('go');if(g&&/^[a-z]{1,12}$/.test(g)){q.delete('go');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}
   if(g=='upd')localStorage.setItem(UPK,localStorage.getItem(UPK)||'0');setTimeout(()=>updGo(g),3000)}}
 setTimeout(updLoad,1500);
-/* admin: publish an update */
-function updAdmin(){const host=$('#aShop'),anchor=$('#bcGo');if(!host||!anchor||$('#uaBox'))return;const A=UL(),en=S.lang=='en';
-  const w=H('div','');w.id='uaBox';w.innerHTML=`<h2>${A.aH}</h2>
-   <div class="row"><input id="uaArT" maxlength="80" dir="rtl" placeholder="${A.aArT}" style="flex:1 1 260px"></div>
-   <div class="row"><textarea id="uaArB" rows="2" maxlength="300" dir="rtl" placeholder="${A.aArB}" style="flex:1 1 260px"></textarea></div>
-   <div class="row"><input id="uaEnT" maxlength="80" dir="ltr" placeholder="${A.aEnT}" style="flex:1 1 260px"></div>
-   <div class="row"><textarea id="uaEnB" rows="2" maxlength="300" dir="ltr" placeholder="${A.aEnB}" style="flex:1 1 260px"></textarea></div>
-   <div class="row"><span>${A.aGo}</span><select id="uaGo"><option value="">${A.aNoGo}</option>${Object.keys(UPGN).map(k=>`<option value="${k}">${UPGN[k][en?1:0]}</option>`).join('')}</select></div>
-   <div class="row"><label style="display:flex;align-items:center;gap:8px;flex:1 1 220px"><input type="checkbox" id="uaPush" checked style="width:20px;height:20px;flex:none"> ${A.aPush}</label><button class="pri" id="uaSend">${A.aSend}</button></div>
-   <h3>${A.aList}</h3><div id="uaList"></div>`;
-  anchor.closest('.row').after(w);
-  const draw=()=>{const l=$('#uaList');if(!l)return;l.innerHTML=(UPD||[]).map(u=>`<div class="row" style="justify-content:space-between"><span>#${u.id} ${amE(en?u.en_t:u.ar_t)} ${u.go?'→ '+amE(u.go):''}</span><button class="sellb" data-uadel="${u.id}">${A.aDel}</button></div>`).join('')};
-  draw();updLoad().then(draw);
-  w.addEventListener('click',async e=>{const x=e.target.closest('[data-uadel]');if(x){try{await adminPost('upd/remove',{id:+x.dataset.uadel});await updLoad();draw()}catch(er){toast(VL().e.bad_input)}return}
-    if(e.target.id!='uaSend')return;const v=i=>$(i).value.trim(),body={ar_t:v('#uaArT'),ar_b:v('#uaArB'),en_t:v('#uaEnT'),en_b:v('#uaEnB'),go:$('#uaGo').value,push:$('#uaPush').checked};
-    if(!body.ar_t&&!body.en_t)return;e.target.disabled=true;try{await adminPost('upd/post',body);['#uaArT','#uaArB','#uaEnT','#uaEnB'].forEach(i=>$(i).value='');toast(A.aOk);await updLoad();draw()}catch(er){toast(VL().e.bad_input)}e.target.disabled=false})}
-setInterval(()=>{const a=$('#aShop');if(a&&!a.hidden)updAdmin()},1500);
-
-/* ================= 👑 badge next to controllers' names (leaderboard, chat) ================= */
-var CTLM={},CTLAt=0;
-function ctlBadge(id){const n=CTLM&&CTLM[id];if(!n)return '';const t=S.lang=='en'?`Controls ${n}`:`مسيطر على ${n}`;return `<span class="ctlb" dir="ltr" title="${t}">👑${n>1?' ×'+n:''}</span>`}
-async function ctlMapLoad(){if(Date.now()-CTLAt<150000)return;CTLAt=Date.now();try{const d=await (await fetch('/api/ctl/top',{cache:'no-store'})).json();const old=JSON.stringify(CTLM);CTLM=d.all||{};
-  if(JSON.stringify(CTLM)!=old){try{if(!$('#t-lb').hidden&&lbKind!='ctl')renderLb()}catch(e){}try{if(!$('#t-chat').hidden){const b=$('#chList');if(b)b.innerHTML='';chDraw()}}catch(e){}}}catch(e){CTLAt=0}}
-setTimeout(ctlMapLoad,2500);setInterval(ctlMapLoad,60000);
-
-/* ================= admin: players the anti-cheat marked ================= */
-function susAdmin(){const host=$('#aShop');if(!host||$('#susBox'))return;const en=S.lang=='en';
-  const T=en?{h:'🛡️ Suspicious players',p:'Players whose wealth jumped far faster than the game allows. Their record is held at the allowed level. Ban them, or mark them trusted if the jump was honest.',none:'No suspicious players.',ban:'Ban',unban:'Unban',trust:'Trusted ✓',n:'{f} jumps · last ×{x} · {t}',banned:'(banned)',ref:'Refresh'}
-   :{h:'🛡️ لاعبين مشتبه فيهم',p:'لاعبين ثروتهم قفزت أسرع بكتير من المسموح في اللعبة. رقمهم في الترتيب واقف عند الحد المسموح. احظرهم، أو علّم عليهم «موثوق» لو القفزة طبيعية.',none:'مفيش لاعبين مشتبه فيهم.',ban:'احظر',unban:'فك الحظر',trust:'موثوق ✓',n:'{f} قفزات · آخر قفزة ×{x} · {t}',banned:'(محظور)',ref:'تحديث'};
-  const w=H('div','');w.id='susBox';w.innerHTML=`<h2>${T.h}</h2><p class="note">${T.p}</p><div id="susList"></div><button class="sec" id="susRef">${T.ref}</button>`;host.appendChild(w);
-  const fx=x=>{const m=Math.pow(10,+x||0);return m<1e4?m.toFixed(m<10?1:0):m.toExponential(1)};
-  const load=async()=>{const l=$('#susList');try{const d=await adminPost('sus/list',{});
-    l.innerHTML=d.list.length?d.list.map(p=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line2);padding:6px 0"><span><b>${amE(p.name)}</b> ${p.banned?T.banned:''}<br><small class="note">${money(+p.wealth,CUR[p.cur]?p.cur:'usd')} · ${fill(T.n,{f:p.ac_f,x:fx(p.ac_x),t:new Date(p.ac_t).toLocaleString(en?'en-GB':'ar-EG')})}</small></span><span><button class="sellb" data-susban="${p.id}" data-b="${p.banned?0:1}">${p.banned?T.unban:T.ban}</button> <button class="sec" data-sustr="${p.id}">${T.trust}</button></span></div>`).join(''):`<p class="note">${T.none}</p>`}catch(e){l.textContent=String(e)}};
-  w.addEventListener('click',async e=>{const b=e.target.closest('[data-susban],[data-sustr],#susRef');if(!b)return;b.disabled=true;
-    try{if(b.dataset.susban)await adminPost('ban',{id:b.dataset.susban,ban:b.dataset.b=='1'});else if(b.dataset.sustr)await adminPost('sus/trust',{id:b.dataset.sustr})}catch(er){toast(String(er))}b.disabled=false;load()});
-  load()}
-setInterval(()=>{const a=$('#aShop');if(a&&!a.hidden)susAdmin()},1500);
 // idle coach: when the player stops for a while, suggest one concrete move with a short lesson
 var CO_ACT=Date.now(),CO_LAST=0,CO_SEEN=0,CO_IGN=0,CO_CUR=null;
 const COX={ar:{h:'🎓 نصيحة من مستشارك',go:'وديني',later:'مش دلوقتي',off:'ماتظهرهاش تاني',offT:'تمام، النصايح اتقفلت. ترجّعها من «إيه الجديد» ← المستشار',
@@ -6241,33 +6003,6 @@ async function refWelcome(){let c='';try{c=localStorage.getItem('empire-ref')||'
   if(!ACCT){const mk=H('button','pri',A.wcMake);mk.addEventListener('click',()=>{m.remove();evLog('ref_acc');try{showAuth()}catch(e){}});row.appendChild(mk)}
   bx.appendChild(row);m.appendChild(bx);m.addEventListener('click',e=>{if(e.target===m)m.remove()});document.body.appendChild(m)}
 setTimeout(refWelcome,5000);
-// owner's dashboard: feature usage table
-const FTX={ar:{h:'📊 استخدام المميزات',c:['الميزة','النهارده','لاعيبة','7 أيام','لاعيبة'],subs:'📲 أجهزة مفعّل عليها الإشعارات: {n} ({p} لاعب)',
-  g:{co:'🎓 المستشار',ret:'📋 ملخص الرجوع',push:'🔔 الإشعارات',ref:'🤝 الدعوات',upd:'🆕 إيه الجديد',tab:'🗂️ الأقسام (أكتر فتح)'},
-  k:{co_show:'ظهرت نصيحة',co_go:'داس «وديني»',co_later:'داس «مش دلوقتي»',co_off:'قفل النصايح',ret_show:'شاف الملخص',ps_w:'اتبعت: أسبوعي',po_w:'اتفتح: أسبوعي',ps_u:'اتبعت: تحديثات',po_u:'اتفتح: تحديثات',ps_e:'اتبعت: أحداث',po_e:'اتفتح: أحداث',ps_rem:'اتبعت: تذكير',po_rem:'اتفتح: تذكير',ps_b:'اتبعت: رسالة منك',po_b:'اتفتح: رسالة منك',
-   ref_copy:'نسخ اللينك',ref_wa:'بعت واتساب',ref_share:'شارك',ref_welcome:'صاحب فتح اللينك',ref_acc:'عمل حساب من الترحيب',ref_join:'صاحب انضم',ref_r1:'صاحب وصل مليون',ref_r2:'صاحب وصل مليار',ref_claim:'خد جواهر الدعوة',upd_auto:'ظهرت لوحدها',upd_open:'فتحها بنفسه',upd_go:'داس «روح جرّبها»'},
-  rate:'نسبة الضغط',open:'نسبة الفتح',none:'لسه مفيش أرقام — هتبدأ تظهر أول ما اللاعيبة يلعبوا.'},
- en:{h:'📊 Feature usage',c:['Feature','Today','Players','7 days','Players'],subs:'📲 Devices with notifications on: {n} ({p} players)',
-  g:{co:'🎓 Adviser',ret:'📋 Return summary',push:'🔔 Notifications',ref:'🤝 Invites',upd:'🆕 What\'s new',tab:'🗂️ Sections (most opened)'},
-  k:{co_show:'Tip shown',co_go:'Tapped "Take me there"',co_later:'Tapped "Not now"',co_off:'Turned tips off',ret_show:'Saw the summary',ps_w:'Sent: weekly',po_w:'Opened: weekly',ps_u:'Sent: updates',po_u:'Opened: updates',ps_e:'Sent: events',po_e:'Opened: events',ps_rem:'Sent: reminders',po_rem:'Opened: reminders',ps_b:'Sent: your message',po_b:'Opened: your message',
-   ref_copy:'Copied link',ref_wa:'Sent on WhatsApp',ref_share:'Shared',ref_welcome:'Friend opened a link',ref_acc:'Made account from welcome',ref_join:'Friend joined',ref_r1:'Friend reached a million',ref_r2:'Friend reached a billion',ref_claim:'Claimed invite gems',upd_auto:'Shown automatically',upd_open:'Opened by player',upd_go:'Tapped "Try it"'},
-  rate:'Tap rate',open:'Open rate',none:'No numbers yet. They appear once players start playing.'}};
-function featDraw(box,f,nf){const A=FTX[S.lang]||FTX.ar,c=H('div','dcard dsrc');c.appendChild(H('h3','',A.h));
-  c.appendChild(H('p','note',fill(A.subs,{n:nf(f.subs||0),p:nf(f.subP||0)})));
-  const M={};(f.list||[]).forEach(r=>M[r.k]=r);if(!(f.list||[]).length){c.appendChild(H('p','note',A.none));box.appendChild(c);return}
-  const tb=H('table','');const hd=H('tr','');A.c.forEach(x=>hd.appendChild(H('th','',x)));tb.appendChild(hd);
-  const row=(lab,r,cls)=>{const tr=H('tr',cls||'');tr.appendChild(H('td','',lab));const z=r||{};[z.n1||0,z.u1||0,z.n7||0,z.u7||0].forEach(v=>tr.appendChild(H('td','',typeof v=='string'?v:nf(v))));tb.appendChild(tr)};
-  const grp=t=>{const tr=H('tr','fg');const td=H('td','',t);td.colSpan=5;tr.appendChild(td);tb.appendChild(tr)};
-  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
-  const ratio=(lab,a,b)=>{const tr=H('tr','fr');tr.appendChild(H('td','',lab));const x=M[a]||{},y=M[b]||{};[pct(x.n1||0,y.n1||0),'',pct(x.n7||0,y.n7||0),''].forEach(v=>tr.appendChild(H('td','',v)));tb.appendChild(tr)};
-  grp(A.g.co);['co_show','co_go','co_later','co_off'].forEach(k=>row(A.k[k],M[k]));ratio(A.rate,'co_go','co_show');
-  grp(A.g.ret);row(A.k.ret_show,M.ret_show);
-  grp(A.g.push);['w','u','e','rem','b'].forEach(k=>{if(!M['ps_'+k]&&!M['po_'+k])return;row(A.k['ps_'+k],M['ps_'+k]);row(A.k['po_'+k],M['po_'+k]);ratio(A.open,'po_'+k,'ps_'+k)});
-  grp(A.g.ref);['ref_copy','ref_wa','ref_share','ref_welcome','ref_acc','ref_join','ref_r1','ref_r2','ref_claim'].forEach(k=>row(A.k[k],M[k]));
-  grp(A.g.upd);['upd_auto','upd_open','upd_go'].forEach(k=>row(A.k[k],M[k]));
-  const tabs=(f.list||[]).filter(r=>r.k.startsWith('tab_')).sort((a,b)=>b.u7-a.u7).slice(0,12);
-  if(tabs.length){grp(A.g.tab);tabs.forEach(r=>{const t=r.k.slice(4);let nm=t;try{nm=gLabel(t)||t}catch(e){}row(nm,r)})}
-  const wr=H('div','dscroll');wr.appendChild(tb);c.appendChild(wr);box.appendChild(c)}
 
 // claim today's login reward (rescue = pay gems to keep a broken streak); big milestone rewards come with it
 async function dClaimGo(rescue,btn){const A=AL_();if(btn)btn.disabled=true;
@@ -6302,21 +6037,6 @@ async function chTrFetch(){if(chTrBusy||!me||!ACCT)return;const now=Date.now(),L
   ids.forEach(i=>{CHTRP.delete(i);if(got[i]!=null)CHTR[i+':'+L]=got[i];else if(!CHTRF[i])CHTRF[i]=now+60000});
   chTrBusy=false;if(chOpen())chDraw()}
 
-// owner's dashboard: where gems came from and went to in the last 7 days
-const GFX={ar:{h:'💎 حركة الجواهر (آخر 7 أيام)',c:['المصدر / الاستخدام','دخل','خرج','لاعيبة'],free:'🎁 مجانية اتوزعت',bought:'💳 اتشرت بفلوس',spent:'🛒 اتصرفت',held:'🏦 مع اللاعيبة النشطين: {g} (متوسط {a} للاعب)',ratio:'المجاني ÷ المصروف: {r}',none:'لسه مفيش حركة جواهر.',
-  k:{bought:'💳 شراء بفلوس',daily:'🎁 مكافأة الدخول',streak:'🔥 مكافآت السلسلة',mission:'✅ المهام اليومية',chal:'⚡ التحديات السريعة',wheel:'🎡 العجلة (مجاني)',stage:'🏅 المراحل',ach:'🏆 الإنجازات',pass:'🎫 الباس',league:'🏟️ الدوري',growth:'📈 جايزة النمو',clan:'🛡️ التحالف',referral:'🤝 الدعوات',chestprize:'🎁 جوايز الصناديق',vipday:'👑 هدية VIP اليومية',code:'🎟️ أكواد',gift:'🎁 هدايا',
-   vip:'👑 اشتراك VIP',chest:'📦 فتح صناديق',frame:'🖼️ إطارات',skin:'🎨 سكنات',passbuy:'🎫 شراء الباس',spin:'🎡 لفة عجلة بفلوس',offline:'⏱️ مضاعفة أرباح الغياب',ipo:'🏛️ إدراج شركة',announcement:'📢 إعلانات',rescue:'🔥 إنقاذ سلسلة'}},
- en:{h:'💎 Gem flow (last 7 days)',c:['Source / use','In','Out','Players'],free:'🎁 Free gems given',bought:'💳 Bought with money',spent:'🛒 Spent',held:'🏦 Held by active players: {g} (avg {a} each)',ratio:'Free ÷ spent: {r}',none:'No gem activity yet.',
-  k:{bought:'💳 Bought with money',daily:'🎁 Daily login',streak:'🔥 Streak rewards',mission:'✅ Daily missions',chal:'⚡ Quick challenges',wheel:'🎡 Wheel (free)',stage:'🏅 Stages',ach:'🏆 Achievements',pass:'🎫 Pass',league:'🏟️ League',growth:'📈 Growth prize',clan:'🛡️ Alliance',referral:'🤝 Invites',chestprize:'🎁 Chest prizes',vipday:'👑 VIP daily gift',code:'🎟️ Codes',gift:'🎁 Gifts',
-   vip:'👑 VIP',chest:'📦 Chests',frame:'🖼️ Frames',skin:'🎨 Skins',passbuy:'🎫 Pass purchase',spin:'🎡 Paid wheel spin',offline:'⏱️ Offline ×2',ipo:'🏛️ Company listing',announcement:'📢 Announcements',rescue:'🔥 Streak rescue'}}};
-function gemFlowDraw(box,g,nf){const A=GFX[S.lang]||GFX.ar,c=H('div','dcard dsrc');c.appendChild(H('h3','',A.h));const L=g.list||[];
-  if(!L.length){c.appendChild(H('p','note',A.none));box.appendChild(c);return}
-  const bought=L.filter(r=>r.k=='bought').reduce((a,r)=>a+r.gi,0),free=L.filter(r=>r.k!='bought').reduce((a,r)=>a+r.gi,0),spent=L.reduce((a,r)=>a+r.go,0);
-  const kp=H('div','dkpi');[[A.free,free],[A.bought,bought],[A.spent,spent]].forEach(([t,v])=>{const d=H('div','dk');d.appendChild(H('span','dl',t));d.appendChild(H('b','',nf(v)));kp.appendChild(d)});c.appendChild(kp);
-  c.appendChild(H('p','note',fill(A.held,{g:nf(g.held||0),a:nf(g.act?Math.round(g.held/g.act):0)})+' · '+fill(A.ratio,{r:spent?(free/spent).toFixed(2):'—'})));
-  const tb=H('table','');const hd=H('tr','');A.c.forEach(x=>hd.appendChild(H('th','',x)));tb.appendChild(hd);
-  L.slice().sort((a,b)=>(b.gi+b.go)-(a.gi+a.go)).forEach(r=>{const tr=H('tr','');tr.appendChild(H('td','',A.k[r.k]||r.k));[r.gi?'+'+nf(r.gi):'',r.go?'−'+nf(r.go):'',nf(r.p)].forEach(v=>tr.appendChild(H('td','',v)));tb.appendChild(tr)});
-  const wr=H('div','dscroll');wr.appendChild(tb);c.appendChild(wr);box.appendChild(c)}
 
 {const f=$('#wcFmt');if(f){const lab=()=>{const X=WCX[S.lang]||WCX.ar;f.querySelectorAll('[data-wf]').forEach(b=>{b.textContent=X[b.dataset.wf];b.classList.toggle('on',b.dataset.wf==WC_FMT)})};lab();
   f.addEventListener('click',e=>{const b=e.target.closest('[data-wf]');if(!b)return;WC_FMT=b.dataset.wf;evLog('card_'+WC_FMT);lab();wcDraw()});
@@ -6351,7 +6071,7 @@ function mtT(){return MTX[S.lang=='en'?'en':'ar']}
 function secOff(k){if(isAdminDevice())return false;const L=LIVE||{};return (L.off||[]).includes(k)||(k=='pay'&&L.pay===false)}
 let mtKey='';
 function mtDraw(){const A=mtT(),L=LIVE||{},key=JSON.stringify([L.off||[],L.pay,S.lang,isAdminDevice()]);
-  document.querySelectorAll('section[id^="t-"]').forEach(sec=>{const k=sec.id.slice(2);if(k=='home'||k=='admin')return;const on=secOff(k);sec.classList.toggle('mtOn',on);
+  document.querySelectorAll('section[id^="t-"]').forEach(sec=>{const k=sec.id.slice(2);if(k=='home'||k=='tools')return;const on=secOff(k);sec.classList.toggle('mtOn',on);
     let cv=sec.querySelector(':scope>.mtCv');
     if(on&&!cv){cv=document.createElement('div');cv.className='mtCv';cv.innerHTML='<div style="font-size:54px">🛠️</div><b></b><p></p>';sec.prepend(cv)}
     if(cv){cv.hidden=!on;cv.querySelector('b').textContent=A.t;cv.querySelector('p').textContent=A.b}});
@@ -7246,6 +6966,76 @@ function fwShow(ms){if(calm.matches||$('#fwC'))return;const c=document.createEle
     if(now<end||P.length)raf=requestAnimationFrame(step);else c.remove()};
   addEventListener('resize',rs,{once:true});step()}
 {const ug=updGo;updGo=function(k){if(k=='ny'){const t=document.querySelector('nav [data-t="home"]');if(t)t.click();setTimeout(()=>{const b=$('#nyBox');if(b&&!b.hidden)b.scrollIntoView({behavior:'smooth',block:'center'})},400);return}return ug.apply(this,arguments)}}
+
+/* ================= names (name1): an account is needed to play; the name is chosen at sign-up, changed once for free,
+   then with a «name card» bought with gems (src/names.js) ================= */
+var AUTH_MUST=false;
+const NMX={ar:{uLog:'اسم المستخدم أو الإيميل أو الموبايل',ct:'الإيميل أو رقم الموبايل',ctPh:'name@mail.com أو ‎+9715xxxxxxx',lbl:'اسمك في اللعبة',ph:'الاسم اللي هيظهر للاعيبة (3–20 حرف)',h:'✏️ اسمك في اللعبة',now:'اسمك دلوقتي: {n}',first:'اختار الاسم اللي هيظهر لكل اللاعيبة في الترتيب والشات.',
+  free:'عندك تغيير واحد مجاني للاسم.',cards:'معاك {c} كارت تغيير اسم.',need:'استخدمت التغيير المجاني. علشان تغيّر تاني محتاج كارت تغيير اسم ({g} 💎).',save:'احفظ الاسم',
+  buy:'🪪 اشتري كارت ({g} 💎)',ok:'✅ اسمك بقى {n}',bought:'🪪 اشتريت كارت تغيير اسم',later:'بعدين',cardT:'🪪 كارت تغيير الاسم',
+  cardB:'غيّر اسمك في اللعبة. أول تغيير بعد الحساب مجاني، وبعده بالكارت.',cardHave:'معاك: {c} · التغيير المجاني: {f}',use:'✏️ غيّر اسمي',yes:'متبقي',no:'اتستخدم',tip:'اضغط لتغيير الاسم',
+  e:{name_short:'الاسم لازم 3 حروف على الأقل',name_long:'الاسم أقصى حاجة 20 حرف',name_bad:'الاسم ده مش مسموح، اختار اسم تاني',name_taken:'الاسم ده مستخدم، اختار اسم تاني',
+   name_same:'ده نفس اسمك الحالي',contact_need:'اكتب إيميلك أو رقم موبايلك',contact_bad:'الإيميل أو رقم الموبايل مش صحيح',contact_taken:'الإيميل أو الرقم ده مسجل بحساب تاني، ادخل بيه',need_card:'محتاج كارت تغيير اسم',no_gems:'جواهرك مش كفاية',no_account:'اعمل حساب الأول'}},
+ en:{uLog:'Username, email or phone',ct:'Email or phone number',ctPh:'name@mail.com or +15551234567',lbl:'Your name in the game',ph:'The name other players see (3–20 letters)',h:'✏️ Your name in the game',now:'Your name now: {n}',first:'Pick the name every player sees on the boards and in chat.',
+  free:'You have one free name change.',cards:'You have {c} name change card(s).',need:'You used your free change. To change it again you need a name change card ({g} 💎).',save:'Save name',
+  buy:'🪪 Buy a card ({g} 💎)',ok:'✅ Your name is now {n}',bought:'🪪 Name change card bought',later:'Later',cardT:'🪪 Name change card',
+  cardB:'Change your name in the game. The first change after making an account is free, then it takes a card.',cardHave:'You have: {c} · Free change: {f}',use:'✏️ Change my name',yes:'left',no:'used',tip:'Tap to change your name',
+  e:{name_short:'The name needs at least 3 letters',name_long:'The name can be 20 letters at most',name_bad:'That name is not allowed, pick another one',name_taken:'That name is taken, pick another one',
+   name_same:'That is already your name',contact_need:'Enter your email or phone number',contact_bad:'That email or phone number is not valid',contact_taken:'That email or number is already on another account, log in with it',need_card:'You need a name change card',no_gems:'Not enough gems',no_account:'Make an account first'}}};
+const NM=()=>NMX[S.lang=='en'?'en':'ar'];
+Object.assign(AC_.ar.e,NMX.ar.e);Object.assign(AC_.en.e,NMX.en.e);
+const nmAuto=n=>!n||/^(player|لاعب)\s*\d+$/i.test(String(n).trim());
+function nmText(){document.querySelectorAll('[data-nm]').forEach(el=>el.textContent=NM()[el.dataset.nm]);document.querySelectorAll('[data-nmp]').forEach(el=>el.placeholder=NM()[el.dataset.nmp]);
+  const w=$('#auNmW');if(w)w.hidden=authMode!='signup';const cw=$('#auCtW');if(cw)cw.hidden=authMode!='signup';const ul=document.querySelector('label[for="auUser"]');if(ul&&authMode!='signup')ul.textContent=NM().uLog;const pw=$('#auPass');if(pw)pw.autocomplete=authMode=='signup'?'new-password':'current-password';const i=$('#auName');if(i&&!i.value&&!nmAuto(S.name))i.value=S.name}
+{const at=acText;acText=function(){at();nmText()}}
+// the name boxes on the share and leaderboard tabs show the name; tapping them opens the name window
+function nmSync(){['#nm','#lbName'].forEach(q=>{const el=$(q);if(!el)return;el.readOnly=true;el.title=NM().tip;el.classList.add('nmro');if(document.activeElement!==el)el.value=S.name||''});try{shareText()}catch(e){}}
+['#nm','#lbName'].forEach(q=>{const el=$(q);if(el)el.addEventListener('click',()=>{if(ACCT)nmOpen(false);else showAuth()})});
+async function nmCheck(){try{const d=await post('auth/me',{id:me.id,token:me.token});if(d.name){S.name=d.name;save();nmSync()}if(d.account&&!d.nmSet)nmOpen(true)}catch(e){}}
+let nmBusy=false;
+async function nmOpen(force){if(nmBusy||$('#nmDlg'))return;nmBusy=true;const A=NM();const {ok,d}=await xApi('nm/state');nmBusy=false;if(!ok)return;
+  const m=H('div','modal');m.id='nmDlg';m.style.zIndex='10070';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+  const bx=H('div','sbox nmbox');bx.appendChild(H('h2','',A.h));
+  const info=H('p','ps',!d.set?A.first:fill(A.now,{n:d.name})+' · '+(d.free>0?A.free:d.cards>0?fill(A.cards,{c:d.cards}):fill(A.need,{g:d.price})));bx.appendChild(info);
+  const inp=H('input','');inp.maxLength=20;inp.dir='auto';inp.placeholder=A.ph;inp.value=d.set||nmAuto(d.name)?'':d.name;bx.appendChild(inp);
+  const er=H('p','nmerr');er.setAttribute('role','alert');bx.appendChild(er);
+  const row=H('div','row');row.style.gap='8px';row.style.justifyContent='flex-end';
+  const can=!d.set||d.free>0||d.cards>0;
+  if(!can){const b=H('button','pri',fill(A.buy,{g:d.price}));b.addEventListener('click',async()=>{b.disabled=true;const r=await xApi('nm/card');
+      if(r.ok){toast(A.bought);sfx('buy');evLog('nm_card');try{shopMe()}catch(e){}m.remove();nmOpen(force)}else{er.textContent=A.e[r.d&&r.d.error]||A.e.no_gems;b.disabled=false}});row.appendChild(b)}
+  else{const b=H('button','pri',A.save);const go=async()=>{const v=inp.value.trim();if(!v){inp.focus();return}b.disabled=true;er.textContent='';const r=await xApi('nm/set',{name:v});
+      if(r.ok){S.name=r.d.name;save();nmSync();m.remove();toast(fill(A.ok,{n:r.d.name}));celebrate&&celebrate();evLog('nm_'+r.d.how);try{submit(true)}catch(e){}}
+      else{er.textContent=A.e[r.d&&r.d.error]||aErr(new Error(r.d&&r.d.error||'off'));b.disabled=false;sfx('err')}};
+    b.addEventListener('click',go);inp.addEventListener('keydown',e=>{if(e.key=='Enter')go()});row.appendChild(b)}
+  if(!force||d.set){const x=H('button','sec',A.later);x.addEventListener('click',()=>m.remove());row.prepend(x)}
+  bx.appendChild(row);m.appendChild(bx);if(!force||d.set)m.addEventListener('click',e=>{if(e.target===m)m.remove()});document.body.appendChild(m);if(can)setTimeout(()=>inp.focus(),60)}
+// the card in the shop (frames tab)
+{const vr=vRender;vRender=async function(){await vr();try{if(vt!='frame'||!ACCT)return;const body=$('#vBody');if(!body||body.querySelector('.nmcard'))return;
+  const A=NM(),{ok,d}=await xApi('nm/state');if(!ok||vt!='frame')return;const c=H('div','panel nmcard');
+  c.innerHTML=`<h2></h2><p class="note"></p><p class="ps"></p><div class="row" style="gap:8px"></div>`;c.querySelector('h2').textContent=A.cardT;c.querySelector('.note').textContent=A.cardB;
+  c.querySelector('.ps').textContent=fill(A.cardHave,{c:d.cards,f:d.free>0?A.yes:A.no});
+  const r=c.querySelector('.row'),buy=H('button','pri',fill(A.buy,{g:d.price}));buy.addEventListener('click',async()=>{buy.disabled=true;const x=await xApi('nm/card');
+    if(x.ok){toast(A.bought);sfx('buy');evLog('nm_card');try{await shopMe()}catch(e){}body.querySelector('.nmcard')?.remove();vRender()}else{toast(A.e[x.d&&x.d.error]||A.e.no_gems);buy.disabled=false}});
+  const use=H('button','sec',A.use);use.addEventListener('click',()=>nmOpen(false));r.append(buy,use);body.prepend(c)}catch(e){}}}
+// an account is needed to play: the sign-up box comes back if it was closed some other way (forgotten password → support, etc.)
+setInterval(()=>{try{if(!AUTH_MUST||ACCT||isAdminDevice()||!$('#auth').hidden||!$('#setup').hidden)return;const i=$('#intro');if(i&&!i.hidden)return;
+  if(document.querySelector('.modal:not([hidden])'))return;showAuth()}catch(e){}},2500);
+nmText();nmSync();
+
+/* ---- candlestick charts (cndl1): each candle = one stretch of time; green body = the price went up in it, red = down;
+   the thin line (wick) = the highest and lowest price inside it. f(t) = price at tick t ---- */
+function cndl(f,t,span,N,W,Hh,pad,samp){const cw=W/N,out=[];let hi=-1e99,lo=1e99;
+  for(let k=0;k<N;k++){const a=t-span+k*span/N,b=t-span+(k+1)*span/N;let o=f(a),c=k==N-1?f(t):f(b),h=Math.max(o,c),l=Math.min(o,c);
+    for(let j=1;j<samp;j++){const v=f(a+(b-a)*j/samp);if(v>h)h=v;if(v<l)l=v}out.push([o,h,l,c]);if(h>hi)hi=h;if(l<lo)lo=l}
+  const r=hi-lo||hi*.01||1,Y=v=>pad+(hi-v)/r*(Hh-2*pad),bw=Math.max(1,cw*.62);let g='';
+  out.forEach(([o,h,l,c],k)=>{const up=c>=o,col=up?'#10b981':'#ef3340',x=k*cw+cw/2,y1=Y(Math.max(o,c)),y2=Y(Math.min(o,c));
+    g+=`<line x1="${x.toFixed(2)}" x2="${x.toFixed(2)}" y1="${Y(h).toFixed(2)}" y2="${Y(l).toFixed(2)}" stroke="${col}" stroke-width="1" vector-effect="non-scaling-stroke"/>`+
+      `<rect x="${(x-bw/2).toFixed(2)}" y="${y1.toFixed(2)}" width="${bw.toFixed(2)}" height="${Math.max(.8,y2-y1).toFixed(2)}" fill="${col}"${up?'':' fill-opacity=".95"'}/>`});
+  const last=out[N-1][3],yl=Y(last).toFixed(2),lc=last>=out[0][0]?'#10b981':'#ef3340';
+  g+=`<line x1="0" x2="${W}" y1="${yl}" y2="${yl}" stroke="${lc}" stroke-dasharray="3 3" stroke-width="1" opacity=".55" vector-effect="non-scaling-stroke"/>`;
+  return {svg:g,hi,lo,Y,first:out[0][0],last}}
+const CNX={ar:'🟩 شمعة خضرا = السعر طلع · 🟥 شمعة حمرا = السعر نزل · الخط الرفيع = أعلى وأقل سعر',en:'🟩 Green candle = price went up · 🟥 Red candle = price went down · thin line = highest and lowest price'};
+function cndLeg(sel){const g=$(sel);if(!g)return;let n=g.nextElementSibling;if(!n||!n.classList.contains('cndleg')){n=H('p','cndleg');g.after(n)}const t=CNX[S.lang=='en'?'en':'ar'];if(n.textContent!==t)n.textContent=t}
 }
 </script>
 </body>

@@ -11,6 +11,7 @@
 //   POST /api/admin/x/mass     {key, op, ...}           gems to every active player
 //   POST /api/admin/x/audit    {key}                    admin action log
 
+import { nameWrite } from './names.js';
 import { supAdmin } from './support.js';
 import { aiAdmin } from './ai.js';
 import { wdAdmin } from './watch.js';
@@ -238,7 +239,7 @@ export async function adminRoute({ db, env, path, method, body, url, json, isAdm
     if (!p) return json({ error: 'not_found' }, 404);
     delete p.tok;
     for (const k of ['cos', 'city', 'intl', 'frames', 'lux', 'skins', 'skin']) if (typeof p[k] === 'string') { try { p[k] = JSON.parse(p[k]); } catch { /* keep text */ } }
-    const acc = await one(db, 'SELECT uname, email, google IS NOT NULL AS google, created, fails, lock_until FROM accounts WHERE player = ?1', pid);
+    const acc = await one(db, 'SELECT uname, email, phone, google IS NOT NULL AS google, created, fails, lock_until FROM accounts WHERE player = ?1', pid);
     const save = await one(db, 'SELECT data, updated FROM saves WHERE player = ?1', pid);
     const clan = await one(db, 'SELECT c.id, c.name, c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = ?1', pid);
     const inviter = await one(db, 'SELECT r.inviter, p.name FROM refs r JOIN players p ON p.id = r.inviter WHERE r.invitee = ?1', pid);
@@ -256,6 +257,48 @@ export async function adminRoute({ db, env, path, method, body, url, json, isAdm
       sessions: ((await one(db, 'SELECT COUNT(*) AS n FROM sessions WHERE player = ?1', pid)) || {}).n || 0,
       listings: await all(db, "SELECT id, kind, price, created FROM listings WHERE seller = ?1 AND status = 'open'", pid),
       log: await all(db, 'SELECT * FROM admin_log WHERE pid = ?1 ORDER BY id DESC LIMIT 20', pid),
+    });
+  }
+
+  // one player's report: who they are, how they play, money and gems, social, safety, name history (panel drawer «📄 تقرير»)
+  if (op === 'preport') {
+    const pid = String(body.pid || ''), now = Date.now(), D = 86400000, today = Math.floor(now / D);
+    const p = await one(db, 'SELECT id, name, wealth, nw, gems, paid_gems, cur, src, created, updated, banned, ac_f, vip, vip_until, vip_mo, nm_free, nm_cards, reset_at FROM players WHERE id = ?1', pid);
+    if (!p) return json({ error: 'not_found' }, 404);
+    const n = async (sql, ...a) => (((await one(db, sql, ...a)) || {}).n) || 0;
+    const acc = await one(db, 'SELECT uname, email, phone, google IS NOT NULL AND google != \'\' AS google, created, fails, lock_until, tmp_until FROM accounts WHERE player = ?1', pid);
+    const seen = await all(db, 'SELECT d FROM seen WHERE player = ?1 ORDER BY d DESC LIMIT 400', pid);
+    const days = seen.map(r => +r.d), dmax = days.length ? days[0] : 0;
+    const pays = await one(db, "SELECT COUNT(*) AS n, COALESCE(SUM(usd), 0) AS usd, MIN(created) AS first, MAX(created) AS last FROM payments WHERE player = ?1 AND status = 'approved'", pid) || {};
+    const gin = await all(db, 'SELECT reason, SUM(delta) AS g, COUNT(*) AS n FROM gemlog WHERE player = ?1 AND delta > 0 GROUP BY reason ORDER BY g DESC LIMIT 60', pid);
+    const gout = await all(db, 'SELECT reason, -SUM(delta) AS g, COUNT(*) AS n FROM gemlog WHERE player = ?1 AND delta < 0 GROUP BY reason ORDER BY g DESC LIMIT 60', pid);
+    // gem reasons carry dates/numbers ("league week 2905 #2"): group them by their words
+    const grp = rows => { const m = {}; for (const r of rows) { const k = String(r.reason || '').replace(/[\d#:.-]+/g, '').replace(/\s+/g, ' ').trim() || '?'; m[k] = (m[k] || 0) + (+r.g || 0); }
+      return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, g]) => ({ k, g })); };
+    const feats = await all(db, 'SELECT k, SUM(n) AS n FROM feat WHERE p = ?1 AND d > ?2 GROUP BY k ORDER BY n DESC LIMIT 12', pid, today - 30);
+    const perf = await one(db, 'SELECT weak, cores, mem, mob, fps, created FROM perf WHERE player = ?1 ORDER BY created DESC LIMIT 1', pid);
+    const clan = await one(db, 'SELECT c.name, c.tag, m.joined FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = ?1', pid);
+    return json({
+      ok: true, now, p, acc, clan, perf,
+      days: { total: days.length, d7: days.filter(d => d > dmax - 7 && dmax >= today - 1).length, d30: days.filter(d => d > today - 30).length, last: dmax },
+      pays: { n: pays.n || 0, usd: Math.round((pays.usd || 0) * 100) / 100, first: pays.first || 0, last: pays.last || 0,
+        pending: await n("SELECT COUNT(*) AS n FROM payments WHERE player = ?1 AND status = 'pending'", pid) },
+      gems: { in: grp(gin), out: grp(gout), tin: gin.reduce((a, r) => a + (+r.g || 0), 0), tout: gout.reduce((a, r) => a + (+r.g || 0), 0) },
+      social: {
+        friends: await n("SELECT COUNT(*) AS n FROM friends WHERE (a = ?1 OR b = ?1) AND st = 'f'", pid),
+        invited: await n('SELECT COUNT(*) AS n FROM refs WHERE inviter = ?1', pid),
+        chat: await n('SELECT COUNT(*) AS n FROM chat WHERE player = ?1', pid),
+        chat7: await n('SELECT COUNT(*) AS n FROM chat WHERE player = ?1 AND created > ?2', pid, now - 7 * D),
+        held: await n('SELECT COUNT(*) AS n FROM chat_hold WHERE player = ?1', pid),
+        tickets: await n('SELECT COUNT(*) AS n FROM tickets WHERE player = ?1', pid),
+        open: await n("SELECT COUNT(*) AS n FROM tickets WHERE player = ?1 AND status != 'closed'", pid),
+      },
+      safety: {
+        toofast: await n("SELECT COUNT(*) AS n FROM wd_ev WHERE k = 'toofast' AND key = ?1", pid),
+        bots: await all(db, "SELECT k, SUM(n) AS n FROM feat WHERE p = ?1 AND k LIKE 'tap_bot_%' GROUP BY k", pid),
+        actions: await all(db, 'SELECT op, COUNT(*) AS n, MAX(created) AS last FROM admin_log WHERE pid = ?1 GROUP BY op ORDER BY last DESC LIMIT 12', pid),
+      },
+      feats, names: await all(db, 'SELECT old, new, how, created FROM name_log WHERE player = ?1 ORDER BY id DESC LIMIT 20', pid),
     });
   }
 
@@ -395,7 +438,7 @@ export async function adminRoute({ db, env, path, method, body, url, json, isAdm
     if (a === 'rename') {
       const n = txt(body.name, 24);
       if (!n) return json({ error: 'bad_input' }, 400);
-      await db.prepare('UPDATE players SET name = ?2 WHERE id = ?1').bind(pid, n).run();
+      await nameWrite(db, pid, p.name, n, 'owner');
       return done({ from: p.name, to: n });
     }
     // start the player over from zero: progress and holdings go; the account, name, payments, one-time rewards already

@@ -1,4 +1,5 @@
 import { nyRoute } from './newyear.js';
+import { nameRoute, namesSetup } from './names.js';
 import { liveGet } from './admin.js';
 // Alliances, weekly leagues, the weekly auction, hostile takeovers, player IPOs, cities to visit,
 // titles, achievements / battle pass / quick-challenge gems, and card & coin skins.
@@ -140,6 +141,7 @@ export const SKINS = { card_metal: 150, card_emerald: 250, card_ruby: 250, card_
 
 let ready = false;
 export async function extraSetup(db) {
+  await namesSetup(db);
   if (ready) return;
   for (const col of ["cos TEXT NOT NULL DEFAULT '[]'", "city TEXT NOT NULL DEFAULT '{}'", "title TEXT NOT NULL DEFAULT ''",
     'lg INTEGER NOT NULL DEFAULT 0', 'lg_w INTEGER NOT NULL DEFAULT 0', 'lg_s REAL NOT NULL DEFAULT 0',
@@ -424,7 +426,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     return json({ s: out });
   }
 
-  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev|fr|tt|adv|promo|cc|ab|ny)\//.test(path);
+  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev|fr|tt|adv|promo|cc|ab|ny|nm)\//.test(path);
   if (!known) return null;
   const me = await player(body);
   if (!me) return json({ error: 'not_yours' }, 403);
@@ -607,6 +609,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
   if (path === 'promo/use') return promoUse(db, me, body, json);
   if (path === 'ab/join') return abJoin(db, me, body, json);
   if (path.startsWith('ny/')) return nyRoute(db, me, path, json);
+  if (path.startsWith('nm/')) return nameRoute(db, me, path, body, json, gemLog);
   if (path === 'cc/state') return json({ ok: true, ...(await ccState(db, me)) });
   if (path === 'ref/contest') return json({ ok: true, ...(await rcState(db, me)) });
   if (path === 'ref/state' || path === 'ref/claim') {

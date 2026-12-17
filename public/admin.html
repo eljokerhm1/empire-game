@@ -127,6 +127,11 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
 .goi{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid var(--line)}.goi:last-child{border-bottom:0}
 .goi .gs{font-size:18px;line-height:1.2;width:22px;text-align:center}.goi .gt{flex:1;min-width:0}.goi .gt b{display:block}.goi .gt span{color:var(--mut);font-size:12.5px}
 .goi .btn{white-space:nowrap}
+#prW{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:60;overflow:auto;padding:20px 10px}#prW[hidden]{display:none}
+.prb{max-width:820px;margin:0 auto;background:var(--card,#141a24);border:1px solid var(--line,#2a3342);border-radius:14px;padding:18px}
+.prh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.prbtn{display:flex;gap:6px}.prsum{background:rgba(255,255,255,.05);border-radius:10px;padding:10px;line-height:1.7}
+#prDoc section{margin-top:14px}#prDoc h3{margin:0 0 6px;font-size:15px}#prDoc table{width:100%;border-collapse:collapse}#prDoc th,#prDoc td{padding:6px 8px;border-bottom:1px solid var(--line,#2a3342);text-align:right;vertical-align:top;font-size:14px}#prDoc th{width:34%;color:var(--mut,#9aa6b8);font-weight:500}
+@media print{body>*:not(#prW){display:none!important}#prW{position:static;background:#fff;padding:0}.prb{border:0;background:#fff;color:#000}.prbtn{display:none}#prDoc th{color:#444}#prDoc th,#prDoc td{border-color:#ccc}}
 </style>
 </head>
 <body>
@@ -652,7 +657,7 @@ function drawP(){const d=PD,p=d.p,now=Date.now(),c=p.cur,sv=d.save;
   const vip=p.vip&&p.vip_until>now?p.vip:'',boost=p.boost_until>now?p.boost_x:0,muted=p.mute_until>now;
   const flags=pFlags({...p,vip,uname:d.acc&&d.acc.uname});
   $('#dp').innerHTML=`
-  <div class="dh"><div><h2 dir="auto">${esc(p.name)}</h2><div class="mut small ltr" style="text-align:right">${esc(p.id)} <button class="btn s" data-copy="${esc(p.id)}">نسخ</button></div><div style="margin-top:6px">${flags}</div></div><button class="btn x" id="dX">✕</button></div>
+  <div class="dh"><div><h2 dir="auto">${esc(p.name)}</h2><div class="mut small ltr" style="text-align:right">${esc(p.id)} <button class="btn s" data-copy="${esc(p.id)}">نسخ</button></div><div style="margin-top:6px">${flags}</div><button class="btn s" id="dRep" style="margin-top:8px">📄 تقرير اللاعب</button></div><button class="btn x" id="dX">✕</button></div>
   <div class="minis">
     ${mini('أعلى ثروة',money(p.wealth,c))}${mini('الثروة دلوقتي',money(p.nw,c))}${mini('الكاش (آخر حفظ)',sv?money(sv.cash,c):'—')}${mini('💎 جواهر',int(p.gems))}
     ${mini('💎 اشترى',int(p.paid_gems))}${mini('🔥 سلسلة الدخول',d.daily?d.daily.streak+' (أعلى '+(d.daily.best||0)+')':'—')}${mini('👥 دعا',int(d.invited))}${mini('🔔 أجهزة إشعارات',d.subs.length)}
@@ -698,7 +703,7 @@ function drawTab(){const d=PD,p=d.p,c=p.cur,sv=d.save,el=$('#pTab');if(!el)retur
   if(PTAB=='save')el.innerHTML=sv?kv([['آخر حفظ',when(sv.updated)],['الكاش',money(sv.cash,c)],['إجمالي اللي كسبه',money(sv.total,c)],['كسب كل حياته',money(sv.life,c)],['مشاريع',int(sv.biz)],['ترقيات',int(sv.ups)],['شركات',int(sv.cos)],['كماليات',int(sv.lux)],['أسهم',int(sv.stocks)],['قطع نادرة',int(sv.uniq)],['نفوذ',int(sv.rep)],['ضغطات',int(sv.clicks)],['اللغة',esc(sv.lang)],['حجم الحفظ',int(sv.size)+' حرف']])
     +(Array.isArray(p.cos)&&p.cos.length?'<h3 style="margin:16px 0 8px">🏢 شركاته</h3><div class="list">'+p.cos.map(x=>`<div><b dir="auto">${esc(x.n||'?')}</b><span class="tag">مستوى ${esc(x.L||0)}</span></div>`).join('')+'</div>':'')
     :'<div class="empty">ماعندوش حفظ على السيرفر (ضيف أو لسه ماحفظش)</div>';
-  if(PTAB=='acc')el.innerHTML=kv([['اسم الدخول',d.acc?'@'+esc(d.acc.uname||'—'):'ضيف بدون حساب'],d.acc&&d.acc.email&&['الإيميل',esc(d.acc.email)],d.acc&&['جوجل',d.acc.google?'مربوط':'لا'],d.acc&&['عمل الحساب',when(d.acc.created)],
+  if(PTAB=='acc')el.innerHTML=kv([['اسم الدخول',d.acc?'@'+esc(d.acc.uname||'—'):'ضيف بدون حساب'],d.acc&&d.acc.email&&['الإيميل',esc(d.acc.email)],d.acc&&d.acc.phone&&['الموبايل','<span dir="ltr">'+esc(d.acc.phone)+'</span>'],d.acc&&['جوجل',d.acc.google?'مربوط':'لا'],d.acc&&['عمل الحساب',when(d.acc.created)],
     d.acc&&d.acc.fails&&['محاولات دخول غلط',int(d.acc.fails)],['جلسات مفتوحة',int(d.sessions)],['العملة',esc((c||'').toUpperCase())],['بلده',esc(p.home||'—')],['عدد الأسواق',int(p.nmk)],['جه من',esc(p.src||'مباشر')],
     ['دعاه',d.inviter?pLink(d.inviter.inviter,d.inviter.name):'—'],['التحالف',d.clan?esc(d.clan.name)+' ['+esc(d.clan.tag)+']':'—'],['اللقب',esc(p.title||'—')],['رسايل مستنية في صندوقه',int(d.inbox)],
     ['عروض في السوق',int(d.listings.length)],['علامات غش',int(p.ac_f)+(p.ac_f?' · أكبر قفزة ×'+Math.round(Math.pow(10,p.ac_x||0)):'')],['موثوق',p.trust?'أيوه':'لا'],
@@ -711,7 +716,7 @@ function drawTab(){const d=PD,p=d.p,c=p.cur,sv=d.save,el=$('#pTab');if(!el)retur
 function calcCash(){const v=+$('#aCn')?.value||0;if($('#aCv'))$('#aCv').textContent=v?'= '+money(v,PD.p.cur):''}
 async function pAct(op,body,ok){const r=await act('admin/x/act',{pid:PD.p.id,op,...body},ok);if(r){const keep=PTAB;await openP(PD.p.id);PTAB=keep;drawTab();if(VIEW=='pl')LOAD.pl().catch(()=>{})}return r}
 $('#dp').addEventListener('input',e=>{if(e.target.id=='aCn')calcCash()});
-$('#dp').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!PD)return;const p=PD.p,v=s=>($(s)||{}).value||'';
+$('#dp').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!PD)return;if(b.id=='dRep')return prOpen(PD.p.id);const p=PD.p,v=s=>($(s)||{}).value||'';
   if(b.id=='dX')return closeP();
   if(b.dataset.copy){navigator.clipboard?.writeText(b.dataset.copy).then(()=>toast('اتنسخ'));return}
   if(b.dataset.tb){PTAB=b.dataset.tb;$$('#pTabs button').forEach(x=>x.classList.toggle('on',x==b));return drawTab()}
@@ -1216,6 +1221,46 @@ $('#wkSend').addEventListener('click',async e=>{e.target.disabled=true;const d=a
 $('#abL').addEventListener('click',async e=>{const b=e.target.closest('button[data-abk]');if(!b)return;const body={k:b.dataset.abk};
   if(b.dataset.abon!=null)body.on=+b.dataset.abon;if(b.dataset.abwin!=null){body.win=b.dataset.abwin;if(body.win&&!confirmDo('كل اللاعيبة الجداد هياخدوا '+body.win.toUpperCase()+' من دلوقتي. متأكد؟'))return}
   b.disabled=true;await act('admin/x/ab/set',body);await abLoad()});
+
+/* ---------- one player's report (drawer «📄 تقرير اللاعب» → admin/x/preport); prints on its own ---------- */
+const PRG={'purchase':'💳 شحن','vip':'👑 VIP','daily':'🎁 مكافأة يومية','mission':'✅ مهام','chest':'📦 صناديق','referral':'🤝 دعوات','name card':'🪪 كارت اسم','promo':'🎟️ كود هدية','tap':'🚀 قوة الضغط','admin':'🛠️ من الإدارة'};
+function prDay(t){return t?new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'}):'—'}
+async function prOpen(pid){let w=$('#prW');if(!w){w=document.createElement('div');w.id='prW';document.body.appendChild(w)}
+  w.innerHTML='<div class="prb"><div class="empty">...</div></div>';w.hidden=false;
+  let d;try{d=await api('admin/x/preport',{pid})}catch(e){w.innerHTML='<div class="prb"><div class="empty">'+esc(ERR[e.message]||e.message)+'</div><button class="btn" id="prX">إغلاق</button></div>';return}
+  const p=d.p,c=p.cur,now=d.now,vip=p.vip&&p.vip_until>now?p.vip:'';
+  const row=(k,v)=>`<tr><th>${k}</th><td>${v}</td></tr>`,sec=(h,rows)=>`<section><h3>${h}</h3><table>${rows}</table></section>`;
+  const lst=(a,f)=>a&&a.length?a.map(f).join(''):'<tr><td class="mut">مفيش</td></tr>';
+  // a short plain summary first
+  const act=d.days.d7>=5?'بيلعب كل يوم تقريباً':d.days.d7>=2?'بيلعب كام يوم في الأسبوع':d.days.d30>0?'قليل الظهور':'مش بيدخل',sum=[
+    `${act} (${d.days.d7} من آخر 7 أيام، ${d.days.d30} من آخر 30 يوم).`,
+    d.pays.n?`دفع ${d.pays.n} مرة بإجمالي $${d.pays.usd}.`:'لسه مدفعش.',
+    d.safety.toofast||d.safety.bots.length||p.ac_f?'⚠️ عليه علامات غش، راجع قسم الأمان تحت.':'مفيش عليه علامات غش.',
+    p.banned?'⛔ محظور.':''].filter(Boolean).join(' ');
+  const how={signup:'الحساب',free:'مجاني',card:'بكارت',first:'أول اختيار',owner:'الإدارة'};
+  w.innerHTML=`<div class="prb" id="prDoc"><div class="prh"><div><h2 dir="auto">📄 تقرير اللاعب: ${esc(p.name)}</h2><div class="mut small">اتعمل ${prDay(now)} · <span class="ltr">${esc(p.id)}</span></div></div>
+    <div class="prbtn"><button class="btn s" id="prP">🖨️ اطبع / PDF</button><button class="btn x" id="prX">✕</button></div></div>
+    <p class="prsum">${esc(sum)}</p>
+    ${sec('👤 الحساب',row('اسم الدخول',d.acc?esc(d.acc.uname)+(d.acc.google?' · Gmail':''):'مفيش حساب')+row('تواصل',d.acc&&(d.acc.email||d.acc.phone)?'<span dir="ltr">'+esc([d.acc.email,d.acc.phone].filter(Boolean).join(' · '))+'</span>':'—')+row('عمل الحساب',d.acc?prDay(d.acc.created):'—')+row('بدأ اللعب',prDay(p.created))+row('آخر ظهور',ago(p.updated))
+      +row('جه منين',esc(p.src||'—'))+row('العملة',esc(String(c||'').toUpperCase()))+row('محاولات دخول غلط',int(d.acc?d.acc.fails||0:0))
+      +row('الجهاز',d.perf?(d.perf.mob?'📱 موبايل':'💻 كمبيوتر')+` · ${esc(d.perf.cores||'?')} أنوية · ${esc(d.perf.mem||'?')} GB${d.perf.weak?' · ضعيف':''}`:'—'))}
+    ${sec('📈 اللعب',row('أيام اللعب كلها',int(d.days.total))+row('آخر 7 أيام',d.days.d7+' / 7')+row('آخر 30 يوم',d.days.d30+' / 30')+row('أعلى ثروة',money(p.wealth,c))+row('الثروة دلوقتي',money(p.nw,c))
+      +row('التحالف',d.clan?esc(d.clan.name)+' ['+esc(d.clan.tag)+'] من '+prDay(d.clan.joined):'—')+row('بدأ من الصفر',p.reset_at?prDay(p.reset_at):'لا'))}
+    ${sec('💳 الفلوس وVIP',row('دفع',d.pays.n?`${d.pays.n} مرة · $${d.pays.usd}`:'لا')+row('أول / آخر دفع',d.pays.n?prDay(d.pays.first)+' / '+prDay(d.pays.last):'—')+row('طلبات مستنية',int(d.pays.pending))
+      +row('VIP',vip?esc(vip)+' لحد '+prDay(p.vip_until):'لا')+row('شهور VIP متتالية',int(p.vip_mo||0)))}
+    ${sec('💎 الجواهر',row('معاه دلوقتي',int(p.gems))+row('اشترى بفلوس',int(p.paid_gems))+row('دخل كله',int(d.gems.tin))+row('صرف كله',int(d.gems.tout))
+      +'<tr><th>جت منين</th><td>'+(d.gems.in.map(x=>esc(PRG[x.k]||x.k)+': '+int(x.g)).join(' · ')||'—')+'</td></tr>'
+      +'<tr><th>راحت فين</th><td>'+(d.gems.out.map(x=>esc(PRG[x.k]||x.k)+': '+int(x.g)).join(' · ')||'—')+'</td></tr>')}
+    ${sec('🤝 الناس والشات',row('أصحاب',int(d.social.friends))+row('دعا',int(d.social.invited))+row('رسايل الشات',int(d.social.chat)+' (آخر 7 أيام '+int(d.social.chat7)+')')
+      +row('رسايل اتمسكت',int(d.social.held))+row('تذاكر دعم',int(d.social.tickets)+(d.social.open?' ('+d.social.open+' مفتوحة)':'')))}
+    ${sec('🛡️ الأمان',row('محظور',p.banned?'⛔ أيوه':'لا')+row('في قايمة الغش',p.ac_f?'⚠️ أيوه ('+int(p.ac_f)+')':'لا')+row('نتايج اترفضت (سرعة)',int(d.safety.toofast))
+      +row('ضغط آلي',d.safety.bots.length?d.safety.bots.map(x=>esc(x.k.replace('tap_bot_',''))+' ×'+int(x.n)).join(' · '):'لا')
+      +'<tr><th>قرارات الإدارة</th><td>'+(d.safety.actions.map(x=>esc((typeof OPS!='undefined'&&OPS[x.op])||x.op)+' ×'+int(x.n)).join(' · ')||'مفيش')+'</td></tr>')}
+    ${sec('🪪 الاسم',row('تغيير مجاني',p.nm_free>0?'متبقي':'اتستخدم')+row('كروت تغيير اسم معاه',int(p.nm_cards||0))
+      +lst(d.names,x=>`<tr><th>${prDay(x.created)}</th><td dir="auto">${esc(x.old||'—')} ← ${esc(x.new)} <span class="mut small">(${how[x.how]||esc(x.how)})</span></td></tr>`))}
+    ${sec('🗂️ أكتر حاجات بيستخدمها (30 يوم)',lst(d.feats,x=>row(esc(x.k),int(x.n))))}
+  </div>`}
+document.addEventListener('click',e=>{const w=$('#prW');if(!w||w.hidden)return;if(e.target.id=='prX'||e.target===w)w.hidden=true;else if(e.target.id=='prP')window.print()});
 </script>
 </body>
 </html>
