@@ -315,7 +315,8 @@
   The sender domain must be verified in Resend. `auth/config` returns `pwmail`; the game's «نسيت كلمة السر؟» opens `pwmDlg` when on,
   else Support as before. `auth/forgot {login, lang}` (always ok, never says whether the account exists; 3 codes/h per account, MAIL_DAY
   300/day total), `auth/reset {login, code, password}` (table pw_codes, hashed, 15 min, 5 tries; signs out every device, returns a session).
-  Local tests: TR_FAKE without a key = fake send, the answer carries `dev_code`. No UPD entry until the owner turns it on.
+  Local tests: TR_FAKE without a key = fake send, the answer carries `dev_code`. Live since 2026-12-17 (UPD 'pwm1'); Resend domain
+  wealth-empires.com verified (DNS: resend._domainkey, rsend/send CNAMEs, _dmarc p=none). Keep Resend «receiving» off (Email Routing owns the MX).
 
 ## Wealth spread (panel «pl»)
 - Card «📊 الثروة متوزعة إزاي» (`admin/x/wdist {act}`, src/growth.js `wdistAdmin`): registered players by powers of ten of best wealth,
