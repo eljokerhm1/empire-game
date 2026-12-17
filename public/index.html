@@ -1009,6 +1009,9 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .dvx{display:grid;gap:6px;border-top:1px dashed rgba(148,163,184,.25);padding-top:8px}.dvx label{display:flex;flex-direction:row;gap:8px;align-items:center;font-size:.86em;cursor:pointer;color:inherit;font-weight:400}.dvx input[type=checkbox]{width:20px;height:20px;min-width:20px;flex:none;margin:0;padding:0;accent-color:#f5b301}.dvx label span{flex:1}.dvx label small{opacity:.7}
 .dvr{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2)}.dvr span{flex:1;font-size:.88em}.dvr .dvb{height:4px;border-radius:3px;background:rgba(148,163,184,.2);margin-top:4px;overflow:hidden}.dvr .dvb i{display:block;height:100%;background:#10b981}
 .gfb{position:relative;margin:10px 0;padding:12px;border-radius:14px;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.08);display:grid;gap:8px}.gfb b{color:#34d399}.gfb p{margin:0;font-size:.9em;opacity:.85}.gfb .row{display:flex;gap:8px}.gfb .row button{flex:1}.gfb .gfx{position:absolute;top:6px;inset-inline-end:8px;border:0;background:none;color:inherit;font-size:1.1em;cursor:pointer;opacity:.6}
+.gsk{font-size:.82em!important;padding:6px 10px!important;white-space:nowrap}.chs .gsk{margin-top:6px;width:100%}
+.gpk{display:grid;gap:8px;margin:12px 0;padding:12px;border-radius:14px;border:1px solid rgba(56,189,248,.35);background:rgba(56,189,248,.06)}.gpk h3{margin:0;font-size:1.05em}.gpk>small{opacity:.75}
+.gpk .gpr{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;background:rgba(255,255,255,.03)}.gpk .gpr i{font-style:normal;font-size:1.4em}.gpk .gpr span{flex:1}.gpk .gpr small{display:block;opacity:.7}
 </style>
 </head>
 <body class="onhome">
@@ -4844,26 +4847,26 @@ setInterval(()=>{if(document.hidden)return;try{tapxDraw()}catch(e){}try{finDraw(
 setInterval(()=>{if(!document.hidden)try{hmisDraw()}catch(e){}},3000);
 setTimeout(()=>{try{tapxDraw();finDraw();hmisDraw()}catch(e){}},800);
 /* ================= waiting chests (3 slots) and crisis mini-game ================= */
-const chMin=t=>Math.round(t.min*(1-vipX().ch));
+const chMin=t=>Math.round(t.min*(1-vipX().ch)*(perkOn('perk_chf')?.75:1));
 const CHT={s:{i:'🧰',min:15,a:20,b:40},g:{i:'💰',min:60,a:60,b:120},l:{i:'💎',min:240,a:180,b:360}};
-const CHL={ar:{h:'⏳ خزنات الانتظار',n:'{a} / 3',empty:'خانة فاضية\nتكسبها من اللعب',s:'فضية',g:'ذهبية',l:'أسطورية',start:'ابدأ · {t}',wait:'⏳ {t}',busy:'مستنية',open:'🎁 افتح',
+const CHL={ar:{h:'⏳ خزنات الانتظار',n:'{a} / {m}',empty:'خانة فاضية\nتكسبها من اللعب',s:'فضية',g:'ذهبية',l:'أسطورية',start:'ابدأ · {t}',wait:'⏳ {t}',busy:'مستنية',open:'🎁 افتح',
   got:'🎁 {n}: {r}',cash:'كاش {v}',inc:'دخلك ×2 لمدة 15 دقيقة',tap:'ضغطتك ×3 لمدة 10 دقايق',drop:'🎁 كسبت خزنة {n}! افتحها من «خزنات الانتظار»',full:'خزناتك مليانة، افتح واحدة علشان تكسب غيرها',
   crH:'🚨 أزمة: فخ في الخزنة!',crP:'اقرا التعليمات واقطع الأسلاك بالترتيب. أي سلك غلط = خسارة 10% من الكاش.',crT:'اقطع السلك {a} الأول وبعدين {b}. متقطعش {c} ولا {d}!',
   crWin:'✅ فكّيت الفخ! كسبت خزنة ذهبية',crWinC:'✅ فكّيت الفخ! كسبت {v}',crLose:'💥 الفخ اشتغل! خسرت {v}',crCut:'✂️ اقطع',
   w:{red:'الأحمر',blue:'الأزرق',green:'الأخضر',yellow:'الأصفر'},wd:{red:'موجة الاختراق',blue:'خط السحب',green:'خزينة الكاش',yellow:'التبريد'}},
- en:{h:'⏳ Waiting chests',n:'{a} / 3',empty:'Empty slot\nEarned by playing',s:'Silver',g:'Gold',l:'Legendary',start:'Start · {t}',wait:'⏳ {t}',busy:'Waiting',open:'🎁 Open',
+ en:{h:'⏳ Waiting chests',n:'{a} / {m}',empty:'Empty slot\nEarned by playing',s:'Silver',g:'Gold',l:'Legendary',start:'Start · {t}',wait:'⏳ {t}',busy:'Waiting',open:'🎁 Open',
   got:'🎁 {n}: {r}',cash:'{v} cash',inc:'Income ×2 for 15 minutes',tap:'Taps ×3 for 10 minutes',drop:'🎁 You earned a {n} chest! Open it from «Waiting chests»',full:'Your chest slots are full, open one to earn more',
   crH:'🚨 Crisis: a vault trap!',crP:'Read the instructions and cut the wires in order. Any wrong wire = lose 10% of your cash.',crT:'Cut the {a} wire first, then {b}. Do not cut {c} or {d}!',
   crWin:'✅ Trap defused! You earned a gold chest',crWinC:'✅ Trap defused! You earned {v}',crLose:'💥 The trap went off! You lost {v}',crCut:'✂️ Cut',
   w:{red:'red',blue:'blue',green:'green',yellow:'yellow'},wd:{red:'hack wave',blue:'withdraw line',green:'cash vault',yellow:'cooling'}}};
 const CL=()=>CHL[S.lang=='en'?'en':'ar'];
 function chList(){if(!Array.isArray(S.chs))S.chs=[];return S.chs}
-function chDrop(k){const A=CL(),l=chList();if(l.length>=3){toast(A.full);return false}l.push({k,u:0});save();toast(fill(A.drop,{n:A[k]}));try{sfx('level')}catch(e){}chestDraw();return true}
+function chDrop(k){const A=CL(),l=chList();if(l.length>=chMaxN()){toast(A.full);return false}l.push({k,u:0});save();toast(fill(A.drop,{n:A[k]}));try{sfx('level')}catch(e){}chestDraw();return true}
 function chReward(k){const A=CL(),c=CHT[k],v=Math.max(rate(),.5)*60*(c.a+Math.floor(Math.random()*(c.b-c.a+1)));earn(v);const out=[fill(A.cash,{v:money(v)})];
   if(k=='g'&&Math.random()<.5){addMod('inc',2,15);out.push(A.inc)}if(k=='l'){addMod('tap',3,10);out.push(A.tap)}return out.join(' + ')}
 function chestDraw(){const box=$('#chests');if(!box)return;const A=CL(),l=chList(),n=Date.now(),busy=l.some(c=>c.u>n);box.textContent='';
-  const hd=H('div','chh');hd.appendChild(H('b','',A.h));hd.appendChild(H('small','',fill(A.n,{a:l.length})));box.appendChild(hd);const g=H('div','chg');box.appendChild(g);
-  for(let i=0;i<3;i++){const c=l[i];if(!c){const e=H('div','chs empty');e.style.whiteSpace='pre-line';e.textContent='🔒\n'+A.empty;g.appendChild(e);continue}
+  const hd=H('div','chh');hd.appendChild(H('b','',A.h));hd.appendChild(H('small','',fill(A.n,{a:l.length,m:chMaxN()})));box.appendChild(hd);const g=H('div','chg');box.appendChild(g);
+  for(let i=0;i<chMaxN();i++){const c=l[i];if(!c){const e=H('div','chs empty');e.style.whiteSpace='pre-line';e.textContent='🔒\n'+A.empty;g.appendChild(e);continue}
     const t=CHT[c.k],ready=c.u&&c.u<=n,d=H('div','chs '+c.k+(ready?' ready':''));d.appendChild(H('div','ci',t.i));d.appendChild(H('b','',A[c.k]));
     let b;if(ready){b=H('button','pri',A.open);b.addEventListener('click',()=>{l.splice(i,1);const r=chReward(c.k);save();try{celebrate()}catch(e){}toast(fill(A.got,{n:A[c.k],r}));chestDraw();update()})}
     else if(c.u){b=H('button','sec',fill(A.wait,{t:dur((c.u-n)/1000)}));b.disabled=true}
@@ -4881,7 +4884,7 @@ function crisis(){if(crOn||adminOn||!(S.cash>0))return;crOn=true;const A=CL(),co
   bx.appendChild(H('div','crt',fill(A.crT,{a:A.w[need[0]],b:A.w[need[1]],c:A.w[bad[0]],d:A.w[bad[1]]})));
   const ws=H('div','wires');bx.appendChild(ws);d.appendChild(bx);document.body.appendChild(d);
   const end=win=>{if(done)return;done=true;clearInterval(iv);crOn=false;d.remove();
-    if(win){if(chList().length<3){chList().push({k:'g',u:0});toast(A.crWin)}else{const v=Math.max(rate(),.5)*60*30;earn(v);toast(fill(A.crWinC,{v:money(v)}))}try{celebrate()}catch(e){}}
+    if(win){if(chList().length<chMaxN()){chList().push({k:'g',u:0});toast(A.crWin)}else{const v=Math.max(rate(),.5)*60*30;earn(v);toast(fill(A.crWinC,{v:money(v)}))}try{celebrate()}catch(e){}}
     else{const v=Math.floor(S.cash*.1);S.cash-=v;toast(fill(A.crLose,{v:money(v)}));try{sfx('click')}catch(e){}}save();chestDraw();update()};
   [...cols].sort(()=>Math.random()-.5).forEach(c=>{const w=H('button','wire');w.style.borderColor=HEX[c]+'88';const i=H('i','');i.style.background=HEX[c];w.append(i,H('span','',(S.lang=='en'?'The ':'السلك ')+A.w[c]+' ('+A.wd[c]+')'),H('small','',A.crCut));
     w.addEventListener('click',()=>{if(c!=need[step])return end(false);w.classList.add('cut');step++;try{sfx('click')}catch(e){}if(step>=2)end(true)});ws.appendChild(w)});
@@ -4970,7 +4973,7 @@ function mgDraw(){if(mgI<0||$('#cmg').hidden)return;const co=S.cos[mgI];if(!co){
     return `<div class="mgr"><div><b>${nm}</b><small>${d}</small></div>${X[k]?`<span class="mgok">${A.hired}</span>`:`<button data-x="${k}" ${S.cash<pay(c)?'disabled':''}>${fill(A.hire,{c:money(c)})}</button>`}</div>`}).join('')}
   else if(mgTab==1){const K=co.K;
     if(K){const left=K.e-now,nm=CKN[K.ni][S.lang=='ar'?0:1];
-      h+=`<div class="mgk on"><b>${fill(A.kAct,{n:nm})}</b><div class="prog"><div style="width:${Math.min(100,(1-left/(K.e-K.s))*100)}%"></div></div><div class="mgrow"><span>${A.fund}: ${money(K.f)}</span><span>${A.ch}: ${Math.round(K.p*100)}%</span><span>${A.win}: <b class="up1">${money(K.f*K.r)}</b></span></div>${left>0?`<small>${fill(A.kLeft,{t:mgTime(left)})}</small>`:`<button class="mgc" data-kc="1">${A.kClaim}</button>`}</div>`}
+      h+=`<div class="mgk on"><b>${fill(A.kAct,{n:nm})}</b><div class="prog"><div style="width:${Math.min(100,(1-left/(K.e-K.s))*100)}%"></div></div><div class="mgrow"><span>${A.fund}: ${money(K.f)}</span><span>${A.ch}: ${Math.round(K.p*100)}%</span><span>${A.win}: <b class="up1">${money(K.f*K.r)}</b></span></div>${left>0?`<small>${fill(A.kLeft,{t:mgTime(left)})}</small><button class="mgc gsk" data-ksk="1">⚡ ${fill(GMT().now,{c:gskCost('con',left/6e4)})}</button>`:`<button class="mgc" data-kc="1">${A.kClaim}</button>`}</div>`}
     h+=`<h4>${A.kOf}</h4><small class="mgn">${fill(A.kRef,{t:mgTime((coSlot()+1)*18e5-now)})}</small>`;
     const used=(co.Ku&&co.Ku.s==coSlot())?co.Ku.u:[],of=coOffers(co,mgI).filter(o=>!used.includes(o.k));
     if(!of.length)h+=`<p class="mgn">${A.kDone}</p>`;
@@ -7198,7 +7201,7 @@ setTimeout(()=>{try{lgDraw()}catch(e){}},1500);
 document.querySelectorAll('nav [data-t="biz"],#bbar [data-bb="biz"]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{try{lgDraw()}catch(e){}},50)));
 
 /* ---- limit orders (lim1): buy or sell a stock when its price reaches a target, also while the game is closed ---- */
-const LO_MAX=6,LO_DAYS=7;let loUi=null;
+const LO_DAYS=7;const loMax=()=>perkOn('perk_lo12')?12:6;let loUi=null;
 function LOT(){return S.lang=='en'?{open:'🎯 Order at a price',buy:'Buy',sell:'Sell',at:'When the price reaches',now:'Now {p}',amt:'Amount',cashP:'{p}% of cash',holdP:'{p}% of shares',go:'Place order',cancel:'Close',
   bWhen:'Buy if it falls to {p}',bWhen2:'Buy if it rises to {p}',sWhen:'Sell if it rises to {p}',sWhen2:'Sell if it falls to {p}',ofC:'{f}% cash',ofH:'{f}% shares',left:'{t} left',
   max:'You can have {n} open orders at most',same:'Pick a price different from now',noH:'You have no shares to sell',set:'🎯 Order placed: it runs by itself, even with the game closed',
@@ -7246,7 +7249,7 @@ $('#adLo').addEventListener('click',e=>{const id=adId;if(!id)return;const A=LOT(
   else if(b.dataset.lok)loUi.p=loRound(cur*(1+(+b.dataset.lok)/100));
   else if(b.dataset.lof)loUi.f=+b.dataset.lof/100;
   else if(b.dataset.loc)loUi=null;
-  else if(b.dataset.log){const p=loUi.p;if(loList().length>=LO_MAX){toast(fill(A.max,{n:LO_MAX}));return}
+  else if(b.dataset.log){const p=loUi.p;if(loList().length>=loMax()){toast(fill(A.max,{n:loMax()}));return}
     if(!(p>0)||Math.abs(p/cur-1)<.002){toast(A.same);return}if(loUi.s=='s'&&!(S.stocks[id]&&S.stocks[id].q)){toast(A.noH);return}
     const t=Date.now();S.lo.push({i:id,s:loUi.s,p,f:loUi.f,d:p>cur?1:-1,t,k:t});loUi=null;save();evLog('lim_set');toast(A.set)}
   loDraw(id)});
@@ -7303,7 +7306,7 @@ setTimeout(()=>{try{if(S&&S.best>=1e5)lgAutoRun()}catch(e){}},1200);
 {const o=ntNext;ntNext=function(){let e=o.apply(this,arguments);try{if(S.best>=1e5&&!lgAutoOn()){const n=Date.now();for(const d of lgNeed()){const u=lgUntil(d.k);if(u<=n+90000)continue;const t=Math.max(u-30*60000,n+61000);if(!e||t<e[0])e=[t,'lic']}}}catch(x){}return e}}
 
 /* ---- investment deals (dv1): pick a deal by risk, add a study / insurance / partner, wait, see the result ---- */
-const DV_MAX=3,DV_WIN=30*60000;
+const DV_WIN=30*60000;var DV_MAX=3;const dvMax=()=>perkOn('perk_dv4')?4:3;
 const DVR=[{k:'s',i:'🟢',p:[.85,.95],ev:1.02,h:.5,m:[8,15]},{k:'a',i:'🟡',p:[.6,.75],ev:1.05,h:1,m:[25,40]},{k:'b',i:'🔴',p:[.35,.55],ev:1.08,h:2,m:[50,80]}];
 const DVN={s:[['🧺','مغسلة ملابس في حي جديد','Laundry in a new district'],['🥖','فرن عيش بلدي','Neighbourhood bakery'],['🚜','تأجير معدات بناء','Building equipment rental'],['❄️','شركة صيانة تكييفات','AC repair company'],['📎','توريد أدوات مكتبية للشركات','Office supplies for companies'],['🚗','مغسلة عربيات','Car wash'],['🧾','مكتب محاسبة صغير','Small accounting office'],['🥤','كشك عصير على البحر','Juice kiosk on the beach']],
  a:[['🐟','مزرعة سمك','Fish farm'],['🧃','مصنع عصاير معلبة','Canned juice factory'],['🎓','منصة كورسات أونلاين','Online course platform'],['🏨','فندق صغير مميز','Boutique hotel'],['📱','متجر موبايلات أونلاين','Online phone shop'],['🏋️','سلسلة جيم','Gym chain'],['🍔','مطعم برجر بفروع','Burger restaurant chain'],['🧴','ماركة عطور محلية','Local perfume brand']],
@@ -7320,21 +7323,21 @@ let dvTier='s',dvSel=null;
 function dvRng(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
 let dvCache={};
 function dvOffers(k){const w0=Math.floor(Date.now()/DV_WIN);if(dvCache[k]&&dvCache[k].w==w0)return dvCache[k].o;const o=dvOffers0(k);dvCache[k]={w:w0,o};return o}
-function dvOffers0(k){const w=Math.floor(Date.now()/DV_WIN),R=DVR.find(r=>r.k==k),rnd=dvRng(w*7919+k.charCodeAt(0)*104729),L=DVN[k],ix=[...L.keys()];
+function dvOffers0(k){const w=Math.floor(Date.now()/DV_WIN),R=DVR.find(r=>r.k==k),rnd=dvRng(w*7919+k.charCodeAt(0)*104729+(S.dvR||0)*31337),L=DVN[k],ix=[...L.keys()];
   for(let i=ix.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}
   return ix.slice(0,3).map((n,j)=>{const p=R.p[0]+rnd()*(R.p[1]-R.p[0]),m=Math.round(R.m[0]+rnd()*(R.m[1]-R.m[0])),ev=R.ev*(.97+rnd()*.06);
-    return {key:w+':'+k+':'+j,k,n,p:Math.round(p*100)/100,x:Math.round(ev/p*100)/100,min:m,a:rMoney(R.h*(.8+rnd()*.5))}})}
+    return {key:w+':'+(S.dvR||0)+':'+k+':'+j,k,n,p:Math.round(p*100)/100,x:Math.round(ev/p*100)/100,min:m,a:rMoney(R.h*(.8+rnd()*.5))}})}
 const dvName=(k,n)=>{const r=DVN[k][n];return r[0]+' '+(S.lang=='en'?r[2]:r[1])};
 function dvCost(o,sel){const fea=sel&&sel.fea?o.a*.25:0,ins=sel&&sel.ins?o.a*.3:0;return {fea,ins,all:o.a+fea+ins,p:Math.min(.97,o.p+(sel&&sel.fea?.12:0)+(sel&&sel.par?.1:0))}}
 function dvUsed(key){const u=S.dvU||{};return u.w==Math.floor(Date.now()/DV_WIN)&&(u.k||[]).includes(key)}
-function dvRunH(){const A=DVT(),n=Date.now();return (S.dv||[]).map((d,i)=>{const done=n>=d.e;return `<div class="dvr" data-dri="${i}"><span>${dvName(d.k,d.n)}${done?'':`<small class="dvl" style="opacity:.7"></small><div class="dvb"><i></i></div>`}</span>${done?`<button class="pri" data-dvc="${i}">${A.see}</button>`:''}</div>`}).join('')}
+function dvRunH(){const A=DVT(),n=Date.now();return (S.dv||[]).map((d,i)=>{const done=n>=d.e;return `<div class="dvr" data-dri="${i}"><span>${dvName(d.k,d.n)}${done?'':`<small class="dvl" style="opacity:.7"></small><div class="dvb"><i></i></div>`}</span>${done?`<button class="pri" data-dvc="${i}">${A.see}</button>`:`<button class="sec gsk" data-dvsk="${i}">⚡ ${fill(GMT().now,{c:gskCost('dv',(d.e-n)/6e4)})}</button>`}</div>`}).join('')}
 function dvTick(){const box=$('#dvC');if(!box||!box.firstChild)return;const sec=box.closest('section');if(sec&&sec.hidden)return;const A=DVT(),n=Date.now(),rb=box.querySelector('.dvrun');if(!rb)return;
   const h=dvRunH();if(rb.dataset.h!==h){rb.innerHTML=h;rb.dataset.h=h}
   (S.dv||[]).forEach((d,i)=>{const r=rb.querySelector(`[data-dri="${i}"]`);if(!r||n>=d.e)return;const l=r.querySelector('.dvl'),b=r.querySelector('.dvb i');if(l)l.textContent=' · '+fill(A.left,{t:dur((d.e-n)/1000)});if(b)b.style.width=Math.min(100,(n-d.s)/(d.e-d.s)*100).toFixed(1)+'%'});
   const nw=box.querySelector('.dvnw');if(nw)nw.textContent=fill(A.new,{t:dur((DV_WIN-n%DV_WIN)/1000)});
-  const hd=box.querySelector('.dvh small');if(hd)hd.textContent=fill(A.run,{n:(S.dv||[]).length,m:DV_MAX});
+  const hd=box.querySelector('.dvh small');if(hd)hd.textContent=fill(A.run,{n:(S.dv||[]).length,m:dvMax()});
   const w=Math.floor(n/DV_WIN);if(box.dataset.w!=w)dvDraw();
-  box.querySelectorAll('[data-dvs]').forEach(b=>{const o=dvOffers(dvTier).find(x=>x.key==b.dataset.dvs);if(o)b.disabled=S.cash<dvCost(o,dvSel).all||(S.dv||[]).length>=DV_MAX})}
+  box.querySelectorAll('[data-dvs]').forEach(b=>{const o=dvOffers(dvTier).find(x=>x.key==b.dataset.dvs);if(o)b.disabled=S.cash<dvCost(o,dvSel).all||(S.dv||[]).length>=dvMax()})}
 function dvDraw(){const box=$('#dvC');if(!box)return;const sec=box.closest('section');if(sec&&sec.hidden)return;if((S.best||0)<1e4){box.innerHTML='';return}
   const A=DVT(),n=Date.now(),run=S.dv||[];box.dataset.w=Math.floor(n/DV_WIN);
   let h=`<div class="dvh"><b>${A.h}</b><small></small></div><small style="opacity:.7">${A.sub}</small><div class="dvrun"></div>`;
@@ -7348,16 +7351,16 @@ function dvDraw(){const box=$('#dvC');if(!box)return;const sec=box.closest('sect
       h+=`<div class="dvx"><label><input type="checkbox" data-dvk="fea"${dvSel.fea?' checked':''}><span>${A.fea}<br><small>${fill(A.feaS,{v:money(o.a*.25)})}</small></span></label>
        <label><input type="checkbox" data-dvk="ins"${dvSel.ins?' checked':''}><span>${A.ins}<br><small>${fill(A.insS,{v:money(o.a*.3)})}</small></span></label>
        <label><input type="checkbox" data-dvk="par"${dvSel.par?' checked':''}><span>${A.par}<br><small>${A.parS}</small></span></label>
-       <small>${fill(A.fin,{p:Math.round(c.p*100),v:money(gain)})}</small><button class="pri" data-dvs="${o.key}"${S.cash<c.all||run.length>=DV_MAX?' disabled':''}>${fill(A.start,{v:money(c.all)})}</button></div>`}
+       <small>${fill(A.fin,{p:Math.round(c.p*100),v:money(gain)})}</small><button class="pri" data-dvs="${o.key}"${S.cash<c.all||run.length>=dvMax()?' disabled':''}>${fill(A.start,{v:money(c.all)})}</button></div>`}
     h+=`</div>`});
-  h+=`<small class="dvnw" style="opacity:.6;text-align:center"></small>`;
+  h+=`<small class="dvnw" style="opacity:.6;text-align:center"></small><button class="sec gsk" data-dvrf="1">${fill(GMT().dvr,{c:gskCost('dvr')})}</button>`;if(!perkOn('perk_dv4'))h+=`<button class="sec gsk" data-pk="perk_dv4">${fill(GMT().slot4d,{c:GPERK.perk_dv4})}</button>`;
   box.innerHTML=h;dvTick()}
 $('#dvC').addEventListener('click',e=>{const A=DVT(),t=e.target;let b;
   if(b=t.closest('[data-dvt]')){dvTier=b.dataset.dvt;dvSel=null;dvDraw();return}
   if(b=t.closest('[data-dvo]')){dvSel={key:b.dataset.dvo,fea:false,ins:false,par:false};dvDraw();return}
   if(b=t.closest('[data-dvk]')){if(dvSel)dvSel[b.dataset.dvk]=b.checked;dvDraw();return}
   if(b=t.closest('[data-dvs]')){const o=dvOffers(dvTier).find(x=>x.key==b.dataset.dvs);if(!o||dvUsed(o.key))return;const run=S.dv=S.dv||[];
-    if(run.length>=DV_MAX){toast(fill(A.full,{n:run.length}));return}const c=dvCost(o,dvSel);if(S.cash<c.all){toast(A.cash);return}
+    if(run.length>=dvMax()){toast(fill(A.full,{n:run.length}));return}const c=dvCost(o,dvSel);if(S.cash<c.all){toast(A.cash);return}
     S.cash-=c.all;const now=Date.now();run.push({k:o.k,n:o.n,a:o.a,x:o.x,p:c.p,ins:!!dvSel.ins,par:!!dvSel.par,s:now,e:now+o.min*60000,r:Math.random()});
     const w=Math.floor(now/DV_WIN);if((S.dvU||{}).w!==w)S.dvU={w,k:[]};S.dvU.k.push(o.key);
     evLog('dv_start_'+o.k);if(dvSel.fea)evLog('dv_fea');if(dvSel.ins)evLog('dv_ins');if(dvSel.par)evLog('dv_par');
@@ -7380,6 +7383,66 @@ function gfShow(g){if(!g||!g.n)return;const A=GFT(),home=$('#t-home');if(!home)r
   const rm=()=>c.remove();c.querySelector('.gfx').onclick=rm;c.querySelector('[data-gl]').onclick=rm;
   const bb=c.querySelector('[data-gb]');if(!g.fid)bb.hidden=true;bb.onclick=()=>{rm();evLog('gift_back');try{navGo('soc')}catch(x){}setTimeout(()=>openProf(g.fid),200)};
   home.insertBefore(c,home.firstChild);evLog('gift_card')}
+
+/* ---- gems (gems1): skip a wait, and perks you can only get with gems ---- */
+const GSK={ch:12,con:10,dv:8},GSF={en:5,dvr:3},GPERK={perk_ch4:150,perk_dv4:120,perk_chf:200,perk_lo12:60};
+function gskCost(w,min){return GSF[w]||Math.max(1,Math.ceil(Math.min(1440,Math.max(0,min||0))/GSK[w]))}
+function perkOn(k){try{return !!(EXME&&(EXME.skins||[]).includes(k))}catch(e){return false}}
+function chMaxN(){return perkOn('perk_ch4')?4:3}
+const gemsHave=()=>{try{return SH?+SH.gems||0:0}catch(e){return 0}};
+function GMT(){return S.lang=='en'?{now:'Now · {c} 💎',ask:'Use {c} 💎?',have:'You have {g} 💎',ok:'⚡ Yes, now',no:'No',low:'Not enough gems',get:'💎 Get gems',done:'⚡ Done!',
+  dvr:'🔄 New deals now · {c} 💎',slot4d:'🔓 A 4th deal slot · {c} 💎 (gems only)',slot4c:'🔓 4th slot · {c} 💎',en:'⚡ Refill tap energy',enS:'Full energy right away',
+  sk:{ch:'Open this chest now',con:'Finish the contract now',dv:'Finish the deal now',en:'Refill tap energy',dvr:'Show new deals now'},
+  pH:'💎 Gems only',pS:'Permanent perks you cannot buy with cash.',own:'✓ Yours',buy:'{c} 💎',bought:'💎 {n} is yours for good!',
+  p:{perk_ch4:['🧰','4th chest slot','Keep one more waiting chest'],perk_dv4:['💼','4th investment deal','Run 4 deals at the same time'],perk_chf:['⏩','Faster chests','Every chest opens 25% faster'],perk_lo12:['🎯','12 price orders','Twice the open stock orders']}}
+ :{now:'دلوقتي · {c} 💎',ask:'تستخدم {c} 💎؟',have:'معاك {g} 💎',ok:'⚡ أيوه دلوقتي',no:'لأ',low:'الجواهر مش كفاية',get:'💎 هات جواهر',done:'⚡ تم!',
+  dvr:'🔄 صفقات جديدة دلوقتي · {c} 💎',slot4d:'🔓 خانة صفقة رابعة · {c} 💎 (بالجواهر بس)',slot4c:'🔓 خانة رابعة · {c} 💎',en:'⚡ املأ طاقة الضغط',enS:'الطاقة ترجع كاملة على طول',
+  sk:{ch:'افتح الخزنة دي دلوقتي',con:'خلّص العقد دلوقتي',dv:'خلّص الصفقة دلوقتي',en:'املأ طاقة الضغط',dvr:'اعرض صفقات جديدة دلوقتي'},
+  pH:'💎 بالجواهر بس',pS:'مميزات دايمة مش بتتشتري بالكاش.',own:'✓ بتاعتك',buy:'{c} 💎',bought:'💎 {n} بقت بتاعتك على طول!',
+  p:{perk_ch4:['🧰','خانة خزنة رابعة','خزنة انتظار زيادة تشيلها'],perk_dv4:['💼','صفقة استثمار رابعة','4 صفقات شغالين في نفس الوقت'],perk_chf:['⏩','خزنات أسرع','كل الخزنات بتفتح أسرع 25%'],perk_lo12:['🎯','12 أمر عند سعر','ضعف عدد أوامر البورصة المفتوحة']}}}
+// a small "are you sure" with the price; cb runs only after the server took the gems
+function gsAsk(title,cost,go){const A=GMT(),g=gemsHave();let m=$('#gsDlg');
+  if(!m){m=H('div','modal');m.id='gsDlg';m.setAttribute('role','dialog');document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.hidden=true})}
+  m.textContent='';const bx=H('div','sbox');bx.style.maxWidth='380px';bx.appendChild(H('div','',''));bx.firstChild.style.cssText='font-size:40px;text-align:center';bx.firstChild.textContent='💎';
+  bx.appendChild(H('h2','',title));bx.appendChild(H('p','ps',fill(A.ask,{c:cost})+' · '+fill(A.have,{g:fmt(g)})));const row=H('div','row');
+  if(SH&&g<cost){const b=H('button','pri',A.get);b.addEventListener('click',()=>{m.hidden=true;evLog('gsk_low');try{updGo('vip')}catch(e){}});row.appendChild(b)}
+  else{const b=H('button','pri',A.ok);b.addEventListener('click',async()=>{b.disabled=true;try{await go()}finally{m.hidden=true}});row.appendChild(b)}
+  const n=H('button','sec',A.no);n.addEventListener('click',()=>m.hidden=true);row.appendChild(n);bx.appendChild(row);m.appendChild(bx);m.hidden=false}
+function gemSkip(what,min,apply){const A=GMT(),c=gskCost(what,min);
+  gsAsk(A.sk[what],c,async()=>{const {ok,d}=await xApi('gem/skip',{what,min});
+    if(!ok){toast(d.error=='no_gems'?A.low:xErr(d));try{sfx('err')}catch(e){}return}
+    if(SH){SH.gems=d.gems;try{setShop(SH)}catch(e){}}if(EXME)EXME.gems=d.gems;evLog('gsk_'+what);apply();save();toast(A.done);try{sfx('buy')}catch(e){}})}
+async function perkBuy(k){const A=GMT(),c=GPERK[k],nm=A.p[k][1];
+  gsAsk(A.p[k][0]+' '+nm,c,async()=>{const {ok,d}=await xApi('gem/buy',{kind:'perk',key:k});
+    if(!ok&&d.error!='claimed'){toast(d.error=='no_gems'?A.low:xErr(d));try{sfx('err')}catch(e){}return}
+    if(EXME){if(d.skins)EXME.skins=d.skins;else if(!(EXME.skins||[]).includes(k))(EXME.skins=EXME.skins||[]).push(k)}if(SH&&d.gems!=null){SH.gems=d.gems;try{setShop(SH)}catch(e){}}
+    evLog('perk_'+k);toast(fill(A.bought,{n:nm}));try{celebrate()}catch(e){}save();try{chestDraw()}catch(e){}try{dvDraw()}catch(e){}try{gpkDraw()}catch(e){}})}
+// chests: a skip button on every chest that is not ready, and the 4th slot
+{const o=chestDraw;chestDraw=function(){o.apply(this,arguments);const box=$('#chests');if(!box)return;const A=GMT(),l=chList(),n=Date.now();
+  box.querySelectorAll('.chg>.chs').forEach((el,i)=>{const c=l[i];if(!c||(c.u&&c.u<=n))return;const left=c.u?(c.u-n)/6e4:chMin(CHT[c.k]);
+    const b=H('button','sec gsk',fill(A.now,{c:gskCost('ch',left)}));b.dataset.chk=i;el.appendChild(b)});
+  if(!perkOn('perk_ch4')&&l.length>=3){const b=H('button','sec gsk',fill(A.slot4c,{c:GPERK.perk_ch4}));b.dataset.pk='perk_ch4';b.style.marginTop='8px';box.appendChild(b)}}}
+// buttons that are redrawn every second answer on pointerdown, so a tap is never lost between two redraws
+$('#chests').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-chk],[data-pk]');if(!b)return;e.preventDefault();
+  if(b.dataset.pk){perkBuy(b.dataset.pk);return}const i=+b.dataset.chk,c=chList()[i];if(!c)return;const n=Date.now(),left=c.u?(c.u-n)/6e4:chMin(CHT[c.k]);
+  gemSkip('ch',left,()=>{const x=chList()[i];if(x)x.u=Date.now()-1;chestDraw()})});
+$('#cmg').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-ksk]');if(!b)return;e.preventDefault();const co=S.cos[mgI];if(!co||!co.K)return;
+  gemSkip('con',(co.K.e-Date.now())/6e4,()=>{const c2=S.cos[mgI];if(c2&&c2.K)c2.K.e=Date.now()-1;mgDraw()})});
+$('#dvC').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-dvsk],[data-dvrf],[data-pk]');if(!b)return;e.preventDefault();
+  if(b.dataset.pk){perkBuy(b.dataset.pk);return}
+  if(b.dataset.dvrf){gemSkip('dvr',0,()=>{S.dvR=(S.dvR||0)+1;dvCache={};S.dvU={w:Math.floor(Date.now()/DV_WIN),k:[]};dvSel=null;dvDraw()});return}
+  const i=+b.dataset.dvsk,d=(S.dv||[])[i];if(!d)return;gemSkip('dv',(d.e-Date.now())/6e4,()=>{const x=(S.dv||[])[i];if(x)x.e=Date.now()-1;dvTick()})});
+// tap energy refill in the tap power window
+{const o=tpOpen;tpOpen=function(){o.apply(this,arguments);try{const A=GMT(),m=$('#tpDlg'),list=m&&m.querySelector('.tpo');if(!list||enNow()>=enMax()-1)return;
+  const b=H('button','sec');const l=H('span');l.appendChild(H('b','',A.en));l.appendChild(H('small','',A.enS));b.appendChild(l);const g=H('span','gp');g.innerHTML=GEM;g.appendChild(document.createTextNode(String(gskCost('en'))));b.appendChild(g);
+  b.addEventListener('click',()=>{m.hidden=true;gemSkip('en',0,()=>{S.en=enMax();S.enT=Date.now();try{update()}catch(e){}})});list.prepend(b)}catch(e){}}}
+// the gem-only perks card in the gem shop
+function gpkDraw(){const box=$('#gpkC');if(!box)return;const A=GMT();
+  box.innerHTML=`<h3>${A.pH}</h3><small>${A.pS}</small>`+Object.keys(GPERK).map(k=>{const [i,n,d]=A.p[k],own=perkOn(k);
+    return `<div class="gpr"><i>${i}</i><span><b>${n}</b><small>${d}</small></span>${own?`<b class="up1">${A.own}</b>`:`<button class="pri" data-gpk="${k}">${fill(A.buy,{c:GPERK[k]})}</button>`}</div>`}).join('')}
+{const o=stShopCard;stShopCard=function(cfg,body){o.apply(this,arguments);try{if(!body||body.querySelector('#gpkC'))return;const c=H('div','gpk');c.id='gpkC';
+  const packs=body.querySelector('#packs');if(packs)packs.after(c);else body.appendChild(c);
+  c.addEventListener('click',e=>{const b=e.target.closest('[data-gpk]');if(b)perkBuy(b.dataset.gpk)});gpkDraw();evLog('perk_view')}catch(e){}}}
 
 }
 </script>

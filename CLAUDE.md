@@ -332,3 +332,12 @@
 ## Gift card (gfb1)
 - A gift in the inbox (`socInbox`) also shows `#gfB` on top of Home (`gfShow`): sender, message, «رد الجميل» → their profile
   (src/social.js now sends `fid` with the gift). Events gift_card / gift_back.
+
+## More uses for gems (gems1)
+- Skips: `gem/skip {what, min}` (src/extra.js) charges `skipCost`: ch (chest) 1 💎 per 12 min left, con (contract) per 10 min, dv (deal)
+  per 8 min (max 24 h counted), fixed en (tap energy refill) 5, dvr (new deal offers) 3; gemlog 'skip:<what>', 402 'no_gems'.
+  Client `gemSkip` / `gsAsk` (#gsDlg, «هات جواهر» → shop when short), costs `gskCost` (same table: GSK/GSF).
+- Gems-only perks `PERKS` (gem/buy kind 'perk', kept in skins, claims 'perk:<k>'): perk_ch4 150 (4th chest slot, `chMaxN()`),
+  perk_dv4 120 (4th deal, `dvMax()`), perk_chf 200 (chests 25% faster), perk_lo12 60 (12 limit orders, `loMax()`). `perkOn(k)` in the game.
+  Card `#gpkC` (`gpkDraw`) after the gem packs in the shop; tap dialog has «⚡ املأ طاقة الضغط».
+- Chest, contract and deal cards are redrawn often: their buttons use pointerdown delegation on #chests, #cmg, #dvC.

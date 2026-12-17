@@ -137,6 +137,11 @@ const PASS_FREE = { 5: 2, 10: 3, 15: 3, 20: 5, 25: 5, 30: 10 };
 const PASS_PREM = { 3: 5, 8: 10, 13: 10, 18: 15, 23: 20, 28: 30 };
 const PASS_SKINS = { 15: 'card_aurora', 30: 'coin_fire' };
 const PASS_GEMS = 300, CHAL_PER_DAY = 3;
+// gem-only perks (gems1), kept with the skins: permanent, one buy each
+export const PERKS = { perk_ch4: 150, perk_dv4: 120, perk_chf: 200, perk_lo12: 60 };
+// skipping a wait with gems (gems1): price per minute left, rounded up, at least 1; 'en' (tap energy) and 'dvr' (new deals) are fixed
+const SKIP = { ch: 12, con: 10, dv: 8 }, SKIP_FIX = { en: 5, dvr: 3 }, SKIP_MAX_MIN = 24 * 60;
+export const skipCost = (what, min) => SKIP_FIX[what] || Math.max(1, Math.ceil(Math.min(SKIP_MAX_MIN, Math.max(0, min)) / SKIP[what]));
 export const SKINS = { card_metal: 150, card_emerald: 250, card_ruby: 250, card_diamond: 500, coin_silver: 100, coin_emerald: 200, coin_diamond: 400 };
 
 let ready = false;
@@ -730,6 +735,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     }
     else if (body.kind === 'pass') { cost = PASS_GEMS; key = 'pass:' + monthOf(now) + ':buy'; }
     else if (body.kind === 'skin' && SKINS[body.key]) { cost = SKINS[body.key]; skin = body.key; key = 'skin:' + skin; }
+    else if (body.kind === 'perk' && PERKS[body.key]) { cost = PERKS[body.key]; skin = body.key; key = 'perk:' + skin; }
     else return json({ error: 'bad_input' }, 400);
     const have = await db.prepare('SELECT 1 AS a FROM claims WHERE player = ?1 AND key = ?2').bind(me.id, key).first('a');
     if (have) return json({ error: 'claimed' }, 409);
@@ -744,6 +750,17 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     await db.batch(st);
     const g = await db.prepare('SELECT gems, skins, atap_u FROM players WHERE id = ?1').bind(me.id).first();
     return json({ ok: true, gems: g.gems, skins: JSON.parse(g.skins || '[]'), min, until: g.atap_u || 0 });
+  }
+  // skip a wait with gems: the game says what and how many minutes are left (it only shortens its own timer)
+  if (path === 'gem/skip') {
+    const what = String(body.what || '');
+    if (!SKIP[what] && !SKIP_FIX[what]) return json({ error: 'bad_input' }, 400);
+    const min = Number(body.min) || 0, cost = skipCost(what, min);
+    const r = await db.prepare('UPDATE players SET gems = gems - ?2 WHERE id = ?1 AND gems >= ?2').bind(me.id, cost).run();
+    if (!r.meta.changes) return json({ error: 'no_gems', cost }, 402);
+    await gemLog(db, me.id, -cost, 'skip:' + what).run();
+    const g = await db.prepare('SELECT gems FROM players WHERE id = ?1').bind(me.id).first('gems');
+    return json({ ok: true, cost, gems: g });
   }
   if (path === 'tt/top') return json({ ok: true, ...(await ttTop(db, me.id, now)) });
   if (path === 'gem/wear') {
