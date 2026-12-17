@@ -247,6 +247,12 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
         <div class="card livec"><h3>💬 الشات العام</h3><div class="st" id="lvCh"></div>
           <p class="mut small">لو فيه مشكلة أو سبام، تقدر تقفل إرسال الرسايل للكل لحد ما ترجع تفتحه.</p>
           <div class="row"><button class="btn r" id="chOff">اقفل الشات</button><button class="btn g" id="chOn">افتح الشات</button></div></div>
+        <div class="card livec"><h3>⚖️ سرعة الفلوس</h3><div class="st" id="lvEco"></div>
+          <p class="mut small">اللاعب بياخد أرباحه كاملة لحد ما ثروته توصل للرقم الأول، وبعدها الأرباح بتقل شوية بشوية لحد النسبة الأخيرة. ده بيحافظ على حماس أول ساعة ويخلي الكبار ياخدوا وقت أطول.</p>
+          <div class="row"><label class="f grow">يبدأ التقليل من ثروة<select id="ecoF"><option value="1e6">مليون</option><option value="1e7">10 مليون</option><option value="1e8">100 مليون</option><option value="1e9">مليار</option><option value="1e10">10 مليار</option></select></label>
+          <label class="f grow">الأرباح توصل لـ %<input id="ecoM" type="number" value="30" min="10" max="100"></label>
+          <label class="f grow">توصلها عند<select id="ecoS"><option value="2">×100 من البداية</option><option value="3">×1,000 من البداية</option><option value="4">×10,000 من البداية</option><option value="5">×100,000 من البداية</option></select></label></div>
+          <div class="row" style="margin-top:10px"><button class="btn p" id="ecoGo">احفظ</button><button class="btn g" id="ecoOff">ارجع للأرباح الكاملة</button></div></div>
         <div class="card livec"><h3>🎁 عرض أول شحنة</h3><div class="st" id="lvFo"></div>
           <p class="mut small">اللاعب اللي عمره ما شحن بياخد جواهر زيادة بالنسبة دي على أول شحنة بس (100% = ضعف). بيظهرله بانر في المتجر ورسالة مرة واحدة بعد 8 دقايق لعب. لو فيه بونص شحن أو عيد أعلى، الأعلى بس اللي بيتحسب.</p>
           <div class="row"><label class="f grow">النسبة %<input id="foP" type="number" value="100" min="10" max="300"></label></div>
@@ -625,7 +631,7 @@ const OPS={gems:'💎 جواهر',cash:'💰 هدية فلوس',msg:'✉️ رس
 function detail(l){let d;try{d=JSON.parse(l.detail)}catch(e){return l.detail}if(!d||typeof d!='object')return l.detail;
   switch(l.op){case 'gems':return (d.n>0?'+':'')+d.n+' 💎 '+(d.why||'');case 'cash':return big(d.amount)+(d.msg?' · '+d.msg:'');case 'msg':case 'push':return d.msg;
     case 'boost':return d.h?'×'+d.x+' لمدة '+d.h+' س':'إلغاء';case 'vip':return d.tier?d.tier+' '+d.days+' يوم':'إلغاء';case 'ban':return d.on?'حظر':'رفع الحظر';case 'trust':return d.on?'موثوق':'إلغاء الثقة';
-    case 'live':return Object.entries(d).map(([k,v])=>k=='back'?(v&&v.on?'👋 عرض الرجوع +'+v.pct+'% · '+v.days+' يوم غياب · '+v.hours+' س':'👋 وقف عرض الرجوع'):k=='first'?(v&&v.on?'🎁 عرض أول شحنة +'+v.pct+'%':'🎁 وقف عرض أول شحنة'):k=='ev'?(v?'🚀 بدء دخل ×'+v.x+' لمدة '+v.hours+' س':'🚀 وقف حدث الدخل'):k=='gb'?(v?'🎁 بونص شحن +'+v.pct+'% لمدة '+v.hours+' س':'🎁 وقف بونص الشحن'):k=='notice'?(v?'📌 بانر: '+(v.ar||v.en):'📌 شيل البانر'):k=='maint'?(v?'🛠️ قفل اللعبة للصيانة':'✅ فتح اللعبة'):k=='off'?(v&&v.length?'🛠️ أقسام تحت الصيانة: '+v.map(x=>(SECS.find(z=>z[0]==x)||[0,x])[1]).join('، '):'✅ فتح كل الأقسام'):k=='chatOff'?(v?'💬 قفل الشات':'💬 فتح الشات'):k).join(' · ');
+    case 'live':return Object.entries(d).map(([k,v])=>k=='back'?(v&&v.on?'👋 عرض الرجوع +'+v.pct+'% · '+v.days+' يوم غياب · '+v.hours+' س':'👋 وقف عرض الرجوع'):k=='eco'?('⚖️ سرعة الفلوس: '+Math.round((v&&v.min||1)*100)+'% من '+big(v&&v.from||0)):k=='first'?(v&&v.on?'🎁 عرض أول شحنة +'+v.pct+'%':'🎁 وقف عرض أول شحنة'):k=='ev'?(v?'🚀 بدء دخل ×'+v.x+' لمدة '+v.hours+' س':'🚀 وقف حدث الدخل'):k=='gb'?(v?'🎁 بونص شحن +'+v.pct+'% لمدة '+v.hours+' س':'🎁 وقف بونص الشحن'):k=='notice'?(v?'📌 بانر: '+(v.ar||v.en):'📌 شيل البانر'):k=='maint'?(v?'🛠️ قفل اللعبة للصيانة':'✅ فتح اللعبة'):k=='off'?(v&&v.length?'🛠️ أقسام تحت الصيانة: '+v.map(x=>(SECS.find(z=>z[0]==x)||[0,x])[1]).join('، '):'✅ فتح كل الأقسام'):k=='chatOff'?(v?'💬 قفل الشات':'💬 فتح الشات'):k).join(' · ');
     case 'seg':return (SEGN[d.seg]||d.seg)+' · '+d.n+' لاعب · '+d.pushed+' جهاز'+(d.gems?' · +'+d.gems+' 💎':'')+' · '+(d.msg||'');
     case 'sched':return d.add?'إضافة: '+schedTxt({kind:d.add,cfg:d.cfg||{}}):d.run?'بدأ تلقائي: '+schedTxt({kind:d.kind,cfg:d.cfg||{}}):d.del?'مسح حدث':d.on?'تشغيل حدث':'إيقاف حدث';
     case 'pwreset':return '@'+(d.uname||'');
@@ -759,6 +765,7 @@ function drawLive(l){LV=l||{};
   $('#lvGb').innerHTML=l.gb?`<span class="tag grn">+${l.gb.pct}% · ينتهي ${ago(l.gb.until)}</span>`:'<span class="tag">مش شغال</span>';
   $('#lvNt').innerHTML=l.notice?`<span class="tag blu">ظاهر · لحد ${ago(l.notice.until)}</span> <span class="small">${esc(l.notice.ar)}</span>`:'<span class="tag">مفيش</span>';
   $('#lvMt').innerHTML=l.maint?'<span class="tag red">اللعبة مقفولة دلوقتي</span>':'<span class="tag grn">اللعبة شغالة عادي</span>';
+  if(l.eco){$('#lvEco').innerHTML=ecoTxt(l.eco);$('#ecoF').value=String(l.eco.from).replace('100000000','1e8').replace('1000000000','1e9').replace('10000000000','1e10').replace('10000000','1e7').replace('1000000','1e6');$('#ecoM').value=Math.round(l.eco.min*100);$('#ecoS').value=String(l.eco.span)}
   $('#lvFo').innerHTML=l.first&&l.first.on?`<span class="tag grn">شغال · +${l.first.pct}% على أول شحنة</span>`:'<span class="tag">مش شغال</span>';if(l.first&&l.first.on)$('#foP').value=l.first.pct;
   const cb=l.back||{};$('#lvCb').innerHTML=cb.on?`<span class="tag grn">شغال · +${cb.pct}% لمدة ${cb.hours} س للي غاب ${cb.days} يوم</span>`:'<span class="tag">مش شغال</span>';
   if(cb.pct){$('#cbP').value=cb.pct;$('#cbD').value=cb.days;$('#cbH').value=cb.hours}
@@ -780,6 +787,9 @@ $('#ntGo').addEventListener('click',()=>{if(!$('#ntAr').value&&!$('#ntEn').value
 $('#ntStop').addEventListener('click',()=>setLive({notice:null},'البانر اتشال'));
 $('#mtGo').addEventListener('click',()=>{if(!confirmDo('تقفل اللعبة على كل اللاعبين؟'))return;setLive({maint:{ar:$('#mtAr').value||'🛠️ بنحسّن اللعبة، راجعين خلال دقائق',en:$('#mtEn').value||'🛠️ We are improving the game, back in a few minutes'}},'🛠️ اللعبة اتقفلت')});
 $('#mtStop').addEventListener('click',()=>setLive({maint:null},'✅ اللعبة اتفتحت'));
+const ecoTxt=e=>{const f=e.from,m=Math.round(e.min*100);return m>=100?'<span class="tag">أرباح كاملة لكل الناس</span>':`<span class="tag grn">كاملة لحد ${big(f)} · وتنزل لـ ${m}% عند ${big(f*10**e.span)}</span>`};
+$('#ecoGo').addEventListener('click',()=>{const m=+$('#ecoM').value;if(!(m>=10&&m<=100))return toast('النسبة من 10 لـ 100');if(confirmDo('تغيير سرعة الفلوس بيأثر على كل اللاعيبة فورًا. متأكد؟'))setLive({eco:{from:+$('#ecoF').value,min:m/100,span:+$('#ecoS').value}},'⚖️ سرعة الفلوس اتحفظت')});
+$('#ecoOff').addEventListener('click',()=>{if(confirmDo('كل اللاعيبة هيرجعوا ياخدوا الأرباح كاملة. متأكد؟'))setLive({eco:{from:1e8,min:1,span:4}},'⚖️ رجعت الأرباح كاملة')});
 $('#foGo').addEventListener('click',()=>{const pct=+$('#foP').value;if(!(pct>=10&&pct<=300))return toast('النسبة من 10 لـ 300');setLive({first:{on:true,pct}},'🎁 عرض أول شحنة شغال')});
 $('#foStop').addEventListener('click',()=>setLive({first:{on:false,pct:+$('#foP').value||100}},'عرض أول شحنة وقف'));
 const cbV=on=>({back:{on,pct:+$('#cbP').value||50,days:+$('#cbD').value||10,hours:+$('#cbH').value||24}});

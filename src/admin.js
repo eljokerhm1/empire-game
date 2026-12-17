@@ -32,7 +32,9 @@ import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub
 
 const D = 86400000;
 const VIPS = ['silver', 'gold', 'royal'];
-const LIVE0 = { ev: null, gb: null, maint: null, off: [], chatOff: false, notice: null, first: { on: true, pct: 100 }, back: { on: true, pct: 50, days: 10, hours: 24 } };
+const LIVE0 = { ev: null, gb: null, maint: null, off: [], chatOff: false, notice: null, first: { on: true, pct: 100 }, back: { on: true, pct: 50, days: 10, hours: 24 },
+  // income taper (eco1): full income up to `from` best wealth, then down to `min` × income over `span` powers of ten
+  eco: { from: 1e8, min: 0.3, span: 4 } };
 let liveCache = null, liveAt = 0;
 
 let ready = false;
@@ -127,7 +129,7 @@ export async function adminRoute({ db, env, path, method, body, url, json, isAdm
     let pay = true;
     try { if (payOn) pay = await payOn(); } catch { /* keep it on */ }
     return json({ ev: l.ev, gb: l.gb ? { pct: l.gb.pct, until: l.gb.until } : null, maint: l.maint, off: l.off || [], pay, chatOff: !!l.chatOff, notice: l.notice,
-      first: l.first && l.first.on ? { pct: l.first.pct } : null, rm, tap: await tapPrices(db).catch(() => null), host: await mainHost(db), ny: await nyLive(db).catch(() => null) });
+      first: l.first && l.first.on ? { pct: l.first.pct } : null, rm, eco: l.eco, tap: await tapPrices(db).catch(() => null), host: await mainHost(db), ny: await nyLive(db).catch(() => null) });
   }
   if (method !== 'POST' || !path.startsWith('admin/x/')) return null;
   if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
@@ -627,6 +629,7 @@ async function liveSet(db, b, now) {
   if ('notice' in b) l.notice = b.notice ? { ar: txt(b.notice.ar, 160), en: txt(b.notice.en, 160), until: till(b.notice.hours, b.notice.until) } : null;
   if ('back' in b) l.back = { on: !!(b.back && b.back.on), pct: Math.round(num(b.back && b.back.pct, 10, 300, 50)),
     days: Math.round(num(b.back && b.back.days, 3, 90, 10)), hours: Math.round(num(b.back && b.back.hours, 1, 168, 24)) };
+  if ('eco' in b) l.eco = { from: num(b.eco && b.eco.from, 1e5, 1e15, 1e8), min: num(b.eco && b.eco.min, 0.1, 1, 0.3), span: num(b.eco && b.eco.span, 1, 8, 4) };
   if ('first' in b) l.first = { on: !!(b.first && b.first.on), pct: Math.round(num(b.first && b.first.pct, 10, 300, 100)) };
   await db.prepare("INSERT INTO settings (name, value) VALUES ('live', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(JSON.stringify(l)).run();
   liveCache = null;

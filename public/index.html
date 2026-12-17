@@ -1495,7 +1495,11 @@ var CG_K=.3;
 /* extra tuning for the income bonus of luxury items */
 var LUX_K=.4;
 function cgTax(h,q,gross){if(!h||!h.q)return 0;const gain=gross-h.c*q/h.q;return gain>0?gain*CG_K:0}
-const allMult=()=>INC_K*UPS.reduce((m,u,i)=>u[1]=='all'&&has(i)?m*u[2]:m,1)*(1+S.rep*.015)*(1+luxBonus()/100)*(1+vipBonus()/100)*boostX()*(1+luxPerk().inc);
+/* income taper (eco1): full income until the best wealth reaches ECO.from, then it eases down to ECO.min of it over ECO.span powers of ten.
+   The owner sets it in the panel (live setting 'eco'); the numbers here are the defaults until /api/live answers. */
+var ECO={from:1e8,min:.3,span:4};
+function ecoK(){const e=(typeof LIVE!='undefined'&&LIVE&&LIVE.eco)||ECO,w=Math.max(1,(S&&S.best)||0);if(w<=e.from)return 1;return Math.max(e.min,1-(1-e.min)*Math.log10(w/e.from)/e.span)}
+const allMult=()=>INC_K*ecoK()*UPS.reduce((m,u,i)=>u[1]=='all'&&has(i)?m*u[2]:m,1)*(1+S.rep*.015)*(1+luxBonus()/100)*(1+vipBonus()/100)*boostX()*(1+luxPerk().inc);
 const MS=[25,50,100,200,300,400];
 const msCount=o=>MS.filter(m=>o>=m).length;
 // income floats with demand: one market-wide mood plus each project's own swings, every second

@@ -268,3 +268,9 @@
 ## Candles (cndl1)
 - `cndl(f,t,span,N,W,H,pad,samp)` in index.html draws OHLC candles from `priceAt`; used by the stock rows, the index chart `#ixG` and the
   stock window `#adG`, with the legend `cndLeg`. The radar «اشتري» opens that market and the first stock's window.
+
+## Money pace (eco1)
+- `ecoK()` in index.html multiplies `allMult()` (so every income: projects, companies, mega, offline, taps): 1 until the player's best
+  wealth `S.best` reaches `eco.from`, then down log-linearly to `eco.min` at `from × 10^span`. Live setting `eco` (default
+  {from 1e8, min 0.3, span 4}), returned by `/api/live`, set in the panel's live section card «⚖️ سرعة الفلوس» (min 1 = full income).
+  Sim (bot with the real formulas, active player): 1 h 180M, 1 day ~1.2T, 7 days ~400T (was 160,000T before the taper).
