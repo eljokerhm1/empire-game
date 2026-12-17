@@ -995,6 +995,12 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .lgh{display:grid;gap:2px}.lgh small{opacity:.75;font-size:12px}.lgr{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:rgba(255,255,255,.03)}
 .lgr.bad{background:rgba(239,51,64,.1);border:1px solid rgba(239,51,64,.35)}.lgi{font-size:22px}.lgt{flex:1;display:grid;gap:2px;min-width:0}.lgt span{font-size:12px}
 .lgo{color:#10b981}.lgw{color:#f2b632}.lgx{color:#ef3340;font-weight:700}.lgr button{padding:7px 10px;font-size:12.5px;white-space:nowrap}.lgall{width:100%}
+.lo{margin-top:10px;border-top:1px solid rgba(148,163,184,.2);padding-top:10px}.lo .lot{width:100%;padding:10px;border-radius:12px;border:1px dashed rgba(148,163,184,.45);background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.lo .lof{display:grid;gap:8px}.lo .lor{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.lo .lor button{flex:1;min-width:52px;padding:8px 6px;border-radius:10px;border:1px solid rgba(148,163,184,.3);background:rgba(148,163,184,.08);color:inherit;font:inherit;font-size:.85em;cursor:pointer}
+.lo .lor button.on{background:#f5b301;color:#1a1200;border-color:#f5b301;font-weight:700}.lo .lor .lsb.on{background:#10b981;border-color:#10b981;color:#04140d}.lo .lor .lss.on{background:#ef3340;border-color:#ef3340;color:#fff}
+.lo input{flex:1;min-width:0;padding:9px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:rgba(0,0,0,.2);color:inherit;font:inherit;text-align:center}
+.lo .lor .lgo{padding:10px;border-radius:12px;border:0;background:#f5b301;color:#1a1200;font:inherit;font-weight:800;cursor:pointer}.lo small{opacity:.75}
+.lo .loi{display:flex;gap:8px;align-items:center;padding:7px 9px;border-radius:10px;background:rgba(148,163,184,.08);margin-top:6px;font-size:.88em}.lo .loi span{flex:1}.lo .loi button{border:0;background:none;color:#ef3340;font-size:1.1em;cursor:pointer}
 </style>
 </head>
 <body class="onhome">
@@ -1358,7 +1364,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
   <div id="dmList" class="dmlist"></div><small class="note" id="dmKeep"></small>
   <div class="row dmin"><input id="dmIn" maxlength="200" dir="auto"><button class="pri" id="dmSend"></button></div></div></div>
 <div class="fside" id="fside"><button class="fr" id="fsRank" type="button"><span class="fi">🏆</span><b id="fsRk">—</b></button><button class="fc" id="fsChat" type="button"><span class="fi">🌍</span><span id="fsCl"></span></button></div>
-<div class="adet" id="adet" hidden><div class="adc" role="dialog" aria-modal="true"><div class="adh"><div style="flex:1"><h3 id="adN"></h3><span class="tk" id="adT"></span></div><button class="adx" id="adX" aria-label="close">×</button></div><div class="adp"><b id="adP" dir="ltr"></b><span id="adC" dir="ltr"></span></div><div class="adtags" id="adTg"></div><div class="rngb" id="adRg"></div><svg id="adG" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true"></svg><div class="adst" id="adSt"></div><p class="adds" id="adD"></p><div class="adhd" id="adH"></div><div class="adbt"><button class="s" id="adSl"></button><button class="b" id="adBy"></button></div><div class="qk q5 adqk" id="adQk"></div></div></div>
+<div class="adet" id="adet" hidden><div class="adc" role="dialog" aria-modal="true"><div class="adh"><div style="flex:1"><h3 id="adN"></h3><span class="tk" id="adT"></span></div><button class="adx" id="adX" aria-label="close">×</button></div><div class="adp"><b id="adP" dir="ltr"></b><span id="adC" dir="ltr"></span></div><div class="adtags" id="adTg"></div><div class="rngb" id="adRg"></div><svg id="adG" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true"></svg><div class="adst" id="adSt"></div><p class="adds" id="adD"></p><div class="adhd" id="adH"></div><div class="adbt"><button class="s" id="adSl"></button><button class="b" id="adBy"></button></div><div class="qk q5 adqk" id="adQk"></div><div class="lo" id="adLo"></div></div></div>
 <div class="adet cmg" id="cmg" hidden><div class="adc" role="dialog" aria-modal="true"><div class="adh"><div style="flex:1"><h3 id="cmgN"></h3><span class="tk" id="cmgS"></span></div><button class="adx" id="cmgX" aria-label="close">×</button></div><div class="mgi" id="cmgI"></div><div class="mgtabs" id="cmgT"></div><div id="cmgB"></div></div></div>
 <div class="remind" id="remind" hidden role="status"><span id="remT"></span><div class="row"><button class="sec" id="remX"></button><button class="pri" id="remGo"></button></div></div>
 <div class="feedbar" id="feedBar" hidden role="status" aria-live="polite"><span id="feedT"></span></div>
@@ -2989,7 +2995,8 @@ let abLT=0;function abLater(){clearInterval(abLT);abLT=setInterval(()=>{if(ACCT)
   const pt=+(localStorage.getItem('empire-pt')||0);if(pt<180||document.hidden)return;
   if(!$('#setup').hidden||(()=>{const i=$('#intro');return !!(i&&!i.hidden)})()||[...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.getClientRects().length>0))return;
   clearInterval(abLT);evLog('ab_auth_late');showAuth()},5000)}
-function showAuth(){$('#auth').hidden=false;acText();if(GCID)gButton('#gBtn');setTimeout(()=>$('#auUser').focus(),50)}
+function nOnce(k){try{const a=JSON.parse(localStorage.getItem('empire-ms')||'[]');if(a.includes(k))return;a.push(k);localStorage.setItem('empire-ms',JSON.stringify(a))}catch(e){}evLog(k)}
+function showAuth(){nOnce('n_auth');$('#auth').hidden=false;acText();if(GCID)gButton('#gBtn');setTimeout(()=>$('#auUser').focus(),50)}
 // after logging in to an account that may live on another device: take its cloud save and restart
 async function adopt(d){
   try{localStorage.setItem(PKEY,JSON.stringify({id:d.id,token:d.token,tag:me.tag}))}catch(e){}
@@ -3000,9 +3007,10 @@ function joined(d){ACCT={username:d.username,google:!!d.google};$('#auth').hidde
 $('#auTabs').addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;authMode=b.dataset.am;$('#auErr').textContent='';acText()});
 $('#auForm').addEventListener('submit',async e=>{e.preventDefault();const username=$('#auUser').value.trim(),password=$('#auPass').value,btn=$('#auGo');
   $('#auErr').textContent='';btn.disabled=true;
-  try{if(authMode=='signup'){const d=await post('auth/register',{id:me.id,token:me.token,username,password,name:($('#auName').value||'').trim(),contact:($('#auCt').value||'').trim(),cur:S.cur,wealth:S.best,src:srcGet()});pxEv('reg');credSave(username,password,d.name);joined(d)}
+  try{if(authMode=='signup'){const d=await post('auth/register',{id:me.id,token:me.token,username,password,name:($('#auName').value||'').trim(),contact:($('#auCt').value||'').trim(),cur:S.cur,wealth:S.best,src:srcGet()});pxEv('reg');nOnce('n_acct');evFlush();credSave(username,password,d.name);joined(d)}
       else{const d=await post('auth/login',{username,password});credSave(username,password);$('#auErr').textContent=AL_().loading;if(d.tmp)try{localStorage.setItem('empire-pw-new','1')}catch(er){}await adopt(d)}}
-  catch(err){$('#auErr').textContent=aErr(err);sfx('err')}btn.disabled=false});
+  catch(err){$('#auErr').textContent=aErr(err);sfx('err');evLog('auth_err')}btn.disabled=false});
+$('#auForm').addEventListener('input',()=>nOnce('n_autyp'),{once:true});
 // ask the browser / phone password manager to keep the login (Chrome and Android; others use the form's autocomplete)
 function credSave(id,password,name){try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id,password,name:name||id})).catch(()=>{})}catch(e){}}
 function gButton(sel){
@@ -7178,6 +7186,67 @@ setInterval(()=>{try{if(!S||!S.lic||S.best<1e5)return;const n=Date.now(),A=LGT()
   lgDraw()}catch(e){}},5000);
 setTimeout(()=>{try{lgDraw()}catch(e){}},1500);
 document.querySelectorAll('nav [data-t="biz"],#bbar [data-bb="biz"]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{try{lgDraw()}catch(e){}},50)));
+
+/* ---- limit orders (lim1): buy or sell a stock when its price reaches a target, also while the game is closed ---- */
+const LO_MAX=6,LO_DAYS=7;let loUi=null;
+function LOT(){return S.lang=='en'?{open:'🎯 Order at a price',buy:'Buy',sell:'Sell',at:'When the price reaches',now:'Now {p}',amt:'Amount',cashP:'{p}% of cash',holdP:'{p}% of shares',go:'Place order',cancel:'Close',
+  bWhen:'Buy if it falls to {p}',bWhen2:'Buy if it rises to {p}',sWhen:'Sell if it rises to {p}',sWhen2:'Sell if it falls to {p}',ofC:'{f}% cash',ofH:'{f}% shares',left:'{t} left',
+  max:'You can have {n} open orders at most',same:'Pick a price different from now',noH:'You have no shares to sell',set:'🎯 Order placed: it runs by itself, even with the game closed',
+  doneB:'🎯 Order done: bought {q} {n} at {p}',doneS:'🎯 Order done: sold {q} {n} at {p} for {v}',failB:'🎯 Order for {n} reached its price but cash was not enough',failS:'🎯 Order for {n} reached its price but you no longer hold shares',exp:'🎯 Your order for {n} expired',del:'Order cancelled',hint:'Runs while you are away; we notify you when it fills.'}
+ :{open:'🎯 أمر عند سعر',buy:'شراء',sell:'بيع',at:'لما السعر يوصل',now:'دلوقتي {p}',amt:'الكمية',cashP:'{p}% من الكاش',holdP:'{p}% من أسهمك',go:'حط الأمر',cancel:'اقفل',
+  bWhen:'شراء لما ينزل لـ {p}',bWhen2:'شراء لما يطلع لـ {p}',sWhen:'بيع لما يطلع لـ {p}',sWhen2:'بيع لما ينزل لـ {p}',ofC:'{f}% من الكاش',ofH:'{f}% من الأسهم',left:'باقي {t}',
+  max:'أقصى عدد أوامر مفتوحة {n}',same:'اختار سعر مختلف عن السعر الحالي',noH:'معندكش أسهم تبيعها',set:'🎯 الأمر اتحط: هيتنفّذ لوحده حتى لو اللعبة مقفولة',
+  doneB:'🎯 أمرك اتنفّذ: اشتريت {q} من {n} بسعر {p}',doneS:'🎯 أمرك اتنفّذ: بعت {q} من {n} بسعر {p} بـ {v}',failB:'🎯 سعر {n} وصل للي حددته بس الكاش مكانش كفاية',failS:'🎯 سعر {n} وصل للي حددته بس الأسهم مبقتش معاك',exp:'🎯 أمرك على {n} انتهت مدته',del:'الأمر اتلغى',hint:'بيشتغل وانت برا، وهنبعتلك إشعار لما يتنفّذ.'}}
+function loLeft(ms){const h=ms/36e5;if(h<24)return dur(Math.max(0,ms/1000));const d=Math.round(h/24);return S.lang=='en'?d+' days':d==1?'يوم':d==2?'يومين':d<=10?d+' أيام':d+' يوم'}
+function loCond(s,p,cur){const A=LOT();return fill(s=='b'?(p<cur?A.bWhen:A.bWhen2):(p>cur?A.sWhen:A.sWhen2),{p:pmoney(p)})}
+function loList(){if(!Array.isArray(S.lo))S.lo=[];return S.lo}
+// the first moment (ms) in [from, to] when the order's condition holds, sampled each minute; null if never
+function loHit(o,from,to){const T=6e4;for(let t=Math.max(from,o.t);t<=to;t+=T){const v=priceAt(o.i,t/20000);if(o.d>0?v>=o.p:v<=o.p)return t}
+  const v=priceAt(o.i,to/20000);return (o.d>0?v>=o.p:v<=o.p)?to:null}
+function loFill(o){const A=LOT(),n=stName(o.i),p=o.p;
+  if(o.s=='b'){let q=S.cash*o.f/(p*(1+FEE()));q=Math.floor(q);const c=pay(p*q*(1+FEE()));if(!(q>0)||S.cash<c){toast(fill(A.failB,{n}));return}
+    S.cash-=c;const h=S.stocks[o.i]||{q:0,c:0};h.q+=q;h.c+=p*q*(1+FEE());S.stocks[o.i]=h;toast(fill(A.doneB,{q:qfmt(q),n,p:pmoney(p)}))}
+  else{const h=S.stocks[o.i];if(!h||!h.q){toast(fill(A.failS,{n}));return}let q=Math.min(h.q,Math.ceil(h.q*o.f));
+    const g=p*q*(1-FEE()),tx=cgTax(h,q,g),v=g-tx;h.c*=(h.q-q)/h.q;h.q-=q;if(h.q<1e-9)delete S.stocks[o.i];S.cash+=v;
+    toast(fill(A.doneS,{q:qfmt(q),n,p:pmoney(p),v:money(v)}))}
+  try{sfx('buy')}catch(e){}evLog('lim_fill')}
+function loCheck(){const L=loList();if(!L.length)return;const now=Date.now();let ch=false;
+  // oldest first, so a buy and a sell on the same stock happen in the order the prices were reached
+  const due=[];for(const o of L){if(!STK[o.i]){o.x=1;continue}const end=Math.min(now,o.t+LO_DAYS*864e5),h=loHit(o,o.k||o.t,end);
+    if(h!=null)due.push([h,o]);else{o.k=end;if(end>=o.t+LO_DAYS*864e5){o.x=1;toast(fill(LOT().exp,{n:stName(o.i)}))}}}
+  due.sort((a,b)=>a[0]-b[0]).forEach(([,o])=>{loFill(o);o.x=1;ch=true});
+  const n0=L.length;S.lo=L.filter(o=>!o.x);if(ch||S.lo.length!=n0){updMkt();update();save();adDraw()}}
+// for the phone notification: when the next order would be reached (the price path is known ahead), within 3 days
+function loNext(){const L=loList(),now=Date.now();let best=null;for(const o of L){const h=loHit(o,now+6e4,Math.min(now+3*864e5,o.t+LO_DAYS*864e5));if(h!=null&&(!best||h<best))best=h}return best}
+function loDraw(id){const el=$('#adLo');if(!el)return;if(!id||isLive(id)){el.innerHTML='';return}const A=LOT(),cur=price(id),L=loList().filter(o=>o.i==id);
+  const rows=L.map(o=>`<div class="loi"><span>${fill(o.s=='b'?(o.d<0?A.bWhen:A.bWhen2):(o.d>0?A.sWhen:A.sWhen2),{p:pmoney(o.p)})} · ${fill(o.s=='b'?A.ofC:A.ofH,{f:Math.round(o.f*100)})} <small>· ${fill(A.left,{t:loLeft(o.t+LO_DAYS*864e5-Date.now())})}</small></span><button data-lox="${o.t}" aria-label="x">✕</button></div>`).join('');
+  if(!loUi||loUi.id!=id){el.innerHTML=`<button class="lot" data-loo="1">${A.open}</button>${rows}`;return}
+  const u=loUi,h=S.stocks[id];
+  el.innerHTML=`<div class="lof"><div class="lor"><button class="lsb${u.s=='b'?' on':''}" data-los="b">${A.buy}</button><button class="lss${u.s=='s'?' on':''}" data-los="s"${h&&h.q?'':' disabled'}>${A.sell}</button></div>
+   <small>${A.at} · ${fill(A.now,{p:pmoney(cur)})}</small><div class="lor"><input id="loP" inputmode="decimal" dir="ltr" value="${u.p}"></div>
+   <div class="lor">${[-10,-5,-2,2,5,10].map(k=>`<button data-lok="${k}">${k>0?'+':''}${k}%</button>`).join('')}</div>
+   <small>${A.amt}</small><div class="lor">${[25,50,100].map(k=>`<button data-lof="${k}" class="${u.f*100==k?'on':''}">${fill(u.s=='b'?A.cashP:A.holdP,{p:k})}</button>`).join('')}</div>
+   <div class="lor"><button data-loc="1">${A.cancel}</button><button class="lgo" data-log="1" style="flex:2">${A.go}</button></div><small id="loCd">🎯 ${loCond(u.s,u.p,cur)} · ${fill(u.s=='b'?A.ofC:A.ofH,{f:Math.round(u.f*100)})}</small><small>${A.hint}</small></div>${rows}`}
+const loRound=v=>+(v>=100?v.toFixed(0):v>=1?v.toFixed(2):v.toPrecision(3));
+$('#adLo').addEventListener('click',e=>{const id=adId;if(!id)return;const A=LOT(),b=e.target.closest('button');if(!b)return;const cur=price(id);
+  if(b.dataset.loo){loUi={id,s:'b',p:loRound(cur*.95),f:.5};loDraw(id);return}
+  if(b.dataset.lox){S.lo=loList().filter(o=>String(o.t)!=b.dataset.lox);save();toast(A.del);loDraw(id);return}
+  if(!loUi)return;const inp=$('#loP');if(inp)loUi.p=+String(inp.value).replace(/[^\d.]/g,'')||loUi.p;
+  if(b.dataset.los){loUi.s=b.dataset.los;loUi.p=loRound(cur*(loUi.s=='b'?.95:1.05))}
+  else if(b.dataset.lok)loUi.p=loRound(cur*(1+(+b.dataset.lok)/100));
+  else if(b.dataset.lof)loUi.f=+b.dataset.lof/100;
+  else if(b.dataset.loc)loUi=null;
+  else if(b.dataset.log){const p=loUi.p;if(loList().length>=LO_MAX){toast(fill(A.max,{n:LO_MAX}));return}
+    if(!(p>0)||Math.abs(p/cur-1)<.002){toast(A.same);return}if(loUi.s=='s'&&!(S.stocks[id]&&S.stocks[id].q)){toast(A.noH);return}
+    const t=Date.now();S.lo.push({i:id,s:loUi.s,p,f:loUi.f,d:p>cur?1:-1,t,k:t});loUi=null;save();evLog('lim_set');toast(A.set)}
+  loDraw(id)});
+$('#adLo').addEventListener('input',e=>{if(e.target.id!='loP'||!loUi||!adId)return;const v=+String(e.target.value).replace(/[^\d.]/g,'');if(v>0){loUi.p=v;const c=$('#loCd');if(c)c.textContent='🎯 '+loCond(loUi.s,v,price(adId))+' · '+fill(loUi.s=='b'?LOT().ofC:LOT().ofH,{f:Math.round(loUi.f*100)})}});
+{const o=adDraw;adDraw=function(){o.apply(this,arguments);if(adId&&!$('#adet').hidden&&!(document.activeElement&&document.activeElement.id=='loP'))loDraw(adId)}}
+{const o=adClose;adClose=function(){loUi=null;return o.apply(this,arguments)}}
+{const o=ntNext;ntNext=function(){let e=o.apply(this,arguments);try{const t=loNext();if(t&&(!e||t<e[0]))e=[t,'lim']}catch(x){}return e}}
+setInterval(()=>{try{if(!adminOn)loCheck()}catch(e){}},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{loCheck()}catch(e){}});
+setTimeout(()=>{try{loCheck()}catch(e){}},2500);
 
 }
 </script>

@@ -288,3 +288,18 @@
 - `qkT()` labels; rows `.qk.q5` switch with what is held (`qkHold`, qk3): nothing held = buy 25% / 50% / all; held = sell 25% / 50% / all + buy all; in stocks (`data-pb`, `data-sh`, `data-sa`),
   real estate (`data-lf`, `data-lsh`, `data-lsa`) and IPOs (`data-ipf`, `data-ish`, `data-ips`). The stock window `#adQk` clicks the
   matching row buttons (`adQkSrc`). Note: the 'eco1' news entry was removed on purpose (owner's choice); don't add one for the money pace.
+
+## Anti-cheat and the money pace
+- score() in src/api.js scales the natural growth allowance (`acNatural`) by `0.5 + 0.5 × ecoK(live eco, recorded wealth)`, so it follows
+  the money pace halfway (stock gains are not slowed). The burst budget (AC_MAX) is unchanged.
+
+## Sign-up funnel
+- `nOnce(k)` (index.html) logs a first-session step once per device: n_auth (sign-up box shown), n_autyp (started typing), n_acct
+  (sign-up done; flushed at once). `auth_err` counts failed tries. The panel's «nw» funnel shows the three steps.
+
+## Limit orders (lim1)
+- Stock window `#adLo`: «🎯 أمر عند سعر» → buy or sell, target price (±% chips), amount (25/50/100% of cash or of the shares). `S.lo` =
+  [{i, s:'b'|'s', p, f, d: 1 when waiting for a rise / -1 for a fall, t: placed, k: checked up to}], max LO_MAX (6), LO_DAYS (7) days.
+  Not for live/fant markets. `loCheck` (every 5 s, on return) scans `priceAt` minute by minute from `k` and fills at the target price
+  (`loFill`; fails with a toast if cash/shares are gone). `ntNext` is wrapped: `loNext` = the next crossing within 3 days → push/when
+  kind 'lim' (src/push.js text 'lim', opens `/?go=mkt`). Events lim_set / lim_fill.

@@ -11,7 +11,7 @@ import { ttScore } from './tap.js';
 import { pushRoute, pushEvent, ownerAlert } from './push.js';
 import { featAdd, featReport } from './stats.js';
 import { feedRoute, feedCheck } from './feed.js';
-import { adminRoute, backGrant } from './admin.js';
+import { adminRoute, backGrant, liveGet } from './admin.js';
 import { supportRoute } from './support.js';
 import { rmRoute } from './ramadan.js';
 import { errRoute } from './errs.js';
@@ -62,6 +62,8 @@ const GROWTH_FLOOR = 1e5;      // ...counted from at least this much
 const AC_MAX = 2, AC_REFILL = 2 / 24;            // budget: up to ×100 at once, refilled in a day (log10 per hour)
 // log10 per hour, about 3 times the fastest honest growth found in the economy model at each level
 const acNatural = w => w < 1e9 ? 3 : w < 1e11 ? 1 : w < 1e13 ? 0.4 : w < 1e15 ? 0.1 : 0.05;
+// the money pace (eco1) slows honest income for the rich; the natural allowance follows it halfway (stock gains are not slowed)
+const ecoK = (e, w) => { e = e || { from: 1e8, min: 0.3, span: 4 }; if (!(w > e.from)) return 1; return Math.max(e.min, 1 - (1 - e.min) * Math.log10(w / e.from) / e.span); };
 const AC_HOURS = 8;                               // away longer than this earns nothing more (offline earnings stop at 8 h)
 
 let ready = false;
@@ -294,7 +296,9 @@ async function score(db, body) {
   let acB = Math.min(AC_MAX, (row.ac_b ?? AC_MAX) + AC_REFILL * hours), acSql = 'ac_b = ?9';
   const acArgs = [];
   if (w2 > base && w2 >= 1e9 && !row.trust) {
-    const nat = acNatural(row.wealth) * Math.min(hours, AC_HOURS), up = Math.log10(w2 / base), over = up - nat;
+    let eco = null;
+    try { eco = (await liveGet(db)).eco; } catch { /* default pace */ }
+    const nat = acNatural(row.wealth) * (0.5 + 0.5 * ecoK(eco, row.wealth)) * Math.min(hours, AC_HOURS), up = Math.log10(w2 / base), over = up - nat;
     if (over > acB) {
       w2 = Math.max(row.wealth, base * Math.pow(10, nat + acB));           // the record only rises this far
       acSql = 'ac_b = ?9, ac_f = ac_f + 1, ac_x = ?10, ac_t = ?6';
