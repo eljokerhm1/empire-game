@@ -990,6 +990,10 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 #fwC{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
 #auNmW,#auCtW{display:contents}#auCtW[hidden]{display:none}#auNmW[hidden]{display:none}.nmro{cursor:pointer}.nmbox input{width:100%}.nmerr{color:#ff8a8a;min-height:1.2em;font-size:14px}.nmcard{margin-bottom:12px}
 .cndleg{font-size:11.5px;color:var(--mute,#94a3b8);margin:4px 2px 0;line-height:1.5}
+.lgc{background:var(--card,#141b22);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;margin:10px 0;display:grid;gap:8px}.lgc:empty{display:none}
+.lgh{display:grid;gap:2px}.lgh small{opacity:.75;font-size:12px}.lgr{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:rgba(255,255,255,.03)}
+.lgr.bad{background:rgba(239,51,64,.1);border:1px solid rgba(239,51,64,.35)}.lgi{font-size:22px}.lgt{flex:1;display:grid;gap:2px;min-width:0}.lgt span{font-size:12px}
+.lgo{color:#10b981}.lgw{color:#f2b632}.lgx{color:#ef3340;font-weight:700}.lgr button{padding:7px 10px;font-size:12.5px;white-space:nowrap}.lgall{width:100%}
 </style>
 </head>
 <body class="onhome">
@@ -1138,6 +1142,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
   </section>
   <section id="t-biz" hidden>
     <div class="cidx"></div>
+    <div id="lgC" class="lgc"></div>
     <div class="bar"><span data-k="buyLbl"></span><div class="seg row" id="qty"><button data-q="1" class="on">×1</button><button data-q="10">×10</button><button data-q="100">×100</button><button data-q="max" data-k="max"></button></div></div>
     <div class="grid" id="bizList"></div>
     <p class="note" data-k="msNote"></p>
@@ -7040,6 +7045,123 @@ function cndl(f,t,span,N,W,Hh,pad,samp){const cw=W/N,out=[];let hi=-1e99,lo=1e99
   return {svg:g,hi,lo,Y,first:out[0][0],last}}
 const CNX={ar:'🟩 شمعة خضرا = السعر طلع · 🟥 شمعة حمرا = السعر نزل · الخط الرفيع = أعلى وأقل سعر',en:'🟩 Green candle = price went up · 🟥 Red candle = price went down · thin line = highest and lowest price'};
 function cndLeg(sel){const g=$(sel);if(!g)return;let n=g.nextElementSibling;if(!n||!n.classList.contains('cndleg')){n=H('p','cndleg');g.after(n)}const t=CNX[S.lang=='en'?'en':'ar'];if(n.textContent!==t)n.textContent=t}
+
+/* ================= official papers (lic1): licences the player renews, surprise visits that check them, and the economic court =================
+   S.lic = {key: valid until (ms)}. A visit picks one paper the player needs: valid → passes (record up, small bonus); expired → fine,
+   appeal or a 30-minute grace; with a record under 25 an expired paper goes to the economic court. */
+var LGD=[
+  {k:'cr',i:'📜',h:72,c:.4,need:()=>true},
+  {k:'mun',i:'🏙️',h:48,c:.6,need:()=>S.own.filter(x=>x>0).length>=3},
+  {k:'tax',i:'🧾',h:24,c:.8,need:()=>(S.best||0)>=1e6},
+  {k:'ins',i:'👷',h:24,c:.7,need:()=>S.own.filter(x=>x>0).length>=5||(S.cos||[]).some(c=>(c.E||0)>0)},
+  {k:'safe',i:'🧯',h:48,c:.6,need:()=>S.own.filter(x=>x>0).length>=6}];
+var LGX={ar:{h:'🗂️ أوراقك الرسمية',sub:'الجهات الرقابية بتعمل زيارات مفاجئة. الورقة المنتهية = مخالفة.',
+  n:{cr:'السجل التجاري',mun:'رخصة البلدية',tax:'الإقرار الضريبي',ins:'تأمينات العمال',safe:'شهادة الدفاع المدني'},
+  who:{cr:'مكتب السجل التجاري',mun:'البلدية',tax:'مصلحة الضرائب',ins:'مكتب التأمينات',safe:'الدفاع المدني'},
+  ok:'✅ سارية · {t}',soon:'⚠️ هتخلص بعد {t}',exp:'❌ منتهية',ren:'جدّد · {v}',renAll:'🔄 جدّد كل الناقص · {v}',allOk:'كل أوراقك سليمة 👌',
+  renewed:'✅ جدّدت {n}',noCash:'الفلوس مش كفاية للتجديد',expT:'❌ صلاحية {n} انتهت! جدّدها من قسم المشاريع قبل ما تيجي زيارة',
+  vH:'🚨 زيارة مفاجئة من {w}',vQ:'مفتش من {w} وصل وطالب يشوف {n}…',vOkS:'المفتش راجع {n} وكل حاجة طلعت سليمة، ومشي وهو مبسوط. سمعتك عند الجهات بتتحسن.',
+  vBadQ:'المفتش راجع {n} والصلاحية منتهية! بيكتب محضر مخالفة دلوقتي…',
+  oPay:'💸 ادفع المخالفة وجدّد الورقة',oApp:'⚖️ اعترض على المخالفة (محامي)',oGr:'⏳ اطلب مهلة 30 دقيقة تجدّد فيها',
+  sPay:'المخالفة {f} + التجديد {r}',sApp:'أتعاب {v} · فرصة {p}% تتلغي',sGr:'لو جدّدت خلال 30 دقيقة مفيش مخالفة، ولو لأ المخالفة ×2',
+  rPay:'دفعت المخالفة وجدّدت الورقة. المرة الجاية خليك سابقهم بخطوة.',rAppW:'المحامي كسب الاعتراض والمخالفة اتلغت! بس لسه لازم تجدّد الورقة.',
+  rAppL:'الاعتراض اترفض، والمخالفة زادت 50%.',rGr:'المفتش اداك مهلة 30 دقيقة. جدّد {n} من قسم المشاريع بسرعة!',rRef:'🚪 رفضت تستقبل المفتش… المخالفة اتكتبت غيابي ×1.5',
+  grOk:'👏 جدّدت في المهلة، والمفتش قفل المحضر من غير مخالفة',grBad:'⏰ المهلة خلصت من غير تجديد: مخالفة مضاعفة {v}',
+  cH:'⚖️ إحالة للمحكمة الاقتصادية',cQ:'سجلك عند الجهات وحش، والمفتش لقى صلاحية {n} منتهية. الملف اتحوّل للمحكمة الاقتصادية، والجلسة النهارده…',
+  oLaw:'👨‍⚖️ وكّل محامي يدافع عنك',oSet:'🤝 اتصالح وادفع التسوية',sLaw:'أتعاب {v} · فرصة {p}% البراءة',sSet:'تسوية {v} · سجلك يتحسن',
+  rLawW:'البراءة! المحامي أثبت إن التأخير كان إجرائي. جدّد الورقة وخلّي بالك.',rLawL:'الحكم صدر ضدك: غرامة {v} وغلق جزئي لنشاطك ساعة.',rSet:'اتصالحت ودفعت التسوية، والقضية اتقفلت.',
+  rAbs:'🚪 ماحضرتش الجلسة… الحكم صدر غيابي: غرامة {v} وغلق جزئي لنشاطك ساعة.',bonus:'شهادة التزام: دخلك +3% لمدة 20 دقيقة'},
+ en:{h:'🗂️ Your official papers',sub:'Regulators make surprise visits. An expired paper means a fine.',
+  n:{cr:'Trade register',mun:'Municipal licence',tax:'Tax return',ins:'Staff insurance',safe:'Civil defence certificate'},
+  who:{cr:'the trade register office',mun:'the municipality',tax:'the tax authority',ins:'the insurance office',safe:'civil defence'},
+  ok:'✅ Valid · {t}',soon:'⚠️ Expires in {t}',exp:'❌ Expired',ren:'Renew · {v}',renAll:'🔄 Renew everything missing · {v}',allOk:'All your papers are in order 👌',
+  renewed:'✅ Renewed: {n}',noCash:'Not enough cash to renew',expT:'❌ Your {n} expired! Renew it in Projects before a visit comes',
+  vH:'🚨 Surprise visit from {w}',vQ:'An inspector from {w} has arrived and wants to see your {n}…',vOkS:'The inspector checked your {n}, found it in order and left happy. Your name with the regulators is getting better.',
+  vBadQ:'The inspector checked your {n} and it has expired! He is writing up a fine right now…',
+  oPay:'💸 Pay the fine and renew the paper',oApp:'⚖️ Appeal the fine (lawyer)',oGr:'⏳ Ask for 30 minutes to renew it',
+  sPay:'Fine {f} + renewal {r}',sApp:'Fee {v} · {p}% chance it is dropped',sGr:'Renew within 30 minutes and there is no fine; if not, the fine is doubled',
+  rPay:'You paid the fine and renewed the paper. Next time stay one step ahead of them.',rAppW:'Your lawyer won the appeal and the fine was dropped! You still need to renew the paper.',
+  rAppL:'The appeal was rejected and the fine went up by 50%.',rGr:'The inspector gave you 30 minutes. Renew your {n} in Projects, quickly!',rRef:'🚪 You refused to let the inspector in… the fine was written in your absence ×1.5',
+  grOk:'👏 You renewed in time and the inspector closed the report without a fine',grBad:'⏰ Time ran out without a renewal: double fine {v}',
+  cH:'⚖️ Sent to the economic court',cQ:'Your record with the regulators is bad, and the inspector found your {n} expired. The case went to the economic court, and the hearing is today…',
+  oLaw:'👨‍⚖️ Hire a lawyer to defend you',oSet:'🤝 Settle and pay',sLaw:'Fee {v} · {p}% chance of acquittal',sSet:'Settlement {v} · your record improves',
+  rLawW:'Acquitted! Your lawyer showed the delay was procedural. Renew the paper and be careful.',rLawL:'The court ruled against you: fine {v} and your business partly closed for an hour.',rSet:'You settled and paid, and the case is closed.',
+  rAbs:'🚪 You did not show up… the court ruled in your absence: fine {v} and your business partly closed for an hour.',bonus:'Compliance certificate: income +3% for 20 minutes'}};
+var LGT=()=>LGX[S.lang=='en'?'en':'ar'];
+function lgNeed(){return LGD.filter(d=>d.need())}
+function lgUntil(k){if(!S.lic){S.lic={};const n=Date.now();LGD.forEach(d=>S.lic[d.k]=n+24*3600000)}if(S.lic[k]==null)S.lic[k]=Date.now()+12*3600000;return S.lic[k]}
+const lgOk=k=>lgUntil(k)>Date.now();
+const lgCost=d=>rMoney(d.c);
+function lgRenew(k,silent){const d=LGD.find(x=>x.k==k);if(!d)return false;const c=lgCost(d);if(S.cash<c){if(!silent)toast(LGT().noCash);return false}
+  S.cash-=c;S.lic[k]=Math.max(Date.now(),lgUntil(k))+d.h*3600000;delete (S.lexp||{})[k];
+  if(S.lgGr&&S.lgGr.k==k&&S.lgGr.u>Date.now()){S.lgGr=null;S.cmp=Math.max(0,cmpV()-3);toast(LGT().grOk,5000)}else if(!silent)toast(fill(LGT().renewed,{n:LGT().n[k]}));
+  update();save();lgDraw();return true}
+function lgDraw(){const box=$('#lgC');if(!box)return;const sec=box.closest('section');if(sec&&sec.hidden)return;const A=LGT(),n=Date.now(),ds=lgNeed();
+  let miss=0,rows='';ds.forEach(d=>{const u=lgUntil(d.k),ok=u>n,left=(u-n)/1000;if(!ok||left<3*3600)miss+=lgCost(d);
+    const st=!ok?`<span class="lgx">${A.exp}</span>`:left<3*3600?`<span class="lgw">${fill(A.soon,{t:dur(left)})}</span>`:`<span class="lgo">${fill(A.ok,{t:dur(left)})}</span>`;
+    rows+=`<div class="lgr${ok?'':' bad'}"><span class="lgi">${d.i}</span><div class="lgt"><b>${A.n[d.k]}</b>${st}</div><button class="${ok?'sec':'pri'}" data-lgr="${d.k}">${fill(A.ren,{v:money(lgCost(d))})}</button></div>`});
+  const all=ds.filter(d=>!lgOk(d.k)||(lgUntil(d.k)-n)<3*3600).length;
+  const h=`<div class="lgh"><b>${A.h}</b><small>${A.sub}</small><small class="insrec">${fill(IL().rec,{v:cmpV(),t:cmpT()})}</small></div>${rows}`+(all>1?`<button class="pri lgall" data-lgall="1">${fill(A.renAll,{v:money(miss)})}</button>`:all==0?`<p class="note">${A.allOk}</p>`:'');
+  if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}}
+$('#lgC').addEventListener('click',e=>{const b=e.target.closest('[data-lgr]');if(b){lgRenew(b.dataset.lgr);return}
+  if(e.target.closest('[data-lgall]')){const n=Date.now();lgNeed().filter(d=>!lgOk(d.k)||(lgUntil(d.k)-n)<3*3600).sort((a,b)=>lgUntil(a.k)-lgUntil(b.k)).forEach(d=>lgRenew(d.k,true));toast(LGT().allOk);lgDraw()}});
+// a surprise visit: returns true when it was shown
+function lgVisit(){const m=$('#dec');if(!m||!m.hidden||callOpen()||!$('#offDlg').hidden||!$('#auth').hidden)return false;
+  const ds=lgNeed();if(!ds.length)return false;
+  // they come for an expired paper more often than chance (someone always reports it)
+  const bad=ds.filter(d=>!lgOk(d.k)),d=bad.length&&Math.random()<.6?bad[Math.floor(Math.random()*bad.length)]:ds[Math.floor(Math.random()*ds.length)];
+  const A=LGT(),nm=A.n[d.k],ok=lgOk(d.k),court=!ok&&cmpV()<25,fine=lgFine();
+  decCur={kind:'lg',k:d.k,court,fine};$('#decI').textContent=court?'⚖️':d.i;$('#decH').textContent=court?A.cH:fill(A.vH,{w:A.who[d.k]});
+  $('#decS').innerHTML=`<span class="insrec">${fill(IL().rec,{v:cmpV(),t:cmpT()})}</span>`;$('#decBx').classList.add('ins');
+  const set=(id,t,s,cls)=>{const b=$('#'+id);b.innerHTML='';b.append(t);if(s){const sm=document.createElement('small');sm.textContent=s;b.appendChild(sm)}b.hidden=false;b.className=cls};
+  if(ok){$('#decQ').textContent=fill(A.vQ,{w:A.who[d.k],n:nm});set('decA',IL().ok,'', 'pri');$('#decB').hidden=true;$('#decC').hidden=true;decCur.pass=1}
+  else if(court){$('#decQ').textContent=fill(A.cQ,{n:nm});
+    set('decA',A.oLaw,fill(A.sLaw,{v:money(rMoney(1.5)),p:Math.round(lgLawP()*100)}),'pri');set('decB',A.oSet,fill(A.sSet,{v:money(rMoney(6))}),'sec');$('#decC').hidden=true}
+  else{$('#decQ').textContent=fill(A.vBadQ,{n:nm});
+    set('decA',A.oPay,fill(A.sPay,{f:money(fine),r:money(lgCost(d))}),'pri');set('decB',A.oApp,fill(A.sApp,{v:money(rMoney(.5)),p:Math.round(lgAppP()*100)}),'sec');
+    if(cmpV()>=45&&!(S.lgGr&&S.lgGr.u>Date.now()))set('decC',A.oGr,A.sGr,'sec');else $('#decC').hidden=true}
+  m.hidden=false;try{sfx(ok?'level':'err')}catch(e){}return true}
+function lgFine(){return rMoney(4)*(cmpV()<45?1.5:1)}
+const lgAppP=()=>Math.min(.7,Math.max(.15,.4+(cmpV()-50)/200));
+const lgLawP=()=>Math.min(.6,Math.max(.2,.45+(cmpV()-25)/200));
+function lgPick(j,closed){const c=decCur,A=LGT();if(!c)return;if(c.kind=='lgR'){$('#dec').hidden=true;decCur=null;lgDraw();return}
+  const nm=A.n[c.k],out=[];let story='',d=0,bad=false;const take=v=>{S.cash=Math.max(0,S.cash-v)};X0();
+  if(c.pass){story=fill(A.vOkS,{n:nm});d=5;insMod(1.03,20,out)}
+  else if(c.court){
+    if(closed){const f=rMoney(10);take(f);addMod('inc',.6,60);story=fill(A.rAbs,{v:money(f)});d=-6;bad=true}
+    else if(j==0){const fee=rMoney(1.5);take(fee);out.push(fill(IL().paid,{v:money(fee)}));
+      if(Math.random()<lgLawP()){story=A.rLawW;d=3}else{const f=rMoney(10);take(f);insMod(.7,60,out);story=fill(A.rLawL,{v:money(f)});d=-5;bad=true}}
+    else{const f=rMoney(6);take(f);out.push(fill(IL().paid,{v:money(f)}));story=A.rSet;d=8}}
+  else{
+    if(closed){const f=c.fine*1.5;take(f);out.push(fill(IL().fine,{v:money(f)}));story=A.rRef;d=-10;bad=true}
+    else if(j==0){take(c.fine);out.push(fill(IL().fine,{v:money(c.fine)}));lgRenew(c.k,true);story=A.rPay;d=-5;bad=true}
+    else if(j==1){const fee=rMoney(.5);take(fee);out.push(fill(IL().paid,{v:money(fee)}));
+      if(Math.random()<lgAppP()){story=A.rAppW;d=-1}else{const f=c.fine*1.5;take(f);out.push(fill(IL().fine,{v:money(f)}));story=A.rAppL;d=-8;bad=true}}
+    else{S.lgGr={k:c.k,u:Date.now()+30*60000,f:c.fine*2};story=fill(A.rGr,{n:nm})}}
+  const v0=cmpV();S.cmp=Math.max(0,Math.min(100,v0+d));
+  if(S.cmp!=v0)out.push(fill(S.cmp>v0?IL().recUp:IL().recDn,{v:(S.cmp>v0?'+':'')+(S.cmp-v0)}));if(S.cmp<25&&v0>=25)out.push(IL().watch);
+  S.st.ins=(S.st.ins||0)+1;try{xp(30)}catch(e){}
+  S.decLog=[...(S.decLog||[]).slice(-9),(c.court?'⚖️ ':'🚨 ')+nm+' ← '+(closed?'✕':c.pass?'✅':[A.oPay,A.oApp,A.oGr][j]||'')];
+  update();save();
+  decCur={kind:'lgR'};$('#decH').textContent=IL().resH;$('#decS').innerHTML=`<span class="insrec">${fill(IL().rec,{v:cmpV(),t:cmpT()})}</span>`;
+  $('#decQ').innerHTML='';$('#decQ').append(story);const r=document.createElement('div');r.className='insr';r.innerHTML=out.map(x=>'• '+x.replace(/[<&]/g,'')).join('<br>');$('#decQ').appendChild(r);
+  $('#decA').textContent=IL().ok;$('#decA').className='pri';$('#decB').hidden=true;$('#decC').hidden=true;$('#dec').hidden=false;
+  try{sfx(bad?'err':'level')}catch(e){}lgDraw()}
+{const ep=evPick;evPick=function(j){if(decCur&&/^lg/.test(decCur.kind))return lgPick(j);return ep.apply(this,arguments)}}
+$('#decX').addEventListener('click',e=>{if(decCur&&decCur.kind=='lg'){e.stopImmediatePropagation();lgPick(0,!decCur.pass)}},true);
+// visits come more often now: about every 40–65 minutes (sooner with a bad record), half of them check the papers
+{const it=insTick;insTick=function(n){if(S.best<1e5||rate()<=0)return;if(!S.insAt){S.insAt=n+15*60000;return}if(n<S.insAt)return;
+  const gap=()=>(40+Math.random()*25)*60000*(cmpV()>=65?1.25:cmpV()<45?.6:1);
+  if(Math.random()<.5&&lgNeed().length){if(lgVisit())S.insAt=n+gap();return}
+  const ks=Object.keys(INS).filter(k=>INS[k].need());const k=ks[Math.floor(Math.random()*ks.length)];if(k&&insShow(k))S.insAt=n+gap()}}
+// papers running out, and the grace period
+setInterval(()=>{try{if(!S||!S.lic||S.best<1e5)return;const n=Date.now(),A=LGT();S.lexp=S.lexp||{};
+  lgNeed().forEach(d=>{if(!lgOk(d.k)&&!S.lexp[d.k]){S.lexp[d.k]=1;toast(fill(A.expT,{n:A.n[d.k]}),6000)}});
+  if(S.lgGr&&S.lgGr.u<=n){const g=S.lgGr;S.lgGr=null;if(!lgOk(g.k)){S.cash=Math.max(0,S.cash-g.f);S.cmp=Math.max(0,cmpV()-8);toast(fill(A.grBad,{v:money(g.f)}),7000);try{sfx('err')}catch(e){}save()}}
+  lgDraw()}catch(e){}},5000);
+setTimeout(()=>{try{lgDraw()}catch(e){}},1500);
+document.querySelectorAll('nav [data-t="biz"],#bbar [data-bb="biz"]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{try{lgDraw()}catch(e){}},50)));
+
 }
 </script>
 </body>

@@ -274,3 +274,12 @@
   wealth `S.best` reaches `eco.from`, then down log-linearly to `eco.min` at `from × 10^span`. Live setting `eco` (default
   {from 1e8, min 0.3, span 4}), returned by `/api/live`, set in the panel's live section card «⚖️ سرعة الفلوس» (min 1 = full income).
   Sim (bot with the real formulas, active player): 1 h 180M, 1 day ~1.2T, 7 days ~400T (was 160,000T before the taper).
+
+## Official papers and visits (lic1)
+- `LGD` in index.html: papers the player needs (trade register always, municipality 3+ projects, tax from 1M best, insurance 5+ projects or
+  staff, civil defence 6+ projects), each valid `h` hours, renewal = `rMoney(c)`. `S.lic` = {key: until}; old saves get 24 h of grace.
+  Card `#lgC` at the top of «المشاريع» (`lgDraw`, renew one / renew all). Toast when one runs out (`S.lexp`).
+- `insTick` (wrapped) now fires every ~40–65 min (×1.25 clean record, ×0.6 bad), half of them a paper visit (`lgVisit`): valid → record +5 and
+  income +3% 20 min; expired → pay fine (4 h income, ×1.5 when record < 45) + renew / appeal (lawyer) / 30-min grace (`S.lgGr`, doubled fine
+  if not renewed; record ≥ 45 only); closing = refused (×1.5). Record < 25 + expired → economic court (lawyer or settle; absent = 10 h fine,
+  income ×0.6 for 1 h). The record is the same `S.cmp` as the older inspections.
