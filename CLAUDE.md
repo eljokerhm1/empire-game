@@ -283,3 +283,8 @@
   income +3% 20 min; expired → pay fine (4 h income, ×1.5 when record < 45) + renew / appeal (lawyer) / 30-min grace (`S.lgGr`, doubled fine
   if not renewed; record ≥ 45 only); closing = refused (×1.5). Record < 25 + expired → economic court (lawyer or settle; absent = 10 h fine,
   income ×0.6 for 1 h). The record is the same `S.cmp` as the older inspections.
+
+## Quick trade row (qk2)
+- `qkT()` labels; rows `.qk.q5` (buy 25% / 50% / all on a 6-column grid, sell 50% / all below) in stocks (`data-pb`, `data-sh`, `data-sa`),
+  real estate (`data-lf`, `data-lsh`, `data-lsa`) and IPOs (`data-ipf`, `data-ish`, `data-ips`). The stock window `#adQk` clicks the
+  matching row buttons (`adQkSrc`). Note: the 'eco1' news entry was removed on purpose (owner's choice); don't add one for the money pace.

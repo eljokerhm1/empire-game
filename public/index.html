@@ -631,6 +631,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .qk button.qs{background:transparent;color:#ff8a93;border-color:#ef334066}
 .qk button:disabled{opacity:.4}
 .ipo .qk{grid-template-columns:repeat(3,1fr)}
+.qk.q5,.ipo .qk.q5{grid-template-columns:repeat(6,1fr)}.qk.q5>button{grid-column:span 2}.qk.q5>button.qs{grid-column:span 3}.adqk{margin-top:8px}
 /* v3: events, bank, alliances, skins */
 #evb{background:linear-gradient(90deg,#1d2540,#141b2e);border-bottom:1px solid var(--line);cursor:pointer;font-weight:600;font-size:14px}
 #evb .wrap{padding:8px 16px;text-align:center}
@@ -1357,7 +1358,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
   <div id="dmList" class="dmlist"></div><small class="note" id="dmKeep"></small>
   <div class="row dmin"><input id="dmIn" maxlength="200" dir="auto"><button class="pri" id="dmSend"></button></div></div></div>
 <div class="fside" id="fside"><button class="fr" id="fsRank" type="button"><span class="fi">🏆</span><b id="fsRk">—</b></button><button class="fc" id="fsChat" type="button"><span class="fi">🌍</span><span id="fsCl"></span></button></div>
-<div class="adet" id="adet" hidden><div class="adc" role="dialog" aria-modal="true"><div class="adh"><div style="flex:1"><h3 id="adN"></h3><span class="tk" id="adT"></span></div><button class="adx" id="adX" aria-label="close">×</button></div><div class="adp"><b id="adP" dir="ltr"></b><span id="adC" dir="ltr"></span></div><div class="adtags" id="adTg"></div><div class="rngb" id="adRg"></div><svg id="adG" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true"></svg><div class="adst" id="adSt"></div><p class="adds" id="adD"></p><div class="adhd" id="adH"></div><div class="adbt"><button class="s" id="adSl"></button><button class="b" id="adBy"></button></div></div></div>
+<div class="adet" id="adet" hidden><div class="adc" role="dialog" aria-modal="true"><div class="adh"><div style="flex:1"><h3 id="adN"></h3><span class="tk" id="adT"></span></div><button class="adx" id="adX" aria-label="close">×</button></div><div class="adp"><b id="adP" dir="ltr"></b><span id="adC" dir="ltr"></span></div><div class="adtags" id="adTg"></div><div class="rngb" id="adRg"></div><svg id="adG" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true"></svg><div class="adst" id="adSt"></div><p class="adds" id="adD"></p><div class="adhd" id="adH"></div><div class="adbt"><button class="s" id="adSl"></button><button class="b" id="adBy"></button></div><div class="qk q5 adqk" id="adQk"></div></div></div>
 <div class="adet cmg" id="cmg" hidden><div class="adc" role="dialog" aria-modal="true"><div class="adh"><div style="flex:1"><h3 id="cmgN"></h3><span class="tk" id="cmgS"></span></div><button class="adx" id="cmgX" aria-label="close">×</button></div><div class="mgi" id="cmgI"></div><div class="mgtabs" id="cmgT"></div><div id="cmgB"></div></div></div>
 <div class="remind" id="remind" hidden role="status"><span id="remT"></span><div class="row"><button class="sec" id="remX"></button><button class="pri" id="remGo"></button></div></div>
 <div class="feedbar" id="feedBar" hidden role="status" aria-live="polite"><span id="feedT"></span></div>
@@ -1805,6 +1806,8 @@ const [STARS,STARS0]=(()=>{let r=7,o='<g fill="#fff">',o0=o;const rnd=()=>(r=(r*
 /* drawCity lives with the living-city code further down */
 
 function qkL(){return S.lang=='ar'?['الكل','بيع الكل']:['All','Sell all']}
+// quick trade row (qk2): buy 25% / 50% / all of your cash, sell half / all of what you hold
+function qkT(){return S.lang=='ar'?{b25:'شراء 25%',b50:'شراء 50%',ball:'شراء بالكل',s50:'بيع 50%',sall:'بيع الكل'}:{b25:'Buy 25%',b50:'Buy 50%',ball:'Buy max',s50:'Sell 50%',sall:'Sell all'}}
 /* what the player paid for each project, and what it would sell for now */
 /* one-time gift with the economy update (the server gives it once, to players from before the update) */
 const ECX={ar:'📢 حدّثنا اقتصاد اللعبة عشان المنافسة تبقى أعدل، ودي هدية ليك: {g} 💎 🎁',en:'📢 We updated the game economy to keep the competition fair. Here is a gift for you: {g} 💎 🎁'};
@@ -2264,7 +2267,7 @@ function renderMkt(){
   $('#mktTabs').innerHTML=tabs.map(([k,n])=>`<button data-m="${k}" class="${k==mkt?'on':''}${k=='live'||k=='fant'?' lvtab':''}">${n}</button>`).join('');
   sqBar();$('#lvNote').hidden=!PICKM.includes(mkt);$('#lvNote').textContent=mkt=='fant'?LV_().fantNote:LV_().fx;
   try{idxBuild()}catch(e){}
-  $('#stkList').innerHTML=m.list.map(x=>`<div class="stk${PICKM.includes(mkt)?' lv':''}" data-pick="${x[0]}"><div><b>${S.lang=='ar'?x[1]:x[2]}</b><span class="tk">${x[0]}${PICKM.includes(mkt)?' · '+LV_().unit[LUNIT[x[0]]||(mkt=='fant'?'unit':'coin')]:''}</span><small class="pcn" id="pc-${x[0]}"></small></div><svg id="sp-${x[0]}" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"></svg><div class="pr"><b id="pp-${x[0]}"></b></div><div class="row"><span id="po-${x[0]}"></span><div class="row"><button class="s" data-ss="${x[0]}">${EL().sellS}</button><button data-sb="${x[0]}">${EL().buyS}</button></div></div><div class="qk"><button data-pb="${x[0]}" data-f=".25">25%</button><button data-pb="${x[0]}" data-f=".5">50%</button><button data-pb="${x[0]}" data-f="1">${qkL()[0]}</button><button class="qs" data-sa="${x[0]}">${qkL()[1]}</button></div></div>`).join('');
+  $('#stkList').innerHTML=m.list.map(x=>`<div class="stk${PICKM.includes(mkt)?' lv':''}" data-pick="${x[0]}"><div><b>${S.lang=='ar'?x[1]:x[2]}</b><span class="tk">${x[0]}${PICKM.includes(mkt)?' · '+LV_().unit[LUNIT[x[0]]||(mkt=='fant'?'unit':'coin')]:''}</span><small class="pcn" id="pc-${x[0]}"></small></div><svg id="sp-${x[0]}" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"></svg><div class="pr"><b id="pp-${x[0]}"></b></div><div class="row"><span id="po-${x[0]}"></span><div class="row"><button class="s" data-ss="${x[0]}">${EL().sellS}</button><button data-sb="${x[0]}">${EL().buyS}</button></div></div><div class="qk q5"><button data-pb="${x[0]}" data-f=".25">${qkT().b25}</button><button data-pb="${x[0]}" data-f=".5">${qkT().b50}</button><button data-pb="${x[0]}" data-f="1">${qkT().ball}</button><button class="qs" data-sh="${x[0]}">${qkT().s50}</button><button class="qs" data-sa="${x[0]}">${qkT().sall}</button></div></div>`).join('');
   updMkt();
 }
 function sqN(id,sell){const p=price(id);if(sell){const h=S.stocks[id]?.q||0;return sq=='max'?h:Math.min(sq,h)}if(isLive(id))return sq=='max'?Math.floor(S.cash/(p*(1+FEE()))*1e6)/1e6:sq;return sq=='max'?Math.max(1,Math.floor(S.cash/(p*(1+FEE())))):sq}
@@ -2280,7 +2283,7 @@ function updMkt(){
     const h=S.stocks[id];$('#po-'+id).textContent=uw(h&&h.q?fill(EL().own,{q:qfmt(h.q),v:money(h.q*p)}):EL().none,id);
     const b=document.querySelector(`[data-sb="${id}"]`),sb=document.querySelector(`[data-ss="${id}"]`);
     b.disabled=S.cash<pay(p*(1+FEE())*sqN(id));sb.disabled=!(h&&h.q);
-    document.querySelectorAll(`[data-pb="${id}"]`).forEach(x=>x.disabled=lv?S.cash<=0:S.cash*(+x.dataset.f)<p*(1+FEE()));{const x=document.querySelector(`[data-sa="${id}"]`);if(x)x.disabled=!(h&&h.q)}
+    document.querySelectorAll(`[data-pb="${id}"]`).forEach(x=>x.disabled=lv?S.cash<=0:S.cash*(+x.dataset.f)<p*(1+FEE()));{const x=document.querySelector(`[data-sa="${id}"]`);if(x)x.disabled=!(h&&h.q);const y=document.querySelector(`[data-sh="${id}"]`);if(y)y.disabled=!(h&&h.q)}
   });
   try{mixDraw()}catch(e){}
   const v=stocksValue(),c=stocksCost(),pl=v-c;
@@ -2293,6 +2296,10 @@ $('#stkList').addEventListener('click',e=>{
   if(qb){const id=qb.dataset.pb,p=price(id);let q=S.cash*(+qb.dataset.f)/(p*(1+FEE()));q=isLive(id)?Math.floor(q*1e6)/1e6:Math.floor(q);
     if(!(q>0)){toast(S.lang=='ar'?'الفلوس مش كفاية':'Not enough cash');return}const c=pay(p*q*(1+FEE()));if(S.cash<c)return;
     S.cash-=c;const h=S.stocks[id]||{q:0,c:0};h.q+=q;h.c+=p*q*(1+FEE());S.stocks[id]=h;toast(uw(fill(EL().bought,{q:qfmt(q),n:stName(id)}),id));updMkt();update();save();return}
+  const qh=e.target.closest('[data-sh]');
+  if(qh){const id=qh.dataset.sh,h=S.stocks[id];if(!h||!h.q)return;let q=h.q/2;q=isLive(id)?Math.floor(q*1e6)/1e6:Math.ceil(q);if(!(q>0))return;q=Math.min(q,h.q);
+    const p=price(id),g=p*q*(1-FEE()),tx=cgTax(h,q,g),v=g-tx;h.c*=(h.q-q)/h.q;h.q-=q;if(h.q<1e-9)delete S.stocks[id];S.cash+=v;
+    toast(uw(fill(EL().sold,{q:qfmt(q),n:stName(id),v:money(v)}),id)+(tx>0?' · '+fill(EL().cgT,{v:money(tx)}):''));updMkt();update();save();return}
   const qs=e.target.closest('[data-sa]');
   if(qs){const id=qs.dataset.sa,h=S.stocks[id];if(!h||!h.q)return;const q=h.q,p=price(id),g=p*q*(1-FEE()),tx=cgTax(h,q,g),v=g-tx;delete S.stocks[id];S.cash+=v;
     toast(uw(fill(EL().sold,{q:qfmt(q),n:stName(id),v:money(v)}),id)+(tx>0?' · '+fill(EL().cgT,{v:money(tx)}):''));updMkt();update();save();return}
@@ -3910,11 +3917,11 @@ function uLoan(box,force){const A=XL(),b=$('#lnBody');if(!b)return;$('#lnLim').t
 /* real estate */
 function rRe(box){const A=XL();box.textContent='';const p=panel(box,'🏙️ '+A.reH,A.reTxt);const s=H('div','sum');s.innerHTML='<div><span></span><b id="reR"></b></div><div><span></span><b id="reN"></b></div>';
   s.querySelectorAll('span')[0].textContent=A.reTot;s.querySelectorAll('span')[1].textContent=A.reCnt;p.appendChild(s);
-  const g=H('div','grid');box.appendChild(g);RED.forEach((d,i)=>{const c=H('div','vcard red');c.innerHTML=`<div class="row" style="justify-content:space-between"><b></b><small class="btr" id="rtr${i}"></small></div><small class="note" id="rri${i}"></small><button class="pri" data-land="${i}" id="rl${i}"></button><div class="qk"><button data-lf="${i}" data-f=".25">25%</button><button data-lf="${i}" data-f=".5">50%</button><button data-lf="${i}" data-f="1">${qkL()[0]}</button><button class="qs" data-lsa="${i}">${qkL()[1]}</button></div><div class="plots" id="rp${i}"></div>`;
+  const g=H('div','grid');box.appendChild(g);RED.forEach((d,i)=>{const c=H('div','vcard red');c.innerHTML=`<div class="row" style="justify-content:space-between"><b></b><small class="btr" id="rtr${i}"></small></div><small class="note" id="rri${i}"></small><button class="pri" data-land="${i}" id="rl${i}"></button><div class="qk q5"><button data-lf="${i}" data-f=".25">${qkT().b25}</button><button data-lf="${i}" data-f=".5">${qkT().b50}</button><button data-lf="${i}" data-f="1">${qkT().ball}</button><button class="qs" data-lsh="${i}">${qkT().s50}</button><button class="qs" data-lsa="${i}">${qkT().sall}</button></div><div class="plots" id="rp${i}"></div>`;
     c.querySelector('b').textContent='📍 '+d[S.lang=='ar'?0:1];g.appendChild(c)});uRe(box,true)}
 function uRe(box,force){const A=XL();if(!$('#reR'))return;$('#reR').textContent=pmoney(reRate())+L().perSec;$('#reN').textContent=S.re.length;
   RED.forEach((d,i)=>{const lp=landPrice(i),ch=(reF(i)/reF(i,tickNow()-180)-1)*100,tr=$('#rtr'+i);tr.textContent=(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'%';tr.className='btr '+(ch>=0?'up1':'dn1');
-    $('#rri'+i).textContent=A.reRent+' ×'+rentF(i).toFixed(2);const bl=$('#rl'+i),cnt=reCount(i);bl.textContent=cnt>=RE_MAX?A.reMax:xf(A.reLand,{c:money(lp)});bl.disabled=cnt>=RE_MAX||S.cash<pay(lp);document.querySelectorAll(`[data-lf="${i}"]`).forEach(x=>x.disabled=cnt>=RE_MAX||S.cash*(+x.dataset.f)<lp);{const x=document.querySelector(`[data-lsa="${i}"]`);if(x)x.disabled=!cnt}
+    $('#rri'+i).textContent=A.reRent+' ×'+rentF(i).toFixed(2);const bl=$('#rl'+i),cnt=reCount(i);bl.textContent=cnt>=RE_MAX?A.reMax:xf(A.reLand,{c:money(lp)});bl.disabled=cnt>=RE_MAX||S.cash<pay(lp);document.querySelectorAll(`[data-lf="${i}"]`).forEach(x=>x.disabled=cnt>=RE_MAX||S.cash*(+x.dataset.f)<lp);{const x=document.querySelector(`[data-lsa="${i}"]`);if(x)x.disabled=!cnt;const y=document.querySelector(`[data-lsh="${i}"]`);if(y)y.disabled=!cnt}
     const pl=$('#rp'+i),mine=S.re.map((p,k)=>[p,k]).filter(([p])=>p.d==i),sig=mine.map(([p])=>p.b).join(',');
     if(force||pl.dataset.s!=sig){pl.dataset.s=sig;pl.innerHTML=mine.map(([p,k])=>`<div class="plot"><b>${['🟩','🏢','🏙️','🛍️'][p.b]} ${A.reB[p.b]}</b><small id="rpr${k}"></small><div class="row">${p.b<3?`<button class="sec" data-bld="${k}" id="rpb${k}"></button>`:''}<button class="sellb" data-rs="${k}" id="rps${k}"></button></div></div>`).join('')}
     mine.forEach(([p,k])=>{const r=$('#rpr'+k);if(!r)return;r.textContent=A.reRent+' '+pmoney(reRent(p))+L().perSec+' · '+A.reVal+' '+money(reVal(p));
@@ -4008,7 +4015,7 @@ async function ipoLoad(){try{ipoData=await (await fetch('/api/ipo/list',{cache:'
 function ipoRender(){const A=XL(),box=$('#ipoList');if(!box||!ipoData)return;box.textContent='';if(!ipoData.list.length){box.appendChild(H('p','note',A.ipoNone));return}
   ipoData.list.forEach(i=>{const d=H('div','vcard ipo');d.innerHTML=`<div class="row" style="justify-content:space-between"><b></b><small class="btr" id="ipc-${i.id}"></small></div><small class="note"></small><b class="gold" id="ipp-${i.id}" dir="ltr"></b><small id="iph-${i.id}"></small><div class="row" id="ipb-${i.id}"></div>`;
     d.querySelector('b').textContent='📈 '+i.name;d.querySelector('.note').textContent=secName(i.s)+' · '+(i.owner==me.id?A.ipoOwn:i.owner_name)+' · '+xf(A.ipoSold,{p:(i.sold/3000).toFixed(1)});
-    ipoExtra(d,i);const r=d.querySelector('#ipb-'+i.id);if(true){d.insertAdjacentHTML('beforeend',`<div class="qk"><button data-ipf="${i.id}" data-f=".25">25%</button><button data-ipf="${i.id}" data-f=".5">50%</button><button data-ipf="${i.id}" data-f="1">${qkL()[0]}</button></div>`);[100,1000,10000].forEach(q=>{const b=H('button','sec',xf(A.ipoBuy,{q:q.toLocaleString('en')}));b.dataset.ipb=i.id;b.dataset.q=q;r.appendChild(b)});const s=H('button','sellb',A.ipoSell);s.dataset.ips=i.id;r.appendChild(s);ipoBtns(r,i)}
+    ipoExtra(d,i);const r=d.querySelector('#ipb-'+i.id);if(true){d.insertAdjacentHTML('beforeend',`<div class="qk q5"><button data-ipf="${i.id}" data-f=".25">${qkT().b25}</button><button data-ipf="${i.id}" data-f=".5">${qkT().b50}</button><button data-ipf="${i.id}" data-f="1">${qkT().ball}</button><button class="qs" data-ish="${i.id}"${(S.ipoH[i.id]&&S.ipoH[i.id].q>=2)?'':' disabled'}>${qkT().s50}</button><button class="qs" data-ips="${i.id}"${(S.ipoH[i.id]&&S.ipoH[i.id].q)?'':' disabled'}>${qkT().sall}</button></div>`);[100,1000,10000].forEach(q=>{const b=H('button','sec',xf(A.ipoBuy,{q:q.toLocaleString('en')}));b.dataset.ipb=i.id;b.dataset.q=q;r.appendChild(b)});const s=H('button','sellb',A.ipoSell);s.dataset.ips=i.id;r.appendChild(s);ipoBtns(r,i)}
     box.appendChild(d)});ipoUpd()}
 function ipoUpd(){const A=XL();if(!ipoData)return;ipoData.list.forEach(i=>{const e=$('#ipp-'+i.id);if(!e)return;const p=ipoPrice(i.id,i.base,i.sold),p0=ipoPrice(i.id,i.base,i.sold,tickNow()-180),ch=(p/p0-1)*100;e.textContent=pmoney(p);
   const c=$('#ipc-'+i.id);c.textContent=(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'%';c.className='btr '+(ch>=0?'up1':'dn1');const h=S.ipoH[i.id];$('#iph-'+i.id).textContent=h?xf(A.ipoHave,{q:Math.round(h.q).toLocaleString('en')})+' · '+money(h.q*p):'';
@@ -4086,6 +4093,7 @@ $('#b3-bank').addEventListener('click',e=>{const A=XL(),t=e.target.closest('butt
     if(l.d<1e-6*l.p+.01){S.loan=null;S.credit=(S.credit||0)+1;S.st.loans=(S.st.loans||0)+1;if(l.p>=1e9)S.st.loanBig=1;xp(30);toast(xf(A.loanPaid,{c:S.credit}));try{celebrate()}catch(e){}}uLoan(null,true);update();save();return}
   if(t.dataset.lf!=null){const d=+t.dataset.lf;let bud=S.cash*(+t.dataset.f),n=0;while(reCount(d)<RE_MAX){const c=pay(landPrice(d));if(c>bud||S.cash<c)break;bud-=c;S.cash-=c;S.re.push({d,b:0,t:Date.now()});n++}
     if(!n){toast(A.noCash);return}xp(20*n);toast('📍 +'+n+' · '+RED[d][S.lang=='ar'?0:1]);drawCity();uRe(null,true);update();save();return}
+  if(t.dataset.lsh!=null){const d=+t.dataset.lsh,k=Math.ceil(reCount(d)/2);let v=0,n=0;if(!k)return;S.re=S.re.filter(p=>{if(p.d!=d||n>=k)return true;v+=reVal(p)*.9;n++;return false});S.cash+=v;toast('+'+money(v));drawCity();uRe(null,true);update();save();return}
   if(t.dataset.lsa!=null){const d=+t.dataset.lsa;let v=0,n=0;S.re=S.re.filter(p=>{if(p.d!=d)return true;v+=reVal(p)*.9;n++;return false});if(!n)return;S.cash+=v;toast('+'+money(v));drawCity();uRe(null,true);update();save();return}
   if(t.dataset.land!=null){const d=+t.dataset.land,c=pay(landPrice(d));if(reCount(d)>=RE_MAX||S.cash<c)return;S.cash-=c;S.re.push({d,b:0,t:Date.now()});xp(20);toast('📍 '+RED[d][S.lang=='ar'?0:1]);drawCity();uRe(null,true);update();save();return}
   if(t.dataset.bld!=null){const p=S.re[+t.dataset.bld];if(!p||p.b>=3)return;const c=pay(buildCost(p.d,p.b+1));if(S.cash<c)return;S.cash-=c;p.b++;xp(20);toast('🏗️ '+A.reB[p.b]);drawCity();uRe(null,true);update();save();return}
@@ -4116,11 +4124,13 @@ $('#coList').addEventListener('click',async e=>{const t=e.target.closest('[data-
   if(!t.dataset.pay){e.stopPropagation();ipoAsk(co,+t.dataset.ipo);return}
   if(!ACCT){showAuth();return}t.disabled=true;const {ok,d}=await xApi('ipo/create',{co:{n:co.n,s:co.s,L:co.L,E:co.E||0,B:co.B||0},pay:t.dataset.pay});t.disabled=false;if(!ok){if(t.dataset.pay=='cash'&&t.dataset.fee)S.cash+=+t.dataset.fee;toast(xErr(d));return}
   co.ipo=d.ipo.id;S.cash+=d.cash;S.st.ipo=(S.st.ipo||0)+1;toast(xf(A.ipoDone,{n:co.n,v:money(d.cash)}));try{celebrate()}catch(e){}renderCo();update();save();ipoLoad()},true);
-$('#ipoList').addEventListener('click',async e=>{const A=XL(),t=e.target.closest('button');if(!t||!ipoData)return;const id=t.dataset.ipb||t.dataset.ips||t.dataset.ipf,i=ipoData.list.find(x=>x.id==id);if(!i)return;
+$('#ipoList').addEventListener('click',async e=>{const A=XL(),t=e.target.closest('button');if(!t||!ipoData)return;const id=t.dataset.ipb||t.dataset.ips||t.dataset.ipf||t.dataset.ish,i=ipoData.list.find(x=>x.id==id);if(!i)return;
   const p=ipoPrice(i.id,i.base,i.sold);if(!ACCT){showAuth();return}
   const qf=t.dataset.ipf?Math.min(300000-i.sold,Math.floor(S.cash*(+t.dataset.f)/(p*1.01))):null;
   if(t.dataset.ipb||qf!=null){const q=qf??+t.dataset.q;if(!(q>0)){toast(A.noCash);return}const c=p*q*1.01;if(S.cash<c){toast(A.noCash);return}t.disabled=true;const {ok,d}=await xApi('ipo/trade',{ipo:id,qty:q,amount:c});t.disabled=false;if(!ok){toast(xErr(d));return}
     S.cash-=c;i.sold=d.sold;const h=S.ipoH[id]||{q:0,c:0,n:i.name};h.q+=q;h.c+=c;h.base=i.base;h.sold=i.sold;if(i.dps!=null)h.dps=i.dps;S.ipoH[id]=h;toast('📈 +'+q.toLocaleString('en')+' '+i.name)}
+  else if(t.dataset.ish){const h=S.ipoH[id];if(!h||h.q<2)return;const q=Math.floor(h.q/2);t.disabled=true;const {ok,d}=await xApi('ipo/trade',{ipo:id,qty:-q,amount:p*q});t.disabled=false;if(!ok){toast(xErr(d));return}
+    const v=p*q*.99;S.cash+=v;i.sold=d.sold;h.c*=(h.q-q)/h.q;h.q-=q;h.sold=i.sold;toast('+'+money(v))}
   else{const h=S.ipoH[id];if(!h)return;t.disabled=true;const {ok,d}=await xApi('ipo/trade',{ipo:id,qty:-Math.round(h.q),amount:p*h.q});t.disabled=false;if(!ok){toast(xErr(d));return}const v=p*h.q*.99;S.cash+=v;i.sold=d.sold;delete S.ipoH[id];toast('+'+money(v))}
   update();save();ipoRender()});
 document.querySelector('nav [data-t="co"]').addEventListener('click',()=>ipoLoad());
@@ -4902,6 +4912,9 @@ function adDraw(){const id=adId;if(!id||$('#adet').hidden)return;const A=ADT(),s
   else $('#adH').innerHTML=`<div style="grid-column:1/-1;text-align:center;opacity:.75">${A.no}</div>`;
   const sb=document.querySelector(`#stkList [data-sb="${id}"]`);
   $('#adBy').textContent=A.buy+' ×'+qfmt(sqN(id));$('#adBy').disabled=!sb||sb.disabled;
+  {const Q=qkT(),L=[['pb:.25',Q.b25],['pb:.5',Q.b50],['pb:1',Q.ball],['sh',Q.s50],['sa',Q.sall]],hq=$('#adQk');
+    const html=L.map(([k,t])=>`<button data-ax="${k}"${k[0]=='s'?' class="qs"':''}>${t}</button>`).join('');if(hq.dataset.h!==html){hq.innerHTML=html;hq.dataset.h=html}
+    hq.querySelectorAll('[data-ax]').forEach(b=>{const x=adQkSrc(id,b.dataset.ax);b.disabled=!x||x.disabled})}
   $('#adSl').textContent=A.sell+(h&&h.q?' ×'+qfmt(sqN(id,true)):'');$('#adSl').disabled=!(h&&h.q)||!document.querySelector(`#stkList [data-ss="${id}"]`);
 }
 $('#stkList').addEventListener('click',e=>{if(e.target.closest('button'))return;const k=e.target.closest('[data-pick]');if(k)adOpen(k.dataset.pick)});
@@ -4909,6 +4922,8 @@ $('#adX').addEventListener('click',adClose);
 $('#adet').addEventListener('click',e=>{if(e.target.id=='adet')adClose()});
 $('#adRg').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;adR=b.dataset.r;adDraw()});
 $('#adBy').addEventListener('click',()=>{const b=adId&&document.querySelector(`#stkList [data-sb="${adId}"]`);if(b)b.click();adDraw()});
+function adQkSrc(id,k){const [a,f]=k.split(':');return document.querySelector(a=='pb'?`#stkList [data-pb="${id}"][data-f="${f}"]`:`#stkList [data-${a}="${id}"]`)}
+$('#adQk').addEventListener('click',e=>{const b=e.target.closest('[data-ax]');if(!b||!adId)return;const x=adQkSrc(adId,b.dataset.ax);if(x&&!x.disabled)x.click();adDraw()});
 $('#adSl').addEventListener('click',()=>{const b=adId&&document.querySelector(`#stkList [data-ss="${adId}"]`);if(b)b.click();adDraw()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#adet').hidden)adClose()});
 setInterval(adDraw,1000);
