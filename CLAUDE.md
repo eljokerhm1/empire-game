@@ -285,6 +285,6 @@
   income ×0.6 for 1 h). The record is the same `S.cmp` as the older inspections.
 
 ## Quick trade row (qk2)
-- `qkT()` labels; rows `.qk.q5` (buy 25% / 50% / all on a 6-column grid, sell 50% / all below) in stocks (`data-pb`, `data-sh`, `data-sa`),
+- `qkT()` labels; rows `.qk.q5` switch with what is held (`qkHold`, qk3): nothing held = buy 25% / 50% / all; held = sell 25% / 50% / all + buy all; in stocks (`data-pb`, `data-sh`, `data-sa`),
   real estate (`data-lf`, `data-lsh`, `data-lsa`) and IPOs (`data-ipf`, `data-ish`, `data-ips`). The stock window `#adQk` clicks the
   matching row buttons (`adQkSrc`). Note: the 'eco1' news entry was removed on purpose (owner's choice); don't add one for the money pace.
