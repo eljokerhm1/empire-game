@@ -1012,6 +1012,10 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .gsk{font-size:.82em!important;padding:6px 10px!important;white-space:nowrap}.chs .gsk{margin-top:6px;width:100%}
 .gpk{display:grid;gap:8px;margin:12px 0;padding:12px;border-radius:14px;border:1px solid rgba(56,189,248,.35);background:rgba(56,189,248,.06)}.gpk h3{margin:0;font-size:1.05em}.gpk>small{opacity:.75}
 .gpk .gpr{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;background:rgba(255,255,255,.03)}.gpk .gpr i{font-style:normal;font-size:1.4em}.gpk .gpr span{flex:1}.gpk .gpr small{display:block;opacity:.7}
+.shd{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;display:grid;gap:8px}.shd b{display:block}.shd small{opacity:.8}.shd p{margin:0;font-size:13px}
+.wrap.hero{position:relative}.dcb{position:absolute;top:18px;inset-inline-start:26px;z-index:2;padding:6px 12px;border-radius:999px;border:1px solid #ffffff33;background:#0b1220cc;color:#f6efdc;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer}
+@media(max-width:860px){.dcb{top:12px;inset-inline-start:26px}}
+#dcDlg .dcl{display:grid;gap:8px;margin:10px 0}
 </style>
 </head>
 <body class="onhome">
@@ -7403,7 +7407,7 @@ function GMT(){return S.lang=='en'?{now:'Now · {c} 💎',ask:'Use {c} 💎?',ha
 // a small "are you sure" with the price; cb runs only after the server took the gems
 function gsAsk(title,cost,go){const A=GMT(),g=gemsHave();let m=$('#gsDlg');
   if(!m){m=H('div','modal');m.id='gsDlg';m.setAttribute('role','dialog');document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.hidden=true})}
-  m.textContent='';const bx=H('div','sbox');bx.style.maxWidth='380px';bx.appendChild(H('div','',''));bx.firstChild.style.cssText='font-size:40px;text-align:center';bx.firstChild.textContent='💎';
+  document.body.appendChild(m);m.textContent='';const bx=H('div','sbox');bx.style.maxWidth='380px';bx.appendChild(H('div','',''));bx.firstChild.style.cssText='font-size:40px;text-align:center';bx.firstChild.textContent='💎';
   bx.appendChild(H('h2','',title));bx.appendChild(H('p','ps',fill(A.ask,{c:cost})+' · '+fill(A.have,{g:fmt(g)})));const row=H('div','row');
   if(SH&&g<cost){const b=H('button','pri',A.get);b.addEventListener('click',()=>{m.hidden=true;evLog('gsk_low');try{updGo('vip')}catch(e){}});row.appendChild(b)}
   else{const b=H('button','pri',A.ok);b.addEventListener('click',async()=>{b.disabled=true;try{await go()}finally{m.hidden=true}});row.appendChild(b)}
@@ -7443,6 +7447,84 @@ function gpkDraw(){const box=$('#gpkC');if(!box)return;const A=GMT();
 {const o=stShopCard;stShopCard=function(cfg,body){o.apply(this,arguments);try{if(!body||body.querySelector('#gpkC'))return;const c=H('div','gpk');c.id='gpkC';
   const packs=body.querySelector('#packs');if(packs)packs.after(c);else body.appendChild(c);
   c.addEventListener('click',e=>{const b=e.target.closest('[data-gpk]');if(b)perkBuy(b.dataset.gpk)});gpkDraw();evLog('perk_view')}catch(e){}}}
+
+/* ---- gems2: streak shield, golden manager, city decorations ---- */
+function G2T(){return S.lang=='en'?{shH:'🛡️ Streak shield',shN:'You have {n} of {m}. Miss a day and a shield keeps your streak by itself.',shBuy:'🛡️ Buy a shield · {c} 💎',shFull:'Shields full ✓',
+  shUse:'🛡️ You missed {n} day(s): a shield keeps your streak when you claim today.',shGot:'🛡️ A shield is ready for you',shUsed:'🛡️ Your shield saved your {n}-day streak!',full:'You already have the most shields',
+  mgH:'👑 Golden manager',mgS:'Spends up to 50% of cash and also buys the upgrades by itself',mgOn:'👑 Golden',mgBuy:'👑 Golden manager · {c} 💎',mgUp:'🤖 Your manager bought the upgrade: {n}',
+  dH:'🏙️ Decorate your city',dS:'Shows in your city and in your profile for everyone who visits.',dBtn:'🎨 Decorate',dOwn:'✓ In your city',dGot:'🏙️ {n} is in your city now!',
+  d:{dec_park:['🌴','Palm garden','Palms and green along the street'],dec_fount:['⛲','Dancing fountain','A fountain in the middle of the city'],dec_statue:['🗽','Golden statue','Your statue on a marble base'],
+   dec_fire:['🎆','Fireworks','Fireworks over your city at night'],dec_yacht:['🛥️','Private yacht','Your yacht by the shore'],dec_tower:['🗼','Empire tower','The tallest tower, lit up all night']}}
+ :{shH:'🛡️ درع السلسلة',shN:'عندك {n} من {m}. لو فوّت يوم، الدرع بيحمي سلسلتك لوحده.',shBuy:'🛡️ اشتري درع · {c} 💎',shFull:'الدروع كاملة ✓',
+  shUse:'🛡️ فوّت {n} يوم، والدرع هيحمي سلسلتك لما تستلم النهارده.',shGot:'🛡️ الدرع جاهز يحميك',shUsed:'🛡️ الدرع حمى سلسلة الـ {n} يوم بتاعتك!',full:'عندك أقصى عدد دروع',
+  mgH:'👑 المدير الذهبي',mgS:'بيصرف لحد 50% من الكاش وبيشتري التطويرات لوحده كمان',mgOn:'👑 ذهبي',mgBuy:'👑 المدير الذهبي · {c} 💎',mgUp:'🤖 المدير اشترى التطوير: {n}',
+  dH:'🏙️ زيّن مدينتك',dS:'بيظهر في مدينتك وفي صفحتك لكل اللي يزورها.',dBtn:'🎨 زيّن',dOwn:'✓ في مدينتك',dGot:'🏙️ {n} بقى في مدينتك!',
+  d:{dec_park:['🌴','حديقة نخيل','نخل وخضرة على الشارع'],dec_fount:['⛲','نافورة راقصة','نافورة في نص المدينة'],dec_statue:['🗽','تمثال ذهبي','تمثالك على قاعدة رخام'],
+   dec_fire:['🎆','ألعاب نارية','صواريخ فوق مدينتك بالليل'],dec_yacht:['🛥️','يخت خاص','يختك على الشط'],dec_tower:['🗼','برج الإمبراطورية','أعلى برج، منوّر طول الليل']}}}
+
+// 1) streak shield in the daily rewards
+function shDraw(){const st=document.querySelector('.dstreak');if(!st||!DS||DS.shield==null)return;const A=G2T();let w=st.querySelector('.shd');if(w)w.remove();
+  w=H('div','shd');const t=H('div','');t.appendChild(H('b','',A.shH));t.appendChild(H('small','',fill(A.shN,{n:DS.shield,m:DS.shieldMax})));w.appendChild(t);
+  if(DS.shieldUse&&DS.canClaim)w.appendChild(H('p','up1',fill(A.shUse,{n:DS.shieldUse})));
+  const full=DS.shield>=DS.shieldMax,b=H('button',full?'sec':'pri',full?A.shFull:fill(A.shBuy,{c:DS.shieldCost}));b.disabled=full;b.addEventListener('click',shBuy);w.appendChild(b);
+  const note=st.querySelector('.note:not(.stbest)');st.insertBefore(w,note||null)}
+function shBuy(){const A=G2T();gsAsk(A.shH,DS.shieldCost,async()=>{const {ok,d}=await xApi('daily/shield',{});
+  if(!ok){toast(d.error=='no_gems'?GMT().low:d.error=='full'?A.full:xErr(d));try{sfx('err')}catch(e){}return}
+  if(SH){SH.gems=d.gems;try{setShop(SH)}catch(e){}}if(EXME)EXME.gems=d.gems;DS=d;evLog('shield_buy');toast(A.shGot);try{sfx('buy')}catch(e){}dRender()})}
+{const o=dRender;dRender=function(){o.apply(this,arguments);try{shDraw()}catch(e){}}}
+{const o=dClaimGo;dClaimGo=async function(){await o.apply(this,arguments);try{if(DS&&DS.shielded){const n=DS.streak;setTimeout(()=>toast(fill(G2T().shUsed,{n})),900);evLog('shield_used');DS.shielded=0}}catch(e){}}}
+
+// 2) golden manager: a gems-only level of the business manager
+GPERK.perk_mgr=250;
+{const o=GMT;GMT=function(){const a=o.apply(this,arguments),A=G2T();a.p.perk_mgr=['👑',A.mgH.replace('👑 ',''),A.mgS];return a}}
+mgrBiz=function(){const l=S.mgr.biz,gold=perkOn('perk_mgr');if(!(l||gold)||adminOn)return;
+  if(gold&&!S.mgr.gI){S.mgr.gI=1;S.mgr.bizOn=true}if(!S.mgr.bizOn)return;
+  let budget=S.cash*(gold?.5:[0,.1,.2,.35][l]),n=0,u=[];
+  if(gold)UPS.forEach((x,i)=>{if(has(i))return;const c=pay(x[0]);if(c<=budget){budget-=c;S.cash-=c;S.ups.push(i);u.push(i)}});
+  for(let k=0;k<(gold?16:8);k++){let best=-1,bv=0;SLOT.forEach((b,i)=>{const locked=i>0&&S.own[i-1]==0&&S.own[i]==0;if(locked)return;const c=cost(i,1);if(c>budget)return;const v=SLOT[i][1]*2**msCount(S.own[i]+1)/c;if(v>bv){bv=v;best=i}});
+    if(best<0)break;const c=cost(best,1);budget-=c;S.cash-=c;S.own[best]++;n++}
+  if(u.length){try{renderUps()}catch(e){}toast(fill(G2T().mgUp,{n:u.map(i=>UPN[S.lang][i]).join('، ')}))}
+  if(n||u.length){drawCity();update()}}
+{const o=uMgr;uMgr=function(){o.apply(this,arguments);try{if(!perkOn('perk_mgr'))return;const A=G2T(),X=XL();const L=$('#mgLbiz'),I=$('#mgIbiz'),B=$('#mgBbiz'),T=$('#mgTbiz');if(!L)return;
+  L.textContent=A.mgOn;I.textContent=A.mgS;if(B)B.hidden=true;if(T){T.hidden=false;T.textContent=(S.mgr.bizOn?'⏸ ':'▶ ')+(S.mgr.bizOn?X.on:X.off)}const g=$('#mgGold');if(g)g.remove()}catch(e){}}}
+{const o=rMgr;rMgr=function(box){o.apply(this,arguments);try{if(perkOn('perk_mgr'))return;const c=$('#mgBbiz')&&$('#mgBbiz').closest('.vcard');if(!c)return;
+  const b=H('button','sec gsk',fill(G2T().mgBuy,{c:GPERK.perk_mgr}));b.id='mgGold';b.addEventListener('click',()=>perkBuy('perk_mgr'));c.appendChild(b)}catch(e){}}}
+
+// 3) city decorations
+const DECOR={dec_park:60,dec_fount:80,dec_statue:100,dec_fire:120,dec_yacht:150,dec_tower:200};
+function decMine(){try{return (EXME&&EXME.skins||[]).filter(k=>DECOR[k])}catch(e){return []}}
+function decSvg(ks){if(!ks||!ks.length)return '';const night=cityDay()=='night';let still=false;try{still=calm.matches}catch(e){}let g='';const has=k=>ks.includes(k);
+  if(has('dec_tower')){g+=`<path d="M4 262 L9 70 L13 70 L18 262Z" fill="#8fa3c7"/><rect x="6" y="120" width="10" height="4" fill="#f5c451"/><rect x="6.5" y="180" width="9" height="4" fill="#f5c451"/><path d="M11 70 V36" stroke="#cfd8dc" stroke-width="2"/>`;
+    g+=`<circle cx="11" cy="35" r="3.5" fill="${night?'#ff4d6d':'#f5c451'}">${still?'':'<animate attributeName="opacity" values="1;.25;1" dur="1.6s" repeatCount="indefinite"/>'}</circle>`;
+    if(night)g+=`<path d="M11 35 L120 10 L120 22Z" fill="#fff6c4" opacity=".18">${still?'':'<animateTransform attributeName="transform" type="rotate" values="-8 11 35;18 11 35;-8 11 35" dur="7s" repeatCount="indefinite"/>'}</path>`}
+  if(has('dec_park'))[118,186,252].forEach((x,i)=>{g+=`<path d="M${x} 262 q2 -22 ${i%2?3:-2} -40" stroke="#8b5a2b" stroke-width="3" fill="none"/>`;const tx=x+(i%2?3:-2);
+    g+=`<g fill="#2f9e5b">${[[-16,4],[16,4],[-12,-6],[12,-6],[0,-12]].map(([dx,dy])=>`<path d="M${tx} 222 q${dx/2} ${dy-6} ${dx} ${dy}" stroke="#2f9e5b" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')}</g><rect x="${x-14}" y="259" width="28" height="3" rx="1.5" fill="#4caf50" opacity=".8"/>`});
+  if(has('dec_statue'))g+=`<rect x="262" y="246" width="22" height="16" fill="#e8e2d4"/><rect x="259" y="243" width="28" height="4" fill="#d9d2c0"/><g fill="#f5c451"><circle cx="273" cy="215" r="4"/><path d="M268 220 h10 l2 23 h-14z"/><path d="M278 222 l8 -14 l2 1 l-7 15z"/><circle cx="287" cy="206" r="2.5" fill="#ffe08a"/></g>`;
+  if(has('dec_fount')){g+=`<ellipse cx="500" cy="259" rx="22" ry="4" fill="#9fb3c8"/><ellipse cx="500" cy="257" rx="18" ry="3" fill="#4fa3e0"/><rect x="497" y="240" width="6" height="17" fill="#cfd8dc"/>`;
+    g+=`<g fill="none" stroke="#9ad7ff" stroke-width="2" opacity=".85">${[-14,-7,7,14].map(dx=>`<path d="M500 240 q${dx/2} -18 ${dx} 14">${still?'':`<animate attributeName="opacity" values="1;.4;1" dur="${1.2+Math.abs(dx)/20}s" repeatCount="indefinite"/>`}</path>`).join('')}</g>`}
+  if(has('dec_yacht'))g+=`<g>${still?'':'<animateTransform attributeName="transform" type="translate" values="0 0;0 1.5;0 0" dur="3s" repeatCount="indefinite"/>'}<path d="M560 284 h62 l-8 9 h-48z" fill="#f8fafc"/><path d="M572 284 v-8 h30 l8 8z" fill="#e2e8f0"/><rect x="578" y="278" width="5" height="3" fill="#60a5fa"/><rect x="587" y="278" width="5" height="3" fill="#60a5fa"/><rect x="596" y="278" width="5" height="3" fill="#60a5fa"/><path d="M590 276 v-14 l12 10z" fill="#f5c451"/></g>`;
+  if(has('dec_fire')&&(night||cityDay()=='dusk'))[[210,70,'#ff4d6d'],[470,48,'#f5c451'],[650,84,'#60a5fa']].forEach(([x,y,c],i)=>{
+    const rays=Array.from({length:10},(_,k)=>{const a=k*Math.PI/5;return `<path d="M${x} ${y} L${(x+Math.cos(a)*22).toFixed(1)} ${(y+Math.sin(a)*22).toFixed(1)}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`}).join('');
+    g+=`<g opacity="${still?.8:0}">${still?'':`<animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.15;.5;1" dur="3s" begin="${i}s" repeatCount="indefinite"/>`}${rays}<circle cx="${x}" cy="${y}" r="3" fill="#fff"/></g>`});
+  return `<g class="decg">${g}</g>`}
+{const o=drawCity;drawCity=function(el){o.apply(this,arguments);try{const e=el||$('#city');let ks=decMine();
+  if(e&&e.id=='pfCity'&&typeof PX!='undefined'&&PX&&PX.id!=me.id)ks=PX.dec||[];const s=decSvg(ks);if(s)e.insertAdjacentHTML('beforeend',s)}catch(x){}}}
+function decBuy(k){const A=G2T(),[i,n]=A.d[k];gsAsk(i+' '+n,DECOR[k],async()=>{const {ok,d}=await xApi('gem/buy',{kind:'decor',key:k});
+  if(!ok&&d.error!='claimed'){toast(d.error=='no_gems'?GMT().low:xErr(d));try{sfx('err')}catch(e){}return}
+  if(EXME){if(d.skins)EXME.skins=d.skins;else if(!(EXME.skins||[]).includes(k))(EXME.skins=EXME.skins||[]).push(k)}if(SH&&d.gems!=null){SH.gems=d.gems;try{setShop(SH)}catch(e){}}
+  evLog('decor_'+k);toast(fill(A.dGot,{n}));try{celebrate()}catch(e){}drawCity();try{decDraw()}catch(e){}try{gpkDraw()}catch(e){}})}
+function decList(){const A=G2T(),mine=decMine();return Object.keys(DECOR).map(k=>{const [i,n,d]=A.d[k],own=mine.includes(k);
+  return `<div class="gpr"><i>${i}</i><span><b>${n}</b><small>${d}</small></span>${own?`<b class="up1">${A.dOwn}</b>`:`<button class="pri" data-dec="${k}">${DECOR[k]} 💎</button>`}</div>`}).join('')}
+function decDraw(){const m=$('#dcDlg');if(!m||m.hidden)return;m.querySelector('.dcl').innerHTML=decList()}
+function decOpen(){const A=G2T();let m=$('#dcDlg');
+  if(!m){m=H('div','modal');m.id='dcDlg';m.setAttribute('role','dialog');document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m){m.hidden=true;return}const b=e.target.closest('[data-dec]');if(b)decBuy(b.dataset.dec);if(e.target.closest('.dcx'))m.hidden=true})}
+  m.innerHTML=`<div class="sbox gpk" style="max-width:440px"><h3></h3><small></small><div class="dcl"></div><div class="row"><button class="sec dcx"></button></div></div>`;
+  m.querySelector('h3').textContent=A.dH;m.querySelector('small').textContent=A.dS;m.querySelector('.dcx').textContent=S.lang=='en'?'Close':'إغلاق';m.hidden=false;decDraw();evLog('decor_open')}
+{const hero=document.querySelector('.wrap.hero');if(hero&&!$('#dcBtn')){const b=H('button','dcb',G2T().dBtn);b.id='dcBtn';b.type='button';b.addEventListener('click',decOpen);hero.appendChild(b)}}
+// decorations also in the gem-only card of the shop
+{const o=gpkDraw;gpkDraw=function(){o.apply(this,arguments);try{const box=$('#gpkC');if(!box)return;const A=G2T();box.insertAdjacentHTML('beforeend',`<h3 style="margin-top:14px">${A.dH}</h3><small>${A.dS}</small>`+decList());
+  if(!box.dataset.dc){box.dataset.dc=1;box.addEventListener('click',e=>{const b=e.target.closest('[data-dec]');if(b)decBuy(b.dataset.dec)})}}catch(e){}}}
+setTimeout(()=>{try{drawCity()}catch(e){}},2500);
 
 }
 </script>

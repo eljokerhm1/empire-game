@@ -341,3 +341,13 @@
   perk_dv4 120 (4th deal, `dvMax()`), perk_chf 200 (chests 25% faster), perk_lo12 60 (12 limit orders, `loMax()`). `perkOn(k)` in the game.
   Card `#gpkC` (`gpkDraw`) after the gem packs in the shop; tap dialog has «⚡ املأ طاقة الضغط».
 - Chest, contract and deal cards are redrawn often: their buttons use pointerdown delegation on #chests, #cmg, #dvC.
+
+## Shields, golden manager, city decor (gems2)
+- Streak shield: column `daily.shield` (max SHIELD_MAX 2, SHIELD_GEMS 20 each, `daily/shield`, gemlog 'streak shield'). On claim,
+  `shieldNeed` covers 1..shield missed days by itself (streak goes on, shields used = days missed); the gem rescue is offered only
+  when no shield covers it. dailyState returns shield/shieldMax/shieldCost/shieldUse, claim returns `shielded`. Client `shDraw` (`.shd`).
+- Golden manager = perk `perk_mgr` (250 💎): `mgrBiz` is replaced at the end of index.html; with the perk it works without the cash
+  hire, spends up to 50% of cash, 16 buys a tick, and buys the UPS upgrades first. Button `#mgGold` in the manager card.
+- City decor `DECOR` (src/extra.js and index.html, gem/buy kind 'decor', kept in skins, claims 'decor:<k>'): drawn by `decSvg` on top of
+  `drawCity` (own city, own profile; others' from `ex/city` → `dec`). Dialog `#dcDlg` from the «🎨 زيّن» button `#dcBtn` on the city,
+  also listed in the shop's gem-only card. `gsAsk` re-appends its modal so it opens above other dialogs.
