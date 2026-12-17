@@ -1001,6 +1001,14 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .lo input{flex:1;min-width:0;padding:9px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:rgba(0,0,0,.2);color:inherit;font:inherit;text-align:center}
 .lo .lor .lgo{padding:10px;border-radius:12px;border:0;background:#f5b301;color:#1a1200;font:inherit;font-weight:800;cursor:pointer}.lo small{opacity:.75}
 .lo .loi{display:flex;gap:8px;align-items:center;padding:7px 9px;border-radius:10px;background:rgba(148,163,184,.08);margin-top:6px;font-size:.88em}.lo .loi span{flex:1}.lo .loi button{border:0;background:none;color:#ef3340;font-size:1.1em;cursor:pointer}
+.dvc .dvh{display:flex;align-items:center;gap:8px}.dvc .dvh b{flex:1}.dvc .dvh small{opacity:.7}
+.dvt{display:flex;gap:6px}.dvt button{flex:1;padding:8px 4px;border-radius:10px;border:1px solid rgba(148,163,184,.25);background:none;color:inherit;font:inherit;font-size:.88em;cursor:pointer}.dvt button.on{background:rgba(245,179,1,.15);border-color:#f5b301;color:#f5b301;font-weight:700}
+.dvo{border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px;display:grid;gap:7px;background:rgba(255,255,255,.02)}.dvo.used{opacity:.45}
+.dvo .dvn{display:flex;gap:9px;align-items:center}.dvo .dvn i{font-style:normal;font-size:1.5em}.dvo .dvn b{display:block}.dvo .dvn small{opacity:.65}
+.dvs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;font-size:.8em}.dvs div{background:rgba(148,163,184,.08);border-radius:8px;padding:5px 2px}.dvs small{display:block;opacity:.6;font-size:.85em}
+.dvx{display:grid;gap:6px;border-top:1px dashed rgba(148,163,184,.25);padding-top:8px}.dvx label{display:flex;flex-direction:row;gap:8px;align-items:center;font-size:.86em;cursor:pointer;color:inherit;font-weight:400}.dvx input[type=checkbox]{width:20px;height:20px;min-width:20px;flex:none;margin:0;padding:0;accent-color:#f5b301}.dvx label span{flex:1}.dvx label small{opacity:.7}
+.dvr{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2)}.dvr span{flex:1;font-size:.88em}.dvr .dvb{height:4px;border-radius:3px;background:rgba(148,163,184,.2);margin-top:4px;overflow:hidden}.dvr .dvb i{display:block;height:100%;background:#10b981}
+.gfb{position:relative;margin:10px 0;padding:12px;border-radius:14px;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.08);display:grid;gap:8px}.gfb b{color:#34d399}.gfb p{margin:0;font-size:.9em;opacity:.85}.gfb .row{display:flex;gap:8px}.gfb .row button{flex:1}.gfb .gfx{position:absolute;top:6px;inset-inline-end:8px;border:0;background:none;color:inherit;font-size:1.1em;cursor:pointer;opacity:.6}
 </style>
 </head>
 <body class="onhome">
@@ -1150,6 +1158,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
   <section id="t-biz" hidden>
     <div class="cidx"></div>
     <div id="lgC" class="lgc"></div>
+    <div id="dvC" class="lgc dvc"></div>
     <div class="bar"><span data-k="buyLbl"></span><div class="seg row" id="qty"><button data-q="1" class="on">×1</button><button data-q="10">×10</button><button data-q="100">×100</button><button data-q="max" data-k="max"></button></div></div>
     <div class="grid" id="bizList"></div>
     <p class="note" data-k="msNote"></p>
@@ -3305,7 +3314,7 @@ const soErr=d=>fill(SL().e[d.error]||SL().off,{m:money(+d.max||0),w:d.wait||''})
 
 /* money moved by other players arrives through the inbox */
 function socInbox(it){const A=SL(),a=+it.amount||0,n=String(it.from||'');
-  if(it.kind=='gift'){S.cash+=a;earn(0);toast(fill(A.gotGift,{n,v:money(a)}));sfx('cash');socDot(true);return true}
+  if(it.kind=='gift'){S.cash+=a;earn(0);toast(fill(A.gotGift,{n,v:money(a)}));sfx('cash');socDot(true);try{gfShow({n,a,fid:it.fid,msg:it.msg})}catch(e){}return true}
   if(it.kind=='robbed'){const v=Math.min(S.cash,a);S.cash-=v;try{S.st.robbed=(S.st.robbed||0)+1}catch(e){}toast(fill(A.gotRob,{n,v:money(v)}));sfx('err');socDot(true);return true}
   if(it.kind=='fine'){S.cash+=a;earn(0);toast(fill(A.gotFine,{n,v:money(a)}));sfx('cash');socDot(true);return true}
   return false}
@@ -7292,6 +7301,85 @@ setInterval(()=>{try{if(S&&S.best>=1e5)lgAutoRun()}catch(e){}},5000);
 setTimeout(()=>{try{if(S&&S.best>=1e5)lgAutoRun()}catch(e){}},1200);
 // phone note 30 minutes before the first needed paper runs out (not when VIP renews them)
 {const o=ntNext;ntNext=function(){let e=o.apply(this,arguments);try{if(S.best>=1e5&&!lgAutoOn()){const n=Date.now();for(const d of lgNeed()){const u=lgUntil(d.k);if(u<=n+90000)continue;const t=Math.max(u-30*60000,n+61000);if(!e||t<e[0])e=[t,'lic']}}}catch(x){}return e}}
+
+/* ---- investment deals (dv1): pick a deal by risk, add a study / insurance / partner, wait, see the result ---- */
+const DV_MAX=3,DV_WIN=30*60000;
+const DVR=[{k:'s',i:'🟢',p:[.85,.95],ev:1.02,h:.5,m:[8,15]},{k:'a',i:'🟡',p:[.6,.75],ev:1.05,h:1,m:[25,40]},{k:'b',i:'🔴',p:[.35,.55],ev:1.08,h:2,m:[50,80]}];
+const DVN={s:[['🧺','مغسلة ملابس في حي جديد','Laundry in a new district'],['🥖','فرن عيش بلدي','Neighbourhood bakery'],['🚜','تأجير معدات بناء','Building equipment rental'],['❄️','شركة صيانة تكييفات','AC repair company'],['📎','توريد أدوات مكتبية للشركات','Office supplies for companies'],['🚗','مغسلة عربيات','Car wash'],['🧾','مكتب محاسبة صغير','Small accounting office'],['🥤','كشك عصير على البحر','Juice kiosk on the beach']],
+ a:[['🐟','مزرعة سمك','Fish farm'],['🧃','مصنع عصاير معلبة','Canned juice factory'],['🎓','منصة كورسات أونلاين','Online course platform'],['🏨','فندق صغير مميز','Boutique hotel'],['📱','متجر موبايلات أونلاين','Online phone shop'],['🏋️','سلسلة جيم','Gym chain'],['🍔','مطعم برجر بفروع','Burger restaurant chain'],['🧴','ماركة عطور محلية','Local perfume brand']],
+ b:[['🤖','شركة ناشئة في الذكاء الاصطناعي','AI start-up'],['⛏️','تنقيب عن نحاس','Copper exploration'],['🛫','شركة طيران اقتصادي','Budget airline'],['🎢','مدينة ملاهي','Theme park'],['🛰️','أقمار صناعية صغيرة','Small satellites'],['🧬','معمل أدوية جديد','New drug lab'],['🏝️','جزيرة سياحية','Resort island'],['🎮','استوديو ألعاب','Game studio']]};
+function DVT(){return S.lang=='en'?{h:'💼 Investment deals',sub:'Pick a deal and how much risk you take. Tools raise your odds or cut your loss.',run:'Running {n}/{m}',tiers:{s:'Safe',a:'Bold',b:'Daring'},
+  ch:'Chance',x:'Return',d:'Time',st:'Stake',go:'Look at the deal',start:'Start · {v}',min:'{n} min',fea:'📋 Feasibility study',feaS:'+12% chance · costs {v}',ins:'🛡️ Insurance',insS:'half the stake back if it fails · costs {v}',
+  par:'🤝 Partner',parS:'+10% chance, but takes 40% of the profit',fin:'Final chance {p}% · if it works you get {v}',full:'You already have {n} deals running',cash:'Not enough cash',used:'Taken',left:'{t} left',see:'📦 See the result',new:'New deals in {t}',
+  win:'🎉 {n} worked! You got {v} (profit {g})',lose:'💥 {n} failed: you lost {v}',loseI:'💥 {n} failed, the insurance paid back {v}',started:'💼 Deal started: {n}'}
+ :{h:'💼 صفقات استثمار',sub:'اختار الصفقة ودرجة المخاطرة. الأدوات بتزوّد فرصتك أو بتقلل خسارتك.',run:'شغالة {n}/{m}',tiers:{s:'آمنة',a:'طموحة',b:'جريئة'},
+  ch:'فرصة النجاح',x:'العائد',d:'المدة',st:'هتحط',go:'شوف الصفقة',start:'ابدأ · {v}',min:'{n} دقيقة',fea:'📋 دراسة جدوى',feaS:'فرصة +12% · تكلفتها {v}',ins:'🛡️ تأمين',insS:'يرجعلك نص المبلغ لو فشلت · تكلفته {v}',
+  par:'🤝 شريك',parS:'فرصة +10%، بس بياخد 40% من الربح',fin:'فرصتك النهائية {p}% · لو نجحت هتاخد {v}',full:'عندك {n} صفقات شغالة بالفعل',cash:'الفلوس مش كفاية',used:'اتاخدت',left:'باقي {t}',see:'📦 شوف النتيجة',new:'صفقات جديدة بعد {t}',
+  win:'🎉 {n} نجحت! خدت {v} (مكسب {g})',lose:'💥 {n} فشلت وخسرت {v}',loseI:'💥 {n} فشلت، والتأمين رجّعلك {v}',started:'💼 الصفقة بدأت: {n}'}}
+let dvTier='s',dvSel=null;
+function dvRng(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
+let dvCache={};
+function dvOffers(k){const w0=Math.floor(Date.now()/DV_WIN);if(dvCache[k]&&dvCache[k].w==w0)return dvCache[k].o;const o=dvOffers0(k);dvCache[k]={w:w0,o};return o}
+function dvOffers0(k){const w=Math.floor(Date.now()/DV_WIN),R=DVR.find(r=>r.k==k),rnd=dvRng(w*7919+k.charCodeAt(0)*104729),L=DVN[k],ix=[...L.keys()];
+  for(let i=ix.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}
+  return ix.slice(0,3).map((n,j)=>{const p=R.p[0]+rnd()*(R.p[1]-R.p[0]),m=Math.round(R.m[0]+rnd()*(R.m[1]-R.m[0])),ev=R.ev*(.97+rnd()*.06);
+    return {key:w+':'+k+':'+j,k,n,p:Math.round(p*100)/100,x:Math.round(ev/p*100)/100,min:m,a:rMoney(R.h*(.8+rnd()*.5))}})}
+const dvName=(k,n)=>{const r=DVN[k][n];return r[0]+' '+(S.lang=='en'?r[2]:r[1])};
+function dvCost(o,sel){const fea=sel&&sel.fea?o.a*.25:0,ins=sel&&sel.ins?o.a*.3:0;return {fea,ins,all:o.a+fea+ins,p:Math.min(.97,o.p+(sel&&sel.fea?.12:0)+(sel&&sel.par?.1:0))}}
+function dvUsed(key){const u=S.dvU||{};return u.w==Math.floor(Date.now()/DV_WIN)&&(u.k||[]).includes(key)}
+function dvRunH(){const A=DVT(),n=Date.now();return (S.dv||[]).map((d,i)=>{const done=n>=d.e;return `<div class="dvr" data-dri="${i}"><span>${dvName(d.k,d.n)}${done?'':`<small class="dvl" style="opacity:.7"></small><div class="dvb"><i></i></div>`}</span>${done?`<button class="pri" data-dvc="${i}">${A.see}</button>`:''}</div>`}).join('')}
+function dvTick(){const box=$('#dvC');if(!box||!box.firstChild)return;const sec=box.closest('section');if(sec&&sec.hidden)return;const A=DVT(),n=Date.now(),rb=box.querySelector('.dvrun');if(!rb)return;
+  const h=dvRunH();if(rb.dataset.h!==h){rb.innerHTML=h;rb.dataset.h=h}
+  (S.dv||[]).forEach((d,i)=>{const r=rb.querySelector(`[data-dri="${i}"]`);if(!r||n>=d.e)return;const l=r.querySelector('.dvl'),b=r.querySelector('.dvb i');if(l)l.textContent=' · '+fill(A.left,{t:dur((d.e-n)/1000)});if(b)b.style.width=Math.min(100,(n-d.s)/(d.e-d.s)*100).toFixed(1)+'%'});
+  const nw=box.querySelector('.dvnw');if(nw)nw.textContent=fill(A.new,{t:dur((DV_WIN-n%DV_WIN)/1000)});
+  const hd=box.querySelector('.dvh small');if(hd)hd.textContent=fill(A.run,{n:(S.dv||[]).length,m:DV_MAX});
+  const w=Math.floor(n/DV_WIN);if(box.dataset.w!=w)dvDraw();
+  box.querySelectorAll('[data-dvs]').forEach(b=>{const o=dvOffers(dvTier).find(x=>x.key==b.dataset.dvs);if(o)b.disabled=S.cash<dvCost(o,dvSel).all||(S.dv||[]).length>=DV_MAX})}
+function dvDraw(){const box=$('#dvC');if(!box)return;const sec=box.closest('section');if(sec&&sec.hidden)return;if((S.best||0)<1e4){box.innerHTML='';return}
+  const A=DVT(),n=Date.now(),run=S.dv||[];box.dataset.w=Math.floor(n/DV_WIN);
+  let h=`<div class="dvh"><b>${A.h}</b><small></small></div><small style="opacity:.7">${A.sub}</small><div class="dvrun"></div>`;
+  h+=`<div class="dvt">${DVR.map(r=>`<button data-dvt="${r.k}" class="${r.k==dvTier?'on':''}">${r.i} ${A.tiers[r.k]}</button>`).join('')}</div>`;
+  dvOffers(dvTier).forEach(o=>{const used=dvUsed(o.key),open=dvSel&&dvSel.key==o.key;
+    h+=`<div class="dvo${used?' used':''}"><div class="dvn"><i>${DVN[o.k][o.n][0]}</i><div style="flex:1"><b>${S.lang=='en'?DVN[o.k][o.n][2]:DVN[o.k][o.n][1]}</b></div></div>
+     <div class="dvs"><div><small>${A.ch}</small>${Math.round(o.p*100)}%</div><div><small>${A.x}</small>×${o.x.toFixed(2)}</div><div><small>${A.d}</small>${fill(A.min,{n:o.min})}</div><div><small>${A.st}</small>${money(o.a)}</div></div>`;
+    if(used)h+=`<small style="opacity:.7;text-align:center">${A.used}</small>`;
+    else if(!open)h+=`<button class="sec" data-dvo="${o.key}">${A.go}</button>`;
+    else{const c=dvCost(o,dvSel),gain=dvSel.par?o.a+(o.a*o.x-o.a)*.6:o.a*o.x;
+      h+=`<div class="dvx"><label><input type="checkbox" data-dvk="fea"${dvSel.fea?' checked':''}><span>${A.fea}<br><small>${fill(A.feaS,{v:money(o.a*.25)})}</small></span></label>
+       <label><input type="checkbox" data-dvk="ins"${dvSel.ins?' checked':''}><span>${A.ins}<br><small>${fill(A.insS,{v:money(o.a*.3)})}</small></span></label>
+       <label><input type="checkbox" data-dvk="par"${dvSel.par?' checked':''}><span>${A.par}<br><small>${A.parS}</small></span></label>
+       <small>${fill(A.fin,{p:Math.round(c.p*100),v:money(gain)})}</small><button class="pri" data-dvs="${o.key}"${S.cash<c.all||run.length>=DV_MAX?' disabled':''}>${fill(A.start,{v:money(c.all)})}</button></div>`}
+    h+=`</div>`});
+  h+=`<small class="dvnw" style="opacity:.6;text-align:center"></small>`;
+  box.innerHTML=h;dvTick()}
+$('#dvC').addEventListener('click',e=>{const A=DVT(),t=e.target;let b;
+  if(b=t.closest('[data-dvt]')){dvTier=b.dataset.dvt;dvSel=null;dvDraw();return}
+  if(b=t.closest('[data-dvo]')){dvSel={key:b.dataset.dvo,fea:false,ins:false,par:false};dvDraw();return}
+  if(b=t.closest('[data-dvk]')){if(dvSel)dvSel[b.dataset.dvk]=b.checked;dvDraw();return}
+  if(b=t.closest('[data-dvs]')){const o=dvOffers(dvTier).find(x=>x.key==b.dataset.dvs);if(!o||dvUsed(o.key))return;const run=S.dv=S.dv||[];
+    if(run.length>=DV_MAX){toast(fill(A.full,{n:run.length}));return}const c=dvCost(o,dvSel);if(S.cash<c.all){toast(A.cash);return}
+    S.cash-=c.all;const now=Date.now();run.push({k:o.k,n:o.n,a:o.a,x:o.x,p:c.p,ins:!!dvSel.ins,par:!!dvSel.par,s:now,e:now+o.min*60000,r:Math.random()});
+    const w=Math.floor(now/DV_WIN);if((S.dvU||{}).w!==w)S.dvU={w,k:[]};S.dvU.k.push(o.key);
+    evLog('dv_start_'+o.k);if(dvSel.fea)evLog('dv_fea');if(dvSel.ins)evLog('dv_ins');if(dvSel.par)evLog('dv_par');
+    toast(fill(A.started,{n:dvName(o.k,o.n)}));dvSel=null;try{sfx('buy')}catch(x){}update();save();dvDraw();return}
+  if(b=t.closest('[data-dvc]')){const i=+b.dataset.dvc,d=(S.dv||[])[i];if(!d||Date.now()<d.e)return;S.dv.splice(i,1);const nm=dvName(d.k,d.n);S.st=S.st||{};
+    if(d.r<d.p){const gain=d.par?(d.a*d.x-d.a)*.6:d.a*d.x-d.a;S.cash+=d.a;earn(gain);S.st.dvW=(S.st.dvW||0)+1;toast(fill(A.win,{n:nm,v:money(d.a+gain),g:money(gain)}),6000);try{celebrate()}catch(x){}evLog('dv_win')}
+    else{const back=d.ins?d.a*.5:0;if(back)S.cash+=back;S.st.dvL=(S.st.dvL||0)+1;toast(back?fill(A.loseI,{n:nm,v:money(back)}):fill(A.lose,{n:nm,v:money(d.a)}),6000);try{sfx('err')}catch(x){}evLog('dv_lose')}
+    update();save();dvDraw();return}});
+setInterval(()=>{try{dvTick()}catch(e){}},1000);
+setTimeout(()=>{try{dvDraw()}catch(e){}},1500);
+document.querySelectorAll('nav [data-t="biz"],#bbar [data-bb="biz"]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{try{dvDraw()}catch(e){}},60)));
+{const o=ntNext;ntNext=function(){let e=o.apply(this,arguments);try{const n=Date.now();(S.dv||[]).forEach(d=>{if(d.e-n>60000&&(!e||d.e<e[0]))e=[d.e,'dl']})}catch(x){}return e}}
+
+/* ---- a gift came in: a card on Home with «pay it back» (gfb1) ---- */
+function GFT(){return S.lang=='en'?{h:'🤝 {n} sent you {v}!',back:'💛 Pay it back',later:'Later',msgs:['🎁 A gift from the heart','💪 Keep going, champ','🤝 We are one team','🚀 To the top together','🙏 Thanks for your support','👑 You deserve more'],thx:'It was added to your cash right away.'}
+ :{h:'🤝 {n} بعتلك {v}!',back:'💛 رد الجميل',later:'بعدين',msgs:['🎁 هدية من القلب','💪 كمّل يا بطل','🤝 إحنا فريق واحد','🚀 للقمة سوا','🙏 شكراً على دعمك','👑 تستاهل أكتر'],thx:'المبلغ اتضاف لكاشك على طول.'}}
+function gfShow(g){if(!g||!g.n)return;const A=GFT(),home=$('#t-home');if(!home)return;let c=$('#gfB');if(c)c.remove();
+  c=H('div','gfb');c.id='gfB';const m=A.msgs[+g.msg];c.innerHTML=`<button class="gfx" aria-label="x">×</button><b></b><p></p><div class="row"><button class="pri" data-gb="1">${A.back}</button><button class="sec" data-gl="1">${A.later}</button></div>`;
+  c.querySelector('b').textContent=fill(A.h,{n:g.n,v:money(g.a)});c.querySelector('p').textContent=(m?'«'+m+'» · ':'')+A.thx;
+  const rm=()=>c.remove();c.querySelector('.gfx').onclick=rm;c.querySelector('[data-gl]').onclick=rm;
+  const bb=c.querySelector('[data-gb]');if(!g.fid)bb.hidden=true;bb.onclick=()=>{rm();evLog('gift_back');try{navGo('soc')}catch(x){}setTimeout(()=>openProf(g.fid),200)};
+  home.insertBefore(c,home.firstChild);evLog('gift_card')}
 
 }
 </script>

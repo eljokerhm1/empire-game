@@ -106,7 +106,7 @@ export async function socialRoute({ db, path, method, url, body, json, player })
     if (amount > room) return json({ error: 'gift_full', max: Math.max(0, room) }, 409);
     await db.batch([
       note(db, to, me.id, me.name, 'gift', amount, msg),
-      deliver(db, to, 'gift', { amount, from: me.name, msg }),
+      deliver(db, to, 'gift', { amount, from: me.name, msg, fid: me.id }),
       db.prepare('UPDATE players SET grants = grants + ?2 WHERE id = ?1').bind(to, amount),
     ]);
     return json({ ok: true, amount });

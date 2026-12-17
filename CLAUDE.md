@@ -321,3 +321,14 @@
 ## Wealth spread (panel «pl»)
 - Card «📊 الثروة متوزعة إزاي» (`admin/x/wdist {act}`, src/growth.js `wdistAdmin`): registered players by powers of ten of best wealth,
   median, richest, share held by the top 1% / 10%.
+
+## Investment deals (dv1)
+- Card `#dvC` in «المشاريع» after the papers card (shown from 10K best wealth). Tiers `DVR` (s safe / a bold / b daring: odds range,
+  expected value `ev`, stake = `rMoney(h)`, minutes). 3 offers per tier per 30-min window (`dvOffers`, cached per window so prices do
+  not move), each usable once (`S.dvU`). Tools: study (+12% odds, 25% of stake), insurance (half the stake back on a loss, 30%),
+  partner (+10% odds, takes 40% of the profit). Running deals `S.dv` (max DV_MAX 3; roll `r` fixed at start). `dvTick` updates only
+  timers each second (no full redraw: buttons must stay clickable). Push kind 'dl' via `ntNext` (opens `/?go=biz`). Events dv_*.
+
+## Gift card (gfb1)
+- A gift in the inbox (`socInbox`) also shows `#gfB` on top of Home (`gfShow`): sender, message, «رد الجميل» → their profile
+  (src/social.js now sends `fid` with the gift). Events gift_card / gift_back.
