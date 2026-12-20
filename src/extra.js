@@ -138,11 +138,19 @@ const PASS_PREM = { 3: 5, 8: 10, 13: 10, 18: 15, 23: 20, 28: 30 };
 const PASS_SKINS = { 15: 'card_aurora', 30: 'coin_fire' };
 const PASS_GEMS = 300, CHAL_PER_DAY = 3;
 // gem-only perks (gems1), kept with the skins: permanent, one buy each
-export const PERKS = { perk_ch4: 150, perk_dv4: 120, perk_chf: 200, perk_lo12: 60, perk_mgr: 250 };
+export const PERKS = { perk_ch4: 150, perk_dv4: 120, perk_chf: 200, perk_lo12: 60, perk_mgr: 250, perk_off: 180 };
 // city decorations (gems2): drawn in the player's own city and in their profile for everyone, kept with the skins
 export const DECOR = { dec_park: 60, dec_fount: 80, dec_statue: 100, dec_fire: 120, dec_yacht: 150, dec_tower: 200 };
+// deal of the week (gems3): one perk or decoration DEAL_PCT % off, the same for everyone, changes every Monday 00:00 UTC
+const DEAL_PCT = 30;
+export function weekDeal(now = Date.now()) {
+  const keys = [...Object.keys(PERKS), ...Object.keys(DECOR)], w = weekOf(now);
+  const k = keys[((w * 7 + 3) % keys.length + keys.length) % keys.length];
+  return { k, pct: DEAL_PCT, ends: (w + 1) * WEEK + 4 * DAY };
+}
+const dealCost = (k, c, now) => (weekDeal(now).k === k ? Math.ceil(c * (100 - DEAL_PCT) / 100) : c);
 // skipping a wait with gems (gems1): price per minute left, rounded up, at least 1; 'en' (tap energy) and 'dvr' (new deals) are fixed
-const SKIP = { ch: 12, con: 10, dv: 8 }, SKIP_FIX = { en: 5, dvr: 3 }, SKIP_MAX_MIN = 24 * 60;
+const SKIP = { ch: 12, con: 10, dv: 8 }, SKIP_FIX = { en: 5, dvr: 3, law: 15 }, SKIP_MAX_MIN = 24 * 60;
 export const skipCost = (what, min) => SKIP_FIX[what] || Math.max(1, Math.ceil(Math.min(SKIP_MAX_MIN, Math.max(0, min)) / SKIP[what]));
 export const SKINS = { card_metal: 150, card_emerald: 250, card_ruby: 250, card_diamond: 500, coin_silver: 100, coin_emerald: 200, coin_diamond: 400 };
 
@@ -694,7 +702,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     const { results } = await db.prepare("SELECT key FROM claims WHERE player = ?1 AND (key LIKE 'ach:%' OR key LIKE ?2 OR key LIKE ?3)")
       .bind(me.id, 'pass:' + m + ':%', 'chal:' + dayOf(now) + ':%').all();
     const keys = results.map(r => r.key);
-    return json({ gems: p.gems, skins: JSON.parse(p.skins || '[]'), skin: JSON.parse(p.skin || '{}'), month: m,
+    return json({ gems: p.gems, skins: JSON.parse(p.skins || '[]'), skin: JSON.parse(p.skin || '{}'), month: m, deal: weekDeal(now),
       premium: keys.includes('pass:' + m + ':buy'), claims: keys, passMax: passMax(now), chalLeft: CHAL_PER_DAY - keys.filter(k => k.startsWith('chal:')).length });
   }
 
@@ -738,8 +746,8 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     }
     else if (body.kind === 'pass') { cost = PASS_GEMS; key = 'pass:' + monthOf(now) + ':buy'; }
     else if (body.kind === 'skin' && SKINS[body.key]) { cost = SKINS[body.key]; skin = body.key; key = 'skin:' + skin; }
-    else if (body.kind === 'perk' && PERKS[body.key]) { cost = PERKS[body.key]; skin = body.key; key = 'perk:' + skin; }
-    else if (body.kind === 'decor' && DECOR[body.key]) { cost = DECOR[body.key]; skin = body.key; key = 'decor:' + skin; }
+    else if (body.kind === 'perk' && PERKS[body.key]) { cost = dealCost(body.key, PERKS[body.key], now); skin = body.key; key = 'perk:' + skin; }
+    else if (body.kind === 'decor' && DECOR[body.key]) { cost = dealCost(body.key, DECOR[body.key], now); skin = body.key; key = 'decor:' + skin; }
     else return json({ error: 'bad_input' }, 400);
     const have = await db.prepare('SELECT 1 AS a FROM claims WHERE player = ?1 AND key = ?2').bind(me.id, key).first('a');
     if (have) return json({ error: 'claimed' }, 409);

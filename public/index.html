@@ -1016,6 +1016,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .wrap.hero{position:relative}.dcb{position:absolute;top:18px;inset-inline-start:26px;z-index:2;padding:6px 12px;border-radius:999px;border:1px solid #ffffff33;background:#0b1220cc;color:#f6efdc;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer}
 @media(max-width:860px){.dcb{top:12px;inset-inline-start:26px}}
 #dcDlg .dcl{display:grid;gap:8px;margin:10px 0}
+.gdl{display:grid;gap:6px;margin:0 0 12px;padding:12px;border-radius:12px;border:1px solid #f5c45166;background:linear-gradient(135deg,#f5c4511a,transparent)}.gdl small{opacity:.85}
 </style>
 </head>
 <body class="onhome">
@@ -7357,7 +7358,7 @@ function dvDraw(){const box=$('#dvC');if(!box)return;const sec=box.closest('sect
        <label><input type="checkbox" data-dvk="par"${dvSel.par?' checked':''}><span>${A.par}<br><small>${A.parS}</small></span></label>
        <small>${fill(A.fin,{p:Math.round(c.p*100),v:money(gain)})}</small><button class="pri" data-dvs="${o.key}"${S.cash<c.all||run.length>=dvMax()?' disabled':''}>${fill(A.start,{v:money(c.all)})}</button></div>`}
     h+=`</div>`});
-  h+=`<small class="dvnw" style="opacity:.6;text-align:center"></small><button class="sec gsk" data-dvrf="1">${fill(GMT().dvr,{c:gskCost('dvr')})}</button>`;if(!perkOn('perk_dv4'))h+=`<button class="sec gsk" data-pk="perk_dv4">${fill(GMT().slot4d,{c:GPERK.perk_dv4})}</button>`;
+  h+=`<small class="dvnw" style="opacity:.6;text-align:center"></small><button class="sec gsk" data-dvrf="1">${fill(GMT().dvr,{c:gskCost('dvr')})}</button>`;if(!perkOn('perk_dv4'))h+=`<button class="sec gsk" data-pk="perk_dv4">${fill(GMT().slot4d,{c:gPrice('perk_dv4')})}</button>`;
   box.innerHTML=h;dvTick()}
 $('#dvC').addEventListener('click',e=>{const A=DVT(),t=e.target;let b;
   if(b=t.closest('[data-dvt]')){dvTier=b.dataset.dvt;dvSel=null;dvDraw();return}
@@ -7416,7 +7417,7 @@ function gemSkip(what,min,apply){const A=GMT(),c=gskCost(what,min);
   gsAsk(A.sk[what],c,async()=>{const {ok,d}=await xApi('gem/skip',{what,min});
     if(!ok){toast(d.error=='no_gems'?A.low:xErr(d));try{sfx('err')}catch(e){}return}
     if(SH){SH.gems=d.gems;try{setShop(SH)}catch(e){}}if(EXME)EXME.gems=d.gems;evLog('gsk_'+what);apply();save();toast(A.done);try{sfx('buy')}catch(e){}})}
-async function perkBuy(k){const A=GMT(),c=GPERK[k],nm=A.p[k][1];
+async function perkBuy(k){const A=GMT(),c=gPrice(k),nm=A.p[k][1];
   gsAsk(A.p[k][0]+' '+nm,c,async()=>{const {ok,d}=await xApi('gem/buy',{kind:'perk',key:k});
     if(!ok&&d.error!='claimed'){toast(d.error=='no_gems'?A.low:xErr(d));try{sfx('err')}catch(e){}return}
     if(EXME){if(d.skins)EXME.skins=d.skins;else if(!(EXME.skins||[]).includes(k))(EXME.skins=EXME.skins||[]).push(k)}if(SH&&d.gems!=null){SH.gems=d.gems;try{setShop(SH)}catch(e){}}
@@ -7425,7 +7426,7 @@ async function perkBuy(k){const A=GMT(),c=GPERK[k],nm=A.p[k][1];
 {const o=chestDraw;chestDraw=function(){o.apply(this,arguments);const box=$('#chests');if(!box)return;const A=GMT(),l=chList(),n=Date.now();
   box.querySelectorAll('.chg>.chs').forEach((el,i)=>{const c=l[i];if(!c||(c.u&&c.u<=n))return;const left=c.u?(c.u-n)/6e4:chMin(CHT[c.k]);
     const b=H('button','sec gsk',fill(A.now,{c:gskCost('ch',left)}));b.dataset.chk=i;el.appendChild(b)});
-  if(!perkOn('perk_ch4')&&l.length>=3){const b=H('button','sec gsk',fill(A.slot4c,{c:GPERK.perk_ch4}));b.dataset.pk='perk_ch4';b.style.marginTop='8px';box.appendChild(b)}}}
+  if(!perkOn('perk_ch4')&&l.length>=3){const b=H('button','sec gsk',fill(A.slot4c,{c:gPrice('perk_ch4')}));b.dataset.pk='perk_ch4';b.style.marginTop='8px';box.appendChild(b)}}}
 // buttons that are redrawn every second answer on pointerdown, so a tap is never lost between two redraws
 $('#chests').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-chk],[data-pk]');if(!b)return;e.preventDefault();
   if(b.dataset.pk){perkBuy(b.dataset.pk);return}const i=+b.dataset.chk,c=chList()[i];if(!c)return;const n=Date.now(),left=c.u?(c.u-n)/6e4:chMin(CHT[c.k]);
@@ -7443,7 +7444,7 @@ $('#dvC').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-dvs
 // the gem-only perks card in the gem shop
 function gpkDraw(){const box=$('#gpkC');if(!box)return;const A=GMT();
   box.innerHTML=`<h3>${A.pH}</h3><small>${A.pS}</small>`+Object.keys(GPERK).map(k=>{const [i,n,d]=A.p[k],own=perkOn(k);
-    return `<div class="gpr"><i>${i}</i><span><b>${n}</b><small>${d}</small></span>${own?`<b class="up1">${A.own}</b>`:`<button class="pri" data-gpk="${k}">${fill(A.buy,{c:GPERK[k]})}</button>`}</div>`}).join('')}
+    return `<div class="gpr"><i>${i}</i><span><b>${n}</b><small>${d}</small></span>${own?`<b class="up1">${A.own}</b>`:`<button class="pri" data-gpk="${k}">${gBtn(k)}</button>`}</div>`}).join('')}
 {const o=stShopCard;stShopCard=function(cfg,body){o.apply(this,arguments);try{if(!body||body.querySelector('#gpkC'))return;const c=H('div','gpk');c.id='gpkC';
   const packs=body.querySelector('#packs');if(packs)packs.after(c);else body.appendChild(c);
   c.addEventListener('click',e=>{const b=e.target.closest('[data-gpk]');if(b)perkBuy(b.dataset.gpk)});gpkDraw();evLog('perk_view')}catch(e){}}}
@@ -7488,7 +7489,7 @@ mgrBiz=function(){const l=S.mgr.biz,gold=perkOn('perk_mgr');if(!(l||gold)||admin
 {const o=uMgr;uMgr=function(){o.apply(this,arguments);try{if(!perkOn('perk_mgr'))return;const A=G2T(),X=XL();const L=$('#mgLbiz'),I=$('#mgIbiz'),B=$('#mgBbiz'),T=$('#mgTbiz');if(!L)return;
   L.textContent=A.mgOn;I.textContent=A.mgS;if(B)B.hidden=true;if(T){T.hidden=false;T.textContent=(S.mgr.bizOn?'⏸ ':'▶ ')+(S.mgr.bizOn?X.on:X.off)}const g=$('#mgGold');if(g)g.remove()}catch(e){}}}
 {const o=rMgr;rMgr=function(box){o.apply(this,arguments);try{if(perkOn('perk_mgr'))return;const c=$('#mgBbiz')&&$('#mgBbiz').closest('.vcard');if(!c)return;
-  const b=H('button','sec gsk',fill(G2T().mgBuy,{c:GPERK.perk_mgr}));b.id='mgGold';b.addEventListener('click',()=>perkBuy('perk_mgr'));c.appendChild(b)}catch(e){}}}
+  const b=H('button','sec gsk',fill(G2T().mgBuy,{c:gPrice('perk_mgr')}));b.id='mgGold';b.addEventListener('click',()=>perkBuy('perk_mgr'));c.appendChild(b)}catch(e){}}}
 
 // 3) city decorations
 const DECOR={dec_park:60,dec_fount:80,dec_statue:100,dec_fire:120,dec_yacht:150,dec_tower:200};
@@ -7509,12 +7510,12 @@ function decSvg(ks){if(!ks||!ks.length)return '';const night=cityDay()=='night';
   return `<g class="decg">${g}</g>`}
 {const o=drawCity;drawCity=function(el){o.apply(this,arguments);try{const e=el||$('#city');let ks=decMine();
   if(e&&e.id=='pfCity'&&typeof PX!='undefined'&&PX&&PX.id!=me.id)ks=PX.dec||[];const s=decSvg(ks);if(s)e.insertAdjacentHTML('beforeend',s)}catch(x){}}}
-function decBuy(k){const A=G2T(),[i,n]=A.d[k];gsAsk(i+' '+n,DECOR[k],async()=>{const {ok,d}=await xApi('gem/buy',{kind:'decor',key:k});
+function decBuy(k){const A=G2T(),[i,n]=A.d[k];gsAsk(i+' '+n,gPrice(k),async()=>{const {ok,d}=await xApi('gem/buy',{kind:'decor',key:k});
   if(!ok&&d.error!='claimed'){toast(d.error=='no_gems'?GMT().low:xErr(d));try{sfx('err')}catch(e){}return}
   if(EXME){if(d.skins)EXME.skins=d.skins;else if(!(EXME.skins||[]).includes(k))(EXME.skins=EXME.skins||[]).push(k)}if(SH&&d.gems!=null){SH.gems=d.gems;try{setShop(SH)}catch(e){}}
   evLog('decor_'+k);toast(fill(A.dGot,{n}));try{celebrate()}catch(e){}drawCity();try{decDraw()}catch(e){}try{gpkDraw()}catch(e){}})}
 function decList(){const A=G2T(),mine=decMine();return Object.keys(DECOR).map(k=>{const [i,n,d]=A.d[k],own=mine.includes(k);
-  return `<div class="gpr"><i>${i}</i><span><b>${n}</b><small>${d}</small></span>${own?`<b class="up1">${A.dOwn}</b>`:`<button class="pri" data-dec="${k}">${DECOR[k]} 💎</button>`}</div>`}).join('')}
+  return `<div class="gpr"><i>${i}</i><span><b>${n}</b><small>${d}</small></span>${own?`<b class="up1">${A.dOwn}</b>`:`<button class="pri" data-dec="${k}">${gBtn(k)}</button>`}</div>`}).join('')}
 function decDraw(){const m=$('#dcDlg');if(!m||m.hidden)return;m.querySelector('.dcl').innerHTML=decList()}
 function decOpen(){const A=G2T();let m=$('#dcDlg');
   if(!m){m=H('div','modal');m.id='dcDlg';m.setAttribute('role','dialog');document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m){m.hidden=true;return}const b=e.target.closest('[data-dec]');if(b)decBuy(b.dataset.dec);if(e.target.closest('.dcx'))m.hidden=true})}
@@ -7525,6 +7526,48 @@ function decOpen(){const A=G2T();let m=$('#dcDlg');
 {const o=gpkDraw;gpkDraw=function(){o.apply(this,arguments);try{const box=$('#gpkC');if(!box)return;const A=G2T();box.insertAdjacentHTML('beforeend',`<h3 style="margin-top:14px">${A.dH}</h3><small>${A.dS}</small>`+decList());
   if(!box.dataset.dc){box.dataset.dc=1;box.addEventListener('click',e=>{const b=e.target.closest('[data-dec]');if(b)decBuy(b.dataset.dec)})}}catch(e){}}}
 setTimeout(()=>{try{drawCity()}catch(e){}},2500);
+
+/* ---- gems3: deal of the week, longer away earnings, gems lawyer at the economic court ---- */
+function G3T(){return S.lang=='en'?{dH:'🛒 Deal of the week',dS:'{n} for {p} 💎 instead of {o} 💎 · {t} left',dOwn:'You already own this week\'s deal. A new one comes on Monday.',
+  off:['🌙','Longer away earnings','+6 hours of earnings while the game is closed'],law:'💎 Star lawyer: acquittal for sure',lawS:'{c} 💎 · the case is dropped and your record improves',
+  lawOk:'Your star lawyer won the case in one session. The case is closed, and the court noted your good conduct.',lawP:'Paid {c} 💎 to the lawyer'}
+ :{dH:'🛒 عرض الأسبوع',dS:'{n} بـ {p} 💎 بدل {o} 💎 · باقي {t}',dOwn:'عرض الأسبوع ده عندك. فيه عرض جديد يوم الاتنين.',
+  off:['🌙','فلوس الغياب أطول','6 ساعات زيادة بتكسب فيهم واللعبة مقفولة'],law:'💎 محامي النجوم: براءة مضمونة',lawS:'{c} 💎 · القضية تتقفل وسجلك يتحسن',
+  lawOk:'محامي النجوم كسب القضية من أول جلسة. القضية اتقفلت والمحكمة سجلت إنك ملتزم.',lawP:'دفعت {c} 💎 للمحامي'}}
+const gDeal=()=>{try{const d=EXME&&EXME.deal;return d&&d.ends>Date.now()?d:null}catch(e){return null}};
+const gBase=k=>GPERK[k]||DECOR[k]||0;
+function gPrice(k){const b=gBase(k),d=gDeal();return d&&d.k==k?Math.ceil(b*(100-d.pct)/100):b}
+function gBtn(k){const p=gPrice(k),b=gBase(k);return (p<b?`<s style="opacity:.6;font-weight:400">${b}</s> `:'')+p+' 💎'}
+function gName(k){try{return GMT().p[k]?GMT().p[k][0]+' '+GMT().p[k][1]:G2T().d[k][0]+' '+G2T().d[k][1]}catch(e){return k}}
+function gDealHtml(){const d=gDeal();if(!d||!gBase(d.k))return '';const A=G3T(),own=perkOn(d.k);
+  return `<div class="gdl"><b>${A.dH}</b><small>${own?A.dOwn:fill(A.dS,{n:gName(d.k),p:gPrice(d.k),o:gBase(d.k),t:dur((d.ends-Date.now())/1000)})}</small>${own?'':`<button class="pri" data-gdl="${d.k}">${gBtn(d.k)}</button>`}</div>`}
+function gDealBuy(k){if(GPERK[k])perkBuy(k);else decBuy(k);evLog('deal_go')}
+// 1) the weekly deal at the top of the gem-only card and of the decorations window
+{const o=gpkDraw;gpkDraw=function(){o.apply(this,arguments);try{const box=$('#gpkC');if(!box)return;const h=gDealHtml();if(h){box.insertAdjacentHTML('afterbegin',h);evLog('deal_show')}
+  if(!box.dataset.gd){box.dataset.gd=1;box.addEventListener('click',e=>{const b=e.target.closest('[data-gdl]');if(b)gDealBuy(b.dataset.gdl)})}}catch(e){}}}
+{const o=decDraw;decDraw=function(){o.apply(this,arguments);try{const m=$('#dcDlg');if(!m||m.hidden)return;let w=m.querySelector('.gdlw');if(!w){w=H('div','gdlw');m.querySelector('.dcl').before(w);
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-gdl]');if(b)gDealBuy(b.dataset.gdl)})}const d=gDeal();w.innerHTML=d&&DECOR[d.k]?gDealHtml():''}catch(e){}}}
+// 2) longer away earnings: +6 h with the perk
+GPERK.perk_off=180;
+{const o=GMT;GMT=function(){const a=o.apply(this,arguments);a.p.perk_off=G3T().off;return a}}
+{const o=mgrOffH;mgrOffH=function(){return o.apply(this,arguments)+(perkOn('perk_off')?6:0)}}
+// 3) the economic court: a star lawyer for gems, acquittal for sure
+GSF.law=15;
+{const o=lgVisit;lgVisit=function(){const r=o.apply(this,arguments);try{if(r&&decCur&&decCur.kind=='lg'&&decCur.court){const A=G3T(),b=$('#decC');b.innerHTML='';b.append(A.law);
+  const sm=document.createElement('small');sm.textContent=fill(A.lawS,{c:gskCost('law')});b.appendChild(sm);b.className='sec';b.hidden=false}}catch(e){}return r}}
+{const o=lgPick;lgPick=function(j,closed){const c=decCur;if(!(c&&c.kind=='lg'&&c.court&&j==2&&!closed))return o.apply(this,arguments);
+  const A=G3T(),cost=gskCost('law');$('#dec').hidden=true;
+  gsAsk(A.law,cost,async()=>{const {ok,d}=await xApi('gem/skip',{what:'law',min:0});
+    if(!ok){toast(d.error=='no_gems'?GMT().low:xErr(d));try{sfx('err')}catch(e){}$('#dec').hidden=false;return}
+    if(SH){SH.gems=d.gems;try{setShop(SH)}catch(e){}}if(EXME)EXME.gems=d.gems;evLog('gsk_law');
+    const L=LGT(),nm=L.n[c.k],out=[fill(A.lawP,{c:cost})],v0=cmpV();S.cmp=Math.min(100,v0+3);if(S.cmp!=v0)out.push(fill(IL().recUp,{v:'+'+(S.cmp-v0)}));
+    S.st.ins=(S.st.ins||0)+1;try{xp(30)}catch(e){}S.decLog=[...(S.decLog||[]).slice(-9),'⚖️ '+nm+' ← '+A.law];update();save();
+    decCur={kind:'lgR'};$('#decH').textContent=IL().resH;$('#decS').innerHTML=`<span class="insrec">${fill(IL().rec,{v:cmpV(),t:cmpT()})}</span>`;
+    $('#decQ').innerHTML='';$('#decQ').append(A.lawOk);const r=document.createElement('div');r.className='insr';r.innerHTML=out.map(x=>'• '+x.replace(/[<&]/g,'')).join('<br>');$('#decQ').appendChild(r);
+    $('#decA').textContent=IL().ok;$('#decA').className='pri';$('#decB').hidden=true;$('#decC').hidden=true;$('#dec').hidden=false;try{sfx('level')}catch(e){}lgDraw()});
+  // closing the gems window without paying brings the court back
+  setTimeout(()=>{const g=$('#gsDlg');if(!g)return;const back=()=>{if(decCur&&decCur.kind=='lg'&&$('#dec').hidden)$('#dec').hidden=false};
+    g.querySelectorAll('.sec').forEach(b=>b.addEventListener('click',back));g.addEventListener('click',e=>{if(e.target===g)back()})},0)}}
 
 }
 </script>

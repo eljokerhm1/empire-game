@@ -351,3 +351,11 @@
 - City decor `DECOR` (src/extra.js and index.html, gem/buy kind 'decor', kept in skins, claims 'decor:<k>'): drawn by `decSvg` on top of
   `drawCity` (own city, own profile; others' from `ex/city` → `dec`). Dialog `#dcDlg` from the «🎨 زيّن» button `#dcBtn` on the city,
   also listed in the shop's gem-only card. `gsAsk` re-appends its modal so it opens above other dialogs.
+
+## Deal of the week, away hours, gems lawyer (gems3)
+- `weekDeal(now)` (src/extra.js): one key of PERKS + DECOR, DEAL_PCT (30) % off, changes Monday 00:00 UTC (cycles through all 12);
+  gem/buy charges `dealCost`; ex/me returns `deal {k, pct, ends}`. Client `gPrice/gBtn/gDealHtml`: card `.gdl` on top of the gem-only
+  card (and of the decor window when the deal is a decoration). Events deal_show / deal_go. New prices must go through `gPrice`.
+- Perk `perk_off` (180 💎): `mgrOffH` +6 h of away earnings.
+- Economic court (`lgVisit` court case): `#decC` = «💎 محامي النجوم» → `gem/skip {what:'law'}` (15 💎, SKIP_FIX.law): case dropped,
+  record +3. Closing the gems window brings the court back.
