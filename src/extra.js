@@ -143,6 +143,9 @@ export const PERKS = { perk_ch4: 150, perk_dv4: 120, perk_chf: 200, perk_lo12: 6
 export const DECOR = { dec_park: 60, dec_fount: 80, dec_statue: 100, dec_fire: 120, dec_yacht: 150, dec_tower: 200 };
 // deal of the week (gems3): one perk or decoration DEAL_PCT % off, the same for everyone, changes every Monday 00:00 UTC
 const DEAL_PCT = 30;
+// alliance flags (clan1): members put gems in together; a flag opens when its pool reaches the price, the leader picks the one shown
+export const FLAGS = { fl_gold: 300, fl_fire: 300, fl_sea: 300, fl_royal: 500, fl_night: 500, fl_rainbow: 800 };
+const FLAG_GIVE_MAX = 500;
 export function weekDeal(now = Date.now()) {
   const keys = [...Object.keys(PERKS), ...Object.keys(DECOR)], w = weekOf(now);
   const k = keys[((w * 7 + 3) % keys.length + keys.length) % keys.length];
@@ -199,6 +202,10 @@ export async function extraSetup(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS funds (id TEXT PRIMARY KEY, owner TEXT NOT NULL UNIQUE, owner_name TEXT NOT NULL, name TEXT NOT NULL, created INTEGER NOT NULL)`),
     db.prepare('CREATE TABLE IF NOT EXISTS fund_hold (player TEXT NOT NULL, fund TEXT NOT NULL, amt REAL NOT NULL, w_in REAL NOT NULL, PRIMARY KEY (player, fund))'),
   ]);
+  for (const col of ["clans ADD COLUMN flag TEXT NOT NULL DEFAULT ''", "clans ADD COLUMN flags TEXT NOT NULL DEFAULT '[]'",
+    "clans ADD COLUMN fpool TEXT NOT NULL DEFAULT '{}'", 'clan_members ADD COLUMN fgems INTEGER NOT NULL DEFAULT 0']) {
+    try { await db.prepare('ALTER TABLE ' + col).run(); } catch { /* exists */ }
+  }
   try { await db.prepare('ALTER TABLE players ADD COLUMN nw REAL NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
   try { await db.prepare('ALTER TABLE fund_hold ADD COLUMN v2 INTEGER NOT NULL DEFAULT 0').run(); } catch { /* exists */ }
   for (const col of ['rum INTEGER NOT NULL DEFAULT 0', "rum_by TEXT NOT NULL DEFAULT ''", 'inc REAL NOT NULL DEFAULT 0']) {
@@ -324,7 +331,7 @@ function chatFilter(m) {
     .replace(BAD, w => '*'.repeat(Math.min(6, [...w].length)));
 }
 async function clanRanking(db, W, limit = 50) {
-  const { results } = await db.prepare(`SELECT c.id, c.name, c.tag, c.emblem, c.bank, COUNT(m.player) AS members, SUM(p.wealth) AS power, ${clanScore} AS score
+  const { results } = await db.prepare(`SELECT c.id, c.name, c.tag, c.emblem, c.flag, c.bank, COUNT(m.player) AS members, SUM(p.wealth) AS power, ${clanScore} AS score
     FROM clans c JOIN clan_members m ON m.clan = c.id JOIN players p ON p.id = m.player AND p.banned = 0
     GROUP BY c.id ORDER BY score DESC, power DESC LIMIT ${limit}`).bind(W).all();
   return results;
@@ -348,7 +355,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
       if (!ID_RE.test(id)) return json({ error: 'bad_id' }, 400);
       const p = await db.prepare('SELECT id, name, cur, cos, city, title, lg, skins FROM players WHERE id = ?1 AND banned = 0').bind(id).first();
       if (!p) return json({ error: 'not_found' }, 404);
-      const clan = await db.prepare('SELECT c.id, c.name, c.tag, c.emblem FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = ?1').bind(id).first();
+      const clan = await db.prepare('SELECT c.id, c.name, c.tag, c.emblem, c.flag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = ?1').bind(id).first();
       const { results } = await db.prepare('SELECT item FROM auctions WHERE top_player = ?1 AND week < ?2').bind(id, cw).all();
       const tos = await db.prepare("SELECT id, co, stake, attacker FROM takeovers WHERE target = ?1 AND status = 'open'").bind(id).all();
       let dec = []; try { dec = JSON.parse(p.skins || '[]').filter(k => Object.hasOwn(DECOR, k)); } catch { /* none */ }
@@ -764,6 +771,27 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     return json({ ok: true, gems: g.gems, skins: JSON.parse(g.skins || '[]'), min, until: g.atap_u || 0 });
   }
   // skip a wait with gems: the game says what and how many minutes are left (it only shortens its own timer)
+  if (path === 'gem/gift') {
+    const to = String(body.to || ''), k = String(body.key || '');
+    if (!ID_RE.test(to) || to === me.id || !Object.hasOwn(DECOR, k)) return json({ error: 'bad_input' }, 400);
+    const [a, b] = frPair(me.id, to);
+    if (!(await db.prepare("SELECT 1 AS x FROM friends WHERE a = ?1 AND b = ?2 AND st = 'f'").bind(a, b).first('x'))) return json({ error: 'not_friend' }, 403);
+    const t = await db.prepare('SELECT skins FROM players WHERE id = ?1 AND banned = 0').bind(to).first();
+    if (!t) return json({ error: 'not_found' }, 404);
+    if (JSON.parse(t.skins || '[]').includes(k)) return json({ error: 'has_it' }, 409);
+    const cost = dealCost(k, DECOR[k], now);
+    const pay = await db.prepare('UPDATE players SET gems = gems - ?2 WHERE id = ?1 AND gems >= ?2').bind(me.id, cost).run();
+    if (!pay.meta.changes) return json({ error: 'no_gems' }, 402);
+    const add = await db.prepare(`UPDATE players SET skins = json_insert(skins, '$[#]', ?2) WHERE id = ?1 AND NOT EXISTS
+      (SELECT 1 FROM json_each(players.skins) WHERE value = ?2)`).bind(to, k).run();
+    if (!add.meta.changes) { await db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(me.id, cost).run(); return json({ error: 'has_it' }, 409); }
+    await db.batch([gemLog(db, me.id, -cost, 'decor gift ' + k),
+      db.prepare('INSERT OR IGNORE INTO claims (player, key, created) VALUES (?1, ?2, ?3)').bind(to, 'decor:' + k, now),
+      deliver(db, to, 'decorg', { k, from: me.name, fid: me.id })]);
+    await pushEvent(db, to, 'decg', { n: me.name });
+    const g = await db.prepare('SELECT gems FROM players WHERE id = ?1').bind(me.id).first('gems');
+    return json({ ok: true, cost, gems: g });
+  }
   if (path === 'gem/skip') {
     const what = String(body.what || '');
     if (!SKIP[what] && !SKIP_FIX[what]) return json({ error: 'bad_input' }, 400);
@@ -1053,10 +1081,10 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
   }
 
   /* ---- clans ---- */
-  const mine = await db.prepare('SELECT m.clan, m.joined, m.given, m.claimed_w, c.owner, c.name, c.tag, c.emblem, c.bank FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = ?1').bind(me.id).first();
+  const mine = await db.prepare('SELECT m.clan, m.joined, m.given, m.claimed_w, m.fgems, c.owner, c.name, c.tag, c.emblem, c.bank, c.flag, c.flags, c.fpool FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = ?1').bind(me.id).first();
   if (path === 'clan/mine') {
     if (!mine) return json({ clan: null });
-    const { results } = await db.prepare(`SELECT p.id, p.name, p.wealth, p.title, m.given, m.joined, m.dep_d, m.dep_a, m.ch_ok, CASE WHEN p.lg_w = ?2 THEN p.lg_s ELSE 0 END AS score
+    const { results } = await db.prepare(`SELECT p.id, p.name, p.wealth, p.title, m.given, m.fgems, m.joined, m.dep_d, m.dep_a, m.ch_ok, CASE WHEN p.lg_w = ?2 THEN p.lg_s ELSE 0 END AS score
       FROM clan_members m JOIN players p ON p.id = m.player WHERE m.clan = ?1 ORDER BY score DESC, p.wealth DESC`).bind(mine.clan, cw).all();
     const rank = (await clanRanking(db, cw, 200)).findIndex(c => c.id === mine.clan) + 1;
     const last = await clanRanking(db, cw - 1, 1);
@@ -1069,8 +1097,38 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     for (const m of results) { m.today = chOk(m, d); delete m.dep_d; delete m.dep_a; delete m.ch_ok; }
     let war = null;
     try { war = await cwarState(db, mine.clan); } catch { /* the war card is extra */ }
-    return json({ ch, war, clan: { id: mine.clan, name: mine.name, tag: mine.tag, emblem: mine.emblem, bank: mine.bank, owner: mine.owner, level: clanLevel(mine.bank), rank },
+    const fl = { on: mine.flag, have: JSON.parse(mine.flags || '[]'), pool: JSON.parse(mine.fpool || '{}'), price: FLAGS, max: FLAG_GIVE_MAX };
+    return json({ ch, war, fl, clan: { id: mine.clan, name: mine.name, tag: mine.tag, emblem: mine.emblem, flag: mine.flag, bank: mine.bank, owner: mine.owner, level: clanLevel(mine.bank), rank },
       members: results, prize: !!prize, prizeGems: CLAN_PRIZE, max: CLAN_MAX });
+  }
+  if (path === 'clan/flag/give') {
+    if (!mine) return json({ error: 'no_clan' }, 409);
+    const k = String(body.k || '');
+    if (!Object.hasOwn(FLAGS, k)) return json({ error: 'bad_input' }, 400);
+    const have = JSON.parse(mine.flags || '[]'), pool = JSON.parse(mine.fpool || '{}');
+    if (have.includes(k)) return json({ error: 'claimed' }, 409);
+    const n = Math.min(Math.floor(num(body.n, 1, FLAG_GIVE_MAX)), FLAGS[k] - (pool[k] || 0));
+    if (!(n >= 1)) return json({ error: 'bad_input' }, 400);
+    const pay = await db.prepare('UPDATE players SET gems = gems - ?2 WHERE id = ?1 AND gems >= ?2').bind(me.id, n).run();
+    if (!pay.meta.changes) return json({ error: 'no_gems' }, 402);
+    const np = { ...pool, [k]: (pool[k] || 0) + n }, open = np[k] >= FLAGS[k];
+    if (open) delete np[k];
+    const nh = open ? [...have, k] : have, nf = open && !mine.flag ? k : mine.flag;
+    // only if nobody changed the pool meanwhile; otherwise the gems go back and the player tries again
+    const r = await db.prepare('UPDATE clans SET fpool = ?2, flags = ?3, flag = ?4 WHERE id = ?1 AND fpool = ?5 AND flags = ?6')
+      .bind(mine.clan, JSON.stringify(np), JSON.stringify(nh), nf, mine.fpool, mine.flags).run();
+    if (!r.meta.changes) { await db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(me.id, n).run(); return json({ error: 'busy' }, 409); }
+    await db.batch([gemLog(db, me.id, -n, 'clan flag ' + k), db.prepare('UPDATE clan_members SET fgems = fgems + ?2 WHERE player = ?1').bind(me.id, n)]);
+    const g = await db.prepare('SELECT gems FROM players WHERE id = ?1').bind(me.id).first('gems');
+    return json({ ok: true, n, open, gems: g, fl: { on: nf, have: nh, pool: np, price: FLAGS, max: FLAG_GIVE_MAX } });
+  }
+  if (path === 'clan/flag/set') {
+    if (!mine) return json({ error: 'no_clan' }, 409);
+    if (mine.owner !== me.id) return json({ error: 'not_owner' }, 403);
+    const k = String(body.k || ''), have = JSON.parse(mine.flags || '[]');
+    if (k && !have.includes(k)) return json({ error: 'bad_input' }, 400);
+    await db.prepare('UPDATE clans SET flag = ?2 WHERE id = ?1').bind(mine.clan, k).run();
+    return json({ ok: true, on: k });
   }
   if (path === 'clan/create') {
     if (mine) return json({ error: 'in_clan' }, 409);

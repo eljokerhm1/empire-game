@@ -359,3 +359,13 @@
 - Perk `perk_off` (180 💎): `mgrOffH` +6 h of away earnings.
 - Economic court (`lgVisit` court case): `#decC` = «💎 محامي النجوم» → `gem/skip {what:'law'}` (15 💎, SKIP_FIX.law): case dropped,
   record +3. Closing the gems window brings the court back.
+
+## Alliance flag (clan1) and decoration gifts (decg1)
+- `FLAGS` (src/extra.js, gems each flag needs): columns clans.flag (shown), clans.flags (open, JSON), clans.fpool (JSON gems per flag so far),
+  clan_members.fgems. `clan/flag/give {k, n}` (any member, 1..FLAG_GIVE_MAX, capped at what is left; optimistic update on fpool/flags, 'busy'
+  + refund on a clash; gemlog 'clan flag <k>'; the first flag opened is raised by itself), `clan/flag/set {k}` (leader; '' = take down).
+  clan/mine returns `fl`, members `fgems`; clan/list and ex/city return `flag`. Client: card `#cfC` (`cfDraw`) in «تحالفي», CSS `.cfl .cfl-<k>`
+  on the alliance name (my alliance header, board rows, profile tag). `CLM` = last clan/mine answer (xApi wrapper).
+- `gem/gift {to, key}`: a decoration for a friend (friends st 'f'), price with the weekly deal, not if they have it; adds it to their skins
+  (claims 'decor:<k>'), inbox kind 'decorg' (client `exInbox` wrapper: toast + redraw) and push 'decg'. Button `#pfDecG` on a friend's
+  profile → `#dgDlg`.

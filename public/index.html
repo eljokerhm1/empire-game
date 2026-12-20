@@ -1017,6 +1017,16 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 @media(max-width:860px){.dcb{top:12px;inset-inline-start:26px}}
 #dcDlg .dcl{display:grid;gap:8px;margin:10px 0}
 .gdl{display:grid;gap:6px;margin:0 0 12px;padding:12px;border-radius:12px;border:1px solid #f5c45166;background:linear-gradient(135deg,#f5c4511a,transparent)}.gdl small{opacity:.85}
+.cfl{display:inline-block;padding:2px 10px;border-radius:6px;color:#fff;text-shadow:0 1px 2px #0009}
+.cfl-fl_gold{background:linear-gradient(90deg,#a87c1f,#f5c451,#a87c1f);color:#1b1405;text-shadow:none}
+.cfl-fl_fire{background:linear-gradient(90deg,#b91c1c,#f97316,#facc15)}
+.cfl-fl_sea{background:linear-gradient(90deg,#0e7490,#38bdf8)}
+.cfl-fl_royal{background:linear-gradient(90deg,#4c1d95,#a855f7);box-shadow:inset 0 -2px #f5c451}
+.cfl-fl_night{background:linear-gradient(90deg,#0b1026,#1e3a8a);box-shadow:inset 0 0 0 1px #93c5fd66}
+.cfl-fl_rainbow{background:linear-gradient(90deg,#ef4444,#f59e0b,#eab308,#22c55e,#3b82f6,#a855f7)}
+.cfr{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.cfr .cfl{font-weight:700;min-width:64px;text-align:center}
+.cfm{display:grid;gap:3px}.cfm .prog{height:6px}.cfb{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.cfb button{flex:1 1 auto;padding:6px 10px}
+#pfDecG{margin-top:8px;width:100%}
 </style>
 </head>
 <body class="onhome">
@@ -3993,7 +4003,7 @@ const EMB=['🛡️','🦅','🦁','🐉','⚔️','👑','🔥','💎','🌙','
 const clanFee=()=>Math.max(1e6,netWorth()*.01);
 async function rList(box,append){const A=XL();if(!append)box.textContent='…';let d;try{d=await (await fetch('/api/clan/list',{cache:'no-store'})).json()}catch(e){d={list:[]}}if(!append)box.textContent='';
   const p=panel(box,'🏆 '+A.cList);if(!d.list||!d.list.length)p.appendChild(H('p','note','—'));
-  (d.list||[]).forEach((c,i)=>{const r=H('div','brow');r.appendChild(H('b','',`#${i+1} ${EMB[c.emblem]||''} ${c.name} [${c.tag}]`));r.appendChild(H('small','note',xf(A.cMembers,{n:c.members})+' · '+A.cScore+' '+money(+c.score||0)+' · '+A.cPower+' '+money(+c.power||0)));
+  (d.list||[]).forEach((c,i)=>{const r=H('div','brow');r.appendChild(H('b',c.flag?'cfl cfl-'+c.flag:'',`#${i+1} ${EMB[c.emblem]||''} ${c.name} [${c.tag}]`));r.appendChild(H('small','note',xf(A.cMembers,{n:c.members})+' · '+A.cScore+' '+money(+c.score||0)+' · '+A.cPower+' '+money(+c.power||0)));
     if(!clanC&&ACCT){const b=H('button','pri',A.cJoin);b.dataset.cj=c.id;b.disabled=c.members>=20;r.appendChild(b)}p.appendChild(r)})}
 
 /* league */
@@ -4052,7 +4062,7 @@ function ipoUpd(){const A=XL();if(!ipoData)return;ipoData.list.forEach(i=>{const
 let PX=null;
 async function profEx(id){PX=null;const box=$('#pfEx');if(!box)return;box.textContent='';try{const r=await fetch('/api/ex/city?id='+id,{cache:'no-store'});if(!r.ok)return;PX=await r.json()}catch(e){return}if(pfId!=id)return;profExDraw()}
 function profExDraw(){const A=XL(),d=PX,box=$('#pfEx');if(!d||!box)return;const mine=d.id==me.id;box.textContent='';
-  const tg=H('div','pftags');if(d.title&&A.T[d.title])tg.appendChild(H('span','tg',A.T[d.title][1]));if(d.clan)tg.appendChild(H('span','tg',(EMB[d.clan.emblem]||'')+' '+d.clan.name+' ['+d.clan.tag+']'));tg.appendChild(H('span','tg',['🥉','🥈','🥇','💎','👑'][d.lg||0]+' '+xf(A.pf.lg,{t:A.lgT[d.lg||0]})));
+  const tg=H('div','pftags');if(d.title&&A.T[d.title])tg.appendChild(H('span','tg',A.T[d.title][1]));if(d.clan)tg.appendChild(H('span','tg'+(d.clan.flag?' cfl cfl-'+d.clan.flag:''),(EMB[d.clan.emblem]||'')+' '+d.clan.name+' ['+d.clan.tag+']'));tg.appendChild(H('span','tg',['🥉','🥈','🥇','💎','👑'][d.lg||0]+' '+xf(A.pf.lg,{t:A.lgT[d.lg||0]})));
   (d.uniq||[]).forEach(u=>tg.appendChild(H('span','tg gold',(A.U[u]||['?','?'])[1]+' '+(A.U[u]||['?'])[0])));box.appendChild(tg);
   box.appendChild(H('h3','',A.pf.city));const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.id='pfCity';sv.setAttribute('viewBox','0 0 800 300');sv.setAttribute('preserveAspectRatio','xMidYMax slice');box.appendChild(sv);
   const own=mine?S.own:(d.city.own||[]),re=mine?S.re.map(p=>p.b):(d.city.re||[]);drawCity(sv,own.length?own:SLOT.map(()=>0),CUR[pfData?.cur]?CUR[pfData.cur].r:'west',re);
@@ -7568,6 +7578,58 @@ GSF.law=15;
   // closing the gems window without paying brings the court back
   setTimeout(()=>{const g=$('#gsDlg');if(!g)return;const back=()=>{if(decCur&&decCur.kind=='lg'&&$('#dec').hidden)$('#dec').hidden=false};
     g.querySelectorAll('.sec').forEach(b=>b.addEventListener('click',back));g.addEventListener('click',e=>{if(e.target===g)back()})},0)}}
+
+/* ---- alliance flags funded together with gems (clan1), decorations as gifts to friends (decg1) ---- */
+function CFT(){return S.lang=='en'?{h:'🚩 Alliance flag',p:'Members put gems in together. When a flag is full it opens, and the leader picks the one shown next to the alliance name everywhere.',
+  n:{fl_gold:'Gold',fl_fire:'Fire',fl_sea:'Sea',fl_royal:'Royal',fl_night:'Night sky',fl_rainbow:'Rainbow'},give:'+{n} 💎',rest:'Finish it · {n} 💎',on:'✓ Flying',raise:'🚩 Raise it',open:'✓ Open',
+  top:'Top givers: {l}',askT:'Put {n} 💎 in the {f} flag',opened:'🚩 The {f} flag is open for your alliance!',gave:'💎 You put {n} 💎 in the {f} flag',busy:'Someone gave at the same moment, try again',lower:'Take it down',
+  gH:'🎁 Gift a decoration',gS:'Pick a decoration for {n}\'s city. It shows in their city and profile.',gBtn:'🎁 Gift a decoration',gHas:'✓ They have it',gOk:'🎁 You sent {d} to {n}!',gGot:'🎁 {n} sent you a decoration: {d}!',notF:'You can gift only to your friends'}
+ :{h:'🚩 علم التحالف',p:'الأعضاء بيجمعوا جواهر سوا. لما العلم يكمل بيتفتح، والزعيم يختار اللي يظهر جنب اسم التحالف في كل حتة.',
+  n:{fl_gold:'الذهبي',fl_fire:'النار',fl_sea:'البحر',fl_royal:'الملكي',fl_night:'سما الليل',fl_rainbow:'قوس قزح'},give:'+{n} 💎',rest:'كمّله · {n} 💎',on:'✓ مرفوع',raise:'🚩 ارفعه',open:'✓ مفتوح',
+  top:'أكتر اللي ساهموا: {l}',askT:'تحط {n} 💎 في علم {f}',opened:'🚩 علم {f} اتفتح لتحالفك!',gave:'💎 حطيت {n} 💎 في علم {f}',busy:'حد ساهم في نفس اللحظة، جرّب تاني',lower:'نزّله',
+  gH:'🎁 اهديه ديكور',gS:'اختار ديكور لمدينة {n}. هيظهر في مدينته وفي صفحته.',gBtn:'🎁 اهديه ديكور',gHas:'✓ عنده',gOk:'🎁 بعت {d} لـ {n}!',gGot:'🎁 {n} بعتلك ديكور: {d}!',notF:'الهدية لأصحابك بس'}}
+var CLM=null;
+{const o=xApi;xApi=async function(path){const r=await o.apply(this,arguments);if(path=='clan/mine'&&r.ok)CLM=r.d;return r}}
+function cfDraw(box){const A=CFT(),d=CLM;if(!d||!d.clan||!d.fl)return;let c=box.querySelector('#cfC');if(!c){c=H('div','panel x3 cfc');c.id='cfC';const first=box.querySelector('.panel');if(first)first.after(c);else box.appendChild(c);
+    c.addEventListener('click',cfClick)}
+  const f=d.fl,lead=d.clan.owner==me.id;let h=`<h2>${A.h}</h2><p class="note">${A.p}</p>`;
+  Object.keys(f.price).forEach(k=>{const have=f.have.includes(k),pool=f.pool[k]||0,pr=f.price[k],left=pr-pool;
+    h+=`<div class="cfr"><span class="cfl cfl-${k}">${EMB[d.clan.emblem]||''} ${d.clan.tag.replace(/[<&]/g,'')}</span><div class="cfm"><b>${A.n[k]}</b>`+
+     (have?`<small class="up1">${f.on==k?A.on:A.open}</small>`:`<div class="prog"><div style="width:${Math.round(pool/pr*100)}%"></div></div><small>${pool} / ${pr} 💎</small>`)+`</div><div class="cfb">`+
+     (have?(lead?(f.on==k?`<button class="sec" data-cfs="">${A.lower}</button>`:`<button class="pri" data-cfs="${k}">${A.raise}</button>`):'')
+      :`<button class="sec" data-cfg="${k}" data-n="10">${fill(A.give,{n:Math.min(10,left)})}</button>`+(left>10?`<button class="sec" data-cfg="${k}" data-n="50">${fill(A.give,{n:Math.min(50,left)})}</button>`:'')+(left>50&&left<=f.max?`<button class="pri" data-cfg="${k}" data-n="${left}">${fill(A.rest,{n:left})}</button>`:''))+`</div></div>`});
+  const tops=(d.members||[]).filter(m=>m.fgems>0).sort((a,b)=>b.fgems-a.fgems).slice(0,3);
+  if(tops.length)h+=`<small class="note">${fill(A.top,{l:tops.map(m=>String(m.name).replace(/[<&]/g,'')+' ('+m.fgems+' 💎)').join('، ')})}</small>`;
+  c.innerHTML=h}
+async function cfClick(e){const A=CFT(),g=e.target.closest('[data-cfg]'),st=e.target.closest('[data-cfs]');
+  if(st){const {ok,d}=await xApi('clan/flag/set',{k:st.dataset.cfs});if(!ok){toast(xErr(d));return}CLM.fl.on=d.on;CLM.clan.flag=d.on;cfDraw(st.closest('#b3-clan')||document);cfHead();evLog('clanflag_set');return}
+  if(!g)return;const k=g.dataset.cfg,f=CLM.fl,n=Math.min(+g.dataset.n,f.price[k]-(f.pool[k]||0));
+  gsAsk(fill(A.askT,{n,f:A.n[k]}),n,async()=>{const {ok,d}=await xApi('clan/flag/give',{k,n});
+    if(!ok){toast(d.error=='no_gems'?GMT().low:d.error=='busy'?A.busy:xErr(d));try{sfx('err')}catch(x){}return}
+    if(SH){SH.gems=d.gems;try{setShop(SH)}catch(x){}}if(EXME)EXME.gems=d.gems;CLM.fl=d.fl;CLM.clan.flag=d.fl.on;const mm=(CLM.members||[]).find(m=>m.id==me.id);if(mm)mm.fgems=(mm.fgems||0)+d.n;
+    evLog('clanflag_give');if(d.open){toast(fill(A.opened,{f:A.n[k]}),5000);try{celebrate();sfx('level')}catch(x){}}else{toast(fill(A.gave,{n:d.n,f:A.n[k]}));try{sfx('buy')}catch(x){}}
+    const box=$('#b3-clan');if(box)cfDraw(box);cfHead()})}
+function cfHead(){try{const h=document.querySelector('#b3-clan .clh h2');if(!h||!CLM||!CLM.clan)return;h.className=CLM.clan.flag?'cfl cfl-'+CLM.clan.flag:''}catch(e){}}
+{const o=rMine;rMine=async function(box){await o.apply(this,arguments);try{if(CLM&&CLM.clan&&box.dataset.k=='mine'){cfDraw(box);cfHead()}}catch(e){}}}
+
+// decorations as a gift to a friend (from the friend's profile)
+function isFriend(id){try{return !!(frD&&(frD.friends||[]).some(f=>f.id==id))}catch(e){return false}}
+{const o=profExDraw;profExDraw=function(){o.apply(this,arguments);try{const d=PX,box=$('#pfEx');if(!d||!box||d.id==me.id||!isFriend(d.id)||adminOn)return;
+  const b=H('button','sec gsk',CFT().gBtn);b.id='pfDecG';b.addEventListener('click',()=>decGiftOpen(d.id,(pfData&&pfData.name)||'',d.dec||[]));
+  const sv=$('#pfCity');if(sv)sv.after(b);else box.appendChild(b)}catch(e){}}}
+function decGiftOpen(to,name,has){const A=CFT(),G=G2T();let m=$('#dgDlg');
+  if(!m){m=H('div','modal');m.id='dgDlg';m.setAttribute('role','dialog');document.body.appendChild(m)}
+  m.innerHTML=`<div class="sbox gpk" style="max-width:440px"><h3></h3><small></small><div class="dcl">`+Object.keys(DECOR).map(k=>{const [i,n,dd]=G.d[k],own=has.includes(k);
+    return `<div class="gpr"><i>${i}</i><span><b>${n}</b><small>${dd}</small></span>${own?`<b class="up1">${A.gHas}</b>`:`<button class="pri" data-dg="${k}">${gBtn(k)}</button>`}</div>`}).join('')+`</div><div class="row"><button class="sec dgx"></button></div></div>`;
+  m.querySelector('h3').textContent=A.gH;m.querySelector('small').textContent=fill(A.gS,{n:name});m.querySelector('.dgx').textContent=S.lang=='en'?'Close':'إغلاق';
+  m.onclick=e=>{if(e.target===m||e.target.closest('.dgx')){m.hidden=true;return}const b=e.target.closest('[data-dg]');if(!b)return;const k=b.dataset.dg,[i,n]=G.d[k];
+    gsAsk(i+' '+n+' → '+name,gPrice(k),async()=>{const {ok,d}=await xApi('gem/gift',{to,key:k});
+      if(!ok){toast(d.error=='no_gems'?GMT().low:d.error=='not_friend'?A.notF:d.error=='has_it'?A.gHas:xErr(d));try{sfx('err')}catch(x){}return}
+      if(SH){SH.gems=d.gems;try{setShop(SH)}catch(x){}}if(EXME)EXME.gems=d.gems;has.push(k);if(PX&&PX.id==to){PX.dec=has;try{profExDraw()}catch(x){}}
+      evLog('decor_gift');toast(fill(A.gOk,{d:i+' '+n,n:name}));try{celebrate()}catch(x){}m.hidden=true})};
+  m.hidden=false;evLog('decor_gift_open')}
+{const o=exInbox;exInbox=function(it){if(it&&it.kind=='decorg'){const G=G2T(),d=G.d[it.k];if(d){toast(fill(CFT().gGot,{n:String(it.from||''),d:d[0]+' '+d[1]}),6000);try{celebrate();sfx('level')}catch(e){}
+    if(EXME&&!(EXME.skins||[]).includes(it.k))(EXME.skins=EXME.skins||[]).push(it.k);try{drawCity()}catch(e){}socDot(true)}return true}return o.apply(this,arguments)}}
 
 }
 </script>
