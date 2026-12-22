@@ -463,3 +463,8 @@
   `S.fb {w, got: rounds paid}`. acct/delete clears spn.
 - Brand on boards: /api/top (both queries) returns `bl`/`bc`, ipo/list returns `bn`/`bl`/`bc`; `exLbDecor` wrapper adds `.lbbr`, `ipoRender` wrapper
   puts the logo on the company card.
+
+## Today board reminder (tdpn1)
+- `ntNext` wrapper (end of index.html): when the game goes to the background and daily cards in `TD_DAILY` still show their red dot (`tdLeft()`),
+  the next event becomes 20:30 phone time today (if ≥ 30 min away and earlier than any other event), kind `td<n>` (n = 1..9 tasks left).
+  src/push.js accepts `/^td[1-9]$/` in push/when and sends text `td` with {n}, opening `/?go=td` (Home, board open). Opening the game clears it.

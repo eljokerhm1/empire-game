@@ -53,6 +53,7 @@ const TXT = {
     lic: '🗂️ ورقة من أوراقك الرسمية هتخلص كمان نص ساعة! جدّدها قبل ما تيجي زيارة تفتيش وتاخد مخالفة.',
     dl: '💼 صفقة الاستثمار بتاعتك خلصت! ادخل شوف نجحت ولا لأ.',
     ex: '🚢 شحنتك وصلت! ادخل استلم فلوسها.',
+    td: '📋 فاضلك {n} حاجات النهارده في لوحة النهارده! خلّصهم قبل ما اليوم يخلص',
     ev_myr: '🏛️ مبروك! اتنتخبت عمدة بلدك الأسبوع ده. ادخل اختار المكافأة اللي هتديها لكل اللاعيبة',
     ev_frnq: '🏪 {n} عايز يفتح فرع في مدينتك! وافق وانتوا الاتنين هتكسبوا دخل زيادة',
     ev_frna: '🏪 {n} وافق على فرع البراند بتاعك في مدينته! دخلك زاد',
@@ -114,6 +115,7 @@ const TXT = {
     lic: '🗂️ One of your official papers runs out in 30 minutes! Renew it before an inspector visits and fines you.',
     dl: '💼 Your investment deal has finished! Come and see if it worked.',
     ex: '🚢 Your shipment has arrived! Come and collect the money.',
+    td: '📋 You still have {n} things left on today\'s board! Finish them before the day ends',
     ev_myr: '🏛️ Congratulations! You were elected mayor this week. Come and pick the perk for every player of your country',
     ev_frnq: '🏪 {n} wants to open a branch in your city! Accept and you both earn more',
     ev_frna: '🏪 {n} accepted your brand branch in their city! Your income just went up',
@@ -309,6 +311,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
         else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2', 'rcwin'].includes(p.e) ? '/?go=share' : p.e === 'streak' ? '/?go=daily' : p.e === 'paper' ? '/?go=paper' : /^cw/.test(p.e) ? '/?go=clan' : p.e === 'ccwin' ? '/?go=cc' : p.e === 'myr' ? '/?go=myr' : /^frn/.test(p.e) ? '/?go=frn' : '/', tag: 'empire-e-' + p.e };
         else if (p.k === 'w') { const w = wkText(row.lang, p); msg = { title: w.title, body: w.body, url: '/?go=lb', tag: 'empire-w' }; }
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };
+        else if (/^td[1-9]$/.test(p.k || '')) msg = { title: t.title, body: t.td.replace('{n}', p.k.slice(2)), url: '/?go=td', tag: 'empire-td' };
         else if (typeof t[p.k] === 'string' && p.k !== 'title') msg = { title: t.title, body: t[p.k], url: /^vip/.test(p.k) ? '/?go=vipp' : p.k === 'lim' ? '/?go=mkt' : p.k === 'ex' ? '/?go=exp' : (p.k === 'lic' || p.k === 'dl') ? '/?go=biz' : '/', tag: 'empire-' + p.k };
         else msg = { title: t.title, body: t.off, url: '/', tag: 'empire-off' };
       } catch { /* keep the default */ }
@@ -345,7 +348,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
   if (path === 'push/when') {
     const ep = String(body.endpoint || ''), t = Math.floor(Number(body.t) || 0), k = String(body.k || '');
     const now = Date.now();
-    const ok = t === 0 || (EV.includes(k) && t > now - 60000 && t < now + 3 * 24 * H);
+    const ok = t === 0 || ((EV.includes(k) || /^td[1-9]$/.test(k)) && t > now - 60000 && t < now + 3 * 24 * H);
     if (!ok) return json({ error: 'bad_input' }, 400);
     // every call also says "the player was here just now": the come-back series counts from this,
     // so it works for every device (also ones that never send a score, like the owner's)

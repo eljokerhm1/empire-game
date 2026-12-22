@@ -8414,6 +8414,12 @@ setTimeout(()=>{fbLoad();ivCard();hgCard()},2400);setInterval(()=>{if(!document.
 {const o=ipoRender;ipoRender=function(){o.apply(this,arguments);try{const box=$('#ipoList');if(!box||!ipoData)return;ipoData.list.forEach(i=>{if(!i.bl)return;const e=$('#ipp-'+i.id);const c=e&&e.closest('.vcard');if(!c)return;
   const b=c.querySelector('b');if(b)b.textContent=i.bl+' '+i.name;if(/^#[0-9a-f]{6}$/i.test(i.bc||''))c.style.borderInlineStart='3px solid '+i.bc;const n=c.querySelector('.note');if(n&&i.bn)n.textContent+=' · 🏷️ '+i.bn})}catch(e){}}}
 
+/* today board reminder (tdpn1): at 20:30 phone time, while daily tasks are left; sent through push/when as kind 'td<n>' */
+const TD_DAILY=['qzC','prC','ruC','syC','glC','chC','myC','fbC','ivC','hgC'];
+const tdLeft=()=>TD_DAILY.filter(id=>{const c=$('#'+id),d=c&&c.querySelector('.ppd');return c&&!c.hidden&&d&&!d.hidden}).length;
+{const o=ntNext;ntNext=function(){let e=o.apply(this,arguments);try{const n=Date.now(),at=new Date();at.setHours(20,30,0,0);const k=tdLeft();
+  if(k>0&&at-n>30*60000&&(!e||at.getTime()<e[0]+0))e=[at.getTime(),'td'+Math.min(9,k)]}catch(x){}return e}}
+
 }
 </script>
 </body>
