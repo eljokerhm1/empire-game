@@ -10,6 +10,7 @@ const DAY = 86400000, UAE = 4 * 3600000;
 const dayOf = t => Math.floor((t + UAE) / DAY);
 export const PRD_N = 3, PRD_WAIT = 23 * 3600000, PRD_KEEP = 7;
 export const GLB_DAY = 20, GLB_MIN = 5, GLB_STAGES = [[25, 3], [50, 5], [75, 7], [100, 10]], GLB_FLOOR = 300, GLB_PER = 6, GLB_CLAIM_DAYS = 2;
+export const STY_GEMS = 10;
 export const GLB_THEMES = ['port', 'tower', 'hosp', 'air'];
 
 // the weekend a time belongs to: Friday's day number, or the next Friday when outside it
@@ -60,7 +61,7 @@ export async function glbCron(env) {
 }
 
 export async function eventsRoute({ db, path, body, json, player }) {
-  if (!path.startsWith('prd/') && !path.startsWith('glb/')) return null;
+  if (!path.startsWith('prd/') && !path.startsWith('glb/') && !path.startsWith('sty/')) return null;
   const me = await player(body);
   if (!me) return json({ error: 'auth' }, 401);
   if (me.banned) return json({ error: 'banned' }, 403);
@@ -93,6 +94,18 @@ export async function eventsRoute({ db, path, body, json, player }) {
     if (gems) await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(me.id, gems), gemLog(db, me.id, gems, 'predict ' + pd)]);
     const g = await db.prepare('SELECT gems FROM players WHERE id = ?1').bind(me.id).first('gems');
     return json({ ok: true, got: gems, gems: g });
+  }
+
+  /* ---- story of the week: the last chapter opens on Friday (5th day from Monday); 10 gems once a week ---- */
+  if (path === 'sty/claim') {
+    const w = Math.floor((d + 3) / 7), dow = (d + 3) % 7;          // Monday = 0
+    if (Number(body.w) !== w) return json({ error: 'bad_input' }, 400);
+    if (dow < 4) return json({ error: 'too_early' }, 409);
+    const c = await db.prepare('INSERT OR IGNORE INTO claims (player, key, created) VALUES (?1, ?2, ?3)').bind(me.id, 'sty:' + w, now).run();
+    if (!c.meta.changes) return json({ error: 'claimed' }, 409);
+    await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(me.id, STY_GEMS), gemLog(db, me.id, STY_GEMS, 'story ' + w)]);
+    const g = await db.prepare('SELECT gems FROM players WHERE id = ?1').bind(me.id).first('gems');
+    return json({ ok: true, got: STY_GEMS, gems: g });
   }
 
   /* ---- weekend event ---- */

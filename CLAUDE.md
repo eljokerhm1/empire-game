@@ -404,3 +404,13 @@
   collectable until GLB_CLAIM_DAYS 2 days after. `glbCron`: one pushAll on Friday from 09:00 (settings 'glb_pn'). Card #glC (shown while on or
   prizes are waiting), dialog #glDlg with the top 10. acct/delete clears prd and glb_p. updGo 'prd' / 'rush' / 'glb'.
 - CSS: don't use the class names `up`/`dn`/`ok` on their own in new UI (taken); these use prU/prD.
+
+## City weather (wx1) and story of the week (sty1)
+- Weather is client-side (end of index.html): `wxOf(day)` = one weather a day per region (C().r; seeded, weights WX_W), `WX[k].fx` = {slot index: %}
+  (slot index is the same kind of project in every region; slot 12, Mars, never changes). Applied by wrapping `incF` for k < 13, so it reaches
+  project income only. Chip `#wxB` on the city (top corner opposite «🎨 زيّن»), overlay `#wxL` (rain/dust/wind streaks, none with reduced motion),
+  Home card #wxC and dialog (today + tomorrow). updGo 'wx'.
+- Story of the week: `STY` (4 fictional stories × 5 chapters [ar, en, task, n]), story = week % 4, week starts Monday (UTC+4), chapter i opens
+  on weekday i (Mon..Fri), late players catch up. `S.sty {w, n, b}`: b = task snapshot (own = projects bought, earn = S.life gain of rMoney(n h),
+  stk = stocksCost() goes up, rush = a rush-hour play). Chapters pay rMoney(.5) (last rMoney(1)); last chapter calls `sty/claim {w}` (src/events.js,
+  from Friday, claims 'sty:<w>', STY_GEMS 10 💎, gemlog 'story <w>') + album card. Card #syC, dialog #syDlg; texts `SYT()` (STT was taken). updGo 'sty'.

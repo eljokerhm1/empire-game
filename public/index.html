@@ -1053,6 +1053,22 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .rui{display:flex;gap:6px;justify-content:center;margin-top:10px}.rui button{font-size:30px;width:58px;height:58px;border-radius:14px;border:1px solid var(--line2);background:#ffffff10;cursor:pointer;transition:transform .08s}
 .rui button:active{transform:scale(.92)}.rui button.ok{background:#3ddc8455}.rui button.no{background:#ff6b6b55}.ruend{text-align:center;font-size:17px;line-height:1.7}
 @keyframes ruIn{from{transform:scale(.5);opacity:0}}@keyframes ruSh{50%{transform:translateX(2px)}}
+.wxb{position:absolute;top:18px;inset-inline-end:26px;z-index:2;padding:6px 12px;border-radius:999px;border:1px solid #ffffff33;background:#0b1220cc;color:#f6efdc;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer}
+.wxl{position:absolute;pointer-events:none;overflow:hidden;border-radius:var(--r);z-index:1}
+.wxl.wx-sun{background:radial-gradient(60% 50% at 85% 0%,#ffb34733,transparent 70%)}.wxl.wx-cold{background:linear-gradient(#cfe8ff1f,transparent 60%)}
+.wxl.wx-rain{background:linear-gradient(#0b162c55,#0b162c22)}.wxl.wx-sand{background:linear-gradient(#c9935a44,#c9935a26)}.wxl.wx-wind{background:linear-gradient(#ffffff0a,transparent)}
+.wxl>i{position:absolute;top:-20%;display:block;will-change:transform}
+.wx-rain>i{width:1.5px;height:18px;background:linear-gradient(#ffffff00,#cfe3ffaa);animation:wxR linear infinite}
+.wx-sand>i,.wx-wind>i{width:60px;height:2px;top:auto;border-radius:2px;background:linear-gradient(90deg,transparent,#e8c08a66,transparent);animation:wxS linear infinite}
+.wx-wind>i{background:linear-gradient(90deg,transparent,#ffffff44,transparent)}
+.wx-sand>i:nth-child(odd),.wx-wind>i:nth-child(odd){bottom:30%}.wx-sand>i:nth-child(3n),.wx-wind>i:nth-child(3n){bottom:60%}.wx-sand>i:nth-child(4n){bottom:12%}
+@keyframes wxR{to{transform:translateY(420px) translateX(-30px)}}@keyframes wxS{from{transform:translateX(-120%)}to{transform:translateX(900px)}}
+@media (prefers-reduced-motion:reduce){.wxl>i{display:none}}
+.wxbox{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:#ffffff0a;margin-top:10px}.wxbox.tom{opacity:.85}.wxi{font-size:34px}.wxbox small{display:block;opacity:.7}
+.wxr{list-style:none;padding:0;margin:6px 0 4px}.wxr li{display:flex;justify-content:space-between;padding:4px 4px;font-size:14px;border-bottom:1px solid #ffffff0a}.wxr .wu b{color:#3ddc84}.wxr .wd b{color:#ff6b6b}
+.syl{list-style:none;padding:0;margin:8px 0}.syl li{padding:10px 12px;border-radius:12px;margin:8px 0;background:#ffffff08}.syl li p{margin:0;line-height:1.6}
+.syl li.pd{opacity:.6}.syl li.lk{opacity:.5}.syl li.on{border:1px solid #f5c45188;background:#f5c4510c}
+.sytk{display:flex;flex-direction:column;gap:4px;margin-top:8px}.sytk small{opacity:.75}.sytk .glbar{margin-top:2px}.sytk .pri{margin-top:6px}
 </style>
 </head>
 <body class="onhome">
@@ -7916,6 +7932,112 @@ $('#glC').addEventListener('click',glOpen);
 setTimeout(glLoad,3500);setInterval(()=>{if(me&&!document.hidden)glLoad()},5*60000);
 
 {const o=updGo;updGo=function(k){if(k=='prd'){document.querySelector('nav [data-t="home"]')?.click();setTimeout(prOpen,500);return}if(k=='rush'){setTimeout(ruOpen,300);return}if(k=='glb'){setTimeout(glOpen,500);return}return o.apply(this,arguments)}}
+
+/* ===== city weather (wx1) and story of the week (sty1) ===== */
+// weather: one per day per region (the same for everyone there), changes income of some project kinds (slot index = same kind in every region)
+const WX={
+  sun:{i:'☀️',ar:'حر شديد',en:'Heatwave',fx:{0:25,5:10,8:15,2:-10,7:-15},t:{gulf:[40,47],egypt:[35,41],west:[29,35]}},
+  rain:{i:'🌧️',ar:'مطر',en:'Rain',fx:{3:20,4:15,1:10,0:-20,7:-20,10:-10},t:{gulf:[19,24],egypt:[15,20],west:[9,15]}},
+  sand:{i:'🌪️',ar:'عاصفة ترابية',en:'Dust storm',fx:{5:15,3:10,8:10,10:-25,7:-15,2:-10},t:{gulf:[33,39],egypt:[27,33],west:[17,22]}},
+  wind:{i:'💨',ar:'رياح قوية',en:'Strong wind',fx:{5:10,4:10,10:-20,9:-10,0:-10},t:{gulf:[24,30],egypt:[20,26],west:[8,14]}},
+  cold:{i:'🧥',ar:'برد',en:'Cold snap',fx:{1:15,4:15,8:10,0:-10,2:-10},t:{gulf:[14,18],egypt:[9,14],west:[-3,4]}},
+  nice:{i:'🌤️',ar:'جو حلو',en:'Lovely day',fx:{0:10,2:10,7:10,9:10,10:15,11:10},t:{gulf:[25,30],egypt:[22,27],west:[18,24]}}};
+const WX_W={gulf:{sun:40,sand:20,nice:25,wind:7,rain:4,cold:4},egypt:{sun:28,nice:35,sand:12,wind:10,rain:7,cold:8},west:{rain:28,cold:22,nice:25,wind:12,sun:12,sand:1}};
+const wxReg=()=>(C()&&C().r)||'gulf';
+function wxRnd(d,k){let x=(d*2654435761+k*40503+wxReg().length*97)>>>0;x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296}
+function wxOf(d){const w=WX_W[wxReg()]||WX_W.gulf,tot=Object.values(w).reduce((a,b)=>a+b,0);let r=wxRnd(d,1)*tot,k='nice';for(const [n,v] of Object.entries(w)){if((r-=v)<0){k=n;break}}
+  const t=WX[k].t[wxReg()]||[20,25];return {k,...WX[k],temp:Math.round(t[0]+wxRnd(d,2)*(t[1]-t[0]))}}
+const wxNow=()=>wxOf(evDay());
+function wxF(i){const p=wxNow().fx[i];return p?1+p/100:1}
+{const o=incF;incF=function(k,t){const v=o(k,t);return k<13?v*wxF(k):v}}
+const WXT=()=>S.lang=='en'?{t:'🌦️ City weather',today:'Today',tom:'Tomorrow',up:'Busier',dn:'Slower',none:'No change for the rest. The Mars station has no weather 😄',
+  tip:'Weather changes every day at midnight (UAE time). Plan which projects to grow.',home:'{w} {c}° · {e}'}:{t:'🌦️ طقس مدينتك',today:'النهارده',tom:'بكرة',up:'شغل أكتر',dn:'شغل أقل',none:'الباقي من غير تغيير. ومحطة المريخ مالهاش طقس 😄',
+  tip:'الطقس بيتغير كل يوم الساعة 12 بالليل (بتوقيت الإمارات). خطط تكبّر أنهي مشروع.',home:'{w} {c}° · {e}'};
+const wxName=w=>S.lang=='en'?w.en:w.ar;
+function wxBest(w){const e=Object.entries(w.fx).sort((a,b)=>b[1]-a[1])[0];return e?bizNameW(+e[0])+' +'+e[1]+'%':''}
+function bizNameW(i){try{const n=NAMES[wxReg()]||NAMES.gulf;return (S.lang=='en'?n.en:n.ar)[i]}catch(e){return '#'+i}}
+function wxChip(){const h=document.querySelector('.hero'),sv=$('#city');if(!h||!sv)return;let c=$('#wxB');if(!c){c=H('button','wxb');c.id='wxB';c.type='button';c.onclick=wxOpen;h.appendChild(c)}
+  let l=$('#wxL');if(!l){l=H('div','wxl');l.id='wxL';l.setAttribute('aria-hidden','true');h.appendChild(l)}
+  const w=wxNow();c.textContent=w.i+' '+w.temp+'°';c.title=wxName(w);
+  l.className='wxl wx-'+w.k;{const R=sv.getBoundingClientRect(),P=h.getBoundingClientRect();if(R.width)l.style.cssText='left:'+(R.left-P.left)+'px;top:'+(R.top-P.top)+'px;width:'+R.width+'px;height:'+R.height+'px'}
+  if(!l.childElementCount&&(w.k=='rain'||w.k=='sand'||w.k=='wind')){let s='';for(let i=0;i<(w.k=='rain'?26:14);i++)s+='<i style="left:'+(i*97%100)+'%;animation-delay:-'+(i*.37%1.6).toFixed(2)+'s;animation-duration:'+(w.k=='rain'?.7+(i%5)*.08:2.4+(i%4)*.5)+'s"></i>';l.innerHTML=s}
+  if(!(w.k=='rain'||w.k=='sand'||w.k=='wind'))l.innerHTML='';
+  const wc=$('#wxC');if(wc){$('#wxK').textContent=WXT().t.replace(/^🌦️\s*/,'')+' · '+(S.lang=='en'?C().enC:C().arC);$('#wxH').textContent=w.i+' '+lrnJ(WXT().home,{w:wxName(w),c:w.temp,e:wxBest(w)})}}
+function wxRows(w){const L=WXT(),e=Object.entries(w.fx).sort((a,b)=>b[1]-a[1]);
+  return '<ul class="wxr">'+e.map(([i,p])=>'<li class="'+(p>0?'wu':'wd')+'"><span dir="auto">'+H_(bizNameW(+i))+'</span><b>'+(p>0?'+':'')+p+'%</b></li>').join('')+'</ul>'}
+function wxOpen(){const L=WXT(),d=evDay(),a=wxOf(d),b=wxOf(d+1);evLog('wx_open');const x=lrnDlg('wxDlg','wxd');
+  x.innerHTML='<h2>'+H_(L.t)+'</h2><p class="note">'+H_(L.tip)+'</p>'
+   +'<div class="wxbox"><b class="wxi">'+a.i+'</b><div><small>'+H_(L.today)+'</small><b>'+H_(wxName(a))+' · '+a.temp+'°</b></div></div>'+wxRows(a)
+   +'<div class="wxbox tom"><b class="wxi">'+b.i+'</b><div><small>'+H_(L.tom)+'</small><b>'+H_(wxName(b))+' · '+b.temp+'°</b></div></div>'+wxRows(b)
+   +'<p class="note">'+H_(L.none)+'</p><div class="row"><button class="sec" data-close>'+H_(L.close||'OK')+'</button></div>';
+  const c=x.querySelector('[data-close]');c.textContent=EVT().close}
+{const hc=$('#qzC');if(hc)hc.insertAdjacentHTML('beforebegin','<button type="button" id="wxC" class="paperc"><span class="ppi">🌦️</span><span class="ppt"><small id="wxK"></small><b id="wxH" dir="auto"></b></span></button>'
+  +'<button type="button" id="syC" class="paperc" hidden><span class="ppi">📖</span><span class="ppt"><small id="syK"></small><b id="syH" dir="auto"></b><i class="glbar"><i id="syP"></i></i></span><i class="ppd" id="syDot" hidden></i></button>')}
+$('#wxC').addEventListener('click',wxOpen);
+setTimeout(wxChip,800);addEventListener('resize',()=>setTimeout(wxChip,100));{let wd=evDay();setInterval(()=>{if(evDay()!=wd){wd=evDay();update()}wxChip()},30000)}
+
+/* --- story of the week: 4 stories in turn, 5 chapters, one opens a day Mon–Fri (UTC+4); each chapter has a task the game checks;
+       chapters pay cash, the last one 10 💎 from the server (sty/claim) and an album card --- */
+const STY=[
+ {ar:'ورث جدك',en:"Grandpa's factory",c:[
+  ['جاتلك رسالة من محامي: جدك ساب لك مصنع قديم مقفول من سنين. قبل ما تروح تشوفه، لازم تثبت إنك قدها.','A lawyer writes: your grandfather left you an old factory, closed for years. Prove you can handle it first.','own',3],
+  ['المصنع محتاج فلوس علشان يتصلح. اجمع شوية كاش من شغلك.','The factory needs money for repairs. Earn some cash from your businesses.','earn',.5],
+  ['لقيت في مكتب جدك دفتر فيه أسماء شركات كان بيستثمر فيها. اشتري سهم واحد على الأقل وكمّل طريقه.','In his desk you find a notebook of companies he invested in. Buy at least one stock and carry on.','stk',1],
+  ['العمال القدام رجعوا! المحل اللي جنب المصنع زحمة، ساعدهم في ساعة الذروة.','The old workers are back! The shop next door is packed: help out in a rush hour.','rush',1],
+  ['يوم الافتتاح! الناس جاية تشوف المصنع بعد ما رجع. خلّي اليوم ده يكسب كويس.','Opening day! People come to see the factory alive again. Make it a great day.','earn',1.5]]},
+ {ar:'المنافس الغامض',en:'The mystery rival',c:[
+  ['حد فتح محل قصادك بالظبط بنفس الأسعار. محدش يعرف هو مين. وسّع شغلك قبل ما ياخد زباينك.','Someone opened a shop right across from you at the same prices. Nobody knows who. Grow before they take your customers.','own',3],
+  ['المنافس نزّل الأسعار. لازم يبقى معاك كاش يكفيك تصمد.','The rival cut prices. You need enough cash to hold on.','earn',.5],
+  ['إشاعة إن المنافس مموّل من شركة في البورصة. ادخل السوق وشوف بنفسك.','Rumour says the rival is backed by a listed company. Go into the market and see for yourself.','stk',1],
+  ['الزباين رجعولك! اثبت إن خدمتك أسرع في ساعة الذروة.','Customers are coming back! Prove your service is faster in a rush hour.','rush',1],
+  ['المنافس طلع… ابن عمك! وجاي يعرض عليك شراكة. اختم الأسبوع بمكسب كبير.','The rival is… your cousin! Now he offers a partnership. End the week with a big win.','earn',1.5]]},
+ {ar:'صفقة العمر',en:'Deal of a lifetime',c:[
+  ['مستثمر أجنبي شاف إعلانك وعايز يقابلك. لازم يشوف إن عندك مشاريع كفاية.','A foreign investor saw your ad and wants to meet. He needs to see enough businesses.','own',4],
+  ['طلب كشف حساب. زوّد الكاش علشان الأرقام تبان حلوة.','He asks for statements. Grow your cash so the numbers look good.','earn',.6],
+  ['عايز يعرف إنك فاهم في الأسهم. اعمل صفقة في البورصة.','He wants proof you understand stocks. Make a trade on the market.','stk',1],
+  ['زيارة مفاجئة لمحلك وقت الزحمة! خلّيه يشوف شغلك في ساعة الذروة.','A surprise visit at rush time! Let him see you work in a rush hour.','rush',1],
+  ['ليلة التوقيع. آخر خطوة: يوم شغل قوي يقفل الصفقة.','Signing night. Last step: a strong day of business closes the deal.','earn',1.6]]},
+ {ar:'العاصفة',en:'The storm',c:[
+  ['عاصفة كبيرة ضربت الميناء والمخازن اتقفلت. افتح مشاريع جديدة علشان الشغل مايقفش.','A big storm hit the port and the warehouses shut. Open new businesses so work keeps going.','own',3],
+  ['التصليحات غالية. اجمع كاش.','Repairs are expensive. Earn cash.','earn',.5],
+  ['أسهم شركات الشحن نزلت بسبب العاصفة. فرصة؟ اشتري سهم.','Shipping stocks fell because of the storm. A chance? Buy a stock.','stk',1],
+  ['الناس محتاجة أكل ومشروبات بعد العاصفة. اخدمهم في ساعة الذروة.','People need food and drinks after the storm. Serve them in a rush hour.','rush',1],
+  ['الميناء رجع يشتغل والمدينة بتحتفل! اكسب كويس في يوم الاحتفال.','The port is back and the city celebrates! Earn well on the big day.','earn',1.5]]}];
+const STY_GEMS=10;
+const styWeek=d=>Math.floor((d+3)/7);                          // Monday-based week number
+const styOpenN=d=>{const w=(d+3)%7;return Math.min(5,w+1)};    // Mon=0 → 1 chapter … Fri+ → 5
+const SYT=()=>S.lang=='en'?{t:'📖 Story of the week',ch:'Chapter {n}/5',next:'Next chapter opens tomorrow',tomorrow:'The next chapter opens tomorrow',go:'Collect',done:'🎉 Story complete! +{g} 💎',
+  task:{own:'Buy {n} more businesses',earn:'Earn {m}',stk:'Buy any stock',rush:'Play rush hour once'},prog:'{a} / {b}',fin:'Story done · a new one starts Monday',rew:'Reward: {m}',rewL:'Last chapter: {g} 💎 + a landmark card'}
+ :{t:'📖 قصة الأسبوع',ch:'الفصل {n}/5',next:'الفصل الجاي بيفتح بكرة',tomorrow:'الفصل الجاي بيفتح بكرة',go:'خد الجايزة',done:'🎉 خلصت القصة! +{g} 💎',
+  task:{own:'اشتري {n} مشاريع زيادة',earn:'اكسب {m}',stk:'اشتري أي سهم',rush:'العب ساعة الذروة مرة'},prog:'{a} / {b}',fin:'القصة خلصت · قصة جديدة يوم الاتنين',rew:'الجايزة: {m}',rewL:'الفصل الأخير: {g} 💎 + كارت للألبوم'};
+const styOwnN=()=>S.own.reduce((a,b)=>a+b,0);
+function styS(){const d=evDay(),w=styWeek(d);if(!S.sty||S.sty.w!=w)S.sty={w,n:0,b:null};return S.sty}
+function styStart(){const s=styS(),st=STY[s.w%STY.length].c[s.n];if(!st||s.b||s.n>=styOpenN(evDay()))return;
+  const k=st[2],v=st[3];s.b={k,at:Date.now(),v:k=='own'?styOwnN():k=='earn'?S.life:k=='stk'?stocksCost():k=='rush'?ruS().n+(ruS().d*10):0,tgt:k=='earn'?rMoney(v):v,pay:rMoney(s.n==4?1:.5)};save()}
+function styProg(){const s=styS(),b=s.b;if(!b)return [0,1];let a=0;
+  if(b.k=='own')a=styOwnN()-b.v;else if(b.k=='earn')a=S.life-b.v;else if(b.k=='stk')a=stocksCost()>b.v+1e-9?1:0;else if(b.k=='rush')a=(ruS().n+ruS().d*10)>b.v?1:0;
+  return [Math.max(0,Math.min(a,b.tgt)),b.tgt]}
+const styDone=()=>{const [a,b]=styProg();return styS().b&&a>=b};
+function styTaskT(b){const L=SYT();return lrnJ(L.task[b.k],{n:b.tgt,m:money(b.tgt)})}
+function styCard(){const c=$('#syC');if(!c)return;if(!me){c.hidden=true;return}styStart();const s=styS(),L=SYT(),story=STY[s.w%STY.length];c.hidden=false;
+  $('#syK').textContent=L.t.replace(/^📖\s*/,'')+' · '+(S.lang=='en'?story.en:story.ar);const [a,b]=styProg();
+  $('#syH').textContent=s.n>=5?L.fin:!s.b?L.tomorrow:styDone()?'✅ '+L.go:lrnJ(L.ch,{n:s.n+1})+' · '+styTaskT(s.b);
+  $('#syP').style.transform='scaleX('+(s.n>=5?1:(s.n+(s.b?a/b:0))/5)+')';$('#syDot').hidden=!(s.b&&styDone())}
+function styOpen(){evLog('sty_open');styStart();styDraw(lrnDlg('syDlg','syd'))}
+function styDraw(x){const s=styS(),L=SYT(),story=STY[s.w%STY.length],open=styOpenN(evDay());
+  let h='<h2>📖 '+H_(S.lang=='en'?story.en:story.ar)+'</h2><ol class="syl">';
+  story.c.forEach((c,i)=>{const t=S.lang=='en'?c[1]:c[0];
+    if(i<s.n)h+='<li class="pd"><p dir="auto">✅ '+H_(t)+'</p></li>';
+    else if(i==s.n&&s.b){const [a,b]=styProg(),k=s.b.k;
+      h+='<li class="on"><p dir="auto">'+H_(t)+'</p><div class="sytk"><b>'+H_(styTaskT(s.b))+'</b><small>'+H_(k=='earn'?lrnJ(L.prog,{a:money(a),b:money(b)}):lrnJ(L.prog,{a:Math.floor(a),b}))+'</small><i class="glbar"><i style="transform:scaleX('+(a/b).toFixed(3)+')"></i></i>'
+       +'<small>'+H_(i==4?lrnJ(L.rewL,{g:STY_GEMS}):lrnJ(L.rew,{m:money(s.b.pay)}))+'</small>'+(a>=b?'<button class="pri" id="syGo">'+H_(L.go)+'</button>':'')+'</div></li>'}
+    else h+='<li class="lk"><p>🔒 '+H_(lrnJ(L.ch,{n:i+1}))+(i==open&&open<5?' · '+L.tomorrow:'')+'</p></li>'});
+  h+='</ol>'+(s.n>=5?'<p class="note">'+H_(L.fin)+'</p>':'');x.innerHTML=h+'<div class="row"><button class="sec" data-close>'+H_(EVT().close)+'</button></div>';
+  const g=x.querySelector('#syGo');if(g)g.onclick=async()=>{if(!styDone())return;g.disabled=true;const last=s.n==4;
+    if(last){const {ok,d}=await xApi('sty/claim',{w:s.w});if(ok){lrnGems(d.gems);toast(lrnJ(L.done,{g:d.got}))}else if(!(d&&d.error=='claimed')){toast(EVT().err);g.disabled=false;return}albDrop('sty')}
+    earn(s.b.pay);if(!last)toast('+'+money(s.b.pay));try{celebrate()}catch(e){}evLog('sty_ch'+(s.n+1));s.n++;s.b=null;styStart();update();save();styCard();styDraw(x)}}
+$('#syC').addEventListener('click',styOpen);setTimeout(styCard,2000);setInterval(styCard,5000);
+{const o=updGo;updGo=function(k){if(k=='wx'){document.querySelector('nav [data-t="home"]')?.click();setTimeout(wxOpen,400);return}if(k=='sty'){setTimeout(styOpen,400);return}return o.apply(this,arguments)}}
 
 }
 </script>
