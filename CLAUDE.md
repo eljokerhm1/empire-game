@@ -521,3 +521,13 @@
   `hbHour` = busiest hour (with its neighbours) when it has ≥ HB_MIN 4. The away series' daily and come-back steps (index ≥ 3: day/day1/
   back/back2) wait for that hour, at most HB_WAIT 20 h past their normal time; quiet hours still apply. Sent ones carry `h: 1`, counted as
   ps_remh / po_remh (sent / opened) and shown against plain ps_rem / po_rem in the panel's «🧩» card.
+
+## Weekly alliance boss (cboss1, src/cboss.js)
+- Alliances of CB_MIN (2)+ members. Week = Monday 00:00 UTC (`weekOf` from extra.js); boss b = w % 6 (names/emoji only on the client, `CBN`).
+  Table cboss (clan, w, st 0..3, hp, max, act, at): stage HP = active members (seen in 3 days, 2..30) × CB_STAGE [4, 6, 8] × 10, set when the stage starts.
+  cboss_h (clan, w, player, hits, dmg, d UAE day, dh hits that day): CB_HITS_DAY 3 a day, damage 8–12 rolled on the server, 12% critical ×2.5.
+- `boss/state`, `boss/hit` (the hit is taken first with a guarded UPDATE, given back with 'busy' if the stage just fell). A stage that falls pays
+  CB_GEMS [5, 8, 12] to members with CB_PAY_MIN 3+ hits this week who joined over a day before (claims 'cboss:<w>:<stage>', gemlog 'alliance boss <w>'),
+  push ev_cbk to the others (opens /?go=clan). The hitter gets `paid`/`bal` in the answer; the hit's own damage is `hit` (`dmg` = the week's total).
+- Client: panel `#cbP` in «تحالفي» after the war card (`cbDraw` from the clan view), Today board card `#cbC` (dot while hits are left), updGo 'boss'.
+  Each hit costs `rMoney(.2)` cash on the device. Events cb_open / cb_hit (feature health row 'cb'). Calendar 'cup' line mentions it. acct/delete clears cboss_h.

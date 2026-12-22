@@ -1123,6 +1123,15 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .njl li small{opacity:.75;font-size:12px}.njl .nj-lock{opacity:.5}.njl .nj-now{border-color:#f5c45177;background:#f5c45112}.njl .nj-ok .njn{background:#3ddc84;color:#06210f}
 .njn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#ffffff18;font-weight:700;font-size:13px}.njg{flex:none;font-weight:700;color:#f5c451;font-size:13px;text-align:center}
 .njr{display:flex;align-items:center;gap:8px;margin-top:6px}.njr em{font-style:normal;font-size:12.5px;opacity:.8}.njr button{padding:6px 14px}
+.cbbs{display:flex;align-items:center;gap:14px;margin:10px 0}.cbem{position:relative;font-size:58px;width:84px;height:84px;display:grid;place-items:center;border-radius:20px;background:#ef44441a;border:1px solid #ef444444;flex:none}
+.cbnm{display:flex;flex-direction:column;gap:4px;flex:1}.cbnm small{opacity:.75}.cbst{display:flex;gap:6px;flex-wrap:wrap}.cbst span{font-size:11.5px;padding:2px 8px;border-radius:10px;background:#ffffff10;opacity:.7}
+.cbst .ok{background:#3ddc8422;color:#3ddc84;opacity:1}.cbst .now{background:#f5c45122;color:#f5c451;opacity:1}
+.cbhp{position:relative;height:18px;border-radius:9px;background:#ffffff12;overflow:hidden;margin:6px 0}.cbhp>i{display:block;height:100%;background:linear-gradient(90deg,#ef4444,#f97316);transition:width .4s}
+.cbhp>span{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000a}
+.cbrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}.cbdone{font-weight:700;color:#3ddc84}.cbtop{margin:4px 0 8px;padding-inline-start:20px}.cbtop li{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.cbsh{animation:cbS .35s}@keyframes cbS{20%{transform:translateX(-6px) rotate(-4deg)}50%{transform:translateX(6px) rotate(4deg)}80%{transform:translateX(-3px)}}
+.cbdm{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:18px;font-weight:800;color:#f87171;animation:cbD 1.1s forwards;pointer-events:none;white-space:nowrap}.cbdm.crit{color:#facc15;font-size:22px}
+@keyframes cbD{to{transform:translate(-50%,-38px);opacity:0}}@media (prefers-reduced-motion:reduce){.cbsh,.cbdm{animation:none}}
 </style>
 </head>
 <body class="onhome">
@@ -4104,7 +4113,7 @@ async function rMine(box){const A=XL();box.textContent='…';if(!ACCT){box.textC
     else if(!ch.ok){cp.appendChild(H('p','note',xf(A.chMe,{v:money(Math.max(1,ch.min-ch.dep))})));$('#cnD').value=Math.max(1,ch.min-ch.dep).toLocaleString('en')}
     else if(ch.n>=ch.need){const b=H('button','pri',xf(A.chGo,{g:ch.gems}));b.id='cnCh';cp.appendChild(b)}
     else cp.appendChild(H('p','note',A.chIn))}}
-  if(d.war)cwDraw(box,d.war,d.members.length);
+  if(d.war)cwDraw(box,d.war,d.members.length);try{cbDraw(box)}catch(e){}
   const ml=panel(box,xf(A.cMem,{n:d.members.length,m:d.max}));d.members.forEach(m=>{const row=H('div','brow');const n=H('span','',(m.id==c.owner?'👑 ':'')+m.name+(m.title&&A.T[m.title]?' · '+A.T[m.title][1]:''));n.dir='auto';row.appendChild(n);
     row.appendChild(H('small','note',(m.today?'✅ '+A.chToday+' · ':'')+A.cScore+' '+money(+m.score||0)+' · '+A.cGiven+' '+money(+m.given||0)));
     if(m.id!=me.id){const sp=H('button','sec',A.cSup);sp.dataset.cs=m.id;row.appendChild(sp)}
@@ -8540,14 +8549,14 @@ const CLT=()=>S.lang=='en'?{t:'📅 Events calendar',k:'Coming up',sub:'Every ti
   noPush:'Turn on notifications first so the reminder can reach you',ios:'On iPhone: add the game to the Home Screen first, then turn on notifications',
   acc:'Make an account to get reminders',ok:'✓ We will remind you {t}',off:'Reminder removed',open:'Open',d:'{d}d {h}h',dd:'{d} days',
   fb:['⚽ League match','Your team: {n}','Sponsor a team before the match'],glb:['🌍 Weekend event starts','Everyone builds together for gems'],
-  glbx:['⏰ Weekend event ends','Collect your prizes before it closes'],myr:['🏛️ Mayor result','Last chance to vote and get 2 💎. The new mayor picks a perk for everyone'],cup:['🏆 Cups end','Tap cup · country cup · alliance war'],
+  glbx:['⏰ Weekend event ends','Collect your prizes before it closes'],myr:['🏛️ Mayor result','Last chance to vote and get 2 💎. The new mayor picks a perk for everyone'],cup:['🏆 Cups end','Tap cup · country cup · alliance war · alliance boss'],
   rc:['🎁 Invite contest ends','Top inviters of the month win gems']}
  :{t:'📅 تقويم الأحداث',k:'المواعيد الجاية',sub:'كل حدث ليه ميعاد الأسبوع ده. دوس 🔔 ونفكّرك قبل ما يبدأ.',none:'مفيش مواعيد الأسبوع ده',
   on:'فكّرني',onx:'هفكّرك',in:'بعد {t}',now:'دلوقتي',today:'النهارده',tmr:'بكرة',full:'عندك تذكيرات كتير خلاص',
   noPush:'شغّل الإشعارات الأول عشان التذكير يوصلك',ios:'على الآيفون: ضيف اللعبة للشاشة الرئيسية الأول وبعدين شغّل الإشعارات',
   acc:'اعمل حساب عشان توصلك التذكيرات',ok:'✓ هنفكّرك {t}',off:'اتلغى التذكير',open:'افتح',d:'{d} يوم و{h} ساعة',dd:'{d} يوم',
   fb:['⚽ ماتش الدوري','فريقك: {n}','ارعى فريق قبل الماتش'],glb:['🌍 حدث نهاية الأسبوع بيبدأ','الكل بيبني مع بعض ويكسب جواهر'],
-  glbx:['⏰ حدث نهاية الأسبوع بيخلص','استلم جوايزك قبل ما يقفل'],myr:['🏛️ نتيجة العمدة','آخر فرصة تصوّت وتاخد 2 💎. العمدة الجديد بيختار مكافأة للكل'],cup:['🏆 البطولات بتخلص','بطولة الضغط · كأس البلاد · حرب التحالفات'],
+  glbx:['⏰ حدث نهاية الأسبوع بيخلص','استلم جوايزك قبل ما يقفل'],myr:['🏛️ نتيجة العمدة','آخر فرصة تصوّت وتاخد 2 💎. العمدة الجديد بيختار مكافأة للكل'],cup:['🏆 البطولات بتخلص','بطولة الضغط · كأس البلاد · حرب التحالفات · وحش التحالف'],
   rc:['🎁 مسابقة الدعوات بتخلص','أكتر ناس دعوا أصحاب الشهر ده بياخدوا جواهر']};
 const CAL_U=4*36e5,calAt=(d,h)=>d*864e5+h*36e5-CAL_U,calDay=t=>Math.floor((t+CAL_U)/864e5);
 // [k, event time, reminder time, go]; UAE day d: weekday (d+4)%7 (0 = Sunday, 5 = Friday)
@@ -8639,6 +8648,56 @@ function njOpen(){if(!NJ_){njLoad();return}evLog('nj_open');lrnDlg('njDlg','njd'
 setInterval(()=>{if(!document.hidden&&NJ_&&NJ_.on){njCard();if($('#njDlg')&&!$('#njDlg').hidden&&!$('#njGet'))njDraw()}},3000);
 setTimeout(njLoad,2200);
 {const o=updGo;updGo=function(k){if(k=='nj'){document.querySelector('nav [data-t=home]')?.click();setTimeout(njOpen,500);return}return o.apply(this,arguments)}}
+
+/* ===== weekly alliance boss (cboss1): boss/state, boss/hit; 3 hits a day each, cash per hit on the device, gems from the server ===== */
+const CBN=[['🐋','مجموعة الحوت القابضة','Whale Holdings'],['🦈','القرش للاستحواذ','Shark Acquisitions'],['🐙','تكتل الأخطبوط','Octopus Group'],
+  ['🐊','تمساح الأسواق','Crocodile Markets'],['🦖','ديناصور الاحتكار','Monopoly Rex'],['🐺','ذئاب الصفقات','Wolfpack Deals']];
+const CBT=()=>S.lang=='en'?{t:'🐋 Weekly alliance boss',k:'Alliance boss',sub:'A rival corporation wants your market. Hit it together: 3 stages, each one that falls pays gems to everyone who hit {m}+ times this week.',
+  st:'Stage {n} of 3',hit:'⚔️ Hit ({m})',left:'{n} of {d} hits left today',tom:'No hits left today. Come back tomorrow',mine:'You: {h} hits · {d} damage',
+  top:'Top hitters',crit:'💥 Critical!',fell:'🎉 Stage {n} down! +{g} 💎',fellx:'🎉 Stage {n} down!',need:'Hit {m} times this week to share the gems',
+  done:'🏆 Your alliance beat {n} this week! A new boss comes on Monday',ends:'Ends in {t}',small:'The boss needs an alliance of {n}+ members. Invite a friend!',
+  noClan:'Join an alliance to fight the weekly boss',cash:'Not enough cash for a hit',newb:'New members share the gems from tomorrow',err:'Try again in a moment',
+  card:['{b}: stage {n} · {p}% left','{n} hits left today','Beaten! New boss on Monday']}
+ :{t:'🐋 وحش التحالف الأسبوعي',k:'وحش التحالف',sub:'شركة منافسة عايزة تاخد سوقكم. اضربوها مع بعض: 3 مراحل، وكل مرحلة توقع بتدّي جواهر لكل اللي ضرب {m} مرات أو أكتر الأسبوع ده.',
+  st:'المرحلة {n} من 3',hit:'⚔️ اضرب ({m})',left:'فاضلك {n} من {d} ضربات النهارده',tom:'خلصت ضرباتك النهارده. ارجع بكرة',mine:'إنت: {h} ضربة · {d} ضرر',
+  top:'أقوى الضاربين',crit:'💥 ضربة قاضية!',fell:'🎉 المرحلة {n} وقعت! +{g} 💎',fellx:'🎉 المرحلة {n} وقعت!',need:'اضرب {m} مرات الأسبوع ده عشان تاخد من الجواهر',
+  done:'🏆 تحالفكم هزم {n} الأسبوع ده! وحش جديد يوم الاتنين',ends:'بيخلص بعد {t}',small:'الوحش محتاج تحالف فيه {n} أعضاء أو أكتر. ادعي صاحبك!',
+  noClan:'ادخل تحالف عشان تحارب وحش الأسبوع',cash:'فلوسك مش مكفية للضربة',newb:'الأعضاء الجداد بياخدوا من الجواهر من بكرة',err:'جرّب تاني كمان شوية',
+  card:['{b}: المرحلة {n} · فاضل {p}%','فاضلك {n} ضربات النهارده','اتهزم! وحش جديد يوم الاتنين']};
+let CB_=null,cbBusy=false,cbSeen=false;const cbCost=()=>Math.max(1,Math.round(rMoney(.2)));
+const cbName=b=>CBN[b]?CBN[b][S.lang=='en'?2:1]:'?';
+async function cbLoad(){if(!me)return;const {ok,d}=await xApi('boss/state');if(ok){CB_=d;cbCard();cbPaint()}}
+{const L=$('#tdL');if(L)L.insertAdjacentHTML('beforeend','<button type="button" id="cbC" class="paperc" hidden><span class="ppi" id="cbI">🐋</span><span class="ppt"><small id="cbK"></small><b id="cbH" dir="auto"></b></span><i class="ppd" id="cbDot" hidden></i></button>')}
+function cbCard(){const c=$('#cbC');if(!c)return;const d=CB_;c.hidden=!d||!d.on;if(c.hidden)return;const L=CBT();$('#cbI').textContent=CBN[d.b][0];$('#cbK').textContent=L.k;
+  $('#cbH').textContent=d.st>=3?L.card[2]:d.left>0?lrnJ(L.card[1],{n:d.left}):lrnJ(L.card[0],{b:cbName(d.b),n:d.st+1,p:Math.ceil(d.hp/d.max*100)});
+  $('#cbDot').hidden=!(d.st<3&&d.left>0)}
+$('#cbC')?.addEventListener('click',()=>updGo('boss'));
+function cbDraw(box){const L=CBT(),p=panel(box,L.t);p.classList.add('cbp');p.id='cbP';if(!cbSeen){cbSeen=true;evLog('cb_open')}cbPaint();cbLoad()}
+function cbPaint(){const p=$('#cbP');if(!p)return;const L=CBT(),d=CB_;const h2=p.querySelector('h2');p.innerHTML='';if(h2)p.appendChild(h2);
+  if(!d){p.appendChild(H('p','note','…'));return}
+  if(!d.on){p.appendChild(H('p','note',d.clan?lrnJ(L.small,{n:d.need}):L.noClan));return}
+  p.appendChild(H('p','note',lrnJ(L.sub,{m:d.payMin})));
+  const bs=H('div','cbbs');const em=H('div','cbem',CBN[d.b][0]);em.id='cbEm';bs.appendChild(em);const nm=H('div','cbnm');nm.appendChild(H('b','',cbName(d.b)));
+  nm.appendChild(H('small','',d.st>=3?'':lrnJ(L.st,{n:d.st+1})));const dots=H('div','cbst');for(let i=0;i<3;i++)dots.appendChild(H('span',i<d.st?'ok':i==d.st?'now':'',(i<d.st?'✓ ':'')+d.gems[i]+' 💎'));
+  nm.appendChild(dots);bs.appendChild(nm);p.appendChild(bs);
+  if(d.st>=3){p.appendChild(H('p','cbdone',lrnJ(L.done,{n:cbName(d.b)})));}
+  else{const bar=H('div','cbhp'),f=H('i','');f.style.width=(d.hp/d.max*100).toFixed(1)+'%';bar.appendChild(f);{const hs=H('span','',cbInt(d.hp)+' / '+cbInt(d.max));hs.dir='ltr';bar.appendChild(hs)}p.appendChild(bar);
+    const row=H('div','cbrow');const b=H('button','pri cbhit',lrnJ(L.hit,{m:money(cbCost())}));b.disabled=d.left<=0||cbBusy;b.addEventListener('click',cbHit);row.appendChild(b);
+    row.appendChild(H('small','note',d.left>0?lrnJ(L.left,{n:d.left,d:d.hitsDay}):L.tom));p.appendChild(row)}
+  p.appendChild(H('p','note',lrnJ(L.mine,{h:d.hits,d:cbInt(d.dmg)})+(d.hits<d.payMin?' · '+lrnJ(L.need,{m:d.payMin}):'')+(d.newbie?' · '+L.newb:'')));
+  if(d.top&&d.top.length){p.appendChild(H('small','exl',L.top));const ol=H('ol','cbtop');d.top.forEach(x=>{const li=H('li','');const n=H('span','',x.name);n.dir='auto';li.appendChild(n);li.appendChild(H('b','',cbInt(x.dmg)));ol.appendChild(li)});p.appendChild(ol)}
+  const e=H('small','note',lrnJ(L.ends,{t:ldur(Math.max(0,(d.ends-Date.now())/1000))}));p.appendChild(e)}
+function cbInt(n){return Math.round(+n||0).toLocaleString('en-US')}
+async function cbHit(){const L=CBT(),c=cbCost();if(cbBusy)return;if(S.cash<c){toast(L.cash);return}cbBusy=true;
+  const {ok,d}=await xApi('boss/hit');cbBusy=false;
+  if(!ok){if(d&&d.on!=null)CB_=d;toast(d&&d.error=='tomorrow'?L.tom:L.err);cbPaint();cbCard();return}
+  S.cash-=c;update();save();evLog('cb_hit');CB_=d;try{sfx(d.crit?'cash':'buy')}catch(e){}
+  cbPaint();cbCard();const em=$('#cbEm');if(em){em.classList.remove('cbsh');void em.offsetWidth;em.classList.add('cbsh');
+    const f=H('span','cbdm'+(d.crit?' crit':''),'-'+d.hit+(d.crit?' 💥':''));em.appendChild(f);setTimeout(()=>f.remove(),1100)}
+  if(d.crit)toast(L.crit);
+  if(d.fell>=0){try{celebrate()}catch(e){}toast(d.paid?lrnJ(L.fell,{n:d.fell+1,g:d.paid}):lrnJ(L.fellx,{n:d.fell+1}));if(d.paid)lrnGems(d.bal)}}
+setTimeout(cbLoad,3200);setInterval(()=>{if(!document.hidden&&me)cbLoad()},5*60000);
+{const o=updGo;updGo=function(k){if(k=='boss'){updGo('clan');setTimeout(()=>{const p=$('#cbP');if(p)p.scrollIntoView({block:'center',behavior:'smooth'})},900);return}return o.apply(this,arguments)}}
 
 /* loading screen (boot1): the main script reached its end */
 try{const b=document.getElementById('boot');if(b){clearInterval(window.__btI);b.classList.add('off');setTimeout(()=>b.remove(),380)}}catch(e){}

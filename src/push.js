@@ -69,6 +69,7 @@ const TXT = {
     ev_duw: '🏆 كسبت المبارزة! ادخل شوف النتيجة',
     ev_dul: '⚔️ {n} كسب المبارزة المرة دي. ادخل اطلب ثأر!',
     ev_dud: '🤝 المبارزة خلصت تعادل! ادخل شوف النتيجة',
+    ev_cbk: '🐋 تحالفك وقّع مرحلة من وحش الأسبوع! خدت {n} 💎. ادخل كمّل على المرحلة الجاية',
     ev_cal_fb: '⚽ ماتش فريقك في دوري البيزنس بعد ربع ساعة! ادخل شجّع واستلم المكسب',
     ev_cal_glb: '🌍 حدث نهاية الأسبوع بدأ! ادخل حط طوبك وكسّب جواهر مع الكل',
     ev_cal_glbx: '⏰ حدث نهاية الأسبوع بيخلص الليلة! ادخل كمّل طوبك واستلم جوايزك',
@@ -142,6 +143,7 @@ const TXT = {
     ev_duw: '🏆 You won the duel! Come and see the result',
     ev_dul: '⚔️ {n} won the duel this time. Come and ask for a rematch!',
     ev_dud: '🤝 The duel ended in a draw! Come and see the result',
+    ev_cbk: '🐋 Your alliance took down a stage of the weekly boss! You got {n} 💎. Come and hit the next one',
     ev_cal_fb: '⚽ Your team plays in the Business League in 15 minutes! Come and collect the result',
     ev_cal_glb: '🌍 The weekend event has started! Add your bricks and earn gems with everyone',
     ev_cal_glbx: '⏰ The weekend event ends tonight! Add your last bricks and collect your prizes',
@@ -340,7 +342,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
         else if (p.k === 's') msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: /^[a-z]{1,12}$/.test(p.go || '') ? '/?go=' + p.go : '/', tag: 'empire-s' };
         else if (p.k === 'u') { const x = (row.lang === 'en' ? p.en : p.ar) || ['', '']; msg = { title: '🆕 ' + String(x[0] || t.title).slice(0, 80), body: String(x[1] || '').slice(0, 200), url: '/?go=' + encodeURIComponent(/^[a-z]{1,12}$/.test(p.go || '') ? p.go : 'upd'), tag: 'empire-u' }; }
         else if (p.k === 'e' && (p.e === 'adm' || p.e === 'sup')) msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: p.e === 'sup' ? '/?go=sup' : '/', tag: 'empire-' + p.e };
-        else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2', 'rcwin'].includes(p.e) ? '/?go=share' : p.e === 'streak' ? '/?go=daily' : p.e === 'paper' ? '/?go=paper' : /^cw/.test(p.e) ? '/?go=clan' : p.e === 'ccwin' ? '/?go=cc' : /^cal_/.test(p.e) ? '/?go=' + ({ cal_fb: 'fb', cal_glb: 'glb', cal_glbx: 'glb', cal_myr: 'myr', cal_cup: 'cal', cal_rc: 'share' }[p.e] || 'cal') : p.e === 'myr' ? '/?go=myr' : /^du/.test(p.e) ? '/?go=duel' : /^frn/.test(p.e) ? '/?go=frn' : '/', tag: 'empire-e-' + p.e };
+        else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2', 'rcwin'].includes(p.e) ? '/?go=share' : p.e === 'streak' ? '/?go=daily' : p.e === 'paper' ? '/?go=paper' : /^c[wb]/.test(p.e) ? '/?go=clan' : p.e === 'ccwin' ? '/?go=cc' : /^cal_/.test(p.e) ? '/?go=' + ({ cal_fb: 'fb', cal_glb: 'glb', cal_glbx: 'glb', cal_myr: 'myr', cal_cup: 'cal', cal_rc: 'share' }[p.e] || 'cal') : p.e === 'myr' ? '/?go=myr' : /^du/.test(p.e) ? '/?go=duel' : /^frn/.test(p.e) ? '/?go=frn' : '/', tag: 'empire-e-' + p.e };
         else if (p.k === 'w') { const w = wkText(row.lang, p); msg = { title: w.title, body: w.body, url: '/?go=lb', tag: 'empire-w' }; }
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };
         else if (/^td[1-9]$/.test(p.k || '')) msg = { title: t.title, body: t.td.replace('{n}', p.k.slice(2)), url: '/?go=td', tag: 'empire-td' };
