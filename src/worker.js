@@ -1,5 +1,6 @@
 // Entry point: /api/* goes to the leaderboard API, everything else is the game (public/).
 import { glbCron } from './events.js';
+import { yrCron } from './city.js';
 import { wkCron } from './wkmail.js';
 import { handleApi } from './api.js';
 import { pushCron } from './push.js';
@@ -52,6 +53,6 @@ export default {
   // every minute: queue "come back" reminders and send queued push notifications
   async scheduled(event, env, ctx) {
     // the weekly project auction closes on time even if nobody opens it, so the winner hears at once
-    ctx.waitUntil((async () => { try { await settlePauc(env.DB); } catch { /* table not there yet */ } try { await updCron(env.DB); } catch { /* tables not there yet */ } try { await adminCron(env.DB); } catch { /* panel tables not there yet */ } try { await paperCron(env); } catch { /* the paper is extra */ } try { await wdCron(env); } catch { /* the watchdog is extra */ } try { await cwarCron(env); } catch { /* alliance war tables not there yet */ } try { await rcCron(env); } catch { /* invite contest is extra */ } try { await ccupCron(env); } catch { /* country cup is extra */ } try { await glbCron(env); } catch { /* weekend event is extra */ } try { await wkCron(env, 'https://wealth-empires.com'); } catch { /* weekly email is extra */ } await pushCron(env, 'https://wealth-empires.com'); })());
+    ctx.waitUntil((async () => { try { await settlePauc(env.DB); } catch { /* table not there yet */ } try { await updCron(env.DB); } catch { /* tables not there yet */ } try { await adminCron(env.DB); } catch { /* panel tables not there yet */ } try { await paperCron(env); } catch { /* the paper is extra */ } try { await wdCron(env); } catch { /* the watchdog is extra */ } try { await cwarCron(env); } catch { /* alliance war tables not there yet */ } try { await rcCron(env); } catch { /* invite contest is extra */ } try { await ccupCron(env); } catch { /* country cup is extra */ } try { await glbCron(env); } catch { /* weekend event is extra */ } try { await yrCron(env); } catch { /* year in review note is extra */ } try { await wkCron(env, 'https://wealth-empires.com'); } catch { /* weekly email is extra */ } await pushCron(env, 'https://wealth-empires.com'); })());
   },
 };

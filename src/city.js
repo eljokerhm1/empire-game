@@ -6,7 +6,7 @@
 // Branches: a player with a brand asks a friend to host a branch; once accepted the owner gets FRN_OWN % and the host FRN_HOST % income
 // (on the device), FRN_MAX branches each way. Either side can close it.
 import { log as gemLog } from './shop.js';
-import { pushEvent } from './push.js';
+import { pushEvent, pushAll } from './push.js';
 
 const DAY = 86400000, UAE = 4 * 3600000;
 const dayOf = t => Math.floor((t + UAE) / DAY);
@@ -292,4 +292,15 @@ async function duelSettle(db, id, now) {
 // duels won in the last 7 days (profile title)
 export async function duelWins(db, id) {
   try { return await db.prepare('SELECT COUNT(*) AS n FROM duel WHERE win = ?1 AND ends > ?2').bind(id, Date.now() - 7 * DAY).first('n'); } catch { return 0; }
+}
+
+// year in review: one notification to everyone on 28 Dec from 18:00 UTC+4 (or later until the 31st if the cron missed it), once a year
+export async function yrCron(env) {
+  const db = env.DB, t = new Date(Date.now() + UAE);
+  if (t.getUTCMonth() !== 11 || t.getUTCDate() < 28 || (t.getUTCDate() === 28 && t.getUTCHours() < 18)) return;
+  const y = String(t.getUTCFullYear());
+  const done = await db.prepare("SELECT value FROM settings WHERE name = 'yr_pn'").first('value').catch(() => null);
+  if (String(done) === y) return;
+  await db.prepare("INSERT INTO settings (name, value) VALUES ('yr_pn', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(y).run();
+  await pushAll(db, `🎁 حصاد سنتك ${y} جاهز! شوف أرقامك وشارك الكارت مع أصحابك`, `🎁 Your ${y} in review is ready! See your numbers and share the card with friends`, 'yr');
 }

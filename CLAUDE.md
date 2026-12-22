@@ -481,3 +481,5 @@
 - Year in review: `yr/state` (days in `seen` this year, wealth rank / % of registered, mayor votes, league weeks, duels won, friends). Card #yrC above
   the Today board from 20 Dec to 15 Jan (phone date); `yrDraw` makes a 1080×1920 story image (stats from S + yr/state, short invite link), share
   with files or download. Seen = localStorage 'empire-yr'. updGo 'yr'.
+- `yrCron` (worker cron, src/city.js): one pushAll on 28 Dec from 18:00 UTC+4 (until the 31st if missed), settings 'yr_pn' = year, opens /?go=yr.
+  `pushAll(db, ar, en, go)` now takes an optional go (stored as `g`, sent as url /?go=<g>).

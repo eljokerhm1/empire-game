@@ -314,7 +314,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
     if (row && row.pending) {
       try {
         const p = JSON.parse(row.pending);
-        if (p.k === 'b') msg = { title: t.title, body: String(p.t || ''), url: '/', tag: 'empire-b' };
+        if (p.k === 'b') msg = { title: t.title, body: String(p.t || ''), url: /^[a-z0-9]{1,10}$/.test(p.g || '') ? '/?go=' + p.g : '/', tag: 'empire-b' };
         else if (p.k === 's') msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: /^[a-z]{1,12}$/.test(p.go || '') ? '/?go=' + p.go : '/', tag: 'empire-s' };
         else if (p.k === 'u') { const x = (row.lang === 'en' ? p.en : p.ar) || ['', '']; msg = { title: '🆕 ' + String(x[0] || t.title).slice(0, 80), body: String(x[1] || '').slice(0, 200), url: '/?go=' + encodeURIComponent(/^[a-z]{1,12}$/.test(p.go || '') ? p.go : 'upd'), tag: 'empire-u' }; }
         else if (p.k === 'e' && (p.e === 'adm' || p.e === 'sup')) msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: p.e === 'sup' ? '/?go=sup' : '/', tag: 'empire-' + p.e };
@@ -400,12 +400,12 @@ export async function pushRoute({ db, path, method, body, url, json }) {
 
 // Queue an owner message for every subscribed device.
 // one message to every device, each in its own language
-export async function pushAll(db, ar, en) {
+export async function pushAll(db, ar, en, go) {
   await pushSetup(db);
-  const now = Date.now();
+  const now = Date.now(), g = /^[a-z0-9]{1,10}$/.test(go || '') ? { g: go } : {};
   await db.batch([
-    db.prepare("UPDATE push_subs SET pending = ?1, pend_at = ?2 WHERE lang = 'en'").bind(JSON.stringify({ k: 'b', t: String(en || ar).slice(0, 200) }), now),
-    db.prepare("UPDATE push_subs SET pending = ?1, pend_at = ?2 WHERE lang != 'en'").bind(JSON.stringify({ k: 'b', t: String(ar || en).slice(0, 200) }), now),
+    db.prepare("UPDATE push_subs SET pending = ?1, pend_at = ?2 WHERE lang = 'en'").bind(JSON.stringify({ k: 'b', t: String(en || ar).slice(0, 200), ...g }), now),
+    db.prepare("UPDATE push_subs SET pending = ?1, pend_at = ?2 WHERE lang != 'en'").bind(JSON.stringify({ k: 'b', t: String(ar || en).slice(0, 200), ...g }), now),
   ]);
 }
 export async function pushBroadcast(db, text) {
