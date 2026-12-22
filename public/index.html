@@ -1096,6 +1096,12 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .myn{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.myn b{cursor:pointer}.myn small{opacity:.7;font-size:12px}.myok{color:#3ddc84;font-weight:800;font-size:13px}
 .fnr{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:#ffffff08;margin:6px 0;font-size:14px}.fnr>span:first-child{flex:1;min-width:0}.fnr>span:nth-child(2){opacity:.75;font-size:12px}
 .fnb{font-weight:800;color:#9ff0c2}.fnf{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}#pfFrn{margin-top:8px;width:100%}.pfmy{border:1px solid #f5c451;color:#f5c451;border-radius:20px;padding:2px 10px;font-size:13px;margin-inline-end:6px}
+.hgs{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.hgi{font-size:40px;line-height:1}.hgs p{margin:4px 0 0;opacity:.8;font-size:14px}
+.hgm{font-weight:700;padding:8px 10px;border-radius:10px;background:#ffffff0d;margin:8px 0}.hgb{display:grid;gap:6px;margin:6px 0}.ivq{font-weight:800;font-size:16px;margin:6px 0}.ivr{font-weight:800;font-size:17px;text-align:center;margin:14px 0}
+.fbt{width:100%;border-collapse:collapse;font-size:13px}.fbt th{opacity:.6;font-weight:600;font-size:11px}.fbt td,.fbt th{padding:5px 3px;text-align:center}.fbt td:nth-child(2){text-align:start}
+.fbt td:nth-child(2) i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:5px}.fbt td:nth-child(2) small{display:block;opacity:.55;font-size:10.5px}.fbt tr.on td{background:#f5c4511a}.fbt tr+tr td{border-top:1px solid #ffffff10}
+.fbr{display:grid;gap:4px;margin:4px 0 10px}.fbr span{font-size:13px;padding:5px 8px;border-radius:8px;background:#ffffff08;text-align:center}.fbr span.on{border:1px solid #f5c45188}.fbr b{margin:0 6px}
+.fbpk{font-weight:800;color:#f5c451;margin:8px 0 0}.lbbr{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;border:1.5px solid #f5c451;font-size:13px;margin-inline-end:5px;vertical-align:middle}
 </style>
 </head>
 <body class="onhome">
@@ -8303,6 +8309,110 @@ setTimeout(()=>{myLoad();fnLoad();tdDraw()},2200);setInterval(()=>{if(!document.
   if(e&&e.id=='pfCity'&&typeof PX!='undefined'&&PX&&PX.id!=me.id)l=PX.frn||[];const s=fnSvg(l);if(s)e.insertAdjacentHTML('beforeend',s)}catch(x){}}}
 {const o=profDraw;profDraw=function(){o.apply(this,arguments);try{const d=pfData,x=$('#pfCv');if(!d||!x)return;const mine=d.id==me.id,c=mine?(MY_&&MY_.mayor&&MY_.mayor.id==me.id?MY_.cur:''):d.mayor;
   if(c&&CUR[c]){x.prepend(H('span','pfmy','🏛️ '+lrnJ(MYT().t,{c:S.lang=='en'?CUR[c].enC:CUR[c].arC}).replace(/^🏛️\s*/,'')));x.hidden=false}}catch(e){}}}
+
+/* ===== supplier haggle (hg1) + press interview (iv1) + football league (fb1) + brand on boards (brd2) ===== */
+const HGN=[['أبو سالم للخامات','Salem Supplies'],['مؤسسة الريان للتوريدات','Rayyan Trading'],['الحاج منصور وأولاده','Mansour & Sons'],['شركة الأفق للمواد','Horizon Materials'],['مخازن الدلتا','Delta Stores'],['نور الشرق للتوريد','Eastlight Supply']];
+const HG_CUT=.2,HG_H=12;
+const HGT=()=>S.lang=='en'?{t:'🤝 Supplier haggle',card:'A supplier is offering a deal',sub:'{n} offers to cut your running costs by {p}% for {h} hours.',save:'You would save about {m}',price:'His price: {m}',
+  take:'Deal at {m}',ask:'Offer {p}% less',walk:'Walk away',r:'Round {n} of 3',yes:'🤝 "Fine, it\'s a deal!"',no:'😤 "No way. My best is {m}"',gone:'🚪 He got angry and left. Try again tomorrow.',
+  last:'"Last price: take it or leave it"',ok:'✅ Costs −{p}% for {h} h',done:'Done for today: come back tomorrow',on:'Costs −{p}% · {t} left',noCash:'Not enough cash',noCost:'No running costs yet'}
+ :{t:'🤝 فِصال الموردين',card:'مورّد عنده عرض ليك',sub:'{n} عايز يقلّلك مصاريف التشغيل {p}% لمدة {h} ساعة.',save:'هتوفّر حوالي {m}',price:'سعره: {m}',
+  take:'اتفقنا بـ {m}',ask:'اعرض أقل بـ {p}%',walk:'امشي',r:'الجولة {n} من 3',yes:'🤝 «ماشي، اتفقنا!»',no:'😤 «لا مينفعش. آخري {m}»',gone:'🚪 اتضايق ومشي. جرب بكره.',
+  last:'«ده آخر سعر: يا تاخد يا تسيب»',ok:'✅ المصاريف −{p}% لمدة {h} ساعة',done:'خلصت النهارده: تعالى بكره',on:'المصاريف −{p}% · فاضل {t}',noCash:'الكاش مش كفاية',noCost:'لسه مفيش مصاريف تشغيل'};
+const hgOn=()=>S.hg&&S.hg.u>Date.now();
+{const o=slotCost;slotCost=function(i){const v=o(i);return hgOn()?v*(1-HG_CUT):v}}
+function hgSave(){let c=0;try{c=opCostRate()}catch(e){}return c*(hgOn()?1/(1-HG_CUT):1)*HG_CUT*HG_H*3600}
+function hgState(){const d=evDay();if(!S.hg||S.hg.d!=d){const sv=hgSave();S.hg={d,u:S.hg&&S.hg.u||0,st:'new',sup:Math.floor(Math.random()*HGN.length),p0:Math.max(1,Math.round(Math.max(rMoney(.5),sv*.7))),p:0,pt:.55+Math.random()*.4,r:1,msg:''};S.hg.p=S.hg.p0}return S.hg}
+function hgCard(){const c=$('#hgC');if(!c)return;const show=!!me&&(S.best||0)>=2e4&&hgSave()>0;c.hidden=!show;if(!show)return;const L=HGT(),h=S.hg&&S.hg.d==evDay()?S.hg:null;$('#hgK').textContent=L.t.replace(/^🤝\s*/,'');
+  $('#hgH').textContent=hgOn()?lrnJ(L.on,{p:HG_CUT*100,t:exLeft(S.hg.u-Date.now())}):h&&h.st!='new'&&h.st!='talk'?L.done:L.card;$('#hgDot').hidden=!!(h&&h.st!='new'&&h.st!='talk')}
+function hgOpen(){const L=HGT();evLog('hg_open');if(hgSave()<=0){toast(L.noCost);return}const h=hgState(),x=lrnDlg('hgDlg','hgd');if(h.st=='new')h.st='talk';
+  const draw=()=>{const nm=HGN[h.sup][S.lang=='en'?1:0],talk=h.st=='talk';let b='<h2>'+H_(L.t)+'</h2><div class="hgs"><span class="hgi">🧔🏻</span><div><b dir="auto">'+H_(nm)+'</b><p>'+H_(lrnJ(L.sub,{n:nm,p:HG_CUT*100,h:HG_H}))+'</p></div></div>'
+    +'<div class="exsum"><span>'+H_(lrnJ(L.price,{m:money(h.p)}))+'</span><small>'+H_(lrnJ(L.save,{m:money(Math.round(hgSave()))}))+'</small></div>'+(h.msg?'<p class="hgm">'+H_(h.msg)+'</p>':'');
+    if(talk){b+='<p class="note">'+H_(h.r>3?L.last:lrnJ(L.r,{n:h.r}))+'</p><div class="hgb"><button type="button" class="pri" data-hg="take">'+H_(lrnJ(L.take,{m:money(h.p)}))+'</button>'
+      +(h.r<=3?[10,25,40].map(p=>'<button type="button" class="sec" data-hg="'+p+'">'+H_(lrnJ(L.ask,{p}))+'</button>').join(''):'')+'<button type="button" class="sec" data-hg="walk">'+H_(L.walk)+'</button></div>'}
+    else b+='<p class="note">'+H_(hgOn()?lrnJ(L.on,{p:HG_CUT*100,t:exLeft(S.hg.u-Date.now())}):L.done)+'</p>';
+    x.innerHTML=b+'<div class="row"><button class="sec" data-close>'+H_(EVT().close)+'</button></div>'};
+  draw();x.onclick=e=>{const k=e.target.closest('[data-hg]');if(!k)return;const v=k.dataset.hg;
+    if(v=='take'){if(S.cash<h.p){toast(L.noCash);try{sfx('err')}catch(x){}return}S.cash-=h.p;h.st='deal';h.u=Math.max(Date.now(),hgOn()?S.hg.u:0)+HG_H*36e5;h.msg=lrnJ(L.ok,{p:HG_CUT*100,h:HG_H});
+      evLog('hg_deal_'+Math.round((1-h.p/h.p0)*100));try{celebrate()}catch(x){}update()}
+    else if(v=='walk'){h.st='walk';h.msg='';evLog('hg_walk')}
+    else{const a=+v/100,ch=h.pt-a*1.5;h.r++;if(Math.random()<ch){h.p=Math.round(h.p*(1-a));h.msg=L.yes;try{sfx('cash')}catch(x){}}
+      else{h.pt-=a*.9+.08;if(h.pt<.15){h.st='gone';h.msg=L.gone;evLog('hg_gone');try{sfx('err')}catch(x){}}else{h.p=Math.round(h.p*(1-a*.35));h.msg=lrnJ(L.no,{m:money(h.p)})}}}
+    save();draw();hgCard()}}
+
+/* press interview */
+const IVQ=[
+ ['صحفي بيسألك: «إيه سر نجاحك؟»','A reporter asks: "What is the secret of your success?"',[['الشغل كل يوم والصبر','Working every day, and patience',2],['الحظ بصراحة','Honestly? Luck',1],['أنا أذكى من الكل','I\'m smarter than everyone',0]]],
+ ['«فيه إشاعة إن أرباحك هتقل. تعليقك؟»','"There is a rumour your profits will fall. Comment?"',[['أرقامنا واضحة وهنعلنها قريب','Our numbers are clear and we will share them soon',2],['مش بعلّق على الإشاعات','I don\'t comment on rumours',1],['اللي بيقول كده حاقد','Whoever says that is jealous',0]]],
+ ['«هتعمل إيه للموظفين السنة دي؟»','"What will you do for your staff this year?"',[['زيادة مرتبات وتدريب','Pay rises and training',2],['هنشوف الظروف','We will see how things go',1],['هم محظوظين إنهم شغالين عندي','They\'re lucky to work for me',0]]],
+ ['«أنهي مشروع جاي في خطتك؟»','"What is the next project in your plan?"',[['توسع مدروس في سوق جديد','A careful move into a new market',2],['سر، هتعرفوا قريب','A secret: you\'ll see soon',1],['هشتري المدينة كلها','I\'m buying the whole city',0]]],
+ ['«نصيحتك للشباب اللي بيبدأوا؟»','"Your advice for young people starting out?"',[['ابدأ صغير ووفّر وكمّل','Start small, save, keep going',2],['اشتغل كتير','Work a lot',1],['متضيعش وقتك','Don\'t waste your time',0]]],
+ ['«الأسعار غليت. هتزوّد أسعارك؟»','"Prices are up. Will you raise yours?"',[['هنحافظ على الأسعار على قد ما نقدر','We will hold prices as long as we can',2],['يمكن شوية','Maybe a little',1],['أكيد، والزبون يدفع','Of course: the customer pays',0]]],
+ ['«بتعمل إيه للمجتمع؟»','"What do you do for the community?"',[['بندعم مدارس ومستشفيات','We support schools and hospitals',2],['بندفع ضرايبنا','We pay our taxes',1],['دي مش مشكلتي','That\'s not my problem',0]]],
+ ['«منافسك قال إنه هيسبقك. ردك؟»','"Your rival says they will overtake you. Your reply?"',[['المنافسة حلوة وبتخلينا أحسن','Competition makes us all better',2],['نشوف','We\'ll see',1],['ده مش في مستوايا','They\'re not at my level',0]]]];
+const IVR=[['هبة الشاذلي','Hana Shazly'],['كريم عبد الباري','Karim Abdelbary'],['ليلى منصور','Laila Mansour'],['يوسف الحكيم','Youssef Hakim']];
+const IVT=()=>S.lang=='en'?{t:'🎤 Press interview',card:'A reporter wants an interview',sub:'{n} from the business channel has 3 questions. Good answers lift your company\'s image: up to +10% income for 6 hours.',
+  q:'Question {i} of 3',res:['😬 The interview went badly: no effect today','🙂 Not bad: +3% income for 6 h','😃 Good interview: +6% income for 6 h','🌟 Star interview! +10% income for 6 h'],done:'Done for today: come back tomorrow'}
+ :{t:'🎤 لقاء صحفي',card:'صحفي عايز يعمل معاك لقاء',sub:'{n} من قناة البيزنس عنده 3 أسئلة. الإجابات الكويسة بتحسّن صورة شركتك: لحد +10% دخل لمدة 6 ساعات.',
+  q:'السؤال {i} من 3',res:['😬 اللقاء ما عداش كويس: مفيش تأثير النهارده','🙂 مش وحش: +3% دخل لمدة 6 ساعات','😃 لقاء حلو: +6% دخل لمدة 6 ساعات','🌟 لقاء نجوم! +10% دخل لمدة 6 ساعات'],done:'خلصت النهارده: تعالى بكره'};
+function ivState(){const d=evDay();if(!S.iv||S.iv.d!=d){const qs=[...IVQ.keys()].sort(()=>Math.random()-.5).slice(0,3);S.iv={d,q:qs,o:qs.map(()=>[0,1,2].sort(()=>Math.random()-.5)),a:[],rep:Math.floor(Math.random()*IVR.length),res:-1}}return S.iv}
+function ivCard(){const c=$('#ivC');if(!c)return;const show=!!me&&(S.best||0)>=1e5;c.hidden=!show;if(!show)return;const L=IVT(),v=S.iv&&S.iv.d==evDay()?S.iv:null;$('#ivK').textContent=L.t.replace(/^🎤\s*/,'');
+  $('#ivH').textContent=v&&v.res>=0?L.res[v.res]:L.card;$('#ivDot').hidden=!!(v&&v.res>=0)}
+function ivOpen(){const L=IVT();evLog('iv_open');const v=ivState(),x=lrnDlg('ivDlg','ivd');
+  const draw=()=>{const rep=IVR[v.rep][S.lang=='en'?1:0];let b='<h2>'+H_(L.t)+'</h2><div class="hgs"><span class="hgi">🎙️</span><div><b dir="auto">'+H_(rep)+'</b><p>'+H_(lrnJ(L.sub,{n:rep}))+'</p></div></div>';
+    if(v.res<0){const i=v.a.length,q=IVQ[v.q[i]],en=S.lang=='en'?1:0;b+='<p class="note">'+H_(lrnJ(L.q,{i:i+1}))+'</p><p class="ivq">'+H_(q[en])+'</p><div class="hgb">'+v.o[i].map(j=>'<button type="button" class="sec" data-iv="'+j+'">'+H_(q[2][j][en])+'</button>').join('')+'</div>'}
+    else b+='<p class="ivr">'+H_(L.res[v.res])+'</p>';x.innerHTML=b+'<div class="row"><button class="sec" data-close>'+H_(EVT().close)+'</button></div>'};
+  draw();x.onclick=e=>{const k=e.target.closest('[data-iv]');if(!k||v.res>=0)return;const q=IVQ[v.q[v.a.length]];v.a.push(q[2][+k.dataset.iv][2]);
+    if(v.a.length>=3){const s=v.a.reduce((a,b)=>a+b,0);v.res=s>=6?3:s>=4?2:s>=2?1:0;const m=[0,1.03,1.06,1.1][v.res];if(m>1)addMod('inc',m,360);evLog('iv_res_'+v.res);try{v.res>=2?celebrate():v.res?sfx('cash'):sfx('err')}catch(x){}if(v.res==3&&Math.random()<.5)setTimeout(()=>albDrop('iv'),1200);update()}
+    save();draw();ivCard()}}
+
+/* football league: results come from the server (spn/state) */
+const FBT=[['نسور الصحراء','Desert Eagles','#f5c451'],['موج الخليج','Gulf Waves','#60a5fa'],['أسود النيل','Nile Lions','#ff6b6b'],['نجوم المدينة','City Stars','#c084fc'],['صقور الجبل','Mountain Falcons','#3ddc84'],['برق الشمال','North Lightning','#facc15'],['فرسان الواحة','Oasis Knights','#f97316'],['قراصنة البحر','Sea Raiders','#22d3ee']];
+const fbN=t=>FBT[t]?FBT[t][S.lang=='en'?1:0]:'?';
+const FBX=()=>S.lang=='en'?{t:'⚽ Business league',card:'Sponsor a team this week',sub:'8 teams, one round every day at 8 PM (UAE time). Sponsor one team for the week: each win pays you, a draw pays a little. Sponsor by Wednesday and if your team wins the league you get {g} 💎.',
+  pick:'Sponsor for {m}',my:'Your team: {n}',fans:'{n} sponsors',tbl:'Table',res:'Results',next:'Next round in {t}',get:'Collect {m}',won:'{w} wins · {d} draws',prize:'🏆 Your team won last week! Collect {g} 💎',
+  noCash:'Not enough cash',home:'{n} · {p} pts, #{r}',sponsored:'⚽ You sponsor {n}!',P:'P',W:'W',D:'D',L:'L',Pts:'Pts',late:'Sponsored after Wednesday: no league prize this week'}
+ :{t:'⚽ دوري البيزنس',card:'ارعى فريق الأسبوع ده',sub:'8 فرق، جولة كل يوم الساعة 8 بالليل (بتوقيت الإمارات). ارعى فريق واحد للأسبوع: كل فوز بيكسّبك فلوس والتعادل حاجة بسيطة. لو رعيت لحد الأربع وفريقك كسب الدوري تاخد {g} 💎.',
+  pick:'ارعاه بـ {m}',my:'فريقك: {n}',fans:'{n} راعي',tbl:'الترتيب',res:'النتايج',next:'الجولة الجاية بعد {t}',get:'استلم {m}',won:'{w} فوز · {d} تعادل',prize:'🏆 فريقك كسب الدوري الأسبوع اللي فات! استلم {g} 💎',
+  noCash:'الكاش مش كفاية',home:'{n} · {p} نقطة، المركز {r}',sponsored:'⚽ انت راعي {n}!',P:'لعب',W:'ف',D:'ت',L:'خ',Pts:'نقاط',late:'رعيت بعد الأربع: مفيش جايزة دوري الأسبوع ده'};
+let FB_=null;const fbCost=()=>Math.max(1,Math.round(rMoney(1)));
+async function fbLoad(){if(!me)return;const {ok,d}=await xApi('spn/state');if(ok){FB_=d;fbCard()}}
+function fbPay(){const d=FB_;if(!d||d.mine<0)return {v:0,r:[]};S.fb=S.fb&&S.fb.w==d.w?S.fb:{w:d.w,got:[]};let v=0,w=0,dr=0;const r=[];
+  d.rounds.forEach((R,i)=>{if(i<d.mineD)return;R.m.forEach(m=>{if(m.length<4||(m[0]!=d.mine&&m[1]!=d.mine))return;const me_=m[0]==d.mine?m[2]:m[3],ot=m[0]==d.mine?m[3]:m[2];if(me_>ot)w++;else if(me_==ot)dr++;if(S.fb.got.includes(i))return;
+    if(me_>ot){v+=rMoney(.5);r.push(i)}else if(me_==ot){v+=rMoney(.15);r.push(i)}else r.push(i)})});return {v:Math.round(v),r,w,dr}}
+function fbCard(){const c=$('#fbC');if(!c)return;const d=FB_;c.hidden=!(me&&d);if(c.hidden)return;const L=FBX();$('#fbK').textContent=L.t.replace(/^⚽\s*/,'');
+  const p=fbPay(),rk=d.table.findIndex(t=>t.t==d.mine);$('#fbH').textContent=d.last.prize?lrnJ(L.prize,{g:d.prizeGems}):p.v>0?lrnJ(L.get,{m:money(p.v)}):d.mine>=0?lrnJ(L.home,{n:fbN(d.mine),p:d.table[rk].pts,r:rk+1}):L.card;
+  $('#fbDot').hidden=!(d.last.prize||p.v>0||d.mine<0)}
+function fbOpen(){const L=FBX();evLog('fb_open');if(!me||!FB_){toast(EVT().err);fbLoad();return}const x=lrnDlg('fbDlg','fbd');
+  const draw=()=>{const d=FB_,p=fbPay(),n=Date.now(),nx=d.rounds.find(r=>r.at>n);let b='<h2>'+H_(L.t)+'</h2><p class="note">'+H_(lrnJ(L.sub,{g:d.prizeGems}))+'</p>';
+    if(d.last.prize)b+='<button type="button" class="pri" id="fbPz">'+H_(lrnJ(L.prize,{g:d.prizeGems}))+'</button>';
+    if(d.mine>=0){b+='<div class="exsum"><span>'+H_(lrnJ(L.my,{n:fbN(d.mine)}))+'</span><small>'+H_(lrnJ(L.won,{w:p.w,d:p.dr}))+(d.mineD>d.late?' · '+H_(L.late):'')+'</small></div>';if(p.v>0)b+='<button type="button" class="pri" id="fbGet">'+H_(lrnJ(L.get,{m:money(p.v)}))+'</button>'}
+    if(nx)b+='<p class="note">'+H_(lrnJ(L.next,{t:exLeft(nx.at-n)}))+'</p>';
+    if(d.mine<0)b+='<p class="fbpk">'+H_(lrnJ(L.pick,{m:money(fbCost())}))+' ← ⚽</p>';
+    b+='<p class="exl">'+H_(L.tbl)+'</p><table class="fbt"><tr><th></th><th></th><th>'+L.P+'</th><th>'+L.W+'</th><th>'+L.D+'</th><th>'+L.L+'</th><th>'+L.Pts+'</th><th></th></tr>'
+      +d.table.map((t,i)=>'<tr class="'+(t.t==d.mine?'on':'')+'"><td>'+(i+1)+'</td><td><i style="background:'+FBT[t.t][2]+'"></i>'+H_(fbN(t.t))+'<small>'+H_(lrnJ(L.fans,{n:d.fans[t.t]||0}))+'</small></td><td>'+t.p+'</td><td>'+t.w+'</td><td>'+t.d+'</td><td>'+t.l+'</td><td><b>'+t.pts+'</b></td><td>'
+        +(d.mine<0?'<button type="button" class="sec sm" data-fb="'+t.t+'">⚽</button>':'')+'</td></tr>').join('')+'</table>';
+    const pl=d.rounds.map((r,i)=>[r,i]).filter(([r])=>r.m[0].length>3).reverse().slice(0,2);
+    if(pl.length)b+='<p class="exl">'+H_(L.res)+'</p>'+pl.map(([r])=>'<div class="fbr">'+r.m.map(m=>'<span class="'+(m[0]==d.mine||m[1]==d.mine?'on':'')+'">'+H_(fbN(m[0]))+' <b dir="ltr">'+m[2]+' - '+m[3]+'</b> '+H_(fbN(m[1]))+'</span>').join('')+'</div>').join('');
+    x.innerHTML=b+'<div class="row"><button class="sec" data-close>'+H_(EVT().close)+'</button></div>'};
+  draw();x.onclick=async e=>{const t=e.target;if(t.id=='fbGet'){const p=fbPay();S.fb.got.push(...p.r);earn(p.v);toast('+'+money(p.v));try{celebrate()}catch(x){}evLog('fb_get');update();save();draw();fbCard();return}
+    if(t.id=='fbPz'){t.disabled=true;const {ok,d}=await xApi('spn/claim');if(ok){FB_=d;lrnGems(d.gems);try{celebrate()}catch(x){}toast('+'+d.prizeGems+' 💎');evLog('fb_prize')}else toast(EVT().err);draw();fbCard();return}
+    const k=t.closest('[data-fb]');if(!k)return;if(S.cash<fbCost()){toast(L.noCash);return}k.disabled=true;const c=fbCost();const {ok,d}=await xApi('spn/set',{t:+k.dataset.fb});
+    if(ok){S.cash-=c;FB_=d;S.fb={w:d.w,got:d.rounds.map((r,i)=>i).filter(i=>i<d.mineD)};toast(lrnJ(L.sponsored,{n:fbN(d.mine)}));evLog('fb_pick');update();save()}else toast(EVT().err);draw();fbCard()}}
+
+/* cards into the today board */
+{const L=$('#tdL'),a=$('#prC');if(L&&a){a.insertAdjacentHTML('afterend','<button type="button" id="fbC" class="paperc" hidden><span class="ppi">⚽</span><span class="ppt"><small id="fbK"></small><b id="fbH" dir="auto"></b></span><i class="ppd" id="fbDot" hidden></i></button>'
+  +'<button type="button" id="ivC" class="paperc" hidden><span class="ppi">🎤</span><span class="ppt"><small id="ivK"></small><b id="ivH" dir="auto"></b></span><i class="ppd" id="ivDot" hidden></i></button>'
+  +'<button type="button" id="hgC" class="paperc" hidden><span class="ppi">🤝</span><span class="ppt"><small id="hgK"></small><b id="hgH" dir="auto"></b></span><i class="ppd" id="hgDot" hidden></i></button>');
+  TD_IDS.splice(TD_IDS.indexOf('prC')+1,0,'fbC','ivC','hgC')}}
+$('#fbC').addEventListener('click',fbOpen);$('#ivC').addEventListener('click',ivOpen);$('#hgC').addEventListener('click',hgOpen);
+setTimeout(()=>{fbLoad();ivCard();hgCard()},2400);setInterval(()=>{if(!document.hidden){ivCard();hgCard()}},20000);setInterval(()=>{if(!document.hidden)fbLoad()},300000);
+{const o=updGo;updGo=function(k){if(k=='fb'||k=='iv'||k=='hg'){document.querySelector('nav [data-t=home]')?.click();setTimeout(()=>{(k=='fb'?fbOpen:k=='iv'?ivOpen:hgOpen)()},500);return}return o.apply(this,arguments)}}
+
+/* brand logo on the leaderboard and on listed companies */
+{const o=exLbDecor;exLbDecor=function(nm,p){o.apply(this,arguments);try{if(p.bl){const s=H('span','lbbr',p.bl);if(/^#[0-9a-f]{6}$/i.test(p.bc||''))s.style.borderColor=p.bc;nm.insertBefore(s,nm.firstChild)}}catch(e){}}}
+{const o=ipoRender;ipoRender=function(){o.apply(this,arguments);try{const box=$('#ipoList');if(!box||!ipoData)return;ipoData.list.forEach(i=>{if(!i.bl)return;const e=$('#ipp-'+i.id);const c=e&&e.closest('.vcard');if(!c)return;
+  const b=c.querySelector('b');if(b)b.textContent=i.bl+' '+i.name;if(/^#[0-9a-f]{6}$/i.test(i.bc||''))c.style.borderInlineStart='3px solid '+i.bc;const n=c.querySelector('.note');if(n&&i.bn)n.textContent+=' · 🏷️ '+i.bn})}catch(e){}}}
 
 }
 </script>

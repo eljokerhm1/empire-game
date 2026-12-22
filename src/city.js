@@ -25,6 +25,7 @@ export async function citySetup(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS myr_m (w INTEGER NOT NULL, cur TEXT NOT NULL, player TEXT NOT NULL, name TEXT NOT NULL, perk TEXT NOT NULL DEFAULT \'\', PRIMARY KEY (w, cur))'),
     db.prepare("CREATE TABLE IF NOT EXISTS frn (owner TEXT NOT NULL, host TEXT NOT NULL, st TEXT NOT NULL DEFAULT 'p', at INTEGER NOT NULL, PRIMARY KEY (owner, host))"),
     db.prepare('CREATE INDEX IF NOT EXISTS frn_host ON frn (host, st)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS spn (w INTEGER NOT NULL, player TEXT NOT NULL, t INTEGER NOT NULL, d INTEGER NOT NULL, PRIMARY KEY (w, player))'),
   ]);
   ready = true;
 }
@@ -68,13 +69,44 @@ export async function frnHosted(db, id) {
 }
 
 export async function cityRoute({ db, path, body, json, player }) {
-  if (!path.startsWith('myr/') && !path.startsWith('frn/')) return null;
+  if (!path.startsWith('myr/') && !path.startsWith('frn/') && !path.startsWith('spn/')) return null;
   const me = await player(body);
   if (!me) return json({ error: 'auth' }, 401);
   if (me.banned) return json({ error: 'banned' }, 403);
   const now = Date.now(), d = dayOf(now), w = weekOf(d);
   const acct = await db.prepare('SELECT 1 AS a FROM accounts WHERE player = ?1').bind(me.id).first('a');
   me.cur = (await db.prepare('SELECT cur FROM players WHERE id = ?1').bind(me.id).first('cur')) || 'egp';
+
+  /* ---- football league ---- */
+  if (path.startsWith('spn/')) {
+    const dow = d - (7 * w - 3);
+    if (path === 'spn/set') {
+      const t = Number(body.t);
+      if (!Number.isInteger(t) || t < 0 || t >= SPN_TEAMS) return json({ error: 'bad_input' }, 400);
+      const first = now >= spnKick(w, dow) ? dow + 1 : dow; // a round already played today does not count
+      const r = await db.prepare('INSERT OR IGNORE INTO spn (w, player, t, d) VALUES (?1, ?2, ?3, ?4)').bind(w, me.id, t, first).run();
+      if (!r.meta.changes) return json({ error: 'claimed' }, 409);
+    }
+    if (path === 'spn/claim') {
+      const last = await db.prepare('SELECT t, d FROM spn WHERE w = ?1 AND player = ?2').bind(w - 1, me.id).first();
+      if (!last || last.d > SPN_LATE || last.t !== spnTable(w - 1, Infinity)[0].t) return json({ error: 'no_prize' }, 409);
+      const c = await db.prepare('INSERT OR IGNORE INTO claims (player, key, created) VALUES (?1, ?2, ?3)').bind(me.id, 'spn:' + (w - 1), now).run();
+      if (!c.meta.changes) return json({ error: 'claimed' }, 409);
+      await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(me.id, SPN_GEMS), gemLog(db, me.id, SPN_GEMS, 'league ' + (w - 1))]);
+    }
+    if (['spn/state', 'spn/set', 'spn/claim'].includes(path)) {
+      const mine = await db.prepare('SELECT t, d FROM spn WHERE w = ?1 AND player = ?2').bind(w, me.id).first();
+      const last = await db.prepare('SELECT t, d FROM spn WHERE w = ?1 AND player = ?2').bind(w - 1, me.id).first();
+      const { results: fans } = await db.prepare('SELECT t, COUNT(*) AS n FROM spn WHERE w = ?1 GROUP BY t').bind(w).all();
+      const got = last ? await db.prepare('SELECT 1 AS x FROM claims WHERE player = ?1 AND key = ?2').bind(me.id, 'spn:' + (w - 1)).first('x') : null;
+      const champ = spnTable(w - 1, Infinity)[0].t;
+      const g = await db.prepare('SELECT gems FROM players WHERE id = ?1').bind(me.id).first('gems');
+      return json({ ok: true, w, dow, start: spnKick(w, 0) - SPN_KICK, rounds: spnRounds(w, now), table: spnTable(w, now), mine: mine ? mine.t : -1, mineD: mine ? mine.d : -1,
+        fans: Object.fromEntries(fans.map(f => [f.t, f.n])), last: { champ, mine: last ? last.t : -1, prize: !!(last && last.t === champ && last.d <= SPN_LATE && !got) },
+        late: SPN_LATE, prizeGems: SPN_GEMS, gems: g });
+    }
+    return json({ error: 'not_found' }, 404);
+  }
 
   /* ---- mayor ---- */
   if (path.startsWith('myr/')) {
@@ -148,4 +180,29 @@ export async function cityRoute({ db, path, body, json, player }) {
     return json({ ok: true, brand: !!brand, own, host, max: FRN_MAX, ownPct: FRN_OWN, hostPct: FRN_HOST });
   }
   return json({ error: 'not_found' }, 404);
+}
+
+/* football league: SPN_TEAMS fictional teams, one round a day Mon..Sun at 20:00 UTC+4 (round robin, circle method), results seeded by week */
+export const SPN_TEAMS = 8, SPN_GEMS = 8, SPN_LATE = 2;
+const SPN_KICK = 20 * 3600000;
+const spnKick = (w, r) => (7 * w - 3 + r) * DAY - UAE + SPN_KICK;
+function spnRnd(...k) { let h = 2166136261; for (const c of k.join(':')) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 2246822507); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
+function spnGoals(l, ...k) { const L = Math.exp(-l); let p = 1, n = -1; let i = 0; do { n++; p *= spnRnd(...k, i++); } while (p > L && n < 7); return n; }
+function spnPair(r) { const a = [0]; for (let i = 0; i < 7; i++) a.push(1 + (i + r) % 7); return [0, 1, 2, 3].map(i => [a[i], a[7 - i]]); }
+export function spnRounds(w, now) {
+  const str = [...Array(SPN_TEAMS)].map((_, t) => 0.7 + spnRnd('s', w, t) * 0.8);
+  return [...Array(7)].map((_, r) => ({ at: spnKick(w, r), m: spnPair(r).map(([a, b]) => {
+    if (now < spnKick(w, r)) return [a, b];
+    return [a, b, spnGoals(1.35 * str[a] / str[b] ** 0.5, 'g', w, r, a), spnGoals(1.35 * str[b] / str[a] ** 0.5, 'g', w, r, b)];
+  }) }));
+}
+export function spnTable(w, now) {
+  const t = [...Array(SPN_TEAMS)].map((_, i) => ({ t: i, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }));
+  for (const r of spnRounds(w, now)) for (const m of r.m) {
+    if (m.length < 4) continue;
+    const [a, b, ga, gb] = m, A = t[a], B = t[b];
+    A.p++; B.p++; A.gf += ga; A.ga += gb; B.gf += gb; B.ga += ga;
+    if (ga > gb) { A.w++; B.l++; A.pts += 3; } else if (gb > ga) { B.w++; A.l++; B.pts += 3; } else { A.d++; B.d++; A.pts++; B.pts++; }
+  }
+  return t.sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf || x.t - y.t);
 }

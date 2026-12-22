@@ -200,7 +200,7 @@ async function growthTop(db, url, today) {
     : `banned = 0 AND gw_w = ${cw} AND gw_base > 0 AND created < ${ws} AND wealth > gw_base` + bw.w);
   const base = today ? 'gd_base' : 'gw_base';
   const { results } = await db.prepare(
-    `SELECT id, name, wealth, cur, frame, title, wealth / ${base} - 1 AS g, (SELECT c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = players.id) AS clan,
+    `SELECT id, name, wealth, cur, frame, title, brd_l AS bl, brd_c AS bc, wealth / ${base} - 1 AS g, (SELECT c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = players.id) AS clan,
      CASE WHEN vip_until > ${Date.now()} THEN vip ELSE '' END AS vip, paid_gems
      FROM players WHERE ${where} ORDER BY wealth / ${base} DESC, updated ASC LIMIT 100`).bind(...bind).all();
   for (const r of results) { r.lvl = vipLevel(r.paid_gems || 0); delete r.paid_gems; }
@@ -232,7 +232,7 @@ async function top(db, url) {
   const bw = boardWhere(url, 1), bind = bw.b;
   const where = 'banned = 0' + ACC_ONLY + bw.w;
   const { results } = await db.prepare(
-    `SELECT id, name, wealth, cur, frame, title, (SELECT c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = players.id) AS clan, CASE WHEN vip_until > ${Date.now()} THEN vip ELSE '' END AS vip, paid_gems
+    `SELECT id, name, wealth, cur, frame, title, brd_l AS bl, brd_c AS bc, (SELECT c.tag FROM clan_members m JOIN clans c ON c.id = m.clan WHERE m.player = players.id) AS clan, CASE WHEN vip_until > ${Date.now()} THEN vip ELSE '' END AS vip, paid_gems
      FROM players WHERE ${where} ORDER BY wealth DESC, updated ASC LIMIT 100`
   ).bind(...bind).all();
   for (const r of results) { r.lvl = vipLevel(r.paid_gems || 0); delete r.paid_gems; }

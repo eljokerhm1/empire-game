@@ -448,3 +448,18 @@
   (push ev_frna), `frn/del {with}` (either side; not `id`: that is the player's own id). Income: `S.frn {o, h}` → ecoK +2% per branch each way.
   Hosted branch signs drawn on the city (`fnSvg`; others' from `frn` in civicPublic). Card #fnC, dialog #fnDlg, profile button #pfFrn.
   acct/delete clears myr_v and frn.
+
+## Supplier haggle (hg1), press interview (iv1), business league (fb1), brand on boards (brd2)
+- All three daily cards live in the Today board (TD_IDS after prC: fbC, ivC, hgC).
+- Haggle (client): `S.hg` {d, st new|talk|deal|walk|gone, sup, p0, p, pt patience, r round, u = deal end}. Price ≈ 70% of the saving
+  (`hgSave` = running costs × HG_CUT 20% × HG_H 12 h). Counter −10/25/40%: accepted with chance pt − a×1.5, else patience drops and he
+  counters (or leaves under 0.15). A deal wraps `slotCost` (project running costs ×0.8). Shown from 20K best wealth when there are running costs.
+- Interview (client): `S.iv` {d, q (3 of IVQ), o (shuffled answers), a (points 2/1/0), res}. 6 pts → addMod('inc',1.10,360), 4–5 → 1.06, 2–3 → 1.03,
+  0–1 → nothing. From 100K best wealth. Fictional reporters IVR.
+- League (src/city.js `spn/*`, table spn (w, player, t, d)): 8 fictional teams (names/colours only on the client, `FBT`), round robin
+  (`spnPair`, circle method) one round a day Mon..Sun at 20:00 UTC+4 (`spnKick`), goals seeded by week (`spnRounds`, Poisson-like), table `spnTable`.
+  `spn/set {t}` once a week; d = first round that counts (today's if before kick-off). `spn/claim` = SPN_GEMS 8 💎 if last week's sponsored team
+  is champion and d ≤ SPN_LATE 2 (claims 'spn:<w>', gemlog 'league'). Cash on the device: sponsor rMoney(1), win rMoney(.5), draw rMoney(.15),
+  `S.fb {w, got: rounds paid}`. acct/delete clears spn.
+- Brand on boards: /api/top (both queries) returns `bl`/`bc`, ipo/list returns `bn`/`bl`/`bc`; `exLbDecor` wrapper adds `.lbbr`, `ipoRender` wrapper
+  puts the logo on the company card.
