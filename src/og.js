@@ -49,7 +49,10 @@ export async function ogPage(request, env, url) {
   ].map(([a, k, v]) => `<meta ${a}="${k}" content="${esc(v)}">`).join('\n')
     + (pub ? `\n<meta name="google-adsense-account" content="${pub}">` : '')
     + (/workers\.dev$/.test(url.hostname) ? '' : `\n<link rel="canonical" href="${url.origin}/${lang === 'en' ? '?lang=en' : ''}">`);
-  const out = new HTMLRewriter().on('head', { element(e) { e.append(tags, { html: true }); } }).transform(res);
+  // the page title in the link's language too (search results show it)
+  const out = new HTMLRewriter().on('head', { element(e) { e.append(tags, { html: true }); } })
+    .on('title', { element(e) { e.setInnerContent(t.title); } })
+    .on('html', { element(e) { if (lang === 'en') e.setAttribute('lang', 'en'); } }).transform(res);
   const h = new Headers(out.headers);
   h.delete('etag');
   if (tag) h.set('etag', tag);

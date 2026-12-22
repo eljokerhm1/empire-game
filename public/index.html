@@ -1027,6 +1027,8 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .cfr{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.cfr .cfl{font-weight:700;min-width:64px;text-align:center}
 .cfm{display:grid;gap:3px}.cfm .prog{height:6px}.cfb{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.cfb button{flex:1 1 auto;padding:6px 10px}
 #pfDecG{margin-top:8px;width:100%}
+.sitef{margin:28px auto 0;padding:18px 18px 96px;border-top:1px solid var(--line);color:var(--mut,#9aa3b8);font-size:14px;line-height:1.8}.sitef h2{font-size:16px;margin:0 0 6px;color:var(--ink,#eef1f7)}.sitef p{margin:4px 0}
+.sfl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0}.sfl a,.aulk a{color:#f5c451;text-decoration:none}.sitef small{opacity:.7}.aulk{text-align:center;font-size:13px;margin:10px 0 0;opacity:.85}
 </style>
 </head>
 <body class="onhome">
@@ -1057,6 +1059,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
       <button type="button" id="auForgot" class="pwlnk" hidden></button>
       <button class="pri" id="auGo"></button>
     </form>
+    <p class="aulk" id="auLk"><a href="/guide/" target="_blank" rel="noopener" data-sf="g">📘 دليل اللعبة</a> · <a href="/guide/about" target="_blank" rel="noopener" data-sf="a">ℹ️ مين احنا</a> · <a href="/privacy" target="_blank" rel="noopener" data-sf="pv">الخصوصية</a></p>
     <div class="orl" data-ac="or"></div>
     <div id="gBtn" hidden></div>
     <div class="alinks"><a href="/privacy.html" target="_blank" rel="noopener" data-ac="pvL">Privacy · الخصوصية</a><a href="/terms.html" target="_blank" rel="noopener" data-ac="tmL">Terms · الشروط</a><a href="/guide/" target="_blank" rel="noopener">Guide · الدليل</a></div>
@@ -1347,6 +1350,13 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
   </section>
   <section id="t-tools" hidden></section>
 </main>
+<footer id="siteF" class="wrap sitef">
+  <h2 data-sf="h">إمبراطورية الثروة: لعبة بزنس واستثمار مجانية</h2>
+  <p data-sf="p1">ابدأ بكشك صغير وابني مدينة كاملة: مشاريع بتكسب كل ثانية، بورصة فيها شموع وأوامر عند سعر، شركة تدرجها وتدافع عنها من الاستحواذ، تحالفات وحروب أسبوعية، ومسابقات كل أسبوع. اللعبة بتتلعب من المتصفح على الموبايل والكمبيوتر بالعربي والإنجليزي.</p>
+  <p data-sf="p2">كل الشركات والماركات والأشخاص في اللعبة خيالية، والفلوس افتراضية ومش بتتحول لفلوس حقيقية.</p>
+  <nav class="sfl"><a href="/guide/" data-sf="g">📘 دليل اللعبة</a><a href="/guide/start" data-sf="s">🚀 البداية</a><a href="/guide/markets" data-sf="m">📈 البورصة</a><a href="/guide/learn" data-sf="l">📚 دروس فلوس</a><a href="/guide/faq" data-sf="f">❓ أسئلة شائعة</a><a href="/guide/about" data-sf="a">ℹ️ مين احنا</a><a href="/guide/contact" data-sf="c">✉️ تواصل معانا</a><a href="/privacy" data-sf="pv">الخصوصية</a><a href="/terms" data-sf="t">الشروط</a></nav>
+  <small>© 2026 · support@wealth-empires.com</small>
+</footer>
 </div>
 <div id="sellDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="sdT">
   <div class="sbox">
@@ -7630,6 +7640,12 @@ function decGiftOpen(to,name,has){const A=CFT(),G=G2T();let m=$('#dgDlg');
   m.hidden=false;evLog('decor_gift_open')}
 {const o=exInbox;exInbox=function(it){if(it&&it.kind=='decorg'){const G=G2T(),d=G.d[it.k];if(d){toast(fill(CFT().gGot,{n:String(it.from||''),d:d[0]+' '+d[1]}),6000);try{celebrate();sfx('level')}catch(e){}
     if(EXME&&!(EXME.skins||[]).includes(it.k))(EXME.skins=EXME.skins||[]).push(it.k);try{drawCity()}catch(e){}socDot(true)}return true}return o.apply(this,arguments)}}
+
+/* the page footer and sign-up links (for players and for search engines): English text and English guide links */
+function sfLang(){try{if(S.lang!='en')return;const T={h:'Wealth Empire: a free business and investing game',p1:'Start with a small kiosk and build a whole city: businesses that earn every second, a stock market with candles and price orders, a company you list and defend from takeovers, alliances with weekly wars, and contests every week. Play in the browser on phone or computer, in Arabic and English.',
+  p2:'Every company, brand and person in the game is fictional, and the money is virtual: it can never become real money.',g:'📘 Game guide',s:'🚀 Getting started',m:'📈 Markets',l:'📚 Money lessons',f:'❓ FAQ',a:'ℹ️ About us',c:'✉️ Contact us',pv:'Privacy',t:'Terms'};
+  document.querySelectorAll('[data-sf]').forEach(el=>{const k=el.dataset.sf;if(T[k])el.textContent=T[k];if(el.tagName=='A'&&/^\/guide\//.test(el.getAttribute('href')))el.setAttribute('href',el.getAttribute('href').replace('/guide/','/guide/en/'))})}catch(e){}}
+sfLang();
 
 }
 </script>

@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /admin.html
+Disallow: /admin
 
 Sitemap: https://wealth-empires.com/sitemap.xml
