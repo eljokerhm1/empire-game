@@ -1036,6 +1036,23 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .alset{border:1px solid var(--line2);border-radius:12px;padding:10px;margin:10px 0}.alset.dn{border-color:#f5c451}.alh{display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px}
 .alg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.alc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;border:1px solid var(--line2);background:#ffffff08;color:inherit;font-family:inherit;opacity:.55}
 .alc i{font-style:normal;font-size:24px}.alc small{font-size:11px;line-height:1.3;text-align:center}.alc.own{opacity:1}.alc.r1{border-color:#4aa3ff88}.alc.r2{border-color:#f5c451aa}.alc.sure{outline:2px solid #f5c451}
+.glc .ppt{flex:1}.glbar{display:block;height:5px;border-radius:3px;background:#ffffff14;margin-top:6px;overflow:hidden}.glbar>i{display:block;height:100%;background:linear-gradient(90deg,#f5c451,#ffd84a);transform-origin:var(--st,right);transform:scaleX(0)}
+[dir=ltr] .glbar>i,[dir=ltr] .glbig>i{transform-origin:left}.glbar>i,.glbig>i{transform-origin:right}
+.glbig{position:relative;height:30px;border-radius:10px;background:#ffffff10;overflow:hidden;margin:10px 0}.glbig>i{position:absolute;inset:0;background:linear-gradient(90deg,#c9932c,#f5c451)}
+.glbig>b{position:absolute;top:0;bottom:0;width:2px;background:#ffffff55}.glbig>b.ok{background:#3ddc84}.glbig>span{position:relative;display:block;text-align:center;line-height:30px;font-weight:800;text-shadow:0 1px 2px #000a}
+.gls,.prl{list-style:none;padding:0;margin:8px 0}.gls li,.prl li{padding:4px 0;font-size:14px}.gls li.ok{color:#ffd84a;font-weight:700}.gls li.pd{opacity:.6}
+.glt{padding-inline-start:20px;margin:4px 0}.glt li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:14px}
+.prbox{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:10px 0}.prbox.prr{border-color:#f5c45188}.prbox.old{opacity:.75}
+.prs{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff0d}.prn{display:flex;flex-direction:column}.prn small{opacity:.75}
+.prU{color:#3ddc84}.prD{color:#ff6b6b}.prd{display:flex;gap:6px}.prd button.on{background:#f5c451!important;color:#111!important;border-color:#f5c451!important;opacity:1!important}
+.prbox>.pri{width:100%;margin-top:8px}
+.rug{background:#0003;border-radius:14px;padding:10px;margin:8px 0;user-select:none;-webkit-user-select:none;touch-action:manipulation}.rut{height:6px;border-radius:3px;background:#ffffff14;overflow:hidden}.rut>i{display:block;height:100%;background:#f5c451;transform-origin:left;will-change:transform}
+.rusc{text-align:center;font-weight:800;margin:8px 0}.ruq{display:flex;gap:8px;justify-content:center;min-height:86px;flex-wrap:wrap;align-items:center}
+.ruc{display:flex;flex-direction:column;align-items:center;gap:4px;width:56px;padding:6px 0;border-radius:12px;background:#ffffff0e;animation:ruIn .2s ease-out}.ruc b{font-size:30px;line-height:1}
+.ruc>i{display:block;width:44px;height:4px;border-radius:2px;background:#3ddc84;transform-origin:left}.ruc.low>i{background:#ff6b6b}.ruc.low{animation:ruSh .3s infinite}
+.rui{display:flex;gap:6px;justify-content:center;margin-top:10px}.rui button{font-size:30px;width:58px;height:58px;border-radius:14px;border:1px solid var(--line2);background:#ffffff10;cursor:pointer;transition:transform .08s}
+.rui button:active{transform:scale(.92)}.rui button.ok{background:#3ddc8455}.rui button.no{background:#ff6b6b55}.ruend{text-align:center;font-size:17px;line-height:1.7}
+@keyframes ruIn{from{transform:scale(.5);opacity:0}}@keyframes ruSh{50%{transform:translateX(2px)}}
 </style>
 </head>
 <body class="onhome">
@@ -7777,6 +7794,128 @@ setInterval(()=>{try{if(!me||document.hidden)return;const a=alS(),w=(S.st&&S.st.
   a.pt=(a.pt||0)+5;if(a.pt>=AL_PLAY_S){a.pt=0;if(a.pl<AL_PLAY_DAY){a.pl++;albDrop('play')}}}catch(e){}},5000);
 setTimeout(alCard,1500);
 {const o=updGo;updGo=function(k){if(k=='qz'){document.querySelector('nav [data-t="home"]')?.click();setTimeout(qzOpen,400);return}if(k=='mnt'){setTimeout(mnOpen,300);return}if(k=='alb'){setTimeout(alOpen,300);return}return o.apply(this,arguments)}}
+
+/* ===== predictions (prd1), rush hour (rush1), weekend event (glb1) ===== */
+const EVT=()=>S.lang=='en'?{
+  prT:'🔮 Market predictions',prGo:'Pick up or down for 3 stocks · right = 💎',prWait:'Result in {t}',prReady:'Your result is ready! Collect 💎',prDone:'Done for today · back tomorrow',
+  prSub:'Will these stocks be higher or lower in 24 hours? 1 💎 for each right guess, +2 💎 if all 3 are right. No betting, nothing to lose.',
+  up:'⬆️ Up',dn:'⬇️ Down',send:'Lock my picks',need:'Pick all 3 first',locked:'✅ Picks locked. Result in 24 hours',past:'Earlier picks',
+  res:'{n}/3 right',claim:'Collect {g} 💎',got:'+{g} 💎 for your predictions',now:'now',at:'then',hr:'{h}h {m}m',
+  ruT:'🍳 Rush hour',ruGo:'30 seconds · serve the crowd · {n} plays left today',ruNone:'Back tomorrow with 2 new plays',ruSub:'Customers want something: tap the matching item before they lose patience. Fast serves build a combo.',
+  ruStart:'▶️ Start',ruScore:'Served {s} · combo ×{c}',ruEnd:'🎉 Served {s} customers!',ruPay:'You earned {m}',ruAgain:'Play again ({n} left)',ruLeft:'{n} plays left today',
+  glT:'🌍 Weekend event',glGo:'{p}% of the goal · add your bricks',glClaim:'Stage reached! Collect {g} 💎',glOff:'Starts Friday',
+  glSub:'All players build one project together. Every stage reached pays everyone who added {m}+ bricks.',glAdd:'🧱 Add 1 ({c})',glAdd5:'🧱 Add 5 ({c})',
+  glMine:'Your bricks: {b} · today {t}/{x}',glNeedM:'Add {k} more bricks to get the stage prizes',glTop:'Top builders',glN:'{n} builders',glEnds:'Ends in {t}',glOver:'Over · collect until {t}',
+  glNoCash:'Not enough cash',glLim:'Max {x} bricks a day',glStage:'{p}% → {g} 💎',
+  th:{port:'Rebuild the port',tower:'The city tower',hosp:'The new hospital',air:'The new airport'},err:'Try again',close:'Close'
+}:{
+  prT:'🔮 توقعات البورصة',prGo:'توقّع 3 أسهم هتطلع ولا هتنزل · الصح = 💎',prWait:'النتيجة بعد {t}',prReady:'نتيجتك ظهرت! خد جواهرك 💎',prDone:'خلصت النهارده · ارجع بكرة',
+  prSub:'الأسهم دي هتبقى أعلى ولا أقل بعد 24 ساعة؟ كل توقع صح = 1 💎، والتلاتة صح +2 💎 زيادة. من غير رهان ومش هتخسر حاجة.',
+  up:'⬆️ هتطلع',dn:'⬇️ هتنزل',send:'ثبّت توقعاتي',need:'اختار التلاتة الأول',locked:'✅ توقعاتك اتثبتت. النتيجة بعد 24 ساعة',past:'توقعات قبل كده',
+  res:'{n}/3 صح',claim:'خد {g} 💎',got:'+{g} 💎 من توقعاتك',now:'دلوقتي',at:'وقتها',hr:'{h}س {m}د',
+  ruT:'🍳 ساعة الذروة',ruGo:'30 ثانية · اخدم الزباين · فاضل {n} مرة النهارده',ruNone:'ارجع بكرة، فيه مرتين جداد',ruSub:'كل زبون عايز حاجة: دوس على نفس الحاجة تحت قبل ما صبره يخلص. السرعة بتعمل كومبو.',
+  ruStart:'▶️ ابدأ',ruScore:'خدمت {s} · كومبو ×{c}',ruEnd:'🎉 خدمت {s} زبون!',ruPay:'كسبت {m}',ruAgain:'العب تاني (فاضل {n})',ruLeft:'فاضل {n} مرة النهارده',
+  glT:'🌍 حدث نهاية الأسبوع',glGo:'{p}% من الهدف · حط طوبك',glClaim:'وصلنا مرحلة! خد {g} 💎',glOff:'بيبدأ الجمعة',
+  glSub:'كل اللاعيبة بيبنوا مشروع واحد مع بعض. كل مرحلة بنوصلها بتدّي كل اللي حط {m} طوبات أو أكتر.',glAdd:'🧱 حط 1 ({c})',glAdd5:'🧱 حط 5 ({c})',
+  glMine:'طوبك: {b} · النهارده {t}/{x}',glNeedM:'حط {k} طوبات كمان علشان تاخد جوايز المراحل',glTop:'أكتر اللي بنوا',glN:'{n} بنّاء',glEnds:'بيخلص بعد {t}',glOver:'خلص · الجوايز لحد {t}',
+  glNoCash:'الكاش مش كفاية',glLim:'آخرك {x} طوبة في اليوم',glStage:'{p}% ← {g} 💎',
+  th:{port:'إعادة بناء الميناء',tower:'برج المدينة',hosp:'المستشفى الجديد',air:'المطار الجديد'},err:'جرّب تاني',close:'قفل'};
+const evDay=()=>Math.floor((Date.now()+4*36e5)/864e5);
+function evLeft(ms){const L=EVT();ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h>=48?Math.ceil(ms/864e5)+(S.lang=='en'?'d':' يوم'):lrnJ(L.hr,{h,m})}
+{const hc=$('#alC');if(hc)hc.insertAdjacentHTML('afterend','<button type="button" id="glC" class="paperc glc" hidden><span class="ppi">🌍</span><span class="ppt"><small id="glK"></small><b id="glH" dir="auto"></b><i class="glbar"><i id="glP"></i></i></span><i class="ppd" id="glDot" hidden></i></button>'
+  +'<button type="button" id="prC" class="paperc" hidden><span class="ppi">🔮</span><span class="ppt"><small id="prK"></small><b id="prH" dir="auto"></b></span><i class="ppd" id="prDot" hidden></i></button>'
+  +'<button type="button" id="ruC" class="paperc"><span class="ppi">🍳</span><span class="ppt"><small id="ruK"></small><b id="ruH" dir="auto"></b></span><i class="ppd" id="ruDot" hidden></i></button>')}
+
+/* --- predictions: 3 stocks a day (same for everyone), result = price 24 h after the pick vs the price at the pick --- */
+const PR_POOL=['gulf','egypt','west','world'].flatMap(m=>MKT[m].list.map(x=>x[0]));
+function prStocks(d){const out=[];let k=0;while(out.length<3&&k<50){const id=PR_POOL[(d*7+k*13+out.length*5)%PR_POOL.length];if(!out.includes(id)&&STK[id])out.push(id);k++}return out}
+let PR_=null;
+async function prLoad(){if(!me)return;const {ok,d}=await xApi('prd/state');if(ok){PR_=d;prCard()}}
+function prRes(s){return s.picks.filter(([id,dir,p0])=>STK[id]&&Math.sign(priceAt(id,(s.t0+864e5)/20000)-p0)==dir).length}
+const prDue=s=>Date.now()>=s.t0+864e5;
+function prCard(){const c=$('#prC'),L=EVT();if(!c)return;c.hidden=!(me&&PR_);if(!PR_)return;$('#prK').textContent=L.prT.replace(/^🔮\s*/,'');
+  const ready=PR_.sets.filter(s=>s.got<0&&prDue(s)),today=PR_.sets.find(s=>s.d==PR_.day),wait=PR_.sets.find(s=>s.got<0&&!prDue(s));
+  $('#prH').textContent=ready.length?L.prReady:!today?L.prGo:wait?lrnJ(L.prWait,{t:evLeft(wait.t0+864e5-Date.now())}):L.prDone;
+  $('#prDot').hidden=!(ready.length||!today)}
+function prOpen(){const L=EVT();evLog('prd_open');if(!me||!PR_){toast(L.err);prLoad();return}const b=lrnDlg('prDlg','prb');prDraw(b)}
+function prDraw(b){const L=EVT(),P=PR_,today=P.sets.find(s=>s.d==P.day),pick={};
+  let h='<h2>'+H_(L.prT)+'</h2><p class="note">'+H_(L.prSub)+'</p>';
+  P.sets.filter(s=>s.got<0&&prDue(s)).forEach(s=>{const n=prRes(s),g=n+(n==3?2:0);h+='<div class="prbox prr"><b>'+H_(lrnJ(L.res,{n}))+'</b>'+prRows(s,true)+'<button class="pri" data-prc="'+s.d+'" data-n="'+n+'">'+H_(g?lrnJ(L.claim,{g}):'OK')+'</button></div>'});
+  if(!today){h+='<div class="prbox">'+prStocks(P.day).map(id=>'<div class="prs" data-id="'+id+'"><span class="prn" dir="auto"><b>'+H_(stName(id))+'</b><small>'+H_(pmoney(price(id)))+' · '+prChg(id)+'</small></span><span class="prd"><button class="sec sm" data-dir="1">'+H_(L.up)+'</button><button class="sec sm" data-dir="-1">'+H_(L.dn)+'</button></span></div>').join('')
+    +'<button class="pri" id="prSend">'+H_(L.send)+'</button></div>'}
+  else if(today.got<0&&!prDue(today))h+='<div class="prbox"><b>'+H_(lrnJ(L.prWait,{t:evLeft(today.t0+864e5-Date.now())}))+'</b>'+prRows(today,false)+'</div>';
+  const old=P.sets.filter(s=>s.got>=0).slice(0,4);if(old.length)h+='<p class="note"><b>'+H_(L.past)+'</b></p>'+old.map(s=>'<div class="prbox old">'+prRows(s,true)+'<small>'+H_(lrnJ(L.res,{n:s.got}))+'</small></div>').join('');
+  b.innerHTML=h+'<div class="row"><button class="sec" data-close>'+H_(L.close)+'</button></div>';
+  b.onclick=async e=>{const t=e.target;
+    const dbt=t.closest('[data-dir]');if(dbt){const r=dbt.closest('.prs');pick[r.dataset.id]=+dbt.dataset.dir;r.querySelectorAll('[data-dir]').forEach(x=>x.classList.toggle('on',x==dbt));return}
+    if(t.id=='prSend'){const ids=prStocks(P.day);if(ids.some(id=>!pick[id])){toast(L.need);return}t.disabled=true;
+      const {ok,d}=await xApi('prd/set',{picks:ids.map(id=>[id,pick[id],priceAt(id,tickNow())])});t.disabled=false;
+      if(!ok){toast(L.err);if(d&&d.error=='claimed')await prLoad();prDraw(b);return}evLog('prd_set');toast(L.locked);await prLoad();prDraw(b);return}
+    const c=t.closest('[data-prc]');if(c){c.disabled=true;const {ok,d}=await xApi('prd/claim',{d:+c.dataset.prc,n:+c.dataset.n});
+      if(ok){lrnGems(d.gems);evLog('prd_claim');if(d.got){toast(lrnJ(L.got,{g:d.got}));try{celebrate()}catch(e){}if(+c.dataset.n==3)albDrop('prd')}}else toast(L.err);await prLoad();prDraw(b)}}}
+function prChg(id){const a=price(id),o=priceAt(id,tickNow()-180),p=(a/o-1)*100;return '<span class="'+(p>=0?'prU':'prD')+'">'+(p>=0?'▲':'▼')+Math.abs(p).toFixed(2)+'%</span>'}
+function prRows(s,done){const L=EVT();return '<ul class="prl">'+s.picks.map(([id,dir,p0])=>{if(!STK[id])return '';const p1=done?priceAt(id,(s.t0+864e5)/20000):price(id),ok=Math.sign(p1-p0)==dir;
+  return '<li>'+(done?(ok?'✅ ':'❌ '):'⏳ ')+H_(stName(id))+' · '+(dir>0?'⬆️':'⬇️')+' <small>'+H_(pmoney(p0))+' → '+H_(pmoney(p1))+' '+(done?'':'('+L.now+')')+'</small></li>'}).join('')+'</ul>'}
+$('#prC').addEventListener('click',prOpen);
+setTimeout(prLoad,3000);setInterval(()=>{if(me&&!document.hidden){if(!PR_||PR_.day!=evDay())prLoad();else prCard()}},60000);
+
+/* --- rush hour: 30 s serving game, 2 plays a day, pays income minutes by customers served --- */
+const RU_N=2,RU_S=30,RU_ITEMS=['🍔','🥤','🍟','☕','🍦'];
+function ruS(){const d=evDay();if(!S.rush||S.rush.d!=d)S.rush={d,n:0,best:(S.rush&&S.rush.best)||0};return S.rush}
+function ruCard(){const c=$('#ruC'),L=EVT();if(!c)return;const left=RU_N-ruS().n;$('#ruK').textContent=L.ruT.replace(/^🍳\s*/,'');$('#ruH').textContent=left>0?lrnJ(L.ruGo,{n:left}):L.ruNone;$('#ruDot').hidden=left<=0}
+const ruPay=s=>rMoney(Math.min(s,60)/60);
+function ruOpen(){const L=EVT(),r=ruS();evLog('rush_open');const b=lrnDlg('ruDlg','rub');
+  b.innerHTML='<h2>'+H_(L.ruT)+'</h2><p class="note">'+H_(L.ruSub)+'</p><div class="rug"><div class="rut"><i id="ruTm"></i></div><p class="rusc" id="ruSc"></p><div class="ruq" id="ruQ"></div><div class="rui" id="ruI">'
+    +RU_ITEMS.map((x,i)=>'<button type="button" data-ri="'+i+'">'+x+'</button>').join('')+'</div></div><p class="note" id="ruM"></p><div class="row"><button class="pri" id="ruGo"></button><button class="sec" data-close>'+H_(L.close)+'</button></div>';
+  const go=b.querySelector('#ruGo');go.textContent=r.n<RU_N?L.ruStart:L.ruNone;go.disabled=r.n>=RU_N;b.querySelector('#ruM').textContent=lrnJ(L.ruLeft,{n:RU_N-r.n});
+  go.onclick=()=>ruPlay(b)}
+function ruPlay(b){const L=EVT(),r=ruS();if(r.n>=RU_N)return;r.n++;save();ruCard();evLog('rush_play');
+  const go=b.querySelector('#ruGo'),q=b.querySelector('#ruQ'),tm=b.querySelector('#ruTm'),sc=b.querySelector('#ruSc');go.hidden=true;b.querySelector('#ruM').textContent='';
+  let cs=[],served=0,combo=1,last=0,id=0;const t0=Date.now(),end=t0+RU_S*1000;
+  const draw=()=>{q.innerHTML=cs.map(c=>'<span class="ruc'+(c.p<.3?' low':'')+'"><b>'+RU_ITEMS[c.it]+'</b><i style="transform:scaleX('+c.p.toFixed(2)+')"></i></span>').join('');sc.textContent=lrnJ(L.ruScore,{s:Math.floor(served),c:combo})};
+  const I=b.querySelector('#ruI');I.onpointerdown=e=>{const x=e.target.closest('[data-ri]');if(!x)return;e.preventDefault();const it=+x.dataset.ri;
+    const m=cs.filter(c=>c.it==it).sort((a,c)=>a.p-c.p)[0];
+    if(m){cs=cs.filter(c=>c!=m);served++;const now=Date.now();combo=now-last<1500?Math.min(combo+1,5):1;last=now;if(combo>=3)served+=.5;try{sfx('cash')}catch(e){}x.classList.add('ok');setTimeout(()=>x.classList.remove('ok'),150)}
+    else{combo=1;try{sfx('err')}catch(e){}x.classList.add('no');setTimeout(()=>x.classList.remove('no'),200)}draw()};
+  const tick=()=>{const now=Date.now(),el=(now-t0)/1000;if(!document.body.contains(b)||b.closest('.modal')?.hidden&&false)return;
+    const life=Math.max(2.2,5-el*.09),slots=el<10?3:el<20?4:5;
+    cs.forEach(c=>c.p-=0.1/life);const gone=cs.filter(c=>c.p<=0).length;if(gone){cs=cs.filter(c=>c.p>0);combo=1}
+    if(cs.length<slots&&Math.random()<(el<10?.35:.55))cs.push({id:id++,it:Math.floor(Math.random()*RU_ITEMS.length),p:1});
+    tm.style.transform='scaleX('+Math.max(0,1-(now-t0)/(RU_S*1000))+')';draw();
+    if(now<end){setTimeout(tick,100);return}
+    I.onpointerdown=null;const s=Math.floor(served),pay=ruPay(s);if(pay>0)earn(pay);r.best=Math.max(r.best||0,s);update();save();evLog('rush_end',{s});
+    if(s>=20)albDrop('rush');try{celebrate()}catch(e){}q.innerHTML='<p class="ruend">'+H_(lrnJ(L.ruEnd,{s}))+'<br><b>'+H_(lrnJ(L.ruPay,{m:money(pay)}))+'</b></p>';
+    go.hidden=false;go.textContent=r.n<RU_N?lrnJ(L.ruAgain,{n:RU_N-r.n}):L.ruNone;go.disabled=r.n>=RU_N;go.onclick=()=>ruPlay(b)};
+  draw();tick()}
+$('#ruC').addEventListener('click',ruOpen);setTimeout(ruCard,1500);setInterval(ruCard,60000);
+
+/* --- weekend event: one shared goal for everyone, bricks cost 15 min of income, stages pay gems to builders with GLB_MIN+ bricks --- */
+let GL_=null;const glCost=()=>Math.max(1,Math.round(rMoney(.25)));
+async function glLoad(){if(!me)return;const {ok,d}=await xApi('glb/state');if(ok){GL_=d;glCard()}}
+function glCard(){const c=$('#glC'),L=EVT();if(!c)return;const g=GL_;const show=!!(me&&g&&(g.on||g.ready>0));c.hidden=!show;if(!show)return;
+  $('#glK').textContent=(L.th[g.theme]||L.glT)+' · '+L.glT.replace(/^🌍\s*/,'');$('#glH').textContent=g.ready>0?lrnJ(L.glClaim,{g:g.ready}):lrnJ(L.glGo,{p:g.pct});
+  $('#glP').style.transform='scaleX('+(g.pct/100)+')';$('#glDot').hidden=!(g.ready>0||g.on&&g.today<g.dayMax)}
+function glOpen(){const L=EVT();evLog('glb_open');if(!me||!GL_){toast(L.err);glLoad();return}glDraw(lrnDlg('glDlg','glb'))}
+function glDraw(b){const L=EVT(),g=GL_,c=glCost();
+  let h='<h2>🌍 '+H_(L.th[g.theme]||L.glT)+'</h2><p class="note">'+H_(lrnJ(L.glSub,{m:g.min}))+'</p>';
+  h+='<div class="glbig"><i style="transform:scaleX('+(g.pct/100)+')"></i>'+g.stages.map(s=>'<b style="inset-inline-start:'+s.p+'%" class="'+(s.ok?'ok':'')+'"></b>').join('')+'<span>'+g.pct+'% · '+fmt(g.total)+'/'+fmt(g.goal)+' 🧱</span></div>';
+  h+='<p class="note">'+H_(g.on?lrnJ(L.glEnds,{t:evLeft(g.ends-Date.now())}):lrnJ(L.glOver,{t:evLeft(g.claimEnds-Date.now())}))+' · '+H_(lrnJ(L.glN,{n:g.n}))+'</p>';
+  h+='<ul class="gls">'+g.stages.map(s=>'<li class="'+(s.paid?'pd':s.ok?'ok':'')+'">'+(s.paid?'✅ ':s.ok?'🎁 ':'⏳ ')+H_(lrnJ(L.glStage,{p:s.p,g:s.gems}))+'</li>').join('')+'</ul>';
+  if(g.ready>0)h+='<button class="pri" id="glCl">'+H_(lrnJ(L.glClaim,{g:g.ready}))+'</button>';
+  h+='<p><b>'+H_(lrnJ(L.glMine,{b:g.bricks,t:g.today,x:g.dayMax}))+'</b></p>'+(g.bricks<g.min?'<p class="note">'+H_(lrnJ(L.glNeedM,{k:g.min-g.bricks}))+'</p>':'');
+  if(g.on)h+='<div class="row"><button class="pri" data-gla="1">'+H_(lrnJ(L.glAdd,{c:money(c)}))+'</button><button class="sec" data-gla="5">'+H_(lrnJ(L.glAdd5,{c:money(c*5)}))+'</button></div>';
+  if(g.top.length)h+='<p class="note"><b>'+H_(L.glTop)+'</b></p><ol class="glt">'+g.top.map(t=>'<li><span dir="auto">'+H_(t.name)+'</span><b>'+t.bricks+' 🧱</b></li>').join('')+'</ol>';
+  b.innerHTML=h+'<div class="row"><button class="sec" data-close>'+H_(L.close)+'</button></div>';
+  b.onclick=async e=>{const a=e.target.closest('[data-gla]');
+    if(a){let n=Math.min(+a.dataset.gla,g.dayMax-g.today);if(n<=0){toast(lrnJ(L.glLim,{x:g.dayMax}));return}const cost=glCost()*n;if(S.cash<cost){toast(L.glNoCash);return}
+      a.disabled=true;const {ok,d}=await xApi('glb/give',{n});a.disabled=false;
+      if(!ok){toast(d&&d.error=='limit'?lrnJ(L.glLim,{x:g.dayMax}):L.err);await glLoad();glDraw(b);return}
+      S.cash-=cost;update();save();try{sfx('buy')}catch(e){}evLog('glb_give',{n});GL_=d;glCard();glDraw(b);return}
+    if(e.target.id=='glCl'){e.target.disabled=true;const {ok,d}=await xApi('glb/claim');if(ok){lrnGems(d.gems);toast('+'+d.got+' 💎');try{celebrate()}catch(e){}evLog('glb_claim')}else toast(L.err);await glLoad();glDraw(b)}}}
+$('#glC').addEventListener('click',glOpen);
+setTimeout(glLoad,3500);setInterval(()=>{if(me&&!document.hidden)glLoad()},5*60000);
+
+{const o=updGo;updGo=function(k){if(k=='prd'){document.querySelector('nav [data-t="home"]')?.click();setTimeout(prOpen,500);return}if(k=='rush'){setTimeout(ruOpen,300);return}if(k=='glb'){setTimeout(glOpen,500);return}return o.apply(this,arguments)}}
 
 }
 </script>

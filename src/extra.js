@@ -696,7 +696,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
       by('DELETE FROM clan_members WHERE player = ?1'), by('DELETE FROM accounts WHERE player = ?1'), by('DELETE FROM sessions WHERE player = ?1'),
       by('DELETE FROM saves WHERE player = ?1'), by('DELETE FROM daily WHERE player = ?1'), by('DELETE FROM inbox WHERE player = ?1'),
       by('DELETE FROM social WHERE player = ?1 OR actor = ?1'), by('DELETE FROM claims WHERE player = ?1'), by('DELETE FROM ipo_hold WHERE player = ?1'), by('DELETE FROM amega_hold WHERE player = ?1'), by('DELETE FROM fund_hold WHERE player = ?1'), by('DELETE FROM funds WHERE owner = ?1'),
-      by('DELETE FROM refs WHERE invitee = ?1 OR inviter = ?1'), by('DELETE FROM mentees WHERE mentee = ?1 OR mentor = ?1'), by('DELETE FROM quiz WHERE player = ?1'), by('DELETE FROM friends WHERE a = ?1 OR b = ?1'), by('DELETE FROM chat WHERE player = ?1'), by('DELETE FROM ipos WHERE owner = ?1'),
+      by('DELETE FROM refs WHERE invitee = ?1 OR inviter = ?1'), by('DELETE FROM mentees WHERE mentee = ?1 OR mentor = ?1'), by('DELETE FROM quiz WHERE player = ?1'), by('DELETE FROM prd WHERE player = ?1'), by('DELETE FROM glb_p WHERE player = ?1'), by('DELETE FROM friends WHERE a = ?1 OR b = ?1'), by('DELETE FROM chat WHERE player = ?1'), by('DELETE FROM ipos WHERE owner = ?1'),
       by("UPDATE listings SET status = 'cancelled' WHERE seller = ?1 AND status = 'open'"),
       by('DELETE FROM players WHERE id = ?1'),
     ]);

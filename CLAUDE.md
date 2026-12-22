@@ -390,3 +390,17 @@
   (0-2 common, 3-4 rare, 5 legendary, weights AL_W). Drops: applyReward wrapper (50%, max 6/day), each deal won (S.st.dvW), right quiz answer,
   every 15 min of visible play (max 8/day). Spares swap for a missing card (AL_SWAP 3/5/8). Full set = +AL_SET 3% income, all = +AL_ALL 8%:
   applied by wrapping `ecoK` (so it reaches all income).
+
+## Predictions (prd1), rush hour (rush1), weekend event (glb1)
+- src/events.js (`eventsSetup`, `eventsRoute` for POST prd/* and glb/*, after learnRoute in api.js; `glbCron` in worker.js). Day = UTC+4.
+- Predictions: the same 3 stocks for everyone each day (`prStocks(day)` in index.html, from the gulf/egypt/west/world markets). `prd/set {picks:[[id, 1|-1, price]]}`
+  once a day (table prd); the game judges the result itself from `priceAt` 24 h after the pick (prices are made on the device), `prd/claim {d, n}`
+  after 23 h+ on the server: n right = n 💎, all 3 = +2 (gemlog 'predict <day>'). Max 5 💎 a day, so a faked n is cheap. Card #prC, dialog #prDlg.
+- Rush hour: client only. `S.rush {d, n, best}`, RU_N 2 plays a day, RU_S 30 s; pays `rMoney(min(served,60)/60)` (up to 1 h of income), album card at 20+.
+  Card #ruC, dialog #ruDlg. No gems (nothing the server can check).
+- Weekend event: Friday 00:00 → Sunday 24:00 UTC+4 (`glbWeek`). Table glb (fri, goal = max(GLB_FLOOR 300, active players × GLB_PER 6 / 10 ×10),
+  theme from GLB_THEMES), glb_p (bricks, per-day count). `glb/give {n 1..5}` (GLB_DAY 20 a day; the game takes 15 min of income per brick),
+  stages GLB_STAGES [25%→3 💎, 50→5, 75→7, 100→10] paid to players with GLB_MIN 5+ bricks (claims 'glb:<fri>:<i>', gemlog 'weekend <fri>'),
+  collectable until GLB_CLAIM_DAYS 2 days after. `glbCron`: one pushAll on Friday from 09:00 (settings 'glb_pn'). Card #glC (shown while on or
+  prizes are waiting), dialog #glDlg with the top 10. acct/delete clears prd and glb_p. updGo 'prd' / 'rush' / 'glb'.
+- CSS: don't use the class names `up`/`dn`/`ok` on their own in new UI (taken); these use prU/prD.
