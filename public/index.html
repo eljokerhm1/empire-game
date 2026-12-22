@@ -1029,6 +1029,13 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 #pfDecG{margin-top:8px;width:100%}
 .sitef{margin:28px auto 0;padding:18px 18px 96px;border-top:1px solid var(--line);color:var(--mut,#9aa3b8);font-size:14px;line-height:1.8}.sitef h2{font-size:16px;margin:0 0 6px;color:var(--ink,#eef1f7)}.sitef p{margin:4px 0}
 .sfl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0}.sfl a,.aulk a{color:#f5c451;text-decoration:none}.sitef small{opacity:.7}.aulk{text-align:center;font-size:13px;margin:10px 0 0;opacity:.85}
+.qzq{font-size:17px;font-weight:700;margin:12px 0}.qzo{display:grid;gap:8px}.qzo .qzb1{text-align:start;padding:12px}.qzo .qzy{border-color:#2ecc71;background:#2ecc7122}.qzo .qzx{border-color:#e74c3c;background:#e74c3c22}
+.qzr{font-weight:700;margin:12px 0 4px}.qzm{display:inline-block;margin:6px 0;color:#f5c451}
+.mnbox{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:10px 0}.mns{list-style:none;padding:0;margin:8px 0 0;font-size:13px}.mns li{padding:2px 0;opacity:.75}.mns li.ok{opacity:1;color:#f5c451}.mns li.pd{opacity:1;color:#2ecc71}
+.mnr,.mnk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}.mnk .mns{flex-basis:100%}button.sm{padding:5px 10px;font-size:13px;width:auto}
+.alset{border:1px solid var(--line2);border-radius:12px;padding:10px;margin:10px 0}.alset.dn{border-color:#f5c451}.alh{display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px}
+.alg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.alc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;border:1px solid var(--line2);background:#ffffff08;color:inherit;font-family:inherit;opacity:.55}
+.alc i{font-style:normal;font-size:24px}.alc small{font-size:11px;line-height:1.3;text-align:center}.alc.own{opacity:1}.alc.r1{border-color:#4aa3ff88}.alc.r2{border-color:#f5c451aa}.alc.sure{outline:2px solid #f5c451}
 </style>
 </head>
 <body class="onhome">
@@ -2214,7 +2221,7 @@ $('#prestige').addEventListener('click',()=>{
   const gain=repFor(S.life)-S.rep;if(gain<1)return;const btn=$('#prestige');
   if(!sure){sure=1;btn.textContent=L().presSure;setTimeout(()=>{sure=0;btn.textContent=L().presBtn},4000);return}
   sure=0;btn.textContent=L().presBtn;
-  S=Object.assign(fresh(),{go:S.go,radAuto:S.radAuto,radT:S.radT,use:S.use,useT:S.useT,adv:S.adv,remL:S.remL,remN:S.remN,rep:S.rep+gain,life:S.life,best:S.best,name:S.name,cur:S.cur,lang:S.lang,vipc:S.vipc,daily:S.daily,pol:S.pol,polT:S.polT,st:S.st,ach:S.ach,title:S.title,pass:S.pass,skin:S.skin,uniq:S.uniq,sitems:S.sitems,credit:S.credit,loan:S.loan,mgr:S.mgr,decAt:S.decAt,invAt:S.invAt,decLog:S.decLog,wk:S.wk,toSeen:S.toSeen,ipoH:S.ipoH,wlic:S.wlic,unl:S.unl,unlAll:S.unlAll,tut:S.tut,wT:S.wT});
+  S=Object.assign(fresh(),{go:S.go,radAuto:S.radAuto,radT:S.radT,use:S.use,useT:S.useT,adv:S.adv,remL:S.remL,remN:S.remN,rep:S.rep+gain,life:S.life,best:S.best,name:S.name,cur:S.cur,lang:S.lang,vipc:S.vipc,daily:S.daily,pol:S.pol,polT:S.polT,st:S.st,ach:S.ach,title:S.title,pass:S.pass,alb:S.alb,skin:S.skin,uniq:S.uniq,sitems:S.sitems,credit:S.credit,loan:S.loan,mgr:S.mgr,decAt:S.decAt,invAt:S.invAt,decLog:S.decLog,wk:S.wk,toSeen:S.toSeen,ipoH:S.ipoH,wlic:S.wlic,unl:S.unl,unlAll:S.unlAll,tut:S.tut,wT:S.wT});
   renderUps();drawCity();update();save();toast(fill(L().reborn,{n:S.rep}));
 });
 async function copyText(txt,box,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(e){box.select();toast(L().copyBox)}}
@@ -3076,7 +3083,7 @@ let rsGone=false;
 function rsDo(t){if(adminOn||rsGone)return;rsGone=true;
   // progress goes; what the player bought or chose stays (shop skins and items, pass, titles, achievements, settings),
   // every section stays open and the tutorial is not shown again
-  const K=['cur','lang','name','go','radAuto','radT','use','useT','adv','remL','remN','vipc','skin','sitems','pass','title','ach','st','tut','toSeen','wlic'],keep={};
+  const K=['cur','lang','name','go','radAuto','radT','use','useT','adv','remL','remN','vipc','skin','sitems','pass','title','ach','st','alb','tut','toSeen','wlic'],keep={};
   K.forEach(k=>{if(S[k]!==undefined)keep[k]=S[k]});
   S=Object.assign(fresh(),keep,{rs:t,unlAll:1,unl:Object.keys(ULK),tut:S.tut||1});save();
   try{sessionStorage.setItem('empire-rs','1')}catch(e){}
@@ -7646,6 +7653,130 @@ function sfLang(){try{if(S.lang!='en')return;const T={h:'Wealth Empire: a free b
   p2:'Every company, brand and person in the game is fictional, and the money is virtual: it can never become real money.',g:'📘 Game guide',s:'🚀 Getting started',m:'📈 Markets',l:'📚 Money lessons',f:'❓ FAQ',a:'ℹ️ About us',c:'✉️ Contact us',pv:'Privacy',t:'Terms'};
   document.querySelectorAll('[data-sf]').forEach(el=>{const k=el.dataset.sf;if(T[k])el.textContent=T[k];if(el.tagName=='A'&&/^\/guide\//.test(el.getAttribute('href')))el.setAttribute('href',el.getAttribute('href').replace('/guide/','/guide/en/'))})}catch(e){}}
 sfLang();
+
+/* ===== qz1 daily money quiz · mnt1 mentors · alb1 landmarks album ===== */
+const LRN=()=>S.lang=='en'?{
+  qzT:'🧠 Question of the day',qzGo:'Answer and earn {g} 💎',qzDone:'✅ Answered · streak {s}',qzMiss:'❌ Answered · try again tomorrow',qzSub:'One money question a day. Right = {g} 💎, every {e} right days in a row = +{b} 💎.',
+  qzOk:'✅ Right! +{g} 💎',qzNo:'❌ Not this time. The right answer is highlighted.',qzMore:'📘 Read more in the guide',qzSt:'🔥 Streak: {s} · best {b} · {n} right so far',qzNext:'Come back tomorrow for a new question',close:'Close',err:'No connection, try again',
+  mnT:'🎓 Mentor',mnSub:'New players pick an experienced mentor. You become friends, and you both get gems every time the new player reaches a step.',
+  mnPick:'Pick your mentor (first {d} days only)',mnNone:'No mentors are free right now. Try again later.',mnChoose:'Choose',mnYour:'Your mentor: {n}',mnProf:'👤 Profile',
+  mnOn:'✅ Available as a mentor',mnOff:'Become available as a mentor',mnUsed:'Mentees in the last 30 days: {u}/{m}',mnMine:'Your mentees',mnEmpty:'No mentees yet. New players will see you in their list.',
+  mnReq:'Mentors need {w} wealth and {d} days in the game.',mnClaim:'Collect {g} 💎',mnGot:'🎓 +{g} 💎 from mentoring!',mnStep:'{w} · {g} 💎 · {d} play days',mnPicked:'🎓 {n} is your mentor now! Say hello in your friends list',
+  mnHome:'Pick a mentor and earn gems as you grow',mnHomeM:'{n} mentees · tap for details',mnHomeR:'🎁 {g} 💎 waiting for you',full:'That mentor is full, pick another',
+  alT:'📸 Landmarks album',alSub:'Collect landmark cards by playing: daily rewards, missions, chests, deals, the daily question and play time. Each full set = +{p}% income for good, all sets = +{a}% more.',
+  alSet:'+{p}% income',alDone:'✅ Done',alNew:'📸 New card: {n}!',alDup:'📸 Card: {n} (you have it, kept as a spare)',alSetGot:'🎉 Set complete: {n}! +{p}% income for good',alDupN:'Spares: {n}',
+  alSwap:'Swap {c} spares for this card',alNoDup:'You need {c} spares for this card',alHome:'{n}/{t} cards · +{p}% income',r:['Common','Rare','Legendary']
+}:{
+  qzT:'🧠 مسألة اليوم',qzGo:'جاوب واكسب {g} 💎',qzDone:'✅ جاوبت · السلسلة {s}',qzMiss:'❌ جاوبت · حاول بكرة',qzSub:'سؤال فلوس واحد كل يوم. الصح = {g} 💎، وكل {e} أيام صح ورا بعض = +{b} 💎.',
+  qzOk:'✅ صح! +{g} 💎',qzNo:'❌ المرة دي لأ. الإجابة الصح متعلّم عليها.',qzMore:'📘 اقرا أكتر في الدليل',qzSt:'🔥 السلسلة: {s} · أحسن {b} · {n} إجابة صح لحد دلوقتي',qzNext:'ارجع بكرة لسؤال جديد',close:'اقفل',err:'مفيش اتصال، جرب تاني',
+  mnT:'🎓 المرشد',mnSub:'اللاعب الجديد بيختار مرشد عنده خبرة. بتبقوا أصحاب، وكل ما الجديد يوصل لمرحلة انتوا الاتنين بتاخدوا جواهر.',
+  mnPick:'اختار مرشدك (أول {d} أيام بس)',mnNone:'مفيش مرشدين فاضيين دلوقتي. جرب بعدين.',mnChoose:'اختاره',mnYour:'مرشدك: {n}',mnProf:'👤 صفحته',
+  mnOn:'✅ متاح كمرشد',mnOff:'خليني متاح كمرشد',mnUsed:'اللي اختاروك آخر 30 يوم: {u}/{m}',mnMine:'اللي بترشدهم',mnEmpty:'لسه محدش اختارك. اللاعيبة الجداد هيشوفوك في القايمة.',
+  mnReq:'المرشد محتاج ثروة {w} و{d} أيام في اللعبة.',mnClaim:'استلم {g} 💎',mnGot:'🎓 +{g} 💎 من الإرشاد!',mnStep:'{w} · {g} 💎 · {d} أيام لعب',mnPicked:'🎓 {n} بقى مرشدك! سلّم عليه من «أصحابي»',
+  mnHome:'اختار مرشد واكسب جواهر وانت بتكبر',mnHomeM:'{n} بترشدهم · دوس للتفاصيل',mnHomeR:'🎁 {g} 💎 مستنياك',full:'المرشد ده اتملى، اختار غيره',
+  alT:'📸 ألبوم المعالم',alSub:'اجمع كروت المعالم وانت بتلعب: المكافأة اليومية، المهام، الخزنات، الصفقات، مسألة اليوم ووقت اللعب. كل مجموعة كاملة = +{p}% دخل دايم، وكل المجموعات = +{a}% كمان.',
+  alSet:'+{p}% دخل',alDone:'✅ كاملة',alNew:'📸 كارت جديد: {n}!',alDup:'📸 كارت: {n} (عندك، اتحفظ احتياطي)',alSetGot:'🎉 كمّلت مجموعة {n}! +{p}% دخل دايم',alDupN:'الاحتياطي: {n}',
+  alSwap:'بدّل {c} احتياطي بالكارت ده',alNoDup:'محتاج {c} احتياطي للكارت ده',alHome:'{n}/{t} كارت · +{p}% دخل',r:['عادي','نادر','أسطوري']};
+const lrnJ=(t,o)=>String(t).replace(/\{(\w)\}/g,(m,k)=>o[k]!=null?o[k]:m);
+function lrnGems(g){if(g==null)return;if(SH){SH.gems=g;try{setShop(SH)}catch(e){}}if(EXME)EXME.gems=g}
+function lrnDlg(id,cls){let d=$('#'+id);if(!d){d=H('div','modal');d.id=id;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="sbox '+cls+'"></div>';document.body.appendChild(d);
+  d.addEventListener('click',e=>{if(e.target==d||e.target.closest('[data-close]'))d.hidden=true})}d.hidden=false;return d.querySelector('.sbox')}
+{const hc=$('#advC');if(hc)hc.insertAdjacentHTML('afterend','<button type="button" id="qzC" class="paperc" hidden><span class="ppi">🧠</span><span class="ppt"><small id="qzK"></small><b id="qzH" dir="auto"></b></span><i class="ppd" id="qzDot" hidden></i></button>'
+  +'<button type="button" id="mnC" class="paperc" hidden><span class="ppi">🎓</span><span class="ppt"><small id="mnK"></small><b id="mnH" dir="auto"></b></span><i class="ppd" id="mnDot" hidden></i></button>'
+  +'<button type="button" id="alC" class="paperc"><span class="ppi">📸</span><span class="ppt"><small id="alK"></small><b id="alH" dir="auto"></b></span></button>')}
+
+/* --- quiz --- */
+let QZ_=null;
+async function qzLoad(){if(!me)return;const {ok,d}=await xApi('quiz/today',{lang:S.lang=='en'?'en':'ar'});if(ok){QZ_=d;qzCard()}}
+function qzCard(){const c=$('#qzC'),L=LRN();if(!c)return;c.hidden=!(me&&QZ_);if(!QZ_)return;$('#qzK').textContent=L.qzT.replace(/^🧠\s*/,'');
+  $('#qzH').textContent=QZ_.done?lrnJ(QZ_.ok?L.qzDone:L.qzMiss,{s:QZ_.streak}):lrnJ(L.qzGo,{g:QZ_.reward});$('#qzDot').hidden=!!QZ_.done}
+function qzOpen(){const L=LRN();evLog('qz_open');if(!me||!QZ_){toast(L.err);qzLoad();return}const b=lrnDlg('qzDlg','qzb'),q=QZ_;
+  const pg='/guide/'+(S.lang=='en'?'en/':'')+(q.page||'learn');
+  b.innerHTML='<h2></h2><p class="note qzs"></p><p class="qzq" dir="auto"></p><div class="qzo"></div><p class="qzr" hidden></p><p class="qzw note" dir="auto" hidden></p>'
+    +'<a class="qzm" target="_blank" rel="noopener" hidden></a><p class="note qzst"></p><div class="row"><button class="sec" data-close></button></div>';
+  b.querySelector('h2').textContent=L.qzT;b.querySelector('.qzs').textContent=lrnJ(L.qzSub,{g:q.reward,e:q.every,b:q.bonus});b.querySelector('.qzq').textContent=q.q;
+  const o=b.querySelector('.qzo');q.opts.forEach((t,i)=>{const x=H('button','sec qzb1');x.type='button';x.dataset.qz=i;x.textContent=t;x.dir='auto';o.appendChild(x)});
+  b.querySelector('[data-close]').textContent=L.close;const m=b.querySelector('.qzm');m.href=pg;m.textContent=L.qzMore;
+  o.onclick=async e=>{const x=e.target.closest('[data-qz]');if(!x||QZ_.done)return;o.querySelectorAll('button').forEach(y=>y.disabled=true);
+    const {ok,d}=await xApi('quiz/answer',{pick:+x.dataset.qz,lang:S.lang=='en'?'en':'ar'});
+    if(!ok){o.querySelectorAll('button').forEach(y=>y.disabled=false);toast(L.err);if(d&&d.error=='claimed')qzLoad();return}
+    QZ_={...QZ_,...d};lrnGems(d.gems);evLog(d.ok?'qz_ok':'qz_no');if(d.ok){try{celebrate()}catch(e){}albDrop('qz');if(d.got>QZ_.reward)albDrop('qz')}else try{sfx('err')}catch(e){}
+    qzShow();qzCard()};
+  qzShow()}
+function qzShow(){const L=LRN(),q=QZ_,b=document.querySelector('#qzDlg .sbox');if(!b||!q)return;b.querySelector('.qzst').textContent=q.done?lrnJ(L.qzSt,{s:q.streak,b:Math.max(q.best||0,q.streak),n:q.n!=null?q.n:'–'})+' · '+L.qzNext:'';
+  if(!q.done)return;b.querySelectorAll('[data-qz]').forEach(x=>{const i=+x.dataset.qz;x.disabled=true;x.classList.toggle('qzy',i==q.right);x.classList.toggle('qzx',i==q.pick&&i!=q.right)});
+  const r=b.querySelector('.qzr');r.hidden=false;r.textContent=q.ok?(q.got!=null?lrnJ(L.qzOk,{g:q.got}):'✅'):L.qzNo;
+  const w=b.querySelector('.qzw');w.hidden=!q.why;w.textContent=q.why||'';b.querySelector('.qzm').hidden=false}
+$('#qzC').addEventListener('click',qzOpen);
+{let qd=0;setTimeout(qzLoad,2500);setInterval(()=>{const d=Math.floor((Date.now()+4*36e5)/864e5);if(me&&(d!=qd||!QZ_)){qd=d;qzLoad()}},10*60000)}
+
+/* --- mentors --- */
+let MN_=null;
+async function mnLoad(){if(!me)return;const {ok,d}=await xApi('mnt/state');if(ok){MN_=d;mnCard()}}
+function mnCard(){const c=$('#mnC'),L=LRN();if(!c)return;const m=MN_;
+  const show=!!(me&&m&&(m.canPick||m.ready>0||m.up&&Date.now()-m.up.since<30*864e5||(m.mine||[]).length||m.canMentor&&!m.on&&!localStorage.getItem('empire-mnt-seen')));
+  c.hidden=!show;if(!show)return;$('#mnK').textContent=L.mnT.replace(/^🎓\s*/,'');
+  $('#mnH').textContent=m.ready>0?lrnJ(L.mnHomeR,{g:m.ready}):m.up?lrnJ(L.mnYour,{n:m.up.name}):(m.mine||[]).length?lrnJ(L.mnHomeM,{n:m.mine.length}):m.canPick?L.mnHome:L.mnOff;
+  $('#mnDot').hidden=!(m.ready>0||m.canPick)}
+function mnSteps(st){const L=LRN();return '<ul class="mns">'+st.map(s=>'<li class="'+(s.paid?'pd':s.ok?'ok':'')+'">'+(s.paid?'✅ ':s.ok?'🎁 ':'⏳ ')+H_(lrnJ(L.mnStep,{w:money(s.at),g:s.g,d:s.days}))+'</li>').join('')+'</ul>'}
+const H_=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function mnOpen(){const L=LRN();evLog('mnt_open');if(!me){toast(L.err);return}localStorage.setItem('empire-mnt-seen','1');const b=lrnDlg('mnDlg','mnb');b.innerHTML='<h2>'+H_(L.mnT)+'</h2><p class="note">…</p>';
+  await mnLoad();const m=MN_;if(!m){b.innerHTML='<p class="note">'+H_(L.err)+'</p><div class="row"><button class="sec" data-close>'+H_(L.close)+'</button></div>';return}
+  let h='<h2>'+H_(L.mnT)+'</h2><p class="note">'+H_(L.mnSub)+'</p>';
+  if(m.ready>0)h+='<button class="pri" id="mnClaim">'+H_(lrnJ(L.mnClaim,{g:m.ready}))+'</button>';
+  if(m.up)h+='<div class="mnbox"><b>'+H_(lrnJ(L.mnYour,{n:m.up.name}))+'</b> <button class="sec sm" data-mnp="'+m.up.id+'">'+H_(L.mnProf)+'</button>'+mnSteps(m.up.steps)+'</div>';
+  if(m.canPick)h+='<div class="mnbox"><b>'+H_(lrnJ(L.mnPick,{d:m.menteeAge}))+'</b><div id="mnList" class="mnl">…</div></div>';
+  if(m.canMentor){h+='<div class="mnbox"><button class="'+(m.on?'sec':'pri')+'" id="mnTg">'+H_(m.on?L.mnOn:L.mnOff)+'</button><p class="note">'+H_(lrnJ(L.mnUsed,{u:m.used,m:m.max}))+'</p><b>'+H_(L.mnMine)+'</b>';
+    h+=(m.mine||[]).length?m.mine.map(k=>'<div class="mnk"><span>'+H_(k.name)+' · '+money(k.w)+'</span> <button class="sec sm" data-mnp="'+k.id+'">'+H_(L.mnProf)+'</button>'+mnSteps(k.steps)+'</div>').join(''):'<p class="note">'+H_(L.mnEmpty)+'</p>';h+='</div>'}
+  else if(!m.canPick&&!m.up)h+='<p class="note">'+H_(lrnJ(L.mnReq,{w:money(m.minW),d:m.minAge}))+'</p>';
+  b.innerHTML=h+'<div class="row"><button class="sec" data-close>'+H_(L.close)+'</button></div>';
+  b.onclick=async e=>{const t=e.target;
+    if(t.dataset.mnp){$('#mnDlg').hidden=true;openProf(t.dataset.mnp);return}
+    if(t.id=='mnClaim'){t.disabled=true;const {ok,d}=await xApi('mnt/claim');if(ok){lrnGems(d.gems);toast(lrnJ(L.mnGot,{g:d.got}));try{celebrate()}catch(x){}evLog('mnt_claim')}else toast(L.err);mnOpen();return}
+    if(t.id=='mnTg'){t.disabled=true;const {ok}=await xApi('mnt/toggle',{on:!m.on});if(ok)evLog(m.on?'mnt_off':'mnt_on');mnOpen();return}
+    if(t.dataset.mnc){t.disabled=true;const {ok,d}=await xApi('mnt/pick',{mentor:t.dataset.mnc});if(ok){toast(lrnJ(L.mnPicked,{n:d.mentor.name}));evLog('mnt_pick');try{celebrate()}catch(x){}try{if(typeof frLoad=='function')frLoad()}catch(x){}mnOpen()}
+      else{toast(d&&d.error=='full'?L.full:L.err);t.disabled=false}}};
+  if(m.canPick){const {ok,d}=await xApi('mnt/list');const box=$('#mnList');if(!box)return;const l=ok?d.list||[]:[];
+    box.innerHTML=l.length?l.map(p=>'<div class="mnr"><span dir="auto">'+H_(p.name)+'<small> · '+money(p.w)+' · '+p.n+'/'+(d.max||5)+'</small></span><button class="pri sm" data-mnc="'+p.id+'">'+H_(L.mnChoose)+'</button></div>').join(''):'<p class="note">'+H_(L.mnNone)+'</p>'}}
+$('#mnC').addEventListener('click',mnOpen);setTimeout(mnLoad,3500);setInterval(mnLoad,15*60000);
+
+/* --- landmarks album: all fictional landmarks; [icon, ar, en] · card 0-2 common, 3-4 rare, 5 legendary --- */
+const ALB=[
+  {ar:'معالم الخليج',en:'Gulf landmarks',c:[['🏙️','برج الصقر','Falcon Tower'],['⛵','مرسى اللؤلؤ','Pearl Marina'],['🕌','قبة النخيل','Palm Dome'],['🌉','جسر الموج','Wave Bridge'],['🏝️','جزيرة المرجان','Coral Island'],['💎','قصر الماسة','Diamond Palace']]},
+  {ar:'معالم النيل',en:'Nile landmarks',c:[['🏛️','بوابة الشمس','Sun Gate'],['⛴️','مرسى الفلوكة','Felucca Pier'],['🌴','حديقة البردي','Papyrus Garden'],['🗼','منارة الدلتا','Delta Lighthouse'],['🔺','هرم الضوء','Pyramid of Light'],['👑','قلعة الذهب','Gold Citadel']]},
+  {ar:'معالم الصحرا',en:'Desert landmarks',c:[['🐪','واحة القافلة','Caravan Oasis'],['🏜️','كثبان القمر','Moon Dunes'],['⛲','عين الفيروز','Turquoise Spring'],['🏰','حصن الرمال','Sand Fort'],['🌌','مرصد النجوم','Star Observatory'],['🦅','عرش الصقر','Falcon Throne']]},
+  {ar:'معالم العالم',en:'World landmarks',c:[['🎡','عجلة الأفق','Horizon Wheel'],['🌁','جسر الضباب','Fog Bridge'],['🗽','تمثال الفجر','Dawn Statue'],['🏯','معبد الغيم','Cloud Temple'],['🚀','برج المدار','Orbit Tower'],['🌐','كرة الكريستال','Crystal Globe']]}];
+const AL_SET=3,AL_ALL=8,AL_SWAP=[3,3,3,5,5,8],AL_W=[6,6,6,3,3,1],AL_REW_DAY=6,AL_PLAY_DAY=8,AL_PLAY_S=900;
+function alS(){if(!S.alb||typeof S.alb!='object')S.alb={c:{},dup:0,d:0,rw:0,pl:0,pt:0,dv:null};const a=S.alb;a.c=a.c||{};const d=Math.floor((Date.now()+4*36e5)/864e5);if(a.d!=d){a.d=d;a.rw=0;a.pl=0}return a}
+const alHas=(s,i)=>!!(alS().c[s+'.'+i]);
+const alSetDone=s=>ALB[s].c.every((x,i)=>alHas(s,i));
+function alBonus(){if(!S||!S.alb)return 0;let n=0;for(let s=0;s<ALB.length;s++)if(alSetDone(s))n++;return n*AL_SET+(n==ALB.length?AL_ALL:0)}
+function alCount(){let n=0;ALB.forEach((st,s)=>st.c.forEach((x,i)=>{if(alHas(s,i))n++}));return n}
+const alName=(s,i)=>ALB[s].c[i][S.lang=='en'?2:1];
+function alGive(s,i,quiet){const L=LRN(),a=alS(),k=s+'.'+i,was=alSetDone(s);if(a.c[k]){a.dup=(a.dup||0)+1;if(!quiet)toast(lrnJ(L.alDup,{n:ALB[s].c[i][0]+' '+alName(s,i)}))}
+  else{a.c[k]=1;if(!quiet){toast(lrnJ(L.alNew,{n:ALB[s].c[i][0]+' '+alName(s,i)}));try{sfx('buy')}catch(e){}}
+    if(!was&&alSetDone(s)){setTimeout(()=>{toast(lrnJ(L.alSetGot,{n:ALB[s][S.lang=='en'?'en':'ar'],p:AL_SET}),6000);try{celebrate();sfx('level')}catch(e){}},900);evLog('alb_set'+s)}}
+  save();alCard();const d=$('#alDlg');if(d&&!d.hidden)alOpen()}
+function albDrop(src){if(!me&&src!='test')return;const tot=AL_W.reduce((x,y)=>x+y,0)*ALB.length;let r=Math.random()*tot;
+  for(let s=0;s<ALB.length;s++)for(let i=0;i<6;i++){r-=AL_W[i];if(r<0){alGive(s,i);evLog('alb_'+src);return}}alGive(0,0)}
+function alCard(){const L=LRN();if(!$('#alK'))return;$('#alK').textContent=L.alT.replace(/^📸\s*/,'');$('#alH').textContent=lrnJ(L.alHome,{n:alCount(),t:ALB.length*6,p:alBonus()})}
+function alOpen(){const L=LRN(),a=alS(),b=lrnDlg('alDlg','alb');evLog('alb_open');
+  let h='<h2>'+H_(L.alT)+'</h2><p class="note">'+H_(lrnJ(L.alSub,{p:AL_SET,a:AL_ALL}))+'</p><p class="note"><b>'+H_(lrnJ(L.alHome,{n:alCount(),t:ALB.length*6,p:alBonus()}))+'</b> · '+H_(lrnJ(L.alDupN,{n:a.dup||0}))+'</p>';
+  ALB.forEach((st,s)=>{const done=alSetDone(s);h+='<div class="alset'+(done?' dn':'')+'"><div class="alh"><b>'+H_(st[S.lang=='en'?'en':'ar'])+'</b><span>'+H_(done?L.alDone:lrnJ(L.alSet,{p:AL_SET}))+'</span></div><div class="alg">';
+    st.c.forEach((c,i)=>{const own=alHas(s,i),rr=i<3?0:i<5?1:2;h+='<button type="button" class="alc r'+rr+(own?' own':'')+'" data-al="'+s+'.'+i+'" title="'+H_(L.r[rr])+'"><i>'+(own?c[0]:'❔')+'</i><small dir="auto">'+H_(own?alName(s,i):L.r[rr])+'</small></button>'});h+='</div></div>'});
+  b.innerHTML=h+'<p class="note alsw" hidden></p><div class="row"><button class="sec" data-close>'+H_(L.close)+'</button></div>';
+  b.onclick=e=>{const t=e.target.closest('[data-al]');if(!t||t.classList.contains('own'))return;const [s,i]=t.dataset.al.split('.').map(Number),c=AL_SWAP[i],n=b.querySelector('.alsw');
+    if((a.dup||0)<c){n.hidden=false;n.textContent=lrnJ(L.alNoDup,{c});return}
+    if(t.dataset.sure){a.dup-=c;evLog('alb_swap');alGive(s,i);return}t.dataset.sure=1;n.hidden=false;n.textContent=lrnJ(L.alSwap,{c})+' ← '+alName(s,i);t.classList.add('sure')}}
+$('#alC').addEventListener('click',alOpen);
+// income: every full set adds to all income (ecoK multiplies allMult, so projects, companies, taps and away earnings all get it)
+{const o=ecoK;ecoK=function(){return o()*(1+alBonus()/100)}}
+// sources: rewards (daily, missions, chests…), deals won, play time
+{const o=applyReward;applyReward=function(r){const t=o.apply(this,arguments);try{const a=alS();if(a.rw<AL_REW_DAY&&Math.random()<.5){a.rw++;setTimeout(()=>albDrop('rw'),1200)}}catch(e){}return t}}
+setInterval(()=>{try{if(!me||document.hidden)return;const a=alS(),w=(S.st&&S.st.dvW)||0;if(a.dv==null)a.dv=w;if(w>a.dv){a.dv=w;albDrop('dv')}
+  a.pt=(a.pt||0)+5;if(a.pt>=AL_PLAY_S){a.pt=0;if(a.pl<AL_PLAY_DAY){a.pl++;albDrop('play')}}}catch(e){}},5000);
+setTimeout(alCard,1500);
+{const o=updGo;updGo=function(k){if(k=='qz'){document.querySelector('nav [data-t="home"]')?.click();setTimeout(qzOpen,400);return}if(k=='mnt'){setTimeout(mnOpen,300);return}if(k=='alb'){setTimeout(alOpen,300);return}return o.apply(this,arguments)}}
 
 }
 </script>

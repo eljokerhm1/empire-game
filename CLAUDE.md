@@ -376,3 +376,17 @@
 - The game page has a visible crawlable footer #siteF (game description + guide/about/contact/privacy/terms links; sfLang() turns it into English and points it at /guide/en/), and links #auLk under the sign-up form.
 - src/og.js also sets <title> and html lang for the link's language. robots.txt disallows /admin.html.
 - Keep guide facts matching the game. Never mention anti-cheat or the watchdog.
+
+## Daily quiz (qz1), mentors (mnt1), landmarks album (alb1)
+- src/learn.js (`learnSetup`, `learnRoute`, POST quiz/* and mnt/*, before extraRoute in api.js). Quiz: QZ bank [ar q, ar opts, en q, en opts,
+  right, why ar, why en, guide page]; question of the day = QZ[(day*17) % n] (day = UTC+4); table quiz (player, d, pick, streak, best, ok_n);
+  right = QZ_GEMS 3 💎, every QZ_STREAK 7th right day in a row +QZ_BONUS 10 (gemlog 'quiz <day>'). The right index is only sent after answering.
+  Keep QZ length coprime with 17. Facts in questions must match the game and the guide.
+- Mentors: players.mnt_on; table mentees (mentee PK, mentor). Mentor = MNT_MIN_W 1e9 wealth + MNT_MIN_AGE 7 days, max MNT_MAX 5 picks per 30 days.
+  New player can pick in the first MENTEE_AGE 3 days while under 1M. Pick = friends at once + push ev_mnt. MNT_STEPS [wealth, mentee 💎,
+  mentor 💎, play days (`seen`)]; each side claims its own (claims 'mnt:<mentee>:<step>:<m|s>', gemlog 'mentor'). acct/delete clears both tables.
+- Client (end of index.html, LRN() texts): Home cards #qzC/#mnC/#alC after #advC; dialogs #qzDlg/#mnDlg/#alDlg; updGo 'qz'/'mnt'/'alb'.
+- Album is client-side `S.alb` {c:{'set.i':1}, dup, daily counters} (kept by influence reset and admin reset). ALB = 4 fictional sets × 6
+  (0-2 common, 3-4 rare, 5 legendary, weights AL_W). Drops: applyReward wrapper (50%, max 6/day), each deal won (S.st.dvW), right quiz answer,
+  every 15 min of visible play (max 8/day). Spares swap for a missing card (AL_SWAP 3/5/8). Full set = +AL_SET 3% income, all = +AL_ALL 8%:
+  applied by wrapping `ecoK` (so it reaches all income).
