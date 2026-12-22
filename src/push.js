@@ -24,6 +24,15 @@ const NV = ['mkt', 'co', 'world', 'lux', 'bank', 'daily', 'lb', 'clan', 'pm', 'c
 const TZ = { egp: 2, aed: 4, sar: 3, kwd: 3, qar: 3, bhd: 3, omr: 4, usd: -5, eur: 1 };
 function quiet(cur, now) { const h = (new Date(now).getUTCHours() + (TZ[cur] ?? 3) + 24) % 24; return h >= 23 || h < 8; }
 const PER_RUN = 40;
+// Habit hour (hab1): each device keeps a 24-slot count of the UTC hours it was open in (one count per hour, from push/when);
+// the daily and come-back notes wait for the hour the player usually plays, at most HB_WAIT past their normal time.
+const HB_WAIT = 20 * H, HB_MIN = 4;
+function hbAdd(hb, now) { let a; try { a = JSON.parse(hb); } catch { a = null; } if (!Array.isArray(a) || a.length !== 24) a = Array(24).fill(0);
+  a[new Date(now).getUTCHours()]++; if (a.reduce((x, y) => x + y, 0) > 120) a = a.map(x => Math.floor(x / 2)); return JSON.stringify(a); }
+export function hbHour(hb) { let a; try { a = JSON.parse(hb); } catch { return -1; } if (!Array.isArray(a) || a.length !== 24) return -1;
+  // busiest hour, smoothed with its neighbours so one long evening does not hide the habit
+  let best = -1, bv = 0; for (let h = 0; h < 24; h++) { const v = a[h] * 2 + a[(h + 23) % 24] + a[(h + 1) % 24]; if (v > bv) { bv = v; best = h; } }
+  return best >= 0 && a[best] >= HB_MIN ? best : -1; }
 // only real push services, so the server never posts to arbitrary addresses
 const EP_RE = /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
 
@@ -272,7 +281,7 @@ export async function pushSetup(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS push_pending ON push_subs (pending, sent_at)'),
   ]);
   for (const col of ['next_at INTEGER NOT NULL DEFAULT 0', 'next_k TEXT', 'rem_n INTEGER NOT NULL DEFAULT 0', 'rem_for INTEGER NOT NULL DEFAULT 0', "vip_rem TEXT NOT NULL DEFAULT ''",
-    'seen INTEGER NOT NULL DEFAULT 0', "cur TEXT NOT NULL DEFAULT ''", "nv TEXT NOT NULL DEFAULT ''", 'srisk INTEGER NOT NULL DEFAULT 0']) {
+    'seen INTEGER NOT NULL DEFAULT 0', "cur TEXT NOT NULL DEFAULT ''", "nv TEXT NOT NULL DEFAULT ''", 'srisk INTEGER NOT NULL DEFAULT 0', "hb TEXT NOT NULL DEFAULT ''", 'hb_k INTEGER NOT NULL DEFAULT 0']) {
     try { await db.prepare('ALTER TABLE push_subs ADD COLUMN ' + col).run(); } catch { /* already there */ }
   }
   ready = true;
@@ -341,7 +350,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
       await db.prepare('UPDATE push_subs SET pending = NULL WHERE ep = ?1').bind(ep).run();
       // count it for the dashboard, and mark the link so the game can count the open
       let kind = 'rem';
-      try { const p = JSON.parse(row.pending); kind = p.k === 'e' ? 'e' : ['w', 'u', 'b', 's', 'test'].includes(p.k) ? p.k : 'rem'; } catch { /* reminder */ }
+      try { const p = JSON.parse(row.pending); kind = p.k === 'e' ? 'e' : ['w', 'u', 'b', 's', 'test'].includes(p.k) ? p.k : p.h ? 'remh' : 'rem'; } catch { /* reminder */ }
       if (kind !== 'test') {
         await featAdd(db, row.player, { ['ps_' + kind]: 1 });
         msg.url += (msg.url.includes('?') ? '&' : '?') + 'pn=' + kind;
@@ -377,8 +386,10 @@ export async function pushRoute({ db, path, method, body, url, json }) {
     // so it works for every device (also ones that never send a score, like the owner's)
     const cur = /^[a-z]{3}$/.test(body.cur || '') ? body.cur : '', nv = NV.includes(body.nv) ? body.nv : '';
     const lang = body.lang === 'en' ? 'en' : body.lang === 'ar' ? 'ar' : '';
+    const hk = Math.floor(now / H), hr = await db.prepare('SELECT hb, hb_k FROM push_subs WHERE ep = ?1').bind(ep).first();
+    const hb = hr && hr.hb_k !== hk ? hbAdd(hr.hb, now) : hr ? hr.hb : '';
     await db.prepare(`UPDATE push_subs SET next_at = ?2, next_k = ?3, seen = ?4, cur = CASE WHEN ?5 = '' THEN cur ELSE ?5 END, nv = ?6,
-      lang = CASE WHEN ?7 = '' THEN lang ELSE ?7 END WHERE ep = ?1`).bind(ep, t, t ? k : null, now, cur, nv, lang).run();
+      lang = CASE WHEN ?7 = '' THEN lang ELSE ?7 END, hb = ?8, hb_k = ?9 WHERE ep = ?1`).bind(ep, t, t ? k : null, now, cur, nv, lang, hb, hk).run();
     return json({ ok: true });
   }
 
@@ -491,8 +502,8 @@ export async function pushCron(env, site) {
   // Players who stopped playing get a short, spaced-out series (one step at a time, at least GAP apart,
   // never at night where they live): rewards to watch for, full vault, daily reward, then two "come back" notes.
   // "last here" = the device's own last visit (seen), or the last score for devices from before that existed
-  const { results: away } = await db.prepare(`SELECT ep, rem_n, rem_for, nv, cu AS cur, at, pc FROM (
-      SELECT s.ep, s.rem_n, s.rem_for, s.nv, s.last_sent, s.pending, COALESCE(NULLIF(s.cur, ''), p.cur) AS cu, COALESCE(p.created, 0) AS pc,
+  const { results: away } = await db.prepare(`SELECT ep, rem_n, rem_for, nv, cu AS cur, at, pc, hb FROM (
+      SELECT s.ep, s.rem_n, s.rem_for, s.nv, s.hb, s.last_sent, s.pending, COALESCE(NULLIF(s.cur, ''), p.cur) AS cu, COALESCE(p.created, 0) AS pc,
         CASE WHEN s.seen > 0 THEN s.seen ELSE COALESCE(p.updated, 0) END AS at
       FROM push_subs s LEFT JOIN players p ON p.id = s.player WHERE COALESCE(p.banned, 0) = 0)
     WHERE pending IS NULL AND at < ?1 AND at > ?2 AND last_sent < ?3 LIMIT 300`).bind(now - STEPS[0][0], now - 14 * 24 * H, now - GAP).all();
@@ -506,8 +517,16 @@ export async function pushCron(env, site) {
     if (k === 'nv') k = r.nv ? 'nv_' + r.nv : ads ? 'ads' : 'earn';
     // a player in their first two days gets a warmer "day 2" note instead of the daily-reward one
     if (k === 'day' && r.pc > now - 2 * 24 * H) k = 'day1';
+    // daily and come-back notes: wait for the hour this player usually plays (hab1)
+    let hab = false;
+    if (pick >= 3) {
+      const hh = hbHour(r.hb);
+      if (hh >= 0) {
+        if (new Date(now).getUTCHours() !== hh) { if (gone < STEPS[pick][0] + HB_WAIT) continue; } else hab = true;
+      }
+    }
     q.push(db.prepare('UPDATE push_subs SET pending = ?2, pend_at = ?3, rem_n = ?4, rem_for = ?5 WHERE ep = ?1 AND pending IS NULL')
-      .bind(r.ep, JSON.stringify({ k }), now, pick + 1, r.at));
+      .bind(r.ep, JSON.stringify(hab ? { k, h: 1 } : { k }), now, pick + 1, r.at));
   }
   // game events the device asked to be told about (chest ready, contract done, energy full), held back at night
   const { results: due } = await db.prepare(`SELECT s.ep, s.next_k, COALESCE(NULLIF(s.cur, ''), p.cur) AS cur FROM push_subs s LEFT JOIN players p ON p.id = s.player

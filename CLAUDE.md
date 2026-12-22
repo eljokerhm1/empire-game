@@ -506,3 +506,18 @@
 - «فكّرني» needs an account and notification permission (asks for it), then `cal/set {k, at, on}` (at = reminder time; table cal_rem, max 20).
   `calCron` (from pushCron every minute) turns due reminders into push events `cal_<k>` (held at night like every event; > 2 h late = dropped).
   acct/delete clears cal_rem. Feature health row 'cal' (cal_open / cal_on).
+
+## First 7 days journey (nj1, src/journey.js)
+- `nj/state` / `nj/claim {n}`: open for NJ_AGE (30) days after the player row was made, steps in order, one step a UAE day, step n needs n play
+  days (`seen`), account needed. Gems NJ_GEMS 3/4/5/6/8/10/15 (claims 'nj:<n>', gemlog 'journey <n>'); step 7 also adds the decoration
+  'dec_park' (skins + claims 'decor:dec_park'). Answer field `bal` = gem balance (`gems` is the prize list).
+- Client (end of index.html): card `#njC` above the Today board, dialog `#njDlg`, updGo 'nj'. Tasks are checked on the device from today's
+  counters (`S.daily` biz/ups/stock/sec via dq) and events of the day (`S.njE`, filled by an evLog wrapper: qz_ans, prd_set, fb_pick, glb_give,
+  dv_start_*, exp_ship_*); alliance = clanC / S.st.clan. `NJ_GO` = where «وريني» goes. Events nj_open, nj_1..nj_7 (panel feature health
+  row + the per-day line in the «🧩» card). No UPD_CODE entry on purpose: only new players can use it.
+
+## Habit-hour reminders (hab1, src/push.js)
+- push_subs.hb = 24 counts of the UTC hours the device was open (push/when adds one per hour, `hb_k` = last hour counted, halved past 120).
+  `hbHour` = busiest hour (with its neighbours) when it has ≥ HB_MIN 4. The away series' daily and come-back steps (index ≥ 3: day/day1/
+  back/back2) wait for that hour, at most HB_WAIT 20 h past their normal time; quiet hours still apply. Sent ones carry `h: 1`, counted as
+  ps_remh / po_remh (sent / opened) and shown against plain ps_rem / po_rem in the panel's «🧩» card.

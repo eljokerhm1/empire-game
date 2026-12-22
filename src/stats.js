@@ -60,6 +60,7 @@ export const FUSE = [
   ['yr', '🎁 حصاد السنة', ['yr_open'], ['yr_share', 'yr_save']], ['alb', '📸 الألبوم', ['alb_open'], ['alb_swap', 'alb_set']],
   ['dv', '💼 صفقات الاستثمار', [], ['dv_start_']], ['lim', '🎯 أوامر الأسعار', [], ['lim_set']],
   ['cal', '📅 تقويم الأحداث', ['cal_open'], ['cal_on']],
+  ['nj', '🧭 مشوار أول 7 أيام', ['nj_open'], ['nj_1', 'nj_2', 'nj_3', 'nj_4', 'nj_5', 'nj_6', 'nj_7']],
   ['mnt', '🎓 المرشدين', ['mnt_open'], ['mnt_pick', 'mnt_claim']], ['adv', '💡 المستشار المالي', ['adv_open'], ['adv_ask']],
 ];
 const fuseHit = (k, list) => list.some(x => x.endsWith('_') ? k.startsWith(x) : k === x);
@@ -84,5 +85,9 @@ export async function fuseAdmin(db, json) {
     const ul = [...u].filter(p => (seen.get(p) || 0) >= 3).length;
     return { key, name, open: Math.max(o.size, u.size), used: u.size, uses: n, prev: u0.size, loyal: u.size ? ul / u.size : 0 };
   });
-  return json({ ok: true, active: act, loyal: act ? loyal / act : 0, list: out.sort((a, b) => b.used - a.used || b.open - a.open) });
+  // habit-hour reminders (hab1) against the plain ones: sent / opened in the last 7 days
+  const hab = { s: 0, o: 0, s0: 0, o0: 0 };
+  for (const r of results) if (r.d > d - 7) { if (r.k === 'ps_remh') hab.s += r.n; else if (r.k === 'po_remh') hab.o += r.n; else if (r.k === 'ps_rem') hab.s0 += r.n; else if (r.k === 'po_rem') hab.o0 += r.n; }
+  const steps = [1, 2, 3, 4, 5, 6, 7].map(i => new Set(results.filter(r => r.k === 'nj_' + i).map(r => r.p)).size);
+  return json({ ok: true, active: act, loyal: act ? loyal / act : 0, hab, nj: steps, list: out.sort((a, b) => b.used - a.used || b.open - a.open) });
 }

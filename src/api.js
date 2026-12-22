@@ -11,6 +11,7 @@ import { eventsSetup, eventsRoute } from './events.js';
 import { civicSetup, civicRoute } from './civic.js';
 import { citySetup, cityRoute } from './city.js';
 import { calSetup, calRoute } from './cal.js';
+import { journeyRoute } from './journey.js';
 import { migRoute, MIG_MAX } from './mig.js';
 import { ttScore } from './tap.js';
 import { pushRoute, pushEvent, ownerAlert } from './push.js';
@@ -416,6 +417,8 @@ export async function handleApi(request, env, path) {
       if (ctr) return ctr;
       const cal = await calRoute({ db, path, body, json, player: b => player(db, b) });
       if (cal) return cal;
+      const nj = await journeyRoute({ db, path, body, json, player: b => player(db, b) });
+      if (nj) return nj;
       const ex = await extraRoute({ db, path, method: 'POST', url, body, json, player: b => player(db, b), env });
       if (ex) return ex;
       const r = await shopRoute({ db, env, path, method: 'POST', url, body, json, country: env.PPP_TEST || request.cf?.country || '',

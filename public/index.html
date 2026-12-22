@@ -1118,6 +1118,11 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .calm small{opacity:.75;font-size:12px}.calw{font-size:12.5px;color:#f5c451}.calw em{font-style:normal;opacity:.85}
 .calb{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;border:1px solid #f5c45155;background:#f5c45114;color:#f5c451;font:inherit;font-size:20px;cursor:pointer}.calb small{font-size:11px;font-weight:600;line-height:1.2}
 .calb.on{background:#3ddc8418;border-color:#3ddc8466;color:#3ddc84}
+.njc .ppt{flex:1}.njb{display:block;height:5px;margin-top:6px}.njd{max-width:460px}.njl{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.njl li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff12}.njl li>div{flex:1;display:flex;flex-direction:column;gap:3px}
+.njl li small{opacity:.75;font-size:12px}.njl .nj-lock{opacity:.5}.njl .nj-now{border-color:#f5c45177;background:#f5c45112}.njl .nj-ok .njn{background:#3ddc84;color:#06210f}
+.njn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#ffffff18;font-weight:700;font-size:13px}.njg{flex:none;font-weight:700;color:#f5c451;font-size:13px;text-align:center}
+.njr{display:flex;align-items:center;gap:8px;margin-top:6px}.njr em{font-style:normal;font-size:12.5px;opacity:.8}.njr button{padding:6px 14px}
 </style>
 </head>
 <body class="onhome">
@@ -8586,6 +8591,54 @@ function calOpen(){evLog('cal_open');lrnDlg('calDlg','cald');calDraw();calLoad()
 setInterval(()=>{if(!document.hidden){calCard();if($('#calDlg')&&!$('#calDlg').hidden&&!$('#calDlg .calb:focus'))calDraw()}},30000);
 setTimeout(()=>{calCard();calLoad()},2500);
 {const o=updGo;updGo=function(k){if(k=='cal'){document.querySelector('nav [data-t=home]')?.click();setTimeout(calOpen,400);return}return o.apply(this,arguments)}}
+
+/* ===== first 7 days journey (nj1): one task a play day for new players; gems from the server (nj/*), park decoration on day 7 ===== */
+const NJT=()=>S.lang=='en'?{t:'🧭 Your first 7 days',day:'Day {n} of 7',claim:'Collect {g} 💎',done:'✓ Done for today. Next task tomorrow',all:'🎉 Journey complete!',
+  go:'Show me',sub:'One small task a day. Each day pays gems, and day 7 adds a park for your city.',lock:'Opens on play day {n}',got:'✓ {g} 💎',park:'+ 🌳 park in your city',
+  tom:'Come back tomorrow for the next step',days:'Play on {n} different days to open it',err:'Try again in a moment',fin:'🎉 You finished the journey: +{g} 💎 and a park for your city!',
+  k:[['🏗️ Buy 3 projects today','Projects earn money even while you are away'],['⚡ Buy 5 upgrades today','Upgrades make your taps and projects stronger'],
+   ['📈 Buy any stock','Prices move every second: buy low, sell high'],['🧠 Answer the quiz or make a prediction','The daily quiz pays gems for a right answer'],
+   ['🤝 Join an alliance','Alliances have a shared bank, daily challenges and a weekly war'],['💼 Start a deal, an export or sponsor a team','Bigger moves for bigger profits'],
+   ['⏱️ Play 10 minutes today','Your empire grows every minute you play']]}
+ :{t:'🧭 مشوار أول 7 أيام',day:'يوم {n} من 7',claim:'استلم {g} 💎',done:'✓ خلّصت النهارده. المهمة الجاية بكرة',all:'🎉 خلّصت المشوار!',
+  go:'وريني',sub:'كل يوم مهمة صغيرة. كل يوم ليه جواهر، واليوم السابع معاه جنينة لمدينتك.',lock:'بيفتح في يوم اللعب رقم {n}',got:'✓ {g} 💎',park:'+ 🌳 جنينة في مدينتك',
+  tom:'ارجع بكرة للخطوة الجاية',days:'العب في {n} أيام مختلفة عشان تفتح',err:'جرّب تاني كمان شوية',fin:'🎉 خلّصت المشوار: +{g} 💎 وجنينة لمدينتك!',
+  k:[['🏗️ اشتري 3 مشاريع النهارده','المشاريع بتكسب حتى وانت قافل اللعبة'],['⚡ اشتري 5 ترقيات النهارده','الترقيات بتقوّي ضغطتك ومشاريعك'],
+   ['📈 اشتري أي سهم','الأسعار بتتحرك كل ثانية: اشتري رخيص وبيع غالي'],['🧠 جاوب مسألة اليوم أو اعمل توقع','مسألة اليوم بتدّي جواهر لو الإجابة صح'],
+   ['🤝 ادخل تحالف','التحالف فيه بنك مشترك وتحديات يومية وحرب كل أسبوع'],['💼 ابدأ صفقة أو شحنة تصدير أو ارعى فريق','حركات أكبر لمكسب أكبر'],
+   ['⏱️ العب 10 دقايق النهارده','إمبراطوريتك بتكبر كل دقيقة بتلعبها']]};
+const NJ_GO=['biz','ups','mkt','qz','clan','biz',''],NJ_N=[3,5,1,1,1,1,600];
+let NJ_=null;
+function njEv(){const d=dayNow();if(!S.njE||S.njE.d!=d)S.njE={d,k:{}};return S.njE.k}
+{const o=evLog;evLog=function(k){try{if(/^(qz_ans|prd_set|fb_pick|glb_give)$/.test(k)||/^(dv_start_|exp_ship_)/.test(k))njEv()[k.split('_')[0]]=1}catch(e){}return o.apply(this,arguments)}}
+function njProg(i){const D=dEnsure(),E=njEv();switch(i){case 0:return D.biz;case 1:return D.ups;case 2:return D.stock;case 3:return E.qz||E.prd?1:0;
+  case 4:return clanC||(S.st&&S.st.clan)?1:0;case 5:return E.dv||E.exp||E.fb||E.glb?1:0;case 6:return D.sec}return 0}
+const njDone=i=>njProg(i)>=NJ_N[i];
+async function njLoad(){if(!me||!ACCT)return;const {ok,d}=await xApi('nj/state');if(ok){NJ_=d;njCard()}}
+{const tb=$('#tdB');if(tb)tb.insertAdjacentHTML('beforebegin','<button type="button" id="njC" class="paperc njc" hidden><span class="ppi">🧭</span><span class="ppt"><small id="njK"></small><b id="njH" dir="auto"></b><i class="glbar njb"><i id="njP"></i></i></span><i class="ppd" id="njDot" hidden></i></button>')}
+function njCard(){const c=$('#njC');if(!c)return;const d=NJ_;c.hidden=!d||!d.on;if(c.hidden)return;const L=NJT(),i=d.got.length;
+  $('#njK').textContent=L.t+' · '+lrnJ(L.day,{n:i+1});
+  const wait=d.today||d.days<i+1;$('#njH').textContent=wait?(d.today?L.done:lrnJ(L.days,{n:i+1})):L.k[i][0];
+  const pr=wait?1:Math.min(1,njProg(i)/NJ_N[i]);$('#njP').style.width=(i/7*100+pr/7*100).toFixed(1)+'%';$('#njDot').hidden=wait||!njDone(i)}
+$('#njC')?.addEventListener('click',()=>njOpen());
+function njDraw(){const x=$('#njDlg .sbox');if(!x||$('#njDlg').hidden||!NJ_)return;const L=NJT(),d=NJ_,cur=d.got.length,wait=d.today||d.days<cur+1;
+  let b='<h2>'+H_(L.t)+'</h2><p class="note">'+H_(L.sub)+'</p><ol class="njl">';
+  for(let i=0;i<7;i++){const g=d.gems[i],st=i<cur?'ok':i==cur&&!wait?'now':'lock';
+    b+='<li class="nj-'+st+'"><span class="njn">'+(i<cur?'✓':i+1)+'</span><div><b>'+H_(L.k[i][0])+'</b><small>'+H_(st=='now'?L.k[i][1]:st=='ok'?lrnJ(L.got,{g}):i==cur&&d.today?L.tom:lrnJ(L.lock,{n:i+1}))+'</small>';
+    if(st=='now'){const p=njProg(i),n=NJ_N[i],ok=p>=n;
+      b+='<i class="glbar"><i style="width:'+Math.min(100,p/n*100).toFixed(0)+'%"></i></i><span class="njr">'+(ok?'<button type="button" class="pri" id="njGet">'+H_(lrnJ(L.claim,{g}))+'</button>':
+        (NJ_GO[i]?'<button type="button" class="sec" id="njGo">'+H_(L.go)+'</button>':'')+'<em>'+(i==6?Math.floor(p/60)+'/10':Math.min(p,n)+'/'+n)+'</em>')+'</span>'}
+    b+='</div><span class="njg">'+g+' 💎'+(i==6?'<br><small>🌳</small>':'')+'</span></li>'}
+  x.innerHTML=b+'</ol><div class="row"><button class="sec" data-close>'+H_(EVT().close)+'</button></div>';
+  $('#njGo')?.addEventListener('click',()=>{$('#njDlg').hidden=true;updGo(NJ_GO[cur])});
+  $('#njGet')?.addEventListener('click',async e=>{e.target.disabled=true;const {ok,d:r}=await xApi('nj/claim',{n:cur+1});
+    if(!ok){toast(r&&r.error=='tomorrow'?L.tom:r&&r.error=='days'?lrnJ(L.days,{n:cur+1}):L.err);njLoad().then(njDraw);return}
+    NJ_=r;lrnGems(r.bal);evLog('nj_'+(cur+1));try{sfx('cash')}catch(x){}
+    if(cur==6){try{celebrate()}catch(x){}toast(lrnJ(L.fin,{g:r.add}));exMe()}else toast('+'+r.add+' 💎');njCard();njDraw();try{tdDraw()}catch(x){}})}
+function njOpen(){if(!NJ_){njLoad();return}evLog('nj_open');lrnDlg('njDlg','njd');njDraw()}
+setInterval(()=>{if(!document.hidden&&NJ_&&NJ_.on){njCard();if($('#njDlg')&&!$('#njDlg').hidden&&!$('#njGet'))njDraw()}},3000);
+setTimeout(njLoad,2200);
+{const o=updGo;updGo=function(k){if(k=='nj'){document.querySelector('nav [data-t=home]')?.click();setTimeout(njOpen,500);return}return o.apply(this,arguments)}}
 
 /* loading screen (boot1): the main script reached its end */
 try{const b=document.getElementById('boot');if(b){clearInterval(window.__btI);b.classList.add('off');setTimeout(()=>b.remove(),380)}}catch(e){}
