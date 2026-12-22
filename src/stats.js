@@ -59,6 +59,7 @@ export const FUSE = [
   ['hg', '🤝 فِصال الموردين', ['hg_open'], ['hg_deal_']], ['du', '⚔️ المبارزات', ['du_open'], ['du_ask', 'du_ok']],
   ['yr', '🎁 حصاد السنة', ['yr_open'], ['yr_share', 'yr_save']], ['alb', '📸 الألبوم', ['alb_open'], ['alb_swap', 'alb_set']],
   ['dv', '💼 صفقات الاستثمار', [], ['dv_start_']], ['lim', '🎯 أوامر الأسعار', [], ['lim_set']],
+  ['cal', '📅 تقويم الأحداث', ['cal_open'], ['cal_on']],
   ['mnt', '🎓 المرشدين', ['mnt_open'], ['mnt_pick', 'mnt_claim']], ['adv', '💡 المستشار المالي', ['adv_open'], ['adv_ask']],
 ];
 const fuseHit = (k, list) => list.some(x => x.endsWith('_') ? k.startsWith(x) : k === x);

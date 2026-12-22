@@ -1113,6 +1113,11 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .dur{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:#ffffff08;margin:6px 0}.dur.w{border:1px solid #3ddc8466}.dur.l{border:1px solid #ff6b6b55}
 .dub{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}.dub .glbar{flex:1}.yrc{border:1px solid #f5c45188;background:linear-gradient(90deg,#f5c4511f,#ffffff06)}
 .yrcan{width:100%;max-width:300px;aspect-ratio:9/16;display:block;margin:6px auto 10px;border-radius:14px}
+.cald{max-width:460px}.call{display:flex;flex-direction:column;gap:8px;margin:12px 0}.calr{display:flex;gap:8px;align-items:stretch}
+.calm{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:10px 12px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff14;color:inherit;font:inherit;cursor:pointer}
+.calm small{opacity:.75;font-size:12px}.calw{font-size:12.5px;color:#f5c451}.calw em{font-style:normal;opacity:.85}
+.calb{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;border:1px solid #f5c45155;background:#f5c45114;color:#f5c451;font:inherit;font-size:20px;cursor:pointer}.calb small{font-size:11px;font-weight:600;line-height:1.2}
+.calb.on{background:#3ddc8418;border-color:#3ddc8466;color:#3ddc84}
 </style>
 </head>
 <body class="onhome">
@@ -8523,6 +8528,64 @@ async function yrOpen(){const L=YRT();evLog('yr_open');localStorage.setItem('emp
 $('#yrC').addEventListener('click',yrOpen);$('#duC').addEventListener('click',()=>duOpen());
 setTimeout(()=>{yrCard();yrLoad();duLoad()},2600);setInterval(()=>{if(!document.hidden)duLoad()},180000);
 {const o=updGo;updGo=function(k){if(k=='duel'||k=='yr'){document.querySelector('nav [data-t=home]')?.click();setTimeout(()=>{k=='duel'?duOpen():yrOpen()},500);return}return o.apply(this,arguments)}}
+
+/* ===== events calendar (cal1): every coming time in one window (times are UTC+4, shown in the phone's time), «فكّرني» = push ===== */
+const CLT=()=>S.lang=='en'?{t:'📅 Events calendar',k:'Coming up',sub:'Every timed event this week. Tap 🔔 and we will remind you before it starts.',none:'Nothing timed this week',
+  on:'Remind me',onx:'On',in:'in {t}',now:'now',today:'Today',tmr:'Tomorrow',full:'You already have many reminders',
+  noPush:'Turn on notifications first so the reminder can reach you',ios:'On iPhone: add the game to the Home Screen first, then turn on notifications',
+  acc:'Make an account to get reminders',ok:'✓ We will remind you {t}',off:'Reminder removed',open:'Open',d:'{d}d {h}h',dd:'{d} days',
+  fb:['⚽ League match','Your team: {n}','Sponsor a team before the match'],glb:['🌍 Weekend event starts','Everyone builds together for gems'],
+  glbx:['⏰ Weekend event ends','Collect your prizes before it closes'],myr:['🏛️ Mayor result','Last chance to vote and get 2 💎. The new mayor picks a perk for everyone'],cup:['🏆 Cups end','Tap cup · country cup · alliance war'],
+  rc:['🎁 Invite contest ends','Top inviters of the month win gems']}
+ :{t:'📅 تقويم الأحداث',k:'المواعيد الجاية',sub:'كل حدث ليه ميعاد الأسبوع ده. دوس 🔔 ونفكّرك قبل ما يبدأ.',none:'مفيش مواعيد الأسبوع ده',
+  on:'فكّرني',onx:'هفكّرك',in:'بعد {t}',now:'دلوقتي',today:'النهارده',tmr:'بكرة',full:'عندك تذكيرات كتير خلاص',
+  noPush:'شغّل الإشعارات الأول عشان التذكير يوصلك',ios:'على الآيفون: ضيف اللعبة للشاشة الرئيسية الأول وبعدين شغّل الإشعارات',
+  acc:'اعمل حساب عشان توصلك التذكيرات',ok:'✓ هنفكّرك {t}',off:'اتلغى التذكير',open:'افتح',d:'{d} يوم و{h} ساعة',dd:'{d} يوم',
+  fb:['⚽ ماتش الدوري','فريقك: {n}','ارعى فريق قبل الماتش'],glb:['🌍 حدث نهاية الأسبوع بيبدأ','الكل بيبني مع بعض ويكسب جواهر'],
+  glbx:['⏰ حدث نهاية الأسبوع بيخلص','استلم جوايزك قبل ما يقفل'],myr:['🏛️ نتيجة العمدة','آخر فرصة تصوّت وتاخد 2 💎. العمدة الجديد بيختار مكافأة للكل'],cup:['🏆 البطولات بتخلص','بطولة الضغط · كأس البلاد · حرب التحالفات'],
+  rc:['🎁 مسابقة الدعوات بتخلص','أكتر ناس دعوا أصحاب الشهر ده بياخدوا جواهر']};
+const CAL_U=4*36e5,calAt=(d,h)=>d*864e5+h*36e5-CAL_U,calDay=t=>Math.floor((t+CAL_U)/864e5);
+// [k, event time, reminder time, go]; UAE day d: weekday (d+4)%7 (0 = Sunday, 5 = Friday)
+function calList(now){now=now||Date.now();const d=calDay(now),out=[],wd=x=>(x+4)%7,nx=(w,from)=>{for(let i=from||0;i<8;i++)if(wd(d+i)==w)return d+i;return d+7};
+  let k=calAt(d,20);if(k<=now)k=calAt(d+1,20);out.push(['fb',k,k-15*6e4,'fb']);
+  const inW=[5,6,0].includes(wd(d)),fri=nx(5,inW?1:0),sunE=inW?calAt(nx(0)+1,0):calAt(fri+3,0);
+  if(!inW)out.push(['glb',calAt(fri,0),calAt(fri,10),'glb']);out.push(['glbx',sunE,sunE-4*36e5,'glb']);
+  const mon=nx(1,1),mt=calAt(mon,0);out.push(['myr',mt,mt-3.5*36e5,'myr']);
+  const cup=Math.floor((now-4*864e5)/(7*864e5)+1)*7*864e5+4*864e5;out.push(['cup',cup,cup-7*36e5,'cup']);
+  const md=new Date(now+CAL_U),me1=Date.UTC(md.getUTCFullYear(),md.getUTCMonth()+1,1)-CAL_U;if(me1-now<8*864e5)out.push(['rc',me1,me1-4*36e5,'share']);
+  return out.filter(x=>x[1]>now&&x[1]-now<8*864e5).sort((a,b)=>a[1]-b[1])}
+let CAL_=[];const calHas=(k,at)=>CAL_.some(x=>x[0]==k&&x[1]==at);
+async function calLoad(){if(!me)return;const {ok,d}=await xApi('cal/state');if(ok){CAL_=d.list||[];calCard()}}
+function calWhen(t){const L=CLT(),n=Date.now(),a=new Date(t),b=new Date(n),dd=Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-new Date(b.getFullYear(),b.getMonth(),b.getDate()))/864e5),
+  hm=a.toLocaleTimeString(S.lang=='en'?'en-US':'ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'});
+  return (dd==0?L.today:dd==1?L.tmr:a.toLocaleDateString(S.lang=='en'?'en-US':'ar-EG-u-nu-latn',{weekday:'long'}))+' · '+hm}
+function calLeft(ms){const L=CLT();if(ms<=0)return L.now;const dd=Math.floor(ms/864e5);return lrnJ(L.in,{t:dd?(ms%864e5<36e5?lrnJ(L.dd,{d:dd}):lrnJ(L.d,{d:dd,h:Math.floor(ms%864e5/36e5)})):exLeft(ms)})}
+function calSub(k){const L=CLT();if(k=='fb'){try{if(FB_&&FB_.mine>=0)return lrnJ(L.fb[1],{n:fbN(FB_.mine)})}catch(e){}return L.fb[2]}return L[k][1]}
+{const tb=$('#tdB');if(tb)tb.insertAdjacentHTML('afterend','<button type="button" id="calC" class="paperc" hidden><span class="ppi">📅</span><span class="ppt"><small id="calK"></small><b id="calH" dir="auto"></b></span></button>')}
+function calCard(){const c=$('#calC');if(!c)return;c.hidden=!me;if(!me)return;const L=CLT(),x=calList()[0];$('#calK').textContent=L.t;
+  $('#calH').textContent=x?L[x[0]][0]+' · '+calLeft(x[1]-Date.now()):L.none}
+$('#calC')?.addEventListener('click',()=>calOpen());
+function calGo(g){$('#calDlg').hidden=true;if(g=='cup'){try{ttOpen()}catch(e){}return}updGo(g)}
+async function calTog(k,at,ev,b){const L=CLT(),on=!calHas(k,at);if(!ACCT){toast(L.acc);return}
+  if(on){if(!pushable()){toast(isIos()&&!isStandalone()?L.ios:L.noPush);return}
+    if(Notification.permission!='granted'){let p='denied';try{p=await Notification.requestPermission()}catch(e){}if(p!='granted'){toast(L.noPush);return}}
+    try{await pushSub()}catch(e){}if(!(await ntSub())){toast(L.noPush);return}}
+  b.disabled=true;const {ok,d}=await xApi('cal/set',{k,at,on});b.disabled=false;
+  if(!ok){toast(d&&d.error=='full'?L.full:EVT().err);return}CAL_=d.list||[];evLog(on?'cal_on':'cal_off');
+  toast(on?lrnJ(L.ok,{t:calWhen(at)}):L.off);calDraw();calCard()}
+function calDraw(){const x=$('#calDlg .sbox');if(!x||$('#calDlg').hidden)return;const L=CLT(),n=Date.now(),list=calList(n);
+  let b='<h2>'+H_(L.t)+'</h2><p class="note">'+H_(L.sub)+'</p><div class="call">';
+  if(!list.length)b+='<p class="note">'+H_(L.none)+'</p>';
+  list.forEach(([k,t,r,g])=>{const has=calHas(k,r),soon=r<=n;
+    b+='<div class="calr"><button type="button" class="calm" data-g="'+g+'"><b>'+H_(L[k][0])+'</b><small>'+H_(calSub(k))+'</small><span class="calw">'+H_(calWhen(t))+' · <em>'+H_(calLeft(t-n))+'</em></span></button>'+
+      (soon?'':'<button type="button" class="calb'+(has?' on':'')+'" data-k="'+k+'" data-r="'+r+'">'+(has?'✅':'🔔')+'<small>'+H_(has?L.onx:L.on)+'</small></button>')+'</div>'});
+  x.innerHTML=b+'</div><div class="row"><button class="sec" data-close>'+H_(EVT().close)+'</button></div>';
+  x.querySelectorAll('.calm').forEach(e=>e.addEventListener('click',()=>calGo(e.dataset.g)));
+  x.querySelectorAll('.calb').forEach(e=>e.addEventListener('click',()=>calTog(e.dataset.k,+e.dataset.r,0,e)))}
+function calOpen(){evLog('cal_open');lrnDlg('calDlg','cald');calDraw();calLoad().then(calDraw)}
+setInterval(()=>{if(!document.hidden){calCard();if($('#calDlg')&&!$('#calDlg').hidden&&!$('#calDlg .calb:focus'))calDraw()}},30000);
+setTimeout(()=>{calCard();calLoad()},2500);
+{const o=updGo;updGo=function(k){if(k=='cal'){document.querySelector('nav [data-t=home]')?.click();setTimeout(calOpen,400);return}return o.apply(this,arguments)}}
 
 /* loading screen (boot1): the main script reached its end */
 try{const b=document.getElementById('boot');if(b){clearInterval(window.__btI);b.classList.add('off');setTimeout(()=>b.remove(),380)}}catch(e){}

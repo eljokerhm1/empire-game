@@ -496,3 +496,13 @@
   the script never gets there. pointer-events: none. Keep it light: animations there cost load time on weak phones (only the bar moves).
 - Measured (local, Chrome throttling): page = 390 KB gzip; slow 3G + 6× CPU ≈ 9.4 s download + ~1.5 s script. Minifying would save only ~5%.
   Moving the late feature blocks to a lazy file was not done: offline earnings at start need their income bonuses (album, charity, weather…).
+
+## Events calendar (cal1)
+- Client (end of index.html): `calList(now)` builds the coming times from the game clock (UTC+4 days, shown in the phone's time):
+  fb league kick-off 20:00 (remind −15 min), glb weekend start Fri 00:00 (remind Fri 10:00), glbx weekend end Mon 00:00 (remind Sun 20:00),
+  myr mayor result Mon 00:00 (remind Sun 20:30, last chance to vote), cup tap cup / country cup / alliance war end Mon 00:00 UTC (remind Sun 21:00 UAE),
+  rc invite contest month end (when < 8 days; remind 20:00 the last day). Card `#calC` after the Today board, dialog `#calDlg`, updGo 'cal'.
+  New timed events: add a row to calList, a key to CAL_K (src/cal.js) and texts ev_cal_<k> + go in src/push.js.
+- «فكّرني» needs an account and notification permission (asks for it), then `cal/set {k, at, on}` (at = reminder time; table cal_rem, max 20).
+  `calCron` (from pushCron every minute) turns due reminders into push events `cal_<k>` (held at night like every event; > 2 h late = dropped).
+  acct/delete clears cal_rem. Feature health row 'cal' (cal_open / cal_on).
