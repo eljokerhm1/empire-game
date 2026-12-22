@@ -1078,6 +1078,13 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .bdg button.on{border:2px solid #f5c451;background:#f5c45122}.bdc{grid-template-columns:repeat(6,1fr)}.bdc button{border-radius:50%;max-width:40px;justify-self:center;width:100%}.bdc button.on{outline:3px solid #fff;outline-offset:2px}
 .bde{color:#ff6b6b;font-weight:700;min-height:1em;margin:4px 0}
 .pfcv{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.pfbr{padding:3px 10px;border-radius:999px;border:1px solid;font-weight:800;background:#0b1220}.pfch{padding:3px 10px;border-radius:999px;background:#3ddc8418;color:#9ff0c2;font-weight:700}
+.exc h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}.exc h3 small{opacity:.6;font-weight:600}
+.exr{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:#ffffff08;margin:6px 0;font-size:14px}.exr.ok{flex-direction:row;align-items:center;justify-content:space-between;border:1px solid #3ddc8466}
+.exnew{width:100%;margin-top:6px}.exl{font-weight:800;margin:10px 0 4px}
+.exg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.exg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:1px solid var(--line2);background:#ffffff08;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}
+.exg button b{font-size:22px}.exg button small{opacity:.7;font-size:11px}.exg button.on{border:2px solid #f5c451;background:#f5c4511a}.exg button.hot{box-shadow:0 0 0 1px #ff8a3d inset}.exg button:disabled{opacity:.4}
+.ex2{grid-template-columns:repeat(2,1fr)}.exhot{color:#ffb070;font-weight:700;margin:6px 0 0}
+.exsum{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#3ddc8414;margin-top:12px}.exsum span{font-weight:800;color:#9ff0c2}.exsum small{opacity:.75}
 </style>
 </head>
 <body class="onhome">
@@ -8124,6 +8131,66 @@ function cvSvg(chr,brand){let g='';const xs={school:52,hosp:612,well:356,park:70
 $('#chC').addEventListener('click',chrOpen);$('#bdC').addEventListener('click',bdOpen);
 setTimeout(()=>{chrLoad();bdLoad()},3200);setInterval(()=>{if(me&&!document.hidden){chrLoad()}},10*60000);setTimeout(()=>{chrCard();bdCard()},1500);
 {const o=updGo;updGo=function(k){if(k=='chr'){setTimeout(chrOpen,500);return}if(k=='brd'){setTimeout(bdOpen,500);return}return o.apply(this,arguments)}}
+
+/* ===== export lines (exp1): ship goods abroad by sea or air; result fixed when shipped (roll r), shown on arrival ===== */
+const EXD=[['sa','🇸🇦','السعودية','Saudi Arabia',1],['ae','🇦🇪','الإمارات','UAE',1],['eg','🇪🇬','مصر','Egypt',1],['de','🇩🇪','ألمانيا','Germany',2],['jp','🇯🇵','اليابان','Japan',3],['br','🇧🇷','البرازيل','Brazil',3]];
+const EXM={sea:{i:'🚢',min:90,x:1.45,risk:.14},air:{i:'✈️',min:25,x:1.2,risk:.05}};
+const EXZ={s:.5,m:2,l:6},EX_MIN=5e4,EX_BIG=1e6;
+const exMax=()=>2+(vipOn()?1:0);
+function exDem(k,d){d=d==null?evDay():d;const i=EXD.findIndex(x=>x[0]==k),hot=Math.floor(wxRnd(d,77)*EXD.length);return i==hot?1.35:+(0.85+wxRnd(d,30+i)*0.35).toFixed(2)}
+const EXT=()=>S.lang=='en'?{t:'🌍 Export lines',sub:'Ship your goods abroad. Sea is slow but pays more; air is fast and safer. Prices change every day.',
+  lock:'Opens at {m} best wealth',new:'🚢 New shipment',full:'All {n} lines busy',to:'To',how:'How',sz:'Cargo',szN:{s:'Small',m:'Medium',l:'Large'},
+  sea:'Sea',air:'Air',risk:'Risk {r}%',time:'{t}',ship:'Ship for {m}',exp:'Expected back: {m}',dem:'Demand ×{x}',hot:'🔥 Hot market today',
+  run:'{f} {n} · {i} arrives in {t}',arr:'{f} {n} · arrived!',get:'Collect {m}',noCash:'Not enough cash',bigLock:'Large opens at {m} best wealth',
+  ev:{ok:'✅ Arrived safely',hot:'🔥 High demand! +20%',storm:'🌊 Storm at sea: 35% of the cargo was lost',late:'🛃 Held at customs: late and a small fee'},
+  late:'🛃 Held at customs · new arrival in {t}',sent:'🚢 Shipment on its way to {n}'}
+ :{t:'🌍 خطوط التصدير',sub:'صدّر بضاعتك برّه. البحر أبطأ بس مكسبه أكتر، والجو أسرع وأأمن. الأسعار بتتغير كل يوم.',
+  lock:'بيفتح لما ثروتك توصل {m}',new:'🚢 شحنة جديدة',full:'كل الخطوط الـ {n} شغالة',to:'لفين',how:'إزاي',sz:'حجم الشحنة',szN:{s:'صغيرة',m:'متوسطة',l:'كبيرة'},
+  sea:'بحر',air:'جو',risk:'مخاطرة {r}%',time:'{t}',ship:'اشحن بـ {m}',exp:'المتوقع يرجعلك: {m}',dem:'الطلب ×{x}',hot:'🔥 السوق ده نار النهارده',
+  run:'{f} {n} · {i} توصل بعد {t}',arr:'{f} {n} · وصلت!',get:'استلم {m}',noCash:'الكاش مش كفاية',bigLock:'الكبيرة بتفتح لما ثروتك توصل {m}',
+  ev:{ok:'✅ وصلت بالسلامة',hot:'🔥 الطلب عالي! +20%',storm:'🌊 عاصفة في البحر: ضاع 35% من الشحنة',late:'🛃 اتحجزت في الجمارك: اتأخرت وفيه رسوم صغيرة'},
+  late:'🛃 محجوزة في الجمارك · توصل بعد {t}',sent:'🚢 الشحنة في الطريق لـ {n}'};
+const exName=k=>{const d=EXD.find(x=>x[0]==k);return d?(S.lang=='en'?d[3]:d[2]):k};
+const exFlag=k=>(EXD.find(x=>x[0]==k)||[])[1]||'';
+function exPlan(k,m,z){const d=EXD.find(x=>x[0]==k),M=EXM[m],c=Math.max(1,Math.round(rMoney(EXZ[z])));return {c,p:Math.round(c*M.x*exDem(k)),min:M.min*d[4]}}
+function exShip(k,m,z){const L=EXT();S.ex=S.ex||[];if(S.ex.length>=exMax()){toast(lrnJ(L.full,{n:exMax()}));return false}
+  if(z=='l'&&(S.best||0)<EX_BIG)return false;const P=exPlan(k,m,z);if(S.cash<P.c){toast(L.noCash);try{sfx('err')}catch(e){}return false}
+  const r=Math.random(),M=EXM[m];let ev='ok';if(r<M.risk)ev=(m=='sea'&&r<M.risk*.5)?'storm':'late';else if(r>.88)ev='hot';
+  const t=Date.now(),e0=t+P.min*60000,e=ev=='late'?t+P.min*90000:e0;
+  const pay=Math.round(P.p*(ev=='storm'?.65:ev=='hot'?1.2:ev=='late'?.95:1));
+  S.cash-=P.c;S.ex.push({k,m,z,c:P.c,pay,ev,t,e0,e});update();save();evLog('exp_ship_'+m);try{sfx('buy')}catch(e){}toast(lrnJ(L.sent,{n:exName(k)}));exDraw();return true}
+function exGet(i){const x=(S.ex||[])[i],L=EXT();if(!x||Date.now()<x.e)return;S.ex.splice(i,1);earn(x.pay);S.st=S.st||{};S.st.exN=(S.st.exN||0)+1;
+  toast(L.ev[x.ev]+' · +'+money(x.pay),5000);evLog('exp_get_'+x.ev);try{x.ev=='storm'?sfx('err'):celebrate()}catch(e){}if(Math.random()<.25)setTimeout(()=>albDrop('exp'),1200);update();save();exDraw()}
+function exLeft(ms){ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1000);return h?h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'):m+':'+String(s).padStart(2,'0')}
+function exRow(x,i){const L=EXT(),n=Date.now(),f=exFlag(x.k);
+  if(n>=x.e)return '<div class="exr ok"><span>'+H_(lrnJ(L.arr,{f,n:exName(x.k)}))+'</span><button class="pri sm" data-exg="'+i+'">'+H_(lrnJ(L.get,{m:'?'}).replace(' ?',''))+'</button></div>';
+  const late=x.ev=='late'&&n>=x.e0;
+  return '<div class="exr"><span data-exr="'+i+'">'+H_(late?f+' '+exName(x.k)+' · '+lrnJ(L.late,{t:exLeft(x.e-n)}):lrnJ(L.run,{f,n:exName(x.k),i:EXM[x.m].i,t:exLeft(x.e-n)}))+'</span><i class="glbar"><i style="transform:scaleX('+Math.min(1,(n-x.t)/(x.e-x.t)).toFixed(3)+')"></i></i></div>'}
+function exDraw(){const box=$('#exC');if(!box)return;const sec=box.closest('section');if(sec&&sec.hidden)return;const L=EXT();
+  if((S.best||0)<EX_MIN){box.innerHTML='<h3>'+H_(L.t)+'</h3><p class="note">🔒 '+H_(lrnJ(L.lock,{m:money(EX_MIN)}))+'</p>';return}
+  const ex=S.ex||[];box.innerHTML='<h3>'+H_(L.t)+' <small>'+ex.length+'/'+exMax()+'</small></h3>'+ex.map(exRow).join('')
+    +'<button class="sec exnew" id="exNew"'+(ex.length>=exMax()?' disabled':'')+'>'+H_(ex.length>=exMax()?lrnJ(L.full,{n:exMax()}):L.new)+'</button>'}
+function exTick(){const box=$('#exC');if(!box||!box.firstChild)return;const sec=box.closest('section');if(sec&&sec.hidden)return;const n=Date.now(),L=EXT();let redraw=false;
+  (S.ex||[]).forEach((x,i)=>{const s=box.querySelector('[data-exr="'+i+'"]');if(n>=x.e){if(s)redraw=true;return}if(!s)return;const late=x.ev=='late'&&n>=x.e0;
+    s.textContent=late?exFlag(x.k)+' '+exName(x.k)+' · '+lrnJ(L.late,{t:exLeft(x.e-n)}):lrnJ(L.run,{f:exFlag(x.k),n:exName(x.k),i:EXM[x.m].i,t:exLeft(x.e-n)});
+    const g=s.parentNode.querySelector('.glbar>i');if(g)g.style.transform='scaleX('+Math.min(1,(n-x.t)/(x.e-x.t)).toFixed(3)+')'});if(redraw)exDraw()}
+function exOpen(){const L=EXT();evLog('exp_open');if((S.best||0)<EX_MIN){toast('🔒 '+lrnJ(L.lock,{m:money(EX_MIN)}));return}const x=lrnDlg('exDlg','exd');let sel={k:EXD[0][0],m:'sea',z:'s'};
+  const hot=EXD.find(d=>exDem(d[0])>=1.35);if(hot)sel.k=hot[0];
+  const draw=()=>{const P=exPlan(sel.k,sel.m,sel.z),M=EXM[sel.m],big=(S.best||0)>=EX_BIG;
+    x.innerHTML='<h2>'+H_(L.t)+'</h2><p class="note">'+H_(L.sub)+'</p><p class="exl">'+H_(L.to)+'</p><div class="exg">'
+     +EXD.map(d=>{const dm=exDem(d[0]);return '<button type="button" data-k="'+d[0]+'" class="'+(sel.k==d[0]?'on':'')+(dm>=1.35?' hot':'')+'"><b>'+d[1]+'</b><span>'+H_(S.lang=='en'?d[3]:d[2])+'</span><small>×'+dm+'</small></button>'}).join('')+'</div>'
+     +(exDem(sel.k)>=1.35?'<p class="exhot">'+H_(L.hot)+'</p>':'')
+     +'<p class="exl">'+H_(L.how)+'</p><div class="exg ex2">'+['sea','air'].map(m=>{const Q=exPlan(sel.k,m,sel.z);return '<button type="button" data-m="'+m+'" class="'+(sel.m==m?'on':'')+'"><b>'+EXM[m].i+'</b><span>'+H_(L[m])+' · '+exLeft(Q.min*60000)+'</span><small>×'+EXM[m].x+' · '+H_(lrnJ(L.risk,{r:Math.round(EXM[m].risk*100)}))+'</small></button>'}).join('')+'</div>'
+     +'<p class="exl">'+H_(L.sz)+'</p><div class="exg ex3">'+['s','m','l'].map(z=>'<button type="button" data-z="'+z+'" class="'+(sel.z==z?'on':'')+'"'+(z=='l'&&!big?' disabled title="'+H_(lrnJ(L.bigLock,{m:money(EX_BIG)}))+'"':'')+'><span>'+H_(L.szN[z])+'</span><small>'+money(Math.round(rMoney(EXZ[z])))+'</small></button>').join('')+'</div>'
+     +'<div class="exsum"><span>'+H_(lrnJ(L.exp,{m:money(P.p)}))+'</span><small>'+H_(lrnJ(L.dem,{x:exDem(sel.k)}))+' · '+H_(lrnJ(L.risk,{r:Math.round(M.risk*100)}))+'</small></div>'
+     +'<div class="row"><button class="pri" id="exGo">'+H_(lrnJ(L.ship,{m:money(P.c)}))+'</button><button class="sec" data-close>'+H_(EVT().close)+'</button></div>'};
+  draw();x.onclick=e=>{const b=e.target.closest('[data-k],[data-m],[data-z]');if(b&&!b.disabled){if(b.dataset.k)sel.k=b.dataset.k;if(b.dataset.m)sel.m=b.dataset.m;if(b.dataset.z)sel.z=b.dataset.z;draw();return}
+    if(e.target.id=='exGo'&&exShip(sel.k,sel.m,sel.z))x.closest('.modal').hidden=true}}
+{const d=$('#dvC');if(d)d.insertAdjacentHTML('afterend','<div id="exC" class="lgc exc"></div>')}
+$('#exC').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-exg]');if(g){e.preventDefault();exGet(+g.dataset.exg);return}if(e.target.closest('#exNew')&&!e.target.closest('#exNew').disabled){e.preventDefault();exOpen()}});
+setInterval(exTick,1000);setInterval(exDraw,30000);setTimeout(exDraw,1500);document.addEventListener('click',e=>{if(e.target.closest('[data-t="biz"],[data-bb="biz"]'))setTimeout(exDraw,80)},true);
+{const o=ntNext;ntNext=function(){let e=o.apply(this,arguments);try{const n=Date.now();(S.ex||[]).forEach(x=>{if(x.e-n>60000&&(!e||x.e<e[0]))e=[x.e,'ex']})}catch(x){}return e}}
+{const o=updGo;updGo=function(k){if(k=='exp'){(document.querySelector('#bbar [data-bb="biz"]')||document.querySelector('nav [data-t="biz"]'))?.click();setTimeout(()=>{exDraw();$('#exC')?.scrollIntoView({block:'center',behavior:'smooth'})},400);return}return o.apply(this,arguments)}}
 
 }
 </script>

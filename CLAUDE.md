@@ -426,3 +426,10 @@
   changes are free. Kept in `S.brand`. Card #bdC, dialog #bdDlg.
 - City: `cvSvg(chr, brand)` added by a drawCity wrapper (own city from S, a profile's city from PX): charity emojis on the ground, brand sign at
   the top centre. Profile line `#pfCv` (brand chip + charity title) after #pfTier. updGo 'chr' / 'brd'. acct/delete clears charity.
+
+## Export lines (exp1)
+- Client only (end of index.html): card `#exC` in «المشاريع» after the deals card (opens at EX_MIN 50K best wealth), dialog `#exDlg`.
+  Destinations EXD (6 real countries, distance 1–3), modes EXM (sea 90 min × distance, ×1.45, 14% risk; air 25 min, ×1.2, 5%), sizes EXZ
+  (rMoney 0.5/2/6 h; large from EX_BIG 1M). Demand `exDem(k, day)` ×0.85–1.2 a day, one hot market ×1.35 (seeded with wxRnd).
+  `exShip` fixes the outcome when shipped (ok / hot +20% / storm −35%, sea only / customs late +50% time, −5%), `S.ex` = running
+  (max exMax(): 2, +1 VIP), `exGet` pays on arrival (+ album card 25%, S.st.exN). Push kind 'ex' through `ntNext` (src/push.js EV, opens /?go=exp).

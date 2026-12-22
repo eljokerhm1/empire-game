@@ -13,7 +13,7 @@ import { featAdd } from './stats.js';
 import { ttWarn } from './tap.js';
 
 const H = 3600000;
-const EV = ['chest', 'con', 'en', 'lim', 'lic', 'dl'];
+const EV = ['chest', 'con', 'en', 'lim', 'lic', 'dl', 'ex'];
 // reminder series for players who are away: [time away, message]
 // 'nv' = a part of the game the player has not opened for a while (sent by the game), else the ads note
 const STEPS = [[45 * 60000, 'earn'], [3 * H, 'nv'], [8 * H, 'off'], [22 * H, 'day'], [3 * 24 * H, 'back'], [7 * 24 * H, 'back2']];
@@ -52,6 +52,7 @@ const TXT = {
     lim: '🎯 السهم وصل للسعر اللي حددته في أمر البورصة! ادخل شوف أمرك.',
     lic: '🗂️ ورقة من أوراقك الرسمية هتخلص كمان نص ساعة! جدّدها قبل ما تيجي زيارة تفتيش وتاخد مخالفة.',
     dl: '💼 صفقة الاستثمار بتاعتك خلصت! ادخل شوف نجحت ولا لأ.',
+    ex: '🚢 شحنتك وصلت! ادخل استلم فلوسها.',
     en: '⚡ طاقة الضغط اتملت على الآخر. ارجع اضغط واكسب!',
     vip3: '👑 الـ VIP بتاعك هيخلص خلال 3 أيام. جدّده دلوقتي وخد 3 أيام هدية زيادة 🎁',
     vip1: '⏰ فاضل أقل من يوم على الـ VIP بتاعك! جدّد قبل ما يخلص وخد 3 أيام هدية وحافظ على شهورك ورا بعض 👑',
@@ -109,6 +110,7 @@ const TXT = {
     lim: '🎯 A stock reached the price you set in your order! Come and see your order.',
     lic: '🗂️ One of your official papers runs out in 30 minutes! Renew it before an inspector visits and fines you.',
     dl: '💼 Your investment deal has finished! Come and see if it worked.',
+    ex: '🚢 Your shipment has arrived! Come and collect the money.',
     en: '⚡ Your tap energy is full. Come back and tap!',
     vip3: '👑 Your VIP ends in 3 days. Renew now and get 3 extra days free 🎁',
     vip1: '⏰ Less than a day of VIP left! Renew before it ends for 3 free days and keep your month streak 👑',
@@ -301,7 +303,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
         else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2', 'rcwin'].includes(p.e) ? '/?go=share' : p.e === 'streak' ? '/?go=daily' : p.e === 'paper' ? '/?go=paper' : /^cw/.test(p.e) ? '/?go=clan' : p.e === 'ccwin' ? '/?go=cc' : '/', tag: 'empire-e-' + p.e };
         else if (p.k === 'w') { const w = wkText(row.lang, p); msg = { title: w.title, body: w.body, url: '/?go=lb', tag: 'empire-w' }; }
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };
-        else if (typeof t[p.k] === 'string' && p.k !== 'title') msg = { title: t.title, body: t[p.k], url: /^vip/.test(p.k) ? '/?go=vipp' : p.k === 'lim' ? '/?go=mkt' : (p.k === 'lic' || p.k === 'dl') ? '/?go=biz' : '/', tag: 'empire-' + p.k };
+        else if (typeof t[p.k] === 'string' && p.k !== 'title') msg = { title: t.title, body: t[p.k], url: /^vip/.test(p.k) ? '/?go=vipp' : p.k === 'lim' ? '/?go=mkt' : p.k === 'ex' ? '/?go=exp' : (p.k === 'lic' || p.k === 'dl') ? '/?go=biz' : '/', tag: 'empire-' + p.k };
         else msg = { title: t.title, body: t.off, url: '/', tag: 'empire-off' };
       } catch { /* keep the default */ }
       await db.prepare('UPDATE push_subs SET pending = NULL WHERE ep = ?1').bind(ep).run();
