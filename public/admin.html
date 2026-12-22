@@ -532,6 +532,9 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
       <div class="grid g2">
         <div class="card"><h3>🔗 مصادر اللاعبين</h3><div class="tblw"><table class="tbl"><thead><tr><th>المصدر</th><th>لاعبين</th><th>جداد 7 أيام</th><th>نشطين 7</th><th>رجعوا تاني يوم</th><th>دفعوا</th><th>$</th></tr></thead><tbody id="stS"></tbody></table></div></div>
         <div class="card"><h3>🌍 المناطق</h3><div class="list" id="stR"></div><h3 style="margin-top:16px">🏆 الأغنى</h3><div class="list" id="stTop"></div></div>
+        <details class="card" id="fuC" style="grid-column:1/-1"><summary><b>🧩 المميزات شغالة ولا لا؟</b> <span class="mut small">(آخر 7 أيام · لاعبين بحساب)</span></summary>
+          <p class="mut small" id="fuS" style="margin:8px 0"></p><div class="tblw"><table class="tbl"><thead><tr><th>الميزة</th><th>فتحوها</th><th>استخدموها</th><th>من النشطين</th><th>مرات</th><th>الأسبوع اللي قبله</th><th>بيلعبوا 3+ أيام</th><th></th></tr></thead><tbody id="fuT"></tbody></table></div>
+          <p class="mut small" style="margin-top:8px">🟢 بيستخدمها 15%+ من النشطين · 🟡 من 5% لـ 15% · 🔴 أقل من 5%. «بيلعبوا 3+ أيام» = من اللي استخدموها، كام واحد لعب 3 أيام أو أكتر الأسبوع ده (قارنها بالمتوسط فوق). الرقم ده بيبيّن مين بيستخدمها، مش لازم إنها هي السبب إنهم بيرجعوا.</p></details>
         <div class="card"><h3>🧩 استخدام المميزات</h3><div class="tblw" style="max-height:420px"><table class="tbl"><thead><tr><th>الحدث</th><th>النهارده</th><th>لاعبين</th><th>7 أيام</th><th>لاعبين</th></tr></thead><tbody id="stF"></tbody></table></div></div>
         <div class="card"><h3>💎 حركة الجواهر <small>آخر 7 أيام</small></h3><div class="tblw" style="max-height:420px"><table class="tbl"><thead><tr><th>المصدر</th><th>دخل</th><th>خرج</th><th>لاعبين</th></tr></thead><tbody id="stG"></tbody></table></div><p class="small mut" id="stGh"></p></div>
       </div>
@@ -656,6 +659,12 @@ function pFlags(p){const f=[];if(p.banned)f.push('<span class="tag red">محظو
 async function wdLoad(){const d=await api('admin/x/wdist',{act:$('#wdAct').checked});const mx=Math.max(1,...d.buckets.map(b=>b[1]));
   $('#wdS').innerHTML=`لاعبين: <b>${d.n}</b> · النص (الوسيط): <b>${big(d.median)}</b> · الأغنى: <b>${big(d.top)}</b> · أعلى 1% ماسكين <b>${Math.round(d.top1*100)}%</b> من الثروة · أعلى 10% ماسكين <b>${Math.round(d.top10*100)}%</b>`;
   $('#wdB').innerHTML=d.buckets.map(([k,c])=>`<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span style="width:120px;flex:none;text-align:left" dir="ltr" class="small">${big(Math.pow(10,k))} – ${big(Math.pow(10,k+1))}</span><div style="flex:1;background:rgba(148,163,184,.12);border-radius:6px;height:18px"><div style="width:${(c/mx*100).toFixed(1)}%;height:100%;background:#f5b301;border-radius:6px"></div></div><span class="small" style="width:80px;flex:none">${c} (${Math.round(c/d.n*100)}%)</span></div>`).join('')||'<p class="mut small">مفيش لاعبين لسه</p>'}
+async function fuLoad(){const d=await api('admin/x/fuse',{});const pc=x=>Math.round(x*100)+'%';
+  $('#fuS').innerHTML=`نشطين آخر 7 أيام: <b>${int(d.active)}</b> · منهم بيلعبوا 3 أيام أو أكتر: <b>${pc(d.loyal)}</b>`;
+  $('#fuT').innerHTML=d.list.map(f=>{const sh=d.active?f.used/d.active:0,dot=sh>=.15?'🟢':sh>=.05?'🟡':'🔴',tr=f.prev?Math.round((f.used/f.prev-1)*100):null;
+    return `<tr><td>${esc(f.name)}</td><td class="num">${int(f.open)}</td><td class="num"><b>${int(f.used)}</b></td><td class="num">${pc(sh)}</td><td class="num">${int(f.uses)}</td>
+    <td class="num">${int(f.prev)}${tr==null?'':` <span class="small" style="color:${tr>=0?'#4ade80':'#f87171'}">${tr>=0?'▲':'▼'}${Math.abs(tr)}%</span>`}</td><td class="num" style="color:${f.loyal>=d.loyal?'#4ade80':'inherit'}">${f.used?pc(f.loyal):'—'}</td><td>${dot}</td></tr>`}).join('')}
+$('#fuC').addEventListener('toggle',()=>{if($('#fuC').open)fuLoad().catch(e=>toast('⚠️ '+e.message))});
 $('#wdC').addEventListener('toggle',()=>{if($('#wdC').open)wdLoad().catch(e=>toast('⚠️ '+e.message))});$('#wdAct').addEventListener('change',()=>wdLoad().catch(()=>{}));
 LOAD.pl=async()=>{const d=await api('admin/x/players',{q:$('#pq').value.trim(),f:$('#pf').value,sort:$('#ps').value,off:pOff});
   $('#pTot').textContent=int(d.total)+' لاعب'+(d.total>50?` · عرض ${pOff+1}-${pOff+d.list.length}`:'');

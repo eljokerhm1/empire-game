@@ -45,3 +45,43 @@ export async function featReport(db, now) {
   } catch { /* no notifications yet */ }
   return { list: results, subs, subP };
 }
+
+// Feature health for the owner (panel «st» card «🧩 المميزات شغالة ولا لا»): per feature, players who opened it / used it in the last 7 days,
+// the 7 days before, and how many of its users played 3+ of the last 7 days (against every active player). Keys come from the game's evLog.
+export const FUSE = [
+  ['td', '📋 لوحة النهارده', ['td_open', 'td_icon'], ['td_icon']], ['qz', '🧠 مسألة اليوم', ['qz_open'], ['qz_ans']],
+  ['prd', '🔮 التوقعات', ['prd_open'], ['prd_set', 'prd_claim']], ['rush', '🍳 ساعة الذروة', ['rush_open'], ['rush_play']],
+  ['glb', '🌍 حدث نهاية الأسبوع', ['glb_open'], ['glb_give', 'glb_claim']], ['wx', '🌦️ الطقس', ['wx_open'], []],
+  ['sty', '📖 قصة الأسبوع', ['sty_open'], ['sty_ch']], ['chr', '🤲 حملات الخير', ['chr_open'], ['chr_give']],
+  ['brd', '🏷️ البراند', ['brd_open'], ['brd_set']], ['exp', '🚢 التصدير', ['exp_open'], ['exp_ship_']],
+  ['myr', '🏛️ العمدة', ['myr_open'], ['myr_vote', 'myr_perk']], ['frn', '🏪 الفروع', ['frn_open'], ['frn_ask', 'frn_ok']],
+  ['fb', '⚽ دوري البيزنس', ['fb_open'], ['fb_pick', 'fb_get', 'fb_prize']], ['iv', '🎤 اللقاء الصحفي', ['iv_open'], ['iv_res_']],
+  ['hg', '🤝 فِصال الموردين', ['hg_open'], ['hg_deal_']], ['du', '⚔️ المبارزات', ['du_open'], ['du_ask', 'du_ok']],
+  ['yr', '🎁 حصاد السنة', ['yr_open'], ['yr_share', 'yr_save']], ['alb', '📸 الألبوم', ['alb_open'], ['alb_swap', 'alb_set']],
+  ['dv', '💼 صفقات الاستثمار', [], ['dv_start_']], ['lim', '🎯 أوامر الأسعار', [], ['lim_set']],
+  ['mnt', '🎓 المرشدين', ['mnt_open'], ['mnt_pick', 'mnt_claim']], ['adv', '💡 المستشار المالي', ['adv_open'], ['adv_ask']],
+];
+const fuseHit = (k, list) => list.some(x => x.endsWith('_') ? k.startsWith(x) : k === x);
+export async function fuseAdmin(db, json) {
+  await featSetup(db);
+  const now = Date.now(), d = Math.floor(now / DAY), dU = Math.floor((now + 4 * 3600000) / DAY);
+  const { results } = await db.prepare("SELECT d, k, p, n FROM feat WHERE d > ?1 AND p != '-' LIMIT 300000").bind(d - 14).all();
+  let seen = new Map();
+  try {
+    const { results: sr } = await db.prepare('SELECT player, COUNT(*) AS c FROM seen WHERE d > ?1 GROUP BY player').bind(dU - 7).all();
+    seen = new Map(sr.map(r => [r.player, r.c]));
+  } catch { /* no seen table yet */ }
+  const act = seen.size, loyal = [...seen.values()].filter(c => c >= 3).length;
+  const out = FUSE.map(([key, name, open, use]) => {
+    const o = new Set(), u = new Set(), u0 = new Set();let n = 0;
+    for (const r of results) {
+      const now7 = r.d > d - 7;
+      if (now7 && fuseHit(r.k, open)) o.add(r.p);
+      if (fuseHit(r.k, use)) { if (now7) { u.add(r.p); n += r.n; } else u0.add(r.p); }
+    }
+    if (!use.length) for (const p of o) u.add(p);
+    const ul = [...u].filter(p => (seen.get(p) || 0) >= 3).length;
+    return { key, name, open: Math.max(o.size, u.size), used: u.size, uses: n, prev: u0.size, loyal: u.size ? ul / u.size : 0 };
+  });
+  return json({ ok: true, active: act, loyal: act ? loyal / act : 0, list: out.sort((a, b) => b.used - a.used || b.open - a.open) });
+}

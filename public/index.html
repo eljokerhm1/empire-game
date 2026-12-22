@@ -7767,7 +7767,7 @@ function qzOpen(){const L=LRN();evLog('qz_open');if(!me||!QZ_){toast(L.err);qzLo
   const o=b.querySelector('.qzo');q.opts.forEach((t,i)=>{const x=H('button','sec qzb1');x.type='button';x.dataset.qz=i;x.textContent=t;x.dir='auto';o.appendChild(x)});
   b.querySelector('[data-close]').textContent=L.close;const m=b.querySelector('.qzm');m.href=pg;m.textContent=L.qzMore;
   o.onclick=async e=>{const x=e.target.closest('[data-qz]');if(!x||QZ_.done)return;o.querySelectorAll('button').forEach(y=>y.disabled=true);
-    const {ok,d}=await xApi('quiz/answer',{pick:+x.dataset.qz,lang:S.lang=='en'?'en':'ar'});
+    evLog('qz_ans');const {ok,d}=await xApi('quiz/answer',{pick:+x.dataset.qz,lang:S.lang=='en'?'en':'ar'});
     if(!ok){o.querySelectorAll('button').forEach(y=>y.disabled=false);toast(L.err);if(d&&d.error=='claimed')qzLoad();return}
     QZ_={...QZ_,...d};lrnGems(d.gems);evLog(d.ok?'qz_ok':'qz_no');if(d.ok){try{celebrate()}catch(e){}albDrop('qz');if(d.got>QZ_.reward)albDrop('qz')}else try{sfx('err')}catch(e){}
     qzShow();qzCard()};

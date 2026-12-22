@@ -483,3 +483,9 @@
   with files or download. Seen = localStorage 'empire-yr'. updGo 'yr'.
 - `yrCron` (worker cron, src/city.js): one pushAll on 28 Dec from 18:00 UTC+4 (until the 31st if missed), settings 'yr_pn' = year, opens /?go=yr.
   `pushAll(db, ar, en, go)` now takes an optional go (stored as `g`, sent as url /?go=<g>).
+
+## Feature health (fuse1)
+- Panel «st» card «🧩 المميزات شغالة ولا لا؟» (`admin/x/fuse`, src/stats.js `fuseAdmin`): for each entry of `FUSE` [key, name, open keys, use keys]
+  (keys ending in `_` are prefixes of evLog keys), players who opened / used it in the last 7 days (feat, UTC days), uses, players the 7 days before,
+  and the share of its users seen on 3+ of the last 7 days (`seen`) against every active player. New features: add a FUSE row and log
+  `<k>_open` plus a real "used it" event. The quiz now logs `qz_ans`.
