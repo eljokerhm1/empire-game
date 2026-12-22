@@ -1069,6 +1069,15 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .syl{list-style:none;padding:0;margin:8px 0}.syl li{padding:10px 12px;border-radius:12px;margin:8px 0;background:#ffffff08}.syl li p{margin:0;line-height:1.6}
 .syl li.pd{opacity:.6}.syl li.lk{opacity:.5}.syl li.on{border:1px solid #f5c45188;background:#f5c4510c}
 .sytk{display:flex;flex-direction:column;gap:4px;margin-top:8px}.sytk small{opacity:.75}.sytk .glbar{margin-top:2px}.sytk .pri{margin-top:6px}
+.chti{font-weight:800;color:#ffd84a;margin:6px 0}
+.chrw{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:#ffffff08;margin:8px 0}.chrw.dn{border:1px solid #3ddc8455}.chi{font-size:30px}
+.chbx{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.chbx small{opacity:.75;font-size:12px}.chok{color:#3ddc84;font-weight:700;font-size:13px;white-space:nowrap}.chrw .pri.sm{white-space:nowrap;font-size:12.5px;padding:8px 10px}
+.bdpv{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:999px;border:2px solid #f5c451;background:#0b1220;margin:10px auto;max-width:300px;font-size:20px;font-weight:900}.bdpv b{font-size:26px}
+.bdl{display:flex;flex-direction:column;gap:6px;font-weight:700;margin:8px 0}.bdl input{padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:#ffffff0d;color:inherit;font:inherit;font-size:16px}
+.bdg{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:8px 0}.bdg button{aspect-ratio:1;border-radius:10px;border:1px solid var(--line2);background:#ffffff0a;font-size:20px;cursor:pointer;padding:0}
+.bdg button.on{border:2px solid #f5c451;background:#f5c45122}.bdc{grid-template-columns:repeat(6,1fr)}.bdc button{border-radius:50%;max-width:40px;justify-self:center;width:100%}.bdc button.on{outline:3px solid #fff;outline-offset:2px}
+.bde{color:#ff6b6b;font-weight:700;min-height:1em;margin:4px 0}
+.pfcv{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.pfbr{padding:3px 10px;border-radius:999px;border:1px solid;font-weight:800;background:#0b1220}.pfch{padding:3px 10px;border-radius:999px;background:#3ddc8418;color:#9ff0c2;font-weight:700}
 </style>
 </head>
 <body class="onhome">
@@ -8038,6 +8047,83 @@ function styDraw(x){const s=styS(),L=SYT(),story=STY[s.w%STY.length],open=styOpe
     earn(s.b.pay);if(!last)toast('+'+money(s.b.pay));try{celebrate()}catch(e){}evLog('sty_ch'+(s.n+1));s.n++;s.b=null;styStart();update();save();styCard();styDraw(x)}}
 $('#syC').addEventListener('click',styOpen);setTimeout(styCard,2000);setInterval(styCard,5000);
 {const o=updGo;updGo=function(k){if(k=='wx'){document.querySelector('nav [data-t="home"]')?.click();setTimeout(wxOpen,400);return}if(k=='sty'){setTimeout(styOpen,400);return}return o.apply(this,arguments)}}
+
+/* ===== charity campaigns (chr1) and your brand (brd1) ===== */
+const CHR=[['school','🏫','مدرسة','School','فصول جديدة لأطفال الحي','New classrooms for local kids'],['hosp','🏥','مستشفى','Hospital','عيادة مجانية لأهل المدينة','A free clinic for the city'],
+  ['well','💧','بير مية','Water well','مية نضيفة لقرية بعيدة','Clean water for a far village'],['park','🌳','حديقة عامة','Public park','مكان أخضر للعائلات','A green place for families'],['lib','📚','مكتبة','Library','كتب ببلاش لكل الناس','Free books for everyone']];
+const CVT=()=>S.lang=='en'?{chT:'🤲 Charity campaigns',chGo:'Build schools, hospitals and wells for the city',chHome:'{b}/5 buildings · {t}/{x} gifts today',
+  chSub:'Give game cash to good causes. Every {s} gifts to one cause build it in your city: +1% income for good and a title on your profile.',give:'Give {m}',built:'✅ Built',
+  all:'Players built {b} so far · {p} donors',lim:'Max {x} gifts a day · back tomorrow',noCash:'Not enough cash',got:'🎉 You built a {n} in your city! +1% income',thx:'🤲 Thank you! {n}/{s}',
+  ti:['','🤲 Good Samaritan','🏙️ City patron','🌟 City hero'],bdT:'🏷️ Your brand',bdNew:'Create your own brand',bdSub:'Name your company, pick a logo and a colour. It shows on your city and your profile.',
+  bdName:'Brand name',bdSave:'Save',bdCost:'Changing the name costs {g} 💎 (logo and colour are free)',bdFree:'The first one is free',bdOk:'✅ Brand saved',
+  e:{brand_short:'Name too short',brand_long:'Name too long (max 20)',brand_bad:'This name is not allowed',brand_taken:'Another player has this brand',no_gems:'Not enough gems'}}
+ :{chT:'🤲 حملات الخير',chGo:'ابني مدارس ومستشفيات وآبار للمدينة',chHome:'{b}/5 مباني · {t}/{x} تبرعات النهارده',
+  chSub:'اتبرع بفلوس اللعبة لحاجات خير. كل {s} تبرعات لنفس الحملة بتبني المبنى في مدينتك: +1% دخل على طول ولقب في صفحتك.',give:'اتبرع بـ {m}',built:'✅ اتبنت',
+  all:'اللاعيبة بنوا {b} لحد دلوقتي · {p} متبرع',lim:'آخرك {x} تبرعات في اليوم · ارجع بكرة',noCash:'الكاش مش كفاية',got:'🎉 بنيت {n} في مدينتك! +1% دخل',thx:'🤲 تسلم إيدك! {n}/{s}',
+  ti:['','🤲 فاعل خير','🏙️ داعم المدينة','🌟 بطل المدينة'],bdT:'🏷️ علامتك التجارية',bdNew:'اعمل البراند بتاعك',bdSub:'سمّي شركتك واختار شعار ولون. هيظهر على مدينتك وفي صفحتك.',
+  bdName:'اسم البراند',bdSave:'احفظ',bdCost:'تغيير الاسم بـ {g} 💎 (الشعار واللون ببلاش)',bdFree:'أول مرة ببلاش',bdOk:'✅ البراند اتحفظ',
+  e:{brand_short:'الاسم قصير',brand_long:'الاسم طويل (آخره 20 حرف)',brand_bad:'الاسم ده مش مسموح',brand_taken:'لاعب تاني واخد الاسم ده',no_gems:'الجواهر مش كفاية'}};
+const chrTitle=b=>CVT().ti[b>=5?3:b>=3?2:b>=1?1:0];
+let CH_=null,BD_=null;
+const chrBuilt=()=>CH_?CHR.filter(c=>(CH_.mine[c[0]]||0)>=CH_.step).map(c=>c[0]):(S.chrB||[]);
+const chrCost=()=>Math.max(1,Math.round(rMoney(1)));
+async function chrLoad(){if(!me)return;const {ok,d}=await xApi('chr/state');if(ok){CH_=d;const b=chrBuilt();if(JSON.stringify(b)!=JSON.stringify(S.chrB||[])){S.chrB=b;save();drawCity()}chrCard()}}
+function chrCard(){const c=$('#chC'),L=CVT();if(!c)return;c.hidden=!me;if(!me)return;$('#chK').textContent=L.chT.replace(/^🤲\s*/,'');
+  const b=chrBuilt().length;$('#chH').textContent=CH_&&(b||CH_.today)?lrnJ(L.chHome,{b,t:CH_.today,x:CH_.dayMax}):L.chGo;$('#chDot').hidden=!(CH_&&CH_.today<CH_.dayMax&&b<5)}
+function chrOpen(){const L=CVT();evLog('chr_open');if(!me||!CH_){toast(EVT().err);chrLoad();return}chrDraw(lrnDlg('chDlg','chd'))}
+function chrDraw(x){const L=CVT(),d=CH_,c=chrCost(),b=chrBuilt().length;
+  let h='<h2>'+H_(L.chT)+'</h2><p class="note">'+H_(lrnJ(L.chSub,{s:d.step}))+'</p>'+(b?'<p class="chti">'+H_(chrTitle(b))+'</p>':'');
+  h+=CHR.map(([k,i,ar,en,da,de])=>{const n=d.mine[k]||0,done=n>=d.step,a=d.all[k]||{b:0,p:0};
+    return '<div class="chrw'+(done?' dn':'')+'"><b class="chi">'+i+'</b><div class="chbx"><b>'+H_(S.lang=='en'?en:ar)+'</b><small dir="auto">'+H_(S.lang=='en'?de:da)+'</small>'
+     +'<i class="glbar"><i style="transform:scaleX('+(n/d.step)+')"></i></i><small>'+n+'/'+d.step+' · '+H_(lrnJ(L.all,{b:a.b,p:a.p}))+'</small></div>'
+     +(done?'<span class="chok">'+H_(L.built)+'</span>':'<button class="pri sm" data-chg="'+k+'"'+(d.today>=d.dayMax?' disabled':'')+'>'+H_(lrnJ(L.give,{m:money(c)}))+'</button>')+'</div>'}).join('');
+  if(d.today>=d.dayMax)h+='<p class="note">'+H_(lrnJ(L.lim,{x:d.dayMax}))+'</p>';
+  x.innerHTML=h+'<div class="row"><button class="sec" data-close>'+H_(EVT().close)+'</button></div>';
+  x.onclick=async e=>{const g=e.target.closest('[data-chg]');if(!g)return;const k=g.dataset.chg,cost=chrCost();if(S.cash<cost){toast(L.noCash);return}
+    g.disabled=true;const {ok,d:r}=await xApi('chr/give',{k});
+    if(!ok){toast(r&&r.error=='limit'?lrnJ(L.lim,{x:CH_.dayMax}):EVT().err);await chrLoad();chrDraw(x);return}
+    S.cash-=cost;CH_=r;update();evLog('chr_give');const cc=CHR.find(c=>c[0]==k);
+    if(r.built){toast(lrnJ(L.got,{n:S.lang=='en'?cc[3]:cc[2]}));try{celebrate()}catch(e){}evLog('chr_built');S.chrB=chrBuilt();drawCity()}else{toast(lrnJ(L.thx,{n:r.mine[k],s:r.step}));try{sfx('cash')}catch(e){}}
+    save();chrCard();chrDraw(x)}}
+// +1% income per building (ecoK multiplies all income)
+{const o=ecoK;ecoK=function(){return o()*(1+Math.min(5,(S.chrB||[]).length)/100)}}
+
+/* --- brand --- */
+async function bdLoad(){if(!me)return;const {ok,d}=await xApi('brd/state');if(ok){BD_=d;if(JSON.stringify(d.brand)!=JSON.stringify(S.brand||null)){S.brand=d.brand;save();drawCity()}bdCard()}}
+function bdCard(){const c=$('#bdC'),L=CVT();if(!c)return;c.hidden=!me;if(!me)return;const b=S.brand;$('#bdK').textContent=L.bdT.replace(/^🏷️\s*/,'');
+  const h=$('#bdH');h.textContent=b?b.l+' '+b.n:L.bdNew;h.style.color=b?b.c:'';$('#bdDot').hidden=!!b}
+function bdOpen(){evLog('brd_open');if(!me||!BD_){toast(EVT().err);bdLoad();return}const L=CVT(),x=lrnDlg('bdDlg','bdd'),d=BD_,cur=S.brand||{n:'',l:d.logos[0],c:d.colors[0]};let sel={...cur};
+  x.innerHTML='<h2>'+H_(L.bdT)+'</h2><p class="note">'+H_(L.bdSub)+'</p><div class="bdpv" id="bdPv"></div><label class="bdl">'+H_(L.bdName)+'<input id="bdN" maxlength="'+d.max+'" dir="auto" autocomplete="off"></label>'
+   +'<div class="bdg" id="bdLg">'+d.logos.map(l=>'<button type="button" data-l="'+l+'">'+l+'</button>').join('')+'</div>'
+   +'<div class="bdg bdc" id="bdCl">'+d.colors.map(c=>'<button type="button" data-c="'+c+'" style="background:'+c+'"></button>').join('')+'</div>'
+   +'<p class="note">'+H_(S.brand?lrnJ(L.bdCost,{g:50}):L.bdFree)+'</p><p class="bde" id="bdE"></p><div class="row"><button class="pri" id="bdS">'+H_(L.bdSave)+'</button><button class="sec" data-close>'+H_(EVT().close)+'</button></div>';
+  const n=x.querySelector('#bdN');n.value=cur.n;
+  const pv=()=>{const p=x.querySelector('#bdPv');p.innerHTML='<b>'+sel.l+'</b><span></span>';p.querySelector('span').textContent=n.value.trim()||'…';p.style.borderColor=sel.c;p.querySelector('span').style.color=sel.c;
+    x.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l==sel.l));x.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c==sel.c))};
+  n.oninput=pv;pv();
+  x.onclick=async e=>{const l=e.target.closest('[data-l]'),c=e.target.closest('[data-c]');if(l){sel.l=l.dataset.l;pv();return}if(c){sel.c=c.dataset.c;pv();return}
+    if(e.target.id=='bdS'){const s=e.target;s.disabled=true;const {ok,d:r}=await xApi('brd/set',{n:n.value,l:sel.l,c:sel.c});s.disabled=false;
+      if(!ok){x.querySelector('#bdE').textContent=(r&&L.e[r.error])||EVT().err;try{sfx('err')}catch(e){}return}
+      S.brand=r.brand;if(r.gems!=null)lrnGems(r.gems);BD_.brand=r.brand;BD_.cost=50;save();evLog('brd_set');toast(L.bdOk);try{celebrate()}catch(e){}drawCity();bdCard();x.closest('.modal').hidden=true}}}
+
+/* --- city: charity buildings on the ground and the brand sign at the top --- */
+function cvSvg(chr,brand){let g='';const xs={school:52,hosp:612,well:356,park:700,lib:760};
+  (chr||[]).forEach(k=>{const c=CHR.find(z=>z[0]==k);if(!c)return;const x=xs[k];g+=`<rect x="${x-18}" y="259" width="36" height="3" rx="1.5" fill="#f5c451" opacity=".7"/><text x="${x}" y="257" font-size="32" text-anchor="middle">${c[1]}</text>`});
+  if(brand&&brand.n){const t=String(brand.n).replace(/[&<>"]/g,''),w=Math.min(420,56+[...t].length*16);
+    g+=`<g><rect x="${400-w/2}" y="10" width="${w}" height="40" rx="20" fill="#0b1220d9" stroke="${brand.c}" stroke-width="2"/><text x="400" y="37" font-size="22" font-weight="800" text-anchor="middle" fill="${brand.c}" direction="ltr" unicode-bidi="plaintext">${brand.l} ${t}</text></g>`}
+  return g?`<g class="cvg">${g}</g>`:''}
+{const o=drawCity;drawCity=function(el){o.apply(this,arguments);try{const e=el||$('#city');let c=S.chrB,b=S.brand;
+  if(e&&e.id=='pfCity'&&typeof PX!='undefined'&&PX&&PX.id!=me.id){c=PX.chr||[];b=PX.brand||null}const s=cvSvg(c,b);if(s)e.insertAdjacentHTML('beforeend',s)}catch(x){}}}
+/* --- profile: brand line and charity title --- */
+{const o=profDraw;profDraw=function(){o.apply(this,arguments);try{const d=pfData;if(!d)return;const mine=d.id==me.id,b=mine?S.brand:d.brand,ch=mine?chrBuilt():(d.chr||[]);
+  let x=$('#pfCv');if(!x){x=H('p','pfcv');x.id='pfCv';$('#pfTier').after(x)}x.textContent='';
+  if(b){const s=H('span','pfbr',b.l+' '+b.n);s.style.color=b.c;s.style.borderColor=b.c;x.appendChild(s)}
+  if(ch.length){x.appendChild(H('span','pfch',chrTitle(ch.length)+' '+ch.map(k=>(CHR.find(c=>c[0]==k)||[])[1]).join('')))}x.hidden=!x.childElementCount}catch(e){}}}
+{const hc=$('#ruC');if(hc)hc.insertAdjacentHTML('afterend','<button type="button" id="chC" class="paperc" hidden><span class="ppi">🤲</span><span class="ppt"><small id="chK"></small><b id="chH" dir="auto"></b></span><i class="ppd" id="chDot" hidden></i></button>'
+  +'<button type="button" id="bdC" class="paperc" hidden><span class="ppi">🏷️</span><span class="ppt"><small id="bdK"></small><b id="bdH" dir="auto"></b></span><i class="ppd" id="bdDot" hidden></i></button>')}
+$('#chC').addEventListener('click',chrOpen);$('#bdC').addEventListener('click',bdOpen);
+setTimeout(()=>{chrLoad();bdLoad()},3200);setInterval(()=>{if(me&&!document.hidden){chrLoad()}},10*60000);setTimeout(()=>{chrCard();bdCard()},1500);
+{const o=updGo;updGo=function(k){if(k=='chr'){setTimeout(chrOpen,500);return}if(k=='brd'){setTimeout(bdOpen,500);return}return o.apply(this,arguments)}}
 
 }
 </script>

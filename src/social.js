@@ -1,3 +1,4 @@
+import { civicPublic } from './civic.js';
 // Player profiles, avatars, gifts ("support") and theft attempts between players.
 //
 //   GET  /api/profile?id=<id>                       public profile
@@ -51,7 +52,8 @@ export async function socialRoute({ db, path, method, url, body, json, player })
     const { results } = await db.prepare(`SELECT kind, COUNT(*) AS n FROM social WHERE actor = ?1 GROUP BY kind`).bind(id).all();
     const st = Object.fromEntries(results.map(r => [r.kind, r.n]));
     const rank = await db.prepare('SELECT COUNT(*) AS n FROM players WHERE banned = 0 AND wealth > ?1').bind(p.wealth).first('n');
-    return json({ ...p, pic: !!p.pic, lux: JSON.parse(p.lux || '[]'), rank: rank + 1,
+    const cv = await civicPublic(db, id);
+    return json({ ...p, pic: !!p.pic, lux: JSON.parse(p.lux || '[]'), rank: rank + 1, chr: cv.chr, brand: cv.brand,
       stats: { gifts: st.gift || 0, stolen: st.steal_ok || 0, caught: st.steal_fail || 0 } });
   }
   if (method === 'GET' && path === 'avatar') {

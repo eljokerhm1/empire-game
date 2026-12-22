@@ -414,3 +414,15 @@
   on weekday i (Mon..Fri), late players catch up. `S.sty {w, n, b}`: b = task snapshot (own = projects bought, earn = S.life gain of rMoney(n h),
   stk = stocksCost() goes up, rush = a rush-hour play). Chapters pay rMoney(.5) (last rMoney(1)); last chapter calls `sty/claim {w}` (src/events.js,
   from Friday, claims 'sty:<w>', STY_GEMS 10 💎, gemlog 'story <w>') + album card. Card #syC, dialog #syDlg; texts `SYT()` (STT was taken). updGo 'sty'.
+
+## Charity (chr1) and brand (brd1) — src/civic.js
+- `civicSetup` (table charity (player, k, n); columns players.chr_b/chr_d/chr_dn, brd_n/brd_l/brd_c/brd_x), `civicRoute` (POST chr/*, brd/*, after
+  eventsRoute in api.js), `civicPublic(db, id)` = {chr: built kinds, brand} added to /api/profile and ex/city.
+- Charity: CHR_KINDS school/hosp/well/park/lib; `chr/give {k}` counts one gift (CHR_DAY 3 a day across causes; the game takes rMoney(1) cash);
+  CHR_STEP 5 gifts = built. Built kinds are kept in `S.chrB` and give +1% income each through an `ecoK` wrapper; titles by count (chrTitle).
+  Card #chC, dialog #chDlg (rows `.chrw`/`.chbx`: `.chr` and `.chb` were already taken).
+- Brand: `brd/set {n, l, c}`: name 2–20 letters/digits (`brandProblem`: NAME_BAD from names.js, no links, no 5+ digit runs), unique (case-
+  insensitive), logo from BRD_LOGOS, colour from BRD_COLORS. First one free; a new name later costs BRD_GEMS 50 (gemlog 'brand name'); logo/colour
+  changes are free. Kept in `S.brand`. Card #bdC, dialog #bdDlg.
+- City: `cvSvg(chr, brand)` added by a drawCity wrapper (own city from S, a profile's city from PX): charity emojis on the ground, brand sign at
+  the top centre. Profile line `#pfCv` (brand chip + charity title) after #pfTier. updGo 'chr' / 'brd'. acct/delete clears charity.

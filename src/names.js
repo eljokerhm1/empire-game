@@ -8,7 +8,7 @@
 export const NAME_CARD_GEMS = 100;
 const NAME_MIN = 3, NAME_MAX = 20;
 // names that would pass for the game's staff, or carry a link
-const NAME_BAD = /(admin|adm1n|owner|moderator|\bmod\b|support|official|system|staff|wealth\s*empire|ادمن|أدمن|آدمن|الادمن|الأدمن|مدير\s*اللعبة|الإدارة|الادارة|إدارة\s*اللعبة|ادارة\s*اللعبة|الدعم|دعم\s*فني|رسمي|المطور|إمبراطورية\s*الثروة|امبراطورية\s*الثروة|https?:|www\.|\.com|\.net|\.org|@)/i;
+export const NAME_BAD = /(admin|adm1n|owner|moderator|\bmod\b|support|official|system|staff|wealth\s*empire|ادمن|أدمن|آدمن|الادمن|الأدمن|مدير\s*اللعبة|الإدارة|الادارة|إدارة\s*اللعبة|ادارة\s*اللعبة|الدعم|دعم\s*فني|رسمي|المطور|إمبراطورية\s*الثروة|امبراطورية\s*الثروة|https?:|www\.|\.com|\.net|\.org|@)/i;
 
 export function nameClean(raw) {
   if (typeof raw !== 'string') return '';
