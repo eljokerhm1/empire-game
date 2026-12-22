@@ -361,7 +361,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
       const tos = await db.prepare("SELECT id, co, stake, attacker FROM takeovers WHERE target = ?1 AND status = 'open'").bind(id).all();
       let dec = []; try { dec = JSON.parse(p.skins || '[]').filter(k => Object.hasOwn(DECOR, k)); } catch { /* none */ }
       const cv = await civicPublic(db, id);
-      return json({ id: p.id, cos: JSON.parse(p.cos || '[]'), city: JSON.parse(p.city || '{}'), dec, chr: cv.chr, brand: cv.brand, mayor: cv.mayor, frn: cv.frn, title: p.title, lg: p.lg, clan: clan || null,
+      return json({ id: p.id, cos: JSON.parse(p.cos || '[]'), city: JSON.parse(p.city || '{}'), dec, chr: cv.chr, brand: cv.brand, mayor: cv.mayor, frn: cv.frn, duw: cv.duw, title: p.title, lg: p.lg, clan: clan || null,
         uniq: results.map(r => r.item), takeovers: tos.results.map(t => ({ id: t.id, co: JSON.parse(t.co), stake: t.stake, attacker: t.attacker })) });
     }
     if (path === 'clan/list') {
@@ -699,7 +699,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
       by('DELETE FROM clan_members WHERE player = ?1'), by('DELETE FROM accounts WHERE player = ?1'), by('DELETE FROM sessions WHERE player = ?1'),
       by('DELETE FROM saves WHERE player = ?1'), by('DELETE FROM daily WHERE player = ?1'), by('DELETE FROM inbox WHERE player = ?1'),
       by('DELETE FROM social WHERE player = ?1 OR actor = ?1'), by('DELETE FROM claims WHERE player = ?1'), by('DELETE FROM ipo_hold WHERE player = ?1'), by('DELETE FROM amega_hold WHERE player = ?1'), by('DELETE FROM fund_hold WHERE player = ?1'), by('DELETE FROM funds WHERE owner = ?1'),
-      by('DELETE FROM refs WHERE invitee = ?1 OR inviter = ?1'), by('DELETE FROM mentees WHERE mentee = ?1 OR mentor = ?1'), by('DELETE FROM quiz WHERE player = ?1'), by('DELETE FROM prd WHERE player = ?1'), by('DELETE FROM charity WHERE player = ?1'), by('DELETE FROM myr_v WHERE player = ?1'), by('DELETE FROM spn WHERE player = ?1'), by('DELETE FROM frn WHERE owner = ?1 OR host = ?1'), by('DELETE FROM glb_p WHERE player = ?1'), by('DELETE FROM friends WHERE a = ?1 OR b = ?1'), by('DELETE FROM chat WHERE player = ?1'), by('DELETE FROM ipos WHERE owner = ?1'),
+      by('DELETE FROM refs WHERE invitee = ?1 OR inviter = ?1'), by('DELETE FROM mentees WHERE mentee = ?1 OR mentor = ?1'), by('DELETE FROM quiz WHERE player = ?1'), by('DELETE FROM prd WHERE player = ?1'), by('DELETE FROM charity WHERE player = ?1'), by('DELETE FROM myr_v WHERE player = ?1'), by('DELETE FROM spn WHERE player = ?1'), by('DELETE FROM duel WHERE a = ?1 OR b = ?1'), by('DELETE FROM frn WHERE owner = ?1 OR host = ?1'), by('DELETE FROM glb_p WHERE player = ?1'), by('DELETE FROM friends WHERE a = ?1 OR b = ?1'), by('DELETE FROM chat WHERE player = ?1'), by('DELETE FROM ipos WHERE owner = ?1'),
       by("UPDATE listings SET status = 'cancelled' WHERE seller = ?1 AND status = 'open'"),
       by('DELETE FROM players WHERE id = ?1'),
     ]);

@@ -25,6 +25,10 @@ export async function citySetup(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS myr_m (w INTEGER NOT NULL, cur TEXT NOT NULL, player TEXT NOT NULL, name TEXT NOT NULL, perk TEXT NOT NULL DEFAULT \'\', PRIMARY KEY (w, cur))'),
     db.prepare("CREATE TABLE IF NOT EXISTS frn (owner TEXT NOT NULL, host TEXT NOT NULL, st TEXT NOT NULL DEFAULT 'p', at INTEGER NOT NULL, PRIMARY KEY (owner, host))"),
     db.prepare('CREATE INDEX IF NOT EXISTS frn_host ON frn (host, st)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS duel (id INTEGER PRIMARY KEY AUTOINCREMENT, a TEXT NOT NULL, b TEXT NOT NULL, st TEXT NOT NULL DEFAULT 'p',
+      at INTEGER NOT NULL, ends INTEGER NOT NULL DEFAULT 0, a0 REAL NOT NULL DEFAULT 0, b0 REAL NOT NULL DEFAULT 0, a1 REAL NOT NULL DEFAULT 0, b1 REAL NOT NULL DEFAULT 0,
+      win TEXT NOT NULL DEFAULT '', paid INTEGER NOT NULL DEFAULT 0)`),
+    db.prepare('CREATE INDEX IF NOT EXISTS duel_a ON duel (a, st)'), db.prepare('CREATE INDEX IF NOT EXISTS duel_b ON duel (b, st)'),
     db.prepare('CREATE TABLE IF NOT EXISTS spn (w INTEGER NOT NULL, player TEXT NOT NULL, t INTEGER NOT NULL, d INTEGER NOT NULL, PRIMARY KEY (w, player))'),
   ]);
   ready = true;
@@ -69,13 +73,66 @@ export async function frnHosted(db, id) {
 }
 
 export async function cityRoute({ db, path, body, json, player }) {
-  if (!path.startsWith('myr/') && !path.startsWith('frn/') && !path.startsWith('spn/')) return null;
+  if (!/^(myr|frn|spn|duel|yr)\//.test(path)) return null;
   const me = await player(body);
   if (!me) return json({ error: 'auth' }, 401);
   if (me.banned) return json({ error: 'banned' }, 403);
   const now = Date.now(), d = dayOf(now), w = weekOf(d);
   const acct = await db.prepare('SELECT 1 AS a FROM accounts WHERE player = ?1').bind(me.id).first('a');
   me.cur = (await db.prepare('SELECT cur FROM players WHERE id = ?1').bind(me.id).first('cur')) || 'egp';
+
+  /* ---- duel: 24 h wealth growth race between two friends ---- */
+  if (path.startsWith('duel/')) {
+    if (!acct) return json({ error: 'account' }, 403);
+    await duelSettle(db, me.id, now);
+    if (path === 'duel/ask') {
+      const to = String(body.to || '');
+      if (to === me.id || !(await friendsOk(db, me.id, to))) return json({ error: 'not_friend' }, 403);
+      const open = await db.prepare("SELECT COUNT(*) AS n FROM duel WHERE (a = ?1 OR b = ?1) AND st IN ('p', 'a')").bind(me.id).first('n');
+      if (open >= DU_MAX) return json({ error: 'full', max: DU_MAX }, 409);
+      const pair = await db.prepare("SELECT 1 AS x FROM duel WHERE ((a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1)) AND st IN ('p', 'a')").bind(me.id, to).first('x');
+      if (pair) return json({ error: 'claimed' }, 409);
+      await db.prepare('INSERT INTO duel (a, b, at) VALUES (?1, ?2, ?3)').bind(me.id, to, now).run();
+      await pushEvent(db, to, 'duq', { n: me.name });
+    }
+    if (path === 'duel/ok') {
+      const id = Number(body.d) || 0;
+      const r = await db.prepare(`UPDATE duel SET st = 'a', ends = ?3, a0 = (SELECT wealth FROM players WHERE id = duel.a), b0 = (SELECT wealth FROM players WHERE id = duel.b)
+        WHERE id = ?1 AND b = ?2 AND st = 'p' AND at > ?4`).bind(id, me.id, now + DU_MS, now - DU_MS).run();
+      if (!r.meta.changes) return json({ error: 'not_found' }, 404);
+      const a = await db.prepare('SELECT a FROM duel WHERE id = ?1').bind(id).first('a');
+      await pushEvent(db, a, 'dua', { n: me.name });
+    }
+    if (path === 'duel/no') await db.prepare("DELETE FROM duel WHERE id = ?1 AND (a = ?2 OR b = ?2) AND st = 'p'").bind(Number(body.d) || 0, me.id).run();
+    if (['duel/state', 'duel/ask', 'duel/ok', 'duel/no'].includes(path)) {
+      const { results } = await db.prepare(`SELECT d.*, pa.name AS an, pb.name AS bn, pa.wealth AS aw, pb.wealth AS bw FROM duel d JOIN players pa ON pa.id = d.a JOIN players pb ON pb.id = d.b
+        WHERE (d.a = ?1 OR d.b = ?1) AND (d.st IN ('p', 'a') OR d.ends > ?2) ORDER BY d.st = 'x', d.at DESC LIMIT 12`).bind(me.id, now - 3 * DAY).all();
+      const list = results.filter(d => d.st !== 'p' || d.at > now - DU_MS).map(d => {
+        const live = d.st === 'a', ga = live ? (d.a0 > 0 ? d.aw / d.a0 - 1 : 0) : (d.a0 > 0 ? d.a1 / d.a0 - 1 : 0), gb = live ? (d.b0 > 0 ? d.bw / d.b0 - 1 : 0) : (d.b0 > 0 ? d.b1 / d.b0 - 1 : 0);
+        const mine = d.a === me.id;
+        return { id: d.id, st: d.st, in: d.b === me.id && d.st === 'p', other: mine ? d.b : d.a, name: mine ? d.bn : d.an, at: d.at, ends: d.ends,
+          me: mine ? ga : gb, them: mine ? gb : ga, win: d.win === '' ? '' : d.win === me.id ? 'me' : 'them', paid: d.paid && d.win === me.id };
+      });
+      const wins = await db.prepare("SELECT COUNT(*) AS n FROM duel WHERE win = ?1").bind(me.id).first('n');
+      return json({ ok: true, list, max: DU_MAX, gems: DU_GEMS, wins });
+    }
+    return json({ error: 'not_found' }, 404);
+  }
+
+  /* ---- year in review ---- */
+  if (path === 'yr/state') {
+    const y = new Date(now + UAE).getUTCFullYear(), d0 = Math.floor(Date.UTC(y, 0, 1) / DAY);
+    const p = await db.prepare('SELECT wealth, created FROM players WHERE id = ?1').bind(me.id).first();
+    const q = (sql, ...a) => db.prepare(sql).bind(...a).first('n');
+    const days = await q('SELECT COUNT(*) AS n FROM seen WHERE player = ?1 AND d >= ?2', me.id, d0).catch(() => 0);
+    const above = await q(`SELECT COUNT(*) AS n FROM players WHERE banned = 0 AND wealth > ?1 AND ${ACC}`, p.wealth);
+    const all = await q(`SELECT COUNT(*) AS n FROM players WHERE banned = 0 AND wealth > 0 AND ${ACC}`);
+    const votes = await q('SELECT COUNT(*) AS n FROM myr_v WHERE player = ?1', me.id);
+    const league = await q('SELECT COUNT(*) AS n FROM spn WHERE player = ?1', me.id);
+    const duels = await q('SELECT COUNT(*) AS n FROM duel WHERE win = ?1', me.id);
+    const friends = await q("SELECT COUNT(*) AS n FROM friends WHERE (a = ?1 OR b = ?1) AND st = 'f'", me.id).catch(() => 0);
+    return json({ ok: true, y, created: p.created, days, rank: above + 1, all, top: all ? Math.max(1, Math.ceil((above + 1) / all * 100)) : 100, votes, league, duels, friends });
+  }
 
   /* ---- football league ---- */
   if (path.startsWith('spn/')) {
@@ -205,4 +262,34 @@ export function spnTable(w, now) {
     if (ga > gb) { A.w++; B.l++; A.pts += 3; } else if (gb > ga) { B.w++; A.l++; B.pts += 3; } else { A.d++; B.d++; A.pts++; B.pts++; }
   }
   return t.sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf || x.t - y.t);
+}
+
+/* duels */
+export const DU_MAX = 3, DU_GEMS = 5, DU_MS = 24 * 3600000;
+async function friendsOk(db, x, y) {
+  const [a, b] = x < y ? [x, y] : [y, x];
+  return !!(await db.prepare("SELECT 1 AS x FROM friends WHERE a = ?1 AND b = ?2 AND st = 'f'").bind(a, b).first('x'));
+}
+// finish this player's duels that ran out: growth = wealth now / wealth at the start; the winner gets DU_GEMS once a day
+async function duelSettle(db, id, now) {
+  const { results } = await db.prepare("SELECT id FROM duel WHERE (a = ?1 OR b = ?1) AND st = 'a' AND ends <= ?2 LIMIT 5").bind(id, now).all();
+  for (const { id: did } of results) {
+    const u = await db.prepare(`UPDATE duel SET st = 'x', a1 = (SELECT wealth FROM players WHERE id = duel.a), b1 = (SELECT wealth FROM players WHERE id = duel.b)
+      WHERE id = ?1 AND st = 'a'`).bind(did).run();
+    if (!u.meta.changes) continue;
+    const d = await db.prepare('SELECT * FROM duel WHERE id = ?1').bind(did).first();
+    const ga = d.a0 > 0 ? d.a1 / d.a0 : 1, gb = d.b0 > 0 ? d.b1 / d.b0 : 1;
+    const win = Math.abs(ga - gb) < 1e-9 ? '' : ga > gb ? d.a : d.b;
+    if (!win) { await pushEvent(db, d.a, 'dud', {}); await pushEvent(db, d.b, 'dud', {}); continue; }
+    const lose = win === d.a ? d.b : d.a, wn = await db.prepare('SELECT name FROM players WHERE id = ?1').bind(win).first('name');
+    const c = await db.prepare('INSERT OR IGNORE INTO claims (player, key, created) VALUES (?1, ?2, ?3)').bind(win, 'duelday:' + dayOf(now), now).run();
+    const st = [db.prepare('UPDATE duel SET win = ?2, paid = ?3 WHERE id = ?1').bind(did, win, c.meta.changes ? 1 : 0)];
+    if (c.meta.changes) st.push(db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(win, DU_GEMS), gemLog(db, win, DU_GEMS, 'duel ' + did));
+    await db.batch(st);
+    await pushEvent(db, win, 'duw', {}); await pushEvent(db, lose, 'dul', { n: wn });
+  }
+}
+// duels won in the last 7 days (profile title)
+export async function duelWins(db, id) {
+  try { return await db.prepare('SELECT COUNT(*) AS n FROM duel WHERE win = ?1 AND ends > ?2').bind(id, Date.now() - 7 * DAY).first('n'); } catch { return 0; }
 }

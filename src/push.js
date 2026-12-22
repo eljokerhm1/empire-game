@@ -54,6 +54,11 @@ const TXT = {
     dl: '💼 صفقة الاستثمار بتاعتك خلصت! ادخل شوف نجحت ولا لأ.',
     ex: '🚢 شحنتك وصلت! ادخل استلم فلوسها.',
     td: '📋 فاضلك {n} حاجات النهارده في لوحة النهارده! خلّصهم قبل ما اليوم يخلص',
+    ev_duq: '⚔️ {n} بيتحداك في مبارزة 24 ساعة! اللي ثروته تكبر بنسبة أكبر يكسب. ادخل اقبل',
+    ev_dua: '⚔️ {n} قبل المبارزة! العداد بدأ: 24 ساعة، كبّر ثروتك',
+    ev_duw: '🏆 كسبت المبارزة! ادخل شوف النتيجة',
+    ev_dul: '⚔️ {n} كسب المبارزة المرة دي. ادخل اطلب ثأر!',
+    ev_dud: '🤝 المبارزة خلصت تعادل! ادخل شوف النتيجة',
     ev_myr: '🏛️ مبروك! اتنتخبت عمدة بلدك الأسبوع ده. ادخل اختار المكافأة اللي هتديها لكل اللاعيبة',
     ev_frnq: '🏪 {n} عايز يفتح فرع في مدينتك! وافق وانتوا الاتنين هتكسبوا دخل زيادة',
     ev_frna: '🏪 {n} وافق على فرع البراند بتاعك في مدينته! دخلك زاد',
@@ -116,6 +121,11 @@ const TXT = {
     dl: '💼 Your investment deal has finished! Come and see if it worked.',
     ex: '🚢 Your shipment has arrived! Come and collect the money.',
     td: '📋 You still have {n} things left on today\'s board! Finish them before the day ends',
+    ev_duq: '⚔️ {n} challenged you to a 24-hour duel! Biggest wealth growth wins. Come and accept',
+    ev_dua: '⚔️ {n} accepted the duel! The clock is running: 24 hours, grow your wealth',
+    ev_duw: '🏆 You won the duel! Come and see the result',
+    ev_dul: '⚔️ {n} won the duel this time. Come and ask for a rematch!',
+    ev_dud: '🤝 The duel ended in a draw! Come and see the result',
     ev_myr: '🏛️ Congratulations! You were elected mayor this week. Come and pick the perk for every player of your country',
     ev_frnq: '🏪 {n} wants to open a branch in your city! Accept and you both earn more',
     ev_frna: '🏪 {n} accepted your brand branch in their city! Your income just went up',
@@ -308,7 +318,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
         else if (p.k === 's') msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: /^[a-z]{1,12}$/.test(p.go || '') ? '/?go=' + p.go : '/', tag: 'empire-s' };
         else if (p.k === 'u') { const x = (row.lang === 'en' ? p.en : p.ar) || ['', '']; msg = { title: '🆕 ' + String(x[0] || t.title).slice(0, 80), body: String(x[1] || '').slice(0, 200), url: '/?go=' + encodeURIComponent(/^[a-z]{1,12}$/.test(p.go || '') ? p.go : 'upd'), tag: 'empire-u' }; }
         else if (p.k === 'e' && (p.e === 'adm' || p.e === 'sup')) msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: p.e === 'sup' ? '/?go=sup' : '/', tag: 'empire-' + p.e };
-        else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2', 'rcwin'].includes(p.e) ? '/?go=share' : p.e === 'streak' ? '/?go=daily' : p.e === 'paper' ? '/?go=paper' : /^cw/.test(p.e) ? '/?go=clan' : p.e === 'ccwin' ? '/?go=cc' : p.e === 'myr' ? '/?go=myr' : /^frn/.test(p.e) ? '/?go=frn' : '/', tag: 'empire-e-' + p.e };
+        else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2', 'rcwin'].includes(p.e) ? '/?go=share' : p.e === 'streak' ? '/?go=daily' : p.e === 'paper' ? '/?go=paper' : /^cw/.test(p.e) ? '/?go=clan' : p.e === 'ccwin' ? '/?go=cc' : p.e === 'myr' ? '/?go=myr' : /^du/.test(p.e) ? '/?go=duel' : /^frn/.test(p.e) ? '/?go=frn' : '/', tag: 'empire-e-' + p.e };
         else if (p.k === 'w') { const w = wkText(row.lang, p); msg = { title: w.title, body: w.body, url: '/?go=lb', tag: 'empire-w' }; }
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };
         else if (/^td[1-9]$/.test(p.k || '')) msg = { title: t.title, body: t.td.replace('{n}', p.k.slice(2)), url: '/?go=td', tag: 'empire-td' };

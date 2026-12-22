@@ -1102,6 +1102,9 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .fbt td:nth-child(2) i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:5px}.fbt td:nth-child(2) small{display:block;opacity:.55;font-size:10.5px}.fbt tr.on td{background:#f5c4511a}.fbt tr+tr td{border-top:1px solid #ffffff10}
 .fbr{display:grid;gap:4px;margin:4px 0 10px}.fbr span{font-size:13px;padding:5px 8px;border-radius:8px;background:#ffffff08;text-align:center}.fbr span.on{border:1px solid #f5c45188}.fbr b{margin:0 6px}
 .fbpk{font-weight:800;color:#f5c451;margin:8px 0 0}.lbbr{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;border:1.5px solid #f5c451;font-size:13px;margin-inline-end:5px;vertical-align:middle}
+.dur{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:#ffffff08;margin:6px 0}.dur.w{border:1px solid #3ddc8466}.dur.l{border:1px solid #ff6b6b55}
+.dub{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}.dub .glbar{flex:1}.yrc{border:1px solid #f5c45188;background:linear-gradient(90deg,#f5c4511f,#ffffff06)}
+.yrcan{width:100%;max-width:300px;aspect-ratio:9/16;display:block;margin:6px auto 10px;border-radius:14px}
 </style>
 </head>
 <body class="onhome">
@@ -8419,6 +8422,92 @@ const TD_DAILY=['qzC','prC','ruC','syC','glC','chC','myC','fbC','ivC','hgC'];
 const tdLeft=()=>TD_DAILY.filter(id=>{const c=$('#'+id),d=c&&c.querySelector('.ppd');return c&&!c.hidden&&d&&!d.hidden}).length;
 {const o=ntNext;ntNext=function(){let e=o.apply(this,arguments);try{const n=Date.now(),at=new Date();at.setHours(20,30,0,0);const k=tdLeft();
   if(k>0&&at-n>30*60000&&(!e||at.getTime()<e[0]+0))e=[at.getTime(),'td'+Math.min(9,k)]}catch(x){}return e}}
+
+/* ===== economy review (eco2): permanent extras (album + charity + branches) together capped at +EX_CAP % ===== */
+const EX_CAP=25;
+function exRaw(){return (1+alBonus()/100)*(1+Math.min(5,(S.chrB||[]).length)/100)*(1+fnPct()/100)}
+const exCapped=()=>Math.min(exRaw(),1+EX_CAP/100);
+{const o=ecoK;ecoK=function(){const r=exRaw();return o()/r*exCapped()}}
+
+/* ===== duels (du1) ===== */
+const DUT=()=>S.lang=='en'?{t:'⚔️ Duels',sub:'Challenge a friend: for 24 hours, whoever grows their wealth by the bigger % wins (+{g} 💎, once a day). Up to {m} duels at a time.',
+  ask:'⚔️ Challenge a friend',pickF:'Pick a friend:',noF:'Add friends first (Community → My friends).',none:'No duels yet',vs:'You vs {n}',wait:'⏳ waiting for {n}',inv:'{n} challenges you!',
+  acc:'Accept',no:'Decline',cancel:'Cancel',left:'{t} left',win:'🏆 You won',lose:'😤 {n} won',draw:'🤝 Draw',gems:'+{g} 💎',again:'Rematch',asked:'Challenge sent ⚔️',
+  full:'You already have {m} duels',home:'{n} running',homeIn:'{n} challenges you!',pf:'⚔️ Challenge to a duel',title:'🏆 Duel winner',acct:'Make an account first',wins:'Wins: {n}'}
+ :{t:'⚔️ المبارزات',sub:'اتحدى صاحبك: لمدة 24 ساعة، اللي ثروته تكبر بنسبة أكبر يكسب (+{g} 💎، مرة في اليوم). لحد {m} مبارزات في نفس الوقت.',
+  ask:'⚔️ اتحدى صاحبك',pickF:'اختار صاحبك:',noF:'ضيف أصحاب الأول (المجتمع ← أصحابي).',none:'لسه مفيش مبارزات',vs:'انت ضد {n}',wait:'⏳ مستني {n} يقبل',inv:'{n} بيتحداك!',
+  acc:'اقبل',no:'ارفض',cancel:'الغي',left:'فاضل {t}',win:'🏆 انت كسبت',lose:'😤 {n} كسب',draw:'🤝 تعادل',gems:'+{g} 💎',again:'ثأر',asked:'التحدي اتبعت ⚔️',
+  full:'عندك {m} مبارزات خلاص',home:'{n} شغالة',homeIn:'{n} بيتحداك!',pf:'⚔️ اتحداه في مبارزة',title:'🏆 كسب مبارزة',acct:'اعمل حساب الأول',wins:'كسبت: {n}'};
+let DU_=null;
+async function duLoad(){if(!me||!ACCT)return;const {ok,d}=await xApi('duel/state');if(ok){DU_=d;duCard()}}
+function duCard(){const c=$('#duC');if(!c)return;const d=DU_;c.hidden=!(me&&d&&d.list.length);if(c.hidden)return;const L=DUT();$('#duK').textContent=L.t.replace(/^⚔️\s*/,'');
+  const inc=d.list.find(x=>x.in),run=d.list.filter(x=>x.st=='a'),fin=d.list.find(x=>x.st=='x'&&!(S.duSeen||[]).includes(x.id));
+  $('#duH').textContent=inc?lrnJ(L.homeIn,{n:inc.name}):fin?(fin.win=='me'?L.win:fin.win?lrnJ(L.lose,{n:fin.name}):L.draw)+' · '+fin.name:run.length?lrnJ(L.home,{n:run.length})+' · '+duPc(run[0].me)+' / '+duPc(run[0].them):L.none;
+  $('#duDot').hidden=!(inc||fin)}
+const duPc=g=>(g>=0?'+':'')+(g*100).toLocaleString('en',{maximumFractionDigits:g*100<10&&g*100>-10?2:0})+'%';
+async function duDo(path,body){const {ok,d}=await xApi(path,body);if(ok){DU_=d;duCard();return d}const L=DUT();toast(d&&d.error=='full'?lrnJ(L.full,{m:d.max}):d&&d.error=='account'?L.acct:d&&d.error=='claimed'?'⚔️ ✓':EVT().err);return null}
+function duOpen(pick){const L=DUT();evLog('du_open');if(!me||!ACCT){toast(L.acct);return}if(!DU_){duLoad().then(()=>DU_&&duOpen(pick));return}const x=lrnDlg('duDlg','dud');let picking=!!pick;
+  const draw=()=>{const d=DU_,n=Date.now();S.duSeen=[...new Set([...(S.duSeen||[]),...d.list.filter(v=>v.st=='x').map(v=>v.id)])].slice(-40);
+    let h='<h2>'+H_(L.t)+'</h2><p class="note">'+H_(lrnJ(L.sub,{g:d.gems,m:d.max}))+'</p><p class="fnb">'+H_(lrnJ(L.wins,{n:d.wins}))+'</p>';
+    h+=d.list.length?d.list.map(v=>{let r='<div class="dur'+(v.st=='x'?(v.win=='me'?' w':v.win?' l':''):'')+'"><div class="myn"><b dir="auto">'+H_(lrnJ(L.vs,{n:v.name}))+'</b>';
+      if(v.st=='p')r+='<small>'+H_(v.in?lrnJ(L.inv,{n:v.name}):lrnJ(L.wait,{n:v.name}))+'</small></div>'+(v.in?'<button type="button" class="pri sm" data-acc="'+v.id+'">'+H_(L.acc)+'</button><button type="button" class="sec sm" data-no="'+v.id+'">'+H_(L.no)+'</button>':'<button type="button" class="sec sm" data-no="'+v.id+'">'+H_(L.cancel)+'</button>');
+      else{const lead=v.me>=v.them;r+='<div class="dub"><span class="'+(lead?'up1':'')+'" dir="ltr">'+duPc(v.me)+'</span><i class="glbar"><i style="transform:scaleX('+(Math.max(.02,Math.min(1,(v.me+1)/((v.me+1)+(v.them+1)))).toFixed(3))+')"></i></i><span dir="ltr">'+duPc(v.them)+'</span></div>'
+        +'<small>'+H_(v.st=='a'?lrnJ(L.left,{t:exLeft(v.ends-n)}):(v.win=='me'?L.win+(v.paid?' · '+lrnJ(L.gems,{g:d.gems}):''):v.win?lrnJ(L.lose,{n:v.name}):L.draw))+'</small></div>'
+        +(v.st=='x'&&!d.list.some(z=>z.other==v.other&&z.st!='x')?'<button type="button" class="sec sm" data-ask="'+H_(v.other)+'">'+H_(L.again)+'</button>':'')}
+      return r+'</div>'}).join(''):'<p class="note">'+H_(L.none)+'</p>';
+    const open=d.list.filter(v=>v.st!='x').length;
+    if(open<d.max){if(picking){const busy=new Set(d.list.filter(v=>v.st!='x').map(v=>v.other)),fr=((frD&&frD.friends)||[]).filter(f=>!busy.has(f.id));
+      h+='<p class="exl">'+H_(L.pickF)+'</p>'+(fr.length?'<div class="fnf">'+fr.map(f=>'<button type="button" class="sec" data-ask="'+H_(f.id)+'" dir="auto">'+H_(f.name)+'</button>').join('')+'</div>':'<p class="note">'+H_(L.noF)+'</p>')}
+      else h+='<button type="button" class="pri" id="duAsk">'+H_(L.ask)+'</button>'}
+    x.innerHTML=h+'<div class="row"><button class="sec" data-close>'+H_(EVT().close)+'</button></div>';save();duCard()};
+  draw();if(picking&&!frD)frLoad().then(draw);
+  x.onclick=async e=>{const t=e.target;if(t.id=='duAsk'){picking=true;if(!frD)await frLoad();draw();return}const b=t.closest('[data-ask],[data-acc],[data-no]');if(!b)return;b.disabled=true;const k=b.dataset;
+    const r=k.ask?await duDo('duel/ask',{to:k.ask}):k.acc?await duDo('duel/ok',{d:+k.acc}):await duDo('duel/no',{d:+k.no});
+    if(r){if(k.ask){toast(L.asked);picking=false;evLog('du_ask')}if(k.acc){try{celebrate()}catch(x){}evLog('du_ok')}}draw()}}
+{const o=profExDraw;profExDraw=function(){o.apply(this,arguments);try{const d=PX,box=$('#pfEx');if(!d||!box||d.id==me.id||!isFriend(d.id)||adminOn||!ACCT)return;if(DU_&&DU_.list.some(v=>v.other==d.id&&v.st!='x'))return;
+  const b=H('button','sec gsk',DUT().pf);b.id='pfDu';b.addEventListener('click',async()=>{b.disabled=true;if(await duDo('duel/ask',{to:d.id})){toast(DUT().asked);evLog('du_ask_pf');b.remove()}else b.disabled=false});
+  const a=$('#pfFrn')||$('#pfDecG')||$('#pfCity');if(a)a.after(b);else box.appendChild(b)}catch(e){}}}
+{const o=profDraw;profDraw=function(){o.apply(this,arguments);try{const d=pfData,x=$('#pfCv');if(!d||!x)return;const n=d.id==me.id?0:(d.duw||0);if(n>0){x.appendChild(H('span','pfmy',DUT().title+(n>1?' ×'+n:'')));x.hidden=false}}catch(e){}}}
+
+/* ===== year in review (yr1): card from Dec 20 to Jan 15, story image to share ===== */
+const YRT=()=>S.lang=='en'?{t:'🎁 My {y} in Wealth Empire',card:'Your year in review is ready!',open:'See my year',days:'days played',best:'best wealth',earned:'earned in total',proj:'projects',taps:'taps',top:'richer than {p}% of players',
+  rank:'rank #{r}',ex:'shipments',deals:'deals won',duels:'duels won',votes:'mayor votes',fr:'friends',album:'album cards',share:'📤 Share',save:'⬇️ Save image',cta:'Play with me',made:'Your year card is ready'}
+ :{t:'🎁 سنتي {y} في إمبراطورية الثروة',card:'حصاد سنتك جاهز!',open:'شوف سنتي',days:'يوم لعب',best:'أعلى ثروة',earned:'كسبتهم في السنة',proj:'مشروع',taps:'ضغطة',top:'أغنى من {p}% من اللاعيبة',
+  rank:'المركز #{r}',ex:'شحنة تصدير',deals:'صفقة كسبتها',duels:'مبارزة كسبتها',votes:'صوت للعمدة',fr:'صاحب',album:'كارت في الألبوم',share:'📤 شارك',save:'⬇️ احفظ الصورة',cta:'العب معايا',made:'كارت سنتك جاهز'};
+const yrOn=()=>{const d=new Date();return (d.getMonth()==11&&d.getDate()>=20)||(d.getMonth()==0&&d.getDate()<=15)};
+const yrYear=()=>{const d=new Date();return d.getMonth()==0?d.getFullYear()-1:d.getFullYear()};
+let YR_=null;
+function yrStats(){const d=YR_||{},st=S.st||{},L=YRT(),own=(S.own||[]).reduce((a,b)=>a+(b||0),0),alb=S.alb&&S.alb.c?Object.keys(S.alb.c).length:0;
+  const top=d.top?(100-d.top):0;
+  const all=[['📅',d.days||0,L.days],['💰',money(S.best||0),L.best],['📈',money(S.life||0),L.earned],['🏗️',own,L.proj],['👆',(S.clicks||0).toLocaleString('en'),L.taps],
+    ['🚢',st.exN||0,L.ex],['🤝',st.dvW||0,L.deals],['⚔️',d.duels||0,L.duels],['🏛️',d.votes||0,L.votes],['👥',d.friends||0,L.fr],['📸',alb,L.album]];
+  return {top,rank:d.rank,list:all.filter(([,v])=>v&&v!=='0').slice(0,8)}}
+async function yrDraw(cv){const W=1080,Hh=1920,x=cv.getContext('2d'),ar=S.lang=='ar',L=YRT(),s=yrStats(),F=(w,z)=>`${w} ${z}px "Readex Pro", Cairo, system-ui, sans-serif`;cv.width=W;cv.height=Hh;
+  try{await document.fonts.ready}catch(e){}
+  const g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#0b1020');g.addColorStop(.6,'#151022');g.addColorStop(1,'#2a1c06');x.fillStyle=g;x.fillRect(0,0,W,Hh);
+  x.globalAlpha=.35;x.fillStyle='#f5c451';for(let i=0;i<70;i++){x.beginPath();x.arc((i*137)%W,(i*263)%Hh,1+(i%3),0,7);x.fill()}x.globalAlpha=1;
+  const T=(t,y,f,c)=>{x.font=f;x.fillStyle=c;x.textAlign='center';x.direction=ar?'rtl':'ltr';x.fillText(t,W/2,y)};
+  T('🎁',200,F(400,120),'#fff');T(lrnJ(L.t,{y:yrYear()}),320,F(800,ar?58:54),'#f5c451');T((S.name||'').trim()||lbName(),410,F(700,52),'#fff');
+  if(s.top>0)T('🏆 '+lrnJ(L.top,{p:s.top}),490,F(600,40),'#4ade80');
+  s.list.forEach(([i,v,l],k)=>{const c=k%2,r=Math.floor(k/2),bx=60+c*500,by=560+r*270;x.fillStyle='#ffffff10';x.strokeStyle='#f5c45155';x.lineWidth=2;
+    x.beginPath();x.roundRect(bx,by,460,240,28);x.fill();x.stroke();x.textAlign='center';x.direction=ar?'rtl':'ltr';
+    x.font=F(400,64);x.fillStyle='#fff';x.fillText(i,bx+230,by+82);x.font=F(800,String(v).length>12?40:54);x.fillStyle='#ffd76a';x.fillText(String(v),bx+230,by+158);x.font=F(500,32);x.fillStyle='#c9c3b4';x.fillText(l,bx+230,by+208)});
+  let link=location.host;try{if(!refD&&me&&ACCT){const r=await xApi('ref/state');if(r.ok)refD=r.d}}catch(e){}if(refD&&refD.slug)link=location.host+'/r/'+refD.slug;
+  T(L.cta+' 👇',Hh-170,F(700,46),'#fff');T(link,Hh-100,F(700,44),'#f5c451')}
+async function yrLoad(){if(!me||!ACCT||!yrOn())return;const {ok,d}=await xApi('yr/state');if(ok){YR_=d;yrCard()}}
+function yrCard(){const c=$('#yrC');if(!c)return;c.hidden=!(me&&yrOn());if(c.hidden)return;const L=YRT();$('#yrK').textContent=lrnJ(L.t,{y:yrYear()}).replace(/^🎁\s*/,'');$('#yrH').textContent=L.card;
+  $('#yrDot').hidden=localStorage.getItem('empire-yr')==String(yrYear())}
+async function yrOpen(){const L=YRT();evLog('yr_open');localStorage.setItem('empire-yr',String(yrYear()));yrCard();if(!YR_)await yrLoad();const x=lrnDlg('yrDlg','yrd');
+  x.innerHTML='<h2>'+H_(lrnJ(L.t,{y:yrYear()}))+'</h2><canvas id="yrCan" class="yrcan"></canvas><div class="row"><button class="pri" id="yrSh">'+H_(L.share)+'</button><button class="sec" id="yrSv">'+H_(L.save)+'</button></div><div class="row"><button class="sec" data-close>'+H_(EVT().close)+'</button></div>';
+  const cv=$('#yrCan');await yrDraw(cv);const blob=()=>new Promise(r=>cv.toBlob(r,'image/png'));const nm='wealth-empire-'+yrYear()+'.png';
+  x.onclick=async e=>{if(e.target.id=='yrSv'){const b=await blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm;a.click();evLog('yr_save');return}
+    if(e.target.id=='yrSh'){const b=await blob(),f=new File([b],nm,{type:'image/png'});evLog('yr_share');try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:lrnJ(L.t,{y:yrYear()})+' '+(refLink()||location.origin)});return}}catch(er){if(er&&er.name=='AbortError')return}
+      const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm;a.click()}}}
+{const tb=$('#tdB');if(tb)tb.insertAdjacentHTML('beforebegin','<button type="button" id="yrC" class="paperc yrc" hidden><span class="ppi">🎁</span><span class="ppt"><small id="yrK"></small><b id="yrH" dir="auto"></b></span><i class="ppd" id="yrDot" hidden></i></button>');
+ const L=$('#tdL'),f=$('#fnC');if(L&&f){f.insertAdjacentHTML('afterend','<button type="button" id="duC" class="paperc" hidden><span class="ppi">⚔️</span><span class="ppt"><small id="duK"></small><b id="duH" dir="auto"></b></span><i class="ppd" id="duDot" hidden></i></button>');TD_IDS.push('duC')}}
+$('#yrC').addEventListener('click',yrOpen);$('#duC').addEventListener('click',()=>duOpen());
+setTimeout(()=>{yrCard();yrLoad();duLoad()},2600);setInterval(()=>{if(!document.hidden)duLoad()},180000);
+{const o=updGo;updGo=function(k){if(k=='duel'||k=='yr'){document.querySelector('nav [data-t=home]')?.click();setTimeout(()=>{k=='duel'?duOpen():yrOpen()},500);return}return o.apply(this,arguments)}}
 
 }
 </script>

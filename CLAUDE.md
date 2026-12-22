@@ -468,3 +468,16 @@
 - `ntNext` wrapper (end of index.html): when the game goes to the background and daily cards in `TD_DAILY` still show their red dot (`tdLeft()`),
   the next event becomes 20:30 phone time today (if ≥ 30 min away and earlier than any other event), kind `td<n>` (n = 1..9 tasks left).
   src/push.js accepts `/^td[1-9]$/` in push/when and sends text `td` with {n}, opening `/?go=td` (Home, board open). Opening the game clears it.
+
+## Economy cap (eco2), duels (du1), year in review (yr1)
+- Permanent income extras (album `alBonus`, charity `S.chrB`, branches `fnPct`) multiply to at most +EX_CAP 25% together: the last `ecoK`
+  wrapper divides out `exRaw()` and multiplies `exCapped()` (max was ×1.41). Temporary ones (weather ±, mayor perk, interview mod, haggle) are not capped.
+  New permanent income bonuses must be added to `exRaw()`, not as their own ecoK wrapper.
+- Duels (src/city.js `duel/*`, table duel): `duel/ask {to}` (account, friends only, DU_MAX 3 open, one open per pair, push ev_duq), `duel/ok {d}` (only b,
+  within 24 h; a0/b0 = players.wealth at accept, ends +DU_MS 24 h, push ev_dua), `duel/no {d}` (either side while pending). `duelSettle` (on every duel call
+  of either player) freezes a1/b1, winner = bigger a1/a0 vs b1/b0; DU_GEMS 5 💎 once a day per winner (claims 'duelday:<day>', gemlog 'duel <id>'),
+  push ev_duw / ev_dul / ev_dud. `duelWins` (7 days) → `duw` in civicPublic → profile chip. Client: card #duC in the Today board (not daily),
+  dialog #duDlg, profile button #pfDu, `S.duSeen` = finished duels already seen. updGo 'duel'. acct/delete clears duel.
+- Year in review: `yr/state` (days in `seen` this year, wealth rank / % of registered, mayor votes, league weeks, duels won, friends). Card #yrC above
+  the Today board from 20 Dec to 15 Jan (phone date); `yrDraw` makes a 1080×1920 story image (stats from S + yr/state, short invite link), share
+  with files or download. Seen = localStorage 'empire-yr'. updGo 'yr'.
