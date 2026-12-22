@@ -433,3 +433,18 @@
   (rMoney 0.5/2/6 h; large from EX_BIG 1M). Demand `exDem(k, day)` ×0.85–1.2 a day, one hot market ×1.35 (seeded with wxRnd).
   `exShip` fixes the outcome when shipped (ok / hot +20% / storm −35%, sea only / customs late +50% time, −5%), `S.ex` = running
   (max exMax(): 2, +1 VIP), `exGet` pays on arrival (+ album card 25%, S.st.exN). Push kind 'ex' through `ntNext` (src/push.js EV, opens /?go=exp).
+
+## Today board (tdb1), mayor election (myr1), brand branches (frn1)
+- Today board: `#tdB` after #advC on Home; the daily cards (`TD_IDS`: wx, sy, my, qz, pr, ru, gl, ch, fn, mn, al, bd) are moved into `#tdL`.
+  Closed (default; open state in localStorage 'empire-td'): a strip of the visible cards' icons, red dot = the card's `.ppd` dot shows (to do),
+  ✓ = it has a dot that is hidden (done); tapping an icon clicks the card. A MutationObserver on #tdL redraws it. New daily cards: add their id
+  to TD_IDS and give them a `.ppd` dot. updGo 'td'.
+- Mayor (src/city.js `citySetup`/`cityRoute`, after civicRoute): country = currency, week = Monday-based UTC+4 (`weekOf`). Candidates = MYR_CANDS (5)
+  richest registered players of the currency, fixed by the week's first request (table myr_c). `myr/vote {c}` once a week (myr_v, not self,
+  +MYR_VOTE_GEMS 2 💎, gemlog 'mayor vote'). Winner of week w-1 (needs ≥ 1 vote) = mayor of week w (`mayorOf`, table myr_m, push ev_myr);
+  `myr/perk {k}` once (MYR_PERKS, +MYR_GEMS 10 💎). Perks are applied on the device from `S.myrP` (incF wrapper: MYK slots; 'exp' = +15% of export profit
+  via an exPlan wrapper). Card #myC, dialog #myDlg; profile chip `.pfmy` (`mayor` in civicPublic). updGo 'myr'.
+- Branches: table frn (owner, host, st p/a). `frn/ask {to}` (needs a brand and a friend; FRN_MAX 3 each way; push ev_frnq), `frn/ok|no {from}`
+  (push ev_frna), `frn/del {with}` (either side; not `id`: that is the player's own id). Income: `S.frn {o, h}` → ecoK +2% per branch each way.
+  Hosted branch signs drawn on the city (`fnSvg`; others' from `frn` in civicPublic). Card #fnC, dialog #fnDlg, profile button #pfFrn.
+  acct/delete clears myr_v and frn.

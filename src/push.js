@@ -53,6 +53,9 @@ const TXT = {
     lic: '🗂️ ورقة من أوراقك الرسمية هتخلص كمان نص ساعة! جدّدها قبل ما تيجي زيارة تفتيش وتاخد مخالفة.',
     dl: '💼 صفقة الاستثمار بتاعتك خلصت! ادخل شوف نجحت ولا لأ.',
     ex: '🚢 شحنتك وصلت! ادخل استلم فلوسها.',
+    ev_myr: '🏛️ مبروك! اتنتخبت عمدة بلدك الأسبوع ده. ادخل اختار المكافأة اللي هتديها لكل اللاعيبة',
+    ev_frnq: '🏪 {n} عايز يفتح فرع في مدينتك! وافق وانتوا الاتنين هتكسبوا دخل زيادة',
+    ev_frna: '🏪 {n} وافق على فرع البراند بتاعك في مدينته! دخلك زاد',
     en: '⚡ طاقة الضغط اتملت على الآخر. ارجع اضغط واكسب!',
     vip3: '👑 الـ VIP بتاعك هيخلص خلال 3 أيام. جدّده دلوقتي وخد 3 أيام هدية زيادة 🎁',
     vip1: '⏰ فاضل أقل من يوم على الـ VIP بتاعك! جدّد قبل ما يخلص وخد 3 أيام هدية وحافظ على شهورك ورا بعض 👑',
@@ -111,6 +114,9 @@ const TXT = {
     lic: '🗂️ One of your official papers runs out in 30 minutes! Renew it before an inspector visits and fines you.',
     dl: '💼 Your investment deal has finished! Come and see if it worked.',
     ex: '🚢 Your shipment has arrived! Come and collect the money.',
+    ev_myr: '🏛️ Congratulations! You were elected mayor this week. Come and pick the perk for every player of your country',
+    ev_frnq: '🏪 {n} wants to open a branch in your city! Accept and you both earn more',
+    ev_frna: '🏪 {n} accepted your brand branch in their city! Your income just went up',
     en: '⚡ Your tap energy is full. Come back and tap!',
     vip3: '👑 Your VIP ends in 3 days. Renew now and get 3 extra days free 🎁',
     vip1: '⏰ Less than a day of VIP left! Renew before it ends for 3 free days and keep your month streak 👑',
@@ -300,7 +306,7 @@ export async function pushRoute({ db, path, method, body, url, json }) {
         else if (p.k === 's') msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: /^[a-z]{1,12}$/.test(p.go || '') ? '/?go=' + p.go : '/', tag: 'empire-s' };
         else if (p.k === 'u') { const x = (row.lang === 'en' ? p.en : p.ar) || ['', '']; msg = { title: '🆕 ' + String(x[0] || t.title).slice(0, 80), body: String(x[1] || '').slice(0, 200), url: '/?go=' + encodeURIComponent(/^[a-z]{1,12}$/.test(p.go || '') ? p.go : 'upd'), tag: 'empire-u' }; }
         else if (p.k === 'e' && (p.e === 'adm' || p.e === 'sup')) msg = { title: t.title, body: String(p.t || '').slice(0, 200), url: p.e === 'sup' ? '/?go=sup' : '/', tag: 'empire-' + p.e };
-        else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2', 'rcwin'].includes(p.e) ? '/?go=share' : p.e === 'streak' ? '/?go=daily' : p.e === 'paper' ? '/?go=paper' : /^cw/.test(p.e) ? '/?go=clan' : p.e === 'ccwin' ? '/?go=cc' : '/', tag: 'empire-e-' + p.e };
+        else if (p.k === 'e') msg = { title: t.title, body: evText(t, row.lang, p), url: ['tow', 'ctl', 'to', 'rumor'].includes(p.e) ? '/?go=ipo' : ['refj', 'refr', 'refr2', 'rcwin'].includes(p.e) ? '/?go=share' : p.e === 'streak' ? '/?go=daily' : p.e === 'paper' ? '/?go=paper' : /^cw/.test(p.e) ? '/?go=clan' : p.e === 'ccwin' ? '/?go=cc' : p.e === 'myr' ? '/?go=myr' : /^frn/.test(p.e) ? '/?go=frn' : '/', tag: 'empire-e-' + p.e };
         else if (p.k === 'w') { const w = wkText(row.lang, p); msg = { title: w.title, body: w.body, url: '/?go=lb', tag: 'empire-w' }; }
         else if (p.k === 'day') msg = { title: t.title, body: t.day, url: '/', tag: 'empire-day' };
         else if (typeof t[p.k] === 'string' && p.k !== 'title') msg = { title: t.title, body: t[p.k], url: /^vip/.test(p.k) ? '/?go=vipp' : p.k === 'lim' ? '/?go=mkt' : p.k === 'ex' ? '/?go=exp' : (p.k === 'lic' || p.k === 'dl') ? '/?go=biz' : '/', tag: 'empire-' + p.k };

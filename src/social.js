@@ -53,7 +53,7 @@ export async function socialRoute({ db, path, method, url, body, json, player })
     const st = Object.fromEntries(results.map(r => [r.kind, r.n]));
     const rank = await db.prepare('SELECT COUNT(*) AS n FROM players WHERE banned = 0 AND wealth > ?1').bind(p.wealth).first('n');
     const cv = await civicPublic(db, id);
-    return json({ ...p, pic: !!p.pic, lux: JSON.parse(p.lux || '[]'), rank: rank + 1, chr: cv.chr, brand: cv.brand,
+    return json({ ...p, pic: !!p.pic, lux: JSON.parse(p.lux || '[]'), rank: rank + 1, chr: cv.chr, brand: cv.brand, mayor: cv.mayor, frn: cv.frn,
       stats: { gifts: st.gift || 0, stolen: st.steal_ok || 0, caught: st.steal_fail || 0 } });
   }
   if (method === 'GET' && path === 'avatar') {

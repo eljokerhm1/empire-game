@@ -9,6 +9,7 @@ import { extraSetup, extraRoute, weekOf } from './extra.js';
 import { learnSetup, learnRoute } from './learn.js';
 import { eventsSetup, eventsRoute } from './events.js';
 import { civicSetup, civicRoute } from './civic.js';
+import { citySetup, cityRoute } from './city.js';
 import { migRoute, MIG_MAX } from './mig.js';
 import { ttScore } from './tap.js';
 import { pushRoute, pushEvent, ownerAlert } from './push.js';
@@ -358,6 +359,7 @@ export async function handleApi(request, env, path) {
   await learnSetup(db);
   await eventsSetup(db);
   await civicSetup(db);
+  await citySetup(db);
   const url = new URL(request.url);
 
   try {
@@ -408,6 +410,8 @@ export async function handleApi(request, env, path) {
       if (evr) return evr;
       const cvr = await civicRoute({ db, path, body, json, player: b => player(db, b) });
       if (cvr) return cvr;
+      const ctr = await cityRoute({ db, path, body, json, player: b => player(db, b) });
+      if (ctr) return ctr;
       const ex = await extraRoute({ db, path, method: 'POST', url, body, json, player: b => player(db, b), env });
       if (ex) return ex;
       const r = await shopRoute({ db, env, path, method: 'POST', url, body, json, country: env.PPP_TEST || request.cf?.country || '',

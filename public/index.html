@@ -1085,6 +1085,17 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .exg button b{font-size:22px}.exg button small{opacity:.7;font-size:11px}.exg button.on{border:2px solid #f5c451;background:#f5c4511a}.exg button.hot{box-shadow:0 0 0 1px #ff8a3d inset}.exg button:disabled{opacity:.4}
 .ex2{grid-template-columns:repeat(2,1fr)}.exhot{color:#ffb070;font-weight:700;margin:6px 0 0}
 .exsum{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#3ddc8414;margin-top:12px}.exsum span{font-weight:800;color:#9ff0c2}.exsum small{opacity:.75}
+.tdb{border:1px solid var(--line2);border-radius:16px;background:#ffffff06;margin:8px 0;overflow:hidden}.tdb[hidden]{display:none}
+.tdh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%;padding:10px 12px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:start}
+.tdt{display:flex;flex-direction:column;flex:1}.tdt b{font-size:15px}.tdt small{opacity:.7;font-size:12px}.tdh>.glbar{flex-basis:100%;order:3}.tdh em{font-style:normal;opacity:.6}
+.tds{display:flex;gap:4px;flex-basis:100%;order:4;flex-wrap:wrap}.tds[hidden]{display:none}.tds i{position:relative;font-style:normal;font-size:20px;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#ffffff0d}
+.tds i.tdgo::after{content:'';position:absolute;top:3px;inset-inline-end:3px;width:8px;height:8px;border-radius:50%;background:#ff5a5a}.tds i.tdok{opacity:.55}.tds i.tdok::after{content:'✓';position:absolute;bottom:-2px;inset-inline-end:0;font-size:11px;color:#3ddc84;font-weight:900}
+.tdb:not(.open) .tdl{display:none}.tdl{padding:0 6px 6px}
+.mymy{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:#f5c45114;border:1px solid #f5c45155;margin:8px 0}.mymy small{opacity:.7}.mymy b{font-size:17px}
+.mypk{display:grid;gap:6px;margin-top:6px}.myr{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#ffffff08;margin:6px 0}.myr.on{border:1px solid #3ddc8466}
+.myn{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.myn b{cursor:pointer}.myn small{opacity:.7;font-size:12px}.myok{color:#3ddc84;font-weight:800;font-size:13px}
+.fnr{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:#ffffff08;margin:6px 0;font-size:14px}.fnr>span:first-child{flex:1;min-width:0}.fnr>span:nth-child(2){opacity:.75;font-size:12px}
+.fnb{font-weight:800;color:#9ff0c2}.fnf{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}#pfFrn{margin-top:8px;width:100%}.pfmy{border:1px solid #f5c451;color:#f5c451;border-radius:20px;padding:2px 10px;font-size:13px;margin-inline-end:6px}
 </style>
 </head>
 <body class="onhome">
@@ -8191,6 +8202,107 @@ $('#exC').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-exg
 setInterval(exTick,1000);setInterval(exDraw,30000);setTimeout(exDraw,1500);document.addEventListener('click',e=>{if(e.target.closest('[data-t="biz"],[data-bb="biz"]'))setTimeout(exDraw,80)},true);
 {const o=ntNext;ntNext=function(){let e=o.apply(this,arguments);try{const n=Date.now();(S.ex||[]).forEach(x=>{if(x.e-n>60000&&(!e||x.e<e[0]))e=[x.e,'ex']})}catch(x){}return e}}
 {const o=updGo;updGo=function(k){if(k=='exp'){(document.querySelector('#bbar [data-bb="biz"]')||document.querySelector('nav [data-t="biz"]'))?.click();setTimeout(()=>{exDraw();$('#exC')?.scrollIntoView({block:'center',behavior:'smooth'})},400);return}return o.apply(this,arguments)}}
+
+/* ===== mayor election (myr1) + brand branches (frn1) + today board (tdb1) ===== */
+const MYK={food:{i:'🍔',s:[0,1,4],p:8},move:{i:'🚚',s:[2,3,10],p:8},shop:{i:'🛒',s:[5,8],p:10},build:{i:'🏗️',s:[7,9,11],p:8},exp:{i:'🚢',s:[],p:15}};
+const MYT=()=>S.lang=='en'?{t:'🏛️ Mayor of {c}',vote:'Vote',voted:'✓ Your vote',sub:'The {n} richest players of your country are running. Vote once a week (+{g} 💎). The winner is mayor next week and picks a perk for everyone.',
+  mayor:'This week\'s mayor',none:'No mayor this week yet: vote so there is one next week!',perk:'Perk: {p}',noPerk:'The mayor has not picked a perk yet',
+  pick:'You are the mayor! Pick a perk for every player of {c} (+{g} 💎):',ends:'Voting ends in {t}',votes:'{n} votes',few:'Not enough registered players in your country yet.',
+  days:'{d} d {h} h',you:'(you)',acct:'Make an account to vote',goVote:'Vote for this week\'s candidates (+{g} 💎)',done:'You voted ✓',isMy:'You are the mayor! Pick the perk',
+  pk:{food:'+8% restaurants and food',move:'+8% transport',shop:'+10% shops and malls',build:'+8% building and towers',exp:'+15% export profit'}}
+ :{t:'🏛️ عمدة {c}',vote:'صوّت',voted:'✓ صوتك',sub:'أغنى {n} لاعيبة في بلدك مترشحين. صوّت مرة كل أسبوع (+{g} 💎). اللي يكسب يبقى العمدة الأسبوع الجاي ويختار ميزة لكل اللاعيبة.',
+  mayor:'عمدة الأسبوع ده',none:'لسه مفيش عمدة الأسبوع ده: صوّت عشان يبقى فيه الأسبوع الجاي!',perk:'الميزة: {p}',noPerk:'العمدة لسه ما اختارش الميزة',
+  pick:'انت العمدة! اختار ميزة لكل لاعيبة {c} (+{g} 💎):',ends:'التصويت بيخلص بعد {t}',votes:'{n} صوت',few:'لسه مفيش لاعيبة مسجلين كفاية في بلدك.',
+  days:'{d} يوم و {h} ساعة',you:'(انت)',acct:'اعمل حساب عشان تصوّت',goVote:'صوّت لمرشحين الأسبوع ده (+{g} 💎)',done:'صوّت ✓',isMy:'انت العمدة! اختار الميزة',
+  pk:{food:'+8% للمطاعم والأكل',move:'+8% للنقل والمواصلات',shop:'+10% للمحلات والمولات',build:'+8% للمقاولات والأبراج',exp:'+15% على مكسب التصدير'}};
+const myCountry=()=>{const c=CUR[S.cur]||{};return S.lang=='en'?c.enC:c.arC};
+let MY_=null;
+async function myLoad(){if(!me)return;const {ok,d}=await xApi('myr/state');if(ok){MY_=d;myKeep();myCard()}}
+function myKeep(){const d=MY_;const p=d&&d.mayor&&d.mayor.perk?{w:d.w,cur:d.cur,k:d.mayor.perk}:null;if(JSON.stringify(p)!=JSON.stringify(S.myrP||null)){S.myrP=p;save()}}
+const myPerk=()=>{const p=S.myrP;return p&&p.cur==S.cur&&p.w==Math.floor((evDay()+3)/7)?p.k:''};
+{const o=incF;incF=function(k,t){const v=o(k,t);const p=myPerk();return p&&MYK[p].s.includes(k)?v*(1+MYK[p].p/100):v}}
+{const o=exPlan;exPlan=function(k,m,z){const P=o(k,m,z);if(myPerk()=='exp')P.p=Math.round(P.c+(P.p-P.c)*1.15);return P}}
+function myCard(){const c=$('#myC'),L=MYT(),d=MY_;if(!c)return;c.hidden=!(me&&d&&d.cands.length);if(c.hidden)return;$('#myK').textContent=lrnJ(L.t,{c:myCountry()}).replace(/^🏛️\s*/,'');
+  const mine=d.mayor&&d.mayor.id==d.me&&!d.mayor.perk;$('#myH').textContent=mine?L.isMy:d.vote?(d.mayor&&d.mayor.perk?L.pk[d.mayor.perk]+' · '+d.mayor.name:L.done):lrnJ(L.goVote,{g:d.voteGems});
+  $('#myDot').hidden=!(mine||(!d.vote&&d.acct))}
+function myOpen(){const L=MYT();evLog('myr_open');if(!me||!MY_){toast(EVT().err);myLoad();return}const x=lrnDlg('myDlg','myd');
+  const draw=()=>{const d=MY_,c=myCountry(),tot=Math.max(1,d.cands.reduce((a,v)=>a+v.votes,0));
+    let h='<h2>'+H_(lrnJ(L.t,{c}))+'</h2><div class="mymy"><small>'+H_(L.mayor)+'</small>';
+    if(d.mayor){h+='<b dir="auto">👑 '+H_(d.mayor.name)+(d.mayor.id==d.me?' '+H_(L.you):'')+'</b>';
+      if(d.mayor.perk)h+='<span>'+MYK[d.mayor.perk].i+' '+H_(L.pk[d.mayor.perk])+'</span>';
+      else if(d.mayor.id==d.me)h+='<p>'+H_(lrnJ(L.pick,{c,g:d.mayorGems}))+'</p><div class="mypk">'+d.perks.map(k=>'<button type="button" class="sec" data-pk="'+k+'">'+MYK[k].i+' '+H_(L.pk[k])+'</button>').join('')+'</div>';
+      else h+='<span class="note">'+H_(L.noPerk)+'</span>'}else h+='<span class="note">'+H_(L.none)+'</span>';
+    h+='</div><p class="note">'+H_(lrnJ(L.sub,{n:5,g:d.voteGems}))+'</p>';
+    if(!d.cands.length)h+='<p class="note">'+H_(L.few)+'</p>';
+    h+=d.cands.map(v=>{const pc=Math.round(v.votes/tot*100),me_=v.id==d.me,on=d.vote==v.id;return '<div class="myr'+(on?' on':'')+'"><div class="myn"><b dir="auto" data-fp="'+H_(v.id)+'">'+H_(v.name)+(me_?' '+H_(L.you):'')+'</b><small>'+money(v.w)+' · '+H_(lrnJ(L.votes,{n:v.votes}))+'</small><i class="glbar"><i style="transform:scaleX('+(pc/100).toFixed(3)+')"></i></i></div>'
+      +(on?'<span class="myok">'+H_(L.voted)+'</span>':!d.vote&&!me_&&d.acct?'<button type="button" class="pri sm" data-v="'+H_(v.id)+'">'+H_(L.vote)+'</button>':'')+'</div>'}).join('');
+    if(!d.acct)h+='<p class="note">'+H_(L.acct)+'</p>';
+    const ms=d.ends-Date.now(),dd=Math.floor(ms/864e5);h+='<p class="note">'+H_(lrnJ(L.ends,{t:dd>=1?lrnJ(L.days,{d:dd,h:Math.floor(ms%864e5/36e5)}):exLeft(ms)}))+'</p><div class="row"><button class="sec" data-close>'+H_(EVT().close)+'</button></div>';x.innerHTML=h};
+  draw();x.onclick=async e=>{const fp=e.target.closest('[data-fp]');if(fp){x.closest('.modal').hidden=true;openProf(fp.dataset.fp);return}
+    const v=e.target.closest('[data-v]'),pk=e.target.closest('[data-pk]');if(!v&&!pk)return;const b=v||pk;b.disabled=true;
+    const {ok,d}=await xApi(v?'myr/vote':'myr/perk',v?{c:v.dataset.v}:{k:pk.dataset.pk});
+    if(ok){MY_=d;myKeep();lrnGems(d.gems);try{celebrate()}catch(e){}toast('+'+(v?d.voteGems:d.mayorGems)+' 💎');evLog(v?'myr_vote':'myr_perk');update();draw();myCard()}else{toast(EVT().err);b.disabled=false}}}
+
+/* branches */
+const FNT=()=>S.lang=='en'?{t:'🏪 Brand branches',sub:'Open a branch of your brand in a friend\'s city: you get +{o}% income per branch, they get +{h}%. Up to {m} each way.',
+  mine:'My branches',host:'Branches in my city',none:'None yet',ask:'➕ Open a branch at a friend',pickF:'Pick a friend:',noF:'Add friends first (Community → My friends).',
+  noBrand:'Make your brand first',wait:'⏳ waiting',ok:'✓ open',acc:'Accept',no:'Decline',close:'Close',asked:'Request sent 🏪',full:'All {m} branches used',
+  hostFull:'Their city already has {m} branches',bonus:'Your branch income: +{p}%',home:'{n} branches · +{p}% income',req:'{n} wants a branch in your city!',pf:'🏪 Open a branch here'}
+ :{t:'🏪 فروع البراند',sub:'افتح فرع للبراند بتاعك في مدينة صاحبك: انت تاخد +{o}% دخل عن كل فرع، وهو ياخد +{h}%. لحد {m} فروع في كل اتجاه.',
+  mine:'فروعي',host:'فروع في مدينتي',none:'لسه مفيش',ask:'➕ افتح فرع عند صاحبك',pickF:'اختار صاحبك:',noF:'ضيف أصحاب الأول (المجتمع ← أصحابي).',
+  noBrand:'اعمل البراند بتاعك الأول',wait:'⏳ مستني',ok:'✓ مفتوح',acc:'وافق',no:'ارفض',close:'اقفل',asked:'الطلب اتبعت 🏪',full:'كل الفروع الـ {m} مستخدمة',
+  hostFull:'مدينته فيها {m} فروع خلاص',bonus:'دخل الفروع: +{p}%',home:'{n} فروع · +{p}% دخل',req:'{n} عايز يفتح فرع في مدينتك!',pf:'🏪 افتح فرع هنا'};
+let FN_=null;
+const fnPct=()=>{const f=S.frn||{o:0,h:0};return Math.min(3,f.o||0)*2+Math.min(3,f.h||0)*2};
+{const o=ecoK;ecoK=function(){return o()*(1+fnPct()/100)}}
+async function fnLoad(){if(!me)return;const {ok,d}=await xApi('frn/state');if(ok)fnSet(d)}
+function fnSet(d){FN_=d;const f={o:d.own.filter(x=>x.st=='a').length,h:d.host.filter(x=>x.st=='a').length};if(JSON.stringify(f)!=JSON.stringify(S.frn||{})){S.frn=f;save();update()}fnCard()}
+function fnCard(){const c=$('#fnC'),L=FNT(),d=FN_;if(!c)return;const show=!!(me&&d&&(d.brand||d.host.length||d.own.length));c.hidden=!show;if(!show)return;$('#fnK').textContent=L.t.replace(/^🏪\s*/,'');
+  const q=d.host.filter(x=>x.st=='p');$('#fnH').textContent=q.length?lrnJ(L.req,{n:q[0].name}):lrnJ(L.home,{n:(S.frn.o||0)+(S.frn.h||0),p:fnPct()});$('#fnDot').hidden=!q.length}
+async function fnDo(path,body){const {ok,d}=await xApi(path,body);if(ok){fnSet(d);return d}const L=FNT();toast(d&&d.error=='full'?lrnJ(L.full,{m:d.max}):d&&d.error=='host_full'?lrnJ(L.hostFull,{m:d.max}):d&&d.error=='no_brand'?L.noBrand:EVT().err);return null}
+function fnOpen(pick){const L=FNT();evLog('frn_open');if(!me||!FN_){toast(EVT().err);fnLoad();return}const x=lrnDlg('fnDlg','fnd');let picking=!!pick;
+  const draw=()=>{const d=FN_,row=(r,own)=>'<div class="fnr"><span dir="auto">'+(own?'':(r.l||'🏪')+' <b>'+H_(r.n||'')+'</b> · ')+H_(r.name)+'</span><span>'+(r.st=='a'?H_(L.ok):H_(L.wait))+'</span>'
+      +(!own&&r.st=='p'?'<button type="button" class="pri sm" data-acc="'+H_(r.id)+'">'+H_(L.acc)+'</button><button type="button" class="sec sm" data-no="'+H_(r.id)+'">'+H_(L.no)+'</button>':'<button type="button" class="sec sm" data-del="'+H_(r.id)+'">'+H_(L.close)+'</button>')+'</div>';
+    let h='<h2>'+H_(L.t)+'</h2><p class="note">'+H_(lrnJ(L.sub,{o:d.ownPct,h:d.hostPct,m:d.max}))+'</p><p class="fnb">'+H_(lrnJ(L.bonus,{p:fnPct()}))+'</p>';
+    h+='<p class="exl">'+H_(L.mine)+' ('+d.own.length+'/'+d.max+')</p>'+(d.own.length?d.own.map(r=>row(r,1)).join(''):'<p class="note">'+H_(L.none)+'</p>');
+    if(!d.brand)h+='<button type="button" class="sec" id="fnBd">🏷️ '+H_(L.noBrand)+'</button>';
+    else if(d.own.length<d.max){if(picking){const fr=((frD&&frD.friends)||[]).filter(f=>!d.own.some(o=>o.id==f.id));h+='<p class="exl">'+H_(L.pickF)+'</p>'+(fr.length?'<div class="fnf">'+fr.map(f=>'<button type="button" class="sec" data-ask="'+H_(f.id)+'" dir="auto">'+H_(f.name)+'</button>').join('')+'</div>':'<p class="note">'+H_(L.noF)+'</p>')}
+      else h+='<button type="button" class="pri" id="fnAsk">'+H_(L.ask)+'</button>'}
+    h+='<p class="exl">'+H_(L.host)+' ('+d.host.filter(r=>r.st=='a').length+'/'+d.max+')</p>'+(d.host.length?d.host.map(r=>row(r,0)).join(''):'<p class="note">'+H_(L.none)+'</p>');
+    x.innerHTML=h+'<div class="row"><button class="sec" data-close>'+H_(EVT().close)+'</button></div>'};
+  draw();if(picking&&!frD)frLoad().then(draw);
+  x.onclick=async e=>{const t=e.target;if(t.id=='fnBd'){x.closest('.modal').hidden=true;bdOpen();return}if(t.id=='fnAsk'){picking=true;if(!frD)await frLoad();draw();return}
+    const b=t.closest('[data-ask],[data-acc],[data-no],[data-del]');if(!b)return;b.disabled=true;const k=b.dataset;
+    const r=k.ask?await fnDo('frn/ask',{to:k.ask}):k.acc?await fnDo('frn/ok',{from:k.acc}):k.no?await fnDo('frn/no',{from:k.no}):await fnDo('frn/del',{with:k.del});
+    if(r){if(k.ask){toast(L.asked);picking=false;evLog('frn_ask')}if(k.acc){try{celebrate()}catch(e){}evLog('frn_ok')}drawCity()}draw()}}
+{const o=profExDraw;profExDraw=function(){o.apply(this,arguments);try{const d=PX,box=$('#pfEx');if(!d||!box||d.id==me.id||!isFriend(d.id)||adminOn||!S.brand)return;if(FN_&&FN_.own.some(x=>x.id==d.id))return;
+  const b=H('button','sec gsk',FNT().pf);b.id='pfFrn';b.addEventListener('click',async()=>{b.disabled=true;if(await fnDo('frn/ask',{to:d.id})){toast(FNT().asked);evLog('frn_ask_pf');b.remove()}else b.disabled=false});
+  const a=$('#pfDecG')||$('#pfCity');if(a)a.after(b);else box.appendChild(b)}catch(e){}}}
+// hosted branches on a city: signs along the bottom
+function fnSvg(list){if(!list||!list.length)return '';return '<g class="cvg">'+list.slice(0,3).map((b,i)=>{const x=250+i*150;return '<g transform="translate('+x+',70)"><rect x="-44" y="-14" width="88" height="22" rx="5" fill="'+H_(b.c||'#f5c451')+'" opacity=".92"/><text x="0" y="2" text-anchor="middle" font-size="11" font-weight="700" fill="#111">'+H_((b.l||'')+' '+String(b.n||'').slice(0,10))+'</text></g>'}).join('')+'</g>'}
+
+/* today board: groups the daily Home cards; a strip of icons when closed */
+const TDT=()=>S.lang=='en'?{t:'📋 Today',n:'{d} of {a} done',all:'All done for today 🎉',open:'Show all',close:'Hide'}:{t:'📋 النهارده',n:'خلصت {d} من {a}',all:'خلصت كل حاجة النهارده 🎉',open:'اعرض الكل',close:'اخفي'};
+const TD_IDS=['wxC','syC','myC','qzC','prC','ruC','glC','chC','fnC','mnC','alC','bdC'];
+{const a=$('#advC');if(a){a.insertAdjacentHTML('afterend','<div id="tdB" class="tdb"><button type="button" id="tdH" class="tdh"><span class="tdt"><b id="tdK"></b><small id="tdN"></small></span><i class="glbar"><i id="tdP"></i></i><span id="tdS" class="tds"></span><em id="tdX"></em></button><div id="tdL" class="tdl"></div></div>');
+  const L=$('#tdL');$('#qzC').insertAdjacentHTML('beforebegin','<button type="button" id="myC" class="paperc" hidden><span class="ppi">🏛️</span><span class="ppt"><small id="myK"></small><b id="myH" dir="auto"></b></span><i class="ppd" id="myDot" hidden></i></button>');
+  $('#chC').insertAdjacentHTML('afterend','<button type="button" id="fnC" class="paperc" hidden><span class="ppi">🏪</span><span class="ppt"><small id="fnK"></small><b id="fnH" dir="auto"></b></span><i class="ppd" id="fnDot" hidden></i></button>');
+  TD_IDS.forEach(id=>{const c=$('#'+id);if(c)L.appendChild(c)})}}
+$('#myC').addEventListener('click',myOpen);$('#fnC').addEventListener('click',()=>fnOpen());
+let tdOpen=localStorage.getItem('empire-td')=='1',tdRaf=0;
+function tdDraw(){tdRaf=0;const B=$('#tdB');if(!B)return;const T=TDT(),cards=TD_IDS.map(id=>$('#'+id)).filter(c=>c&&!c.hidden);B.hidden=!me||!cards.length;if(B.hidden)return;
+  let a=0,d=0;const strip=cards.map(c=>{const dot=c.querySelector('.ppd');if(dot){a++;if(dot.hidden)d++}return '<i data-td="'+c.id+'" class="'+(dot?(dot.hidden?'tdok':'tdgo'):'')+'">'+H_((c.querySelector('.ppi')||{}).textContent||'•')+'</i>'}).join('');
+  $('#tdK').textContent=T.t;$('#tdN').textContent=a&&d>=a?T.all:lrnJ(T.n,{d,a});$('#tdP').style.transform='scaleX('+(a?d/a:1).toFixed(3)+')';
+  const s=$('#tdS');if(s.innerHTML!=strip)s.innerHTML=strip;s.hidden=tdOpen;$('#tdX').textContent=tdOpen?'▴':'▾';B.classList.toggle('open',tdOpen)}
+const tdQ=()=>{if(!tdRaf)tdRaf=requestAnimationFrame(tdDraw)};
+new MutationObserver(tdQ).observe($('#tdL'),{subtree:true,attributes:true,attributeFilter:['hidden'],childList:true,characterData:true});
+$('#tdH').addEventListener('click',e=>{const i=e.target.closest('[data-td]');if(i&&!tdOpen){$('#'+i.dataset.td)?.click();evLog('td_icon');return}tdOpen=!tdOpen;localStorage.setItem('empire-td',tdOpen?'1':'0');evLog(tdOpen?'td_open':'td_close');tdDraw()});
+setTimeout(()=>{myLoad();fnLoad();tdDraw()},2200);setInterval(()=>{if(!document.hidden){myLoad();fnLoad()}},300000);
+{const o=updGo;updGo=function(k){if(k=='myr'||k=='frn'||k=='td'){document.querySelector('nav [data-t=home]')?.click();setTimeout(()=>{if(k=='myr')myOpen();else if(k=='frn')fnOpen();else{tdOpen=true;tdDraw();$('#tdB')?.scrollIntoView({block:'center',behavior:'smooth'})}},500);return}return o.apply(this,arguments)}}
+{const o=drawCity;drawCity=function(el){o.apply(this,arguments);try{const e=el||$('#city');let l=FN_?FN_.host.filter(x=>x.st=='a'):[];
+  if(e&&e.id=='pfCity'&&typeof PX!='undefined'&&PX&&PX.id!=me.id)l=PX.frn||[];const s=fnSvg(l);if(s)e.insertAdjacentHTML('beforeend',s)}catch(x){}}}
+{const o=profDraw;profDraw=function(){o.apply(this,arguments);try{const d=pfData,x=$('#pfCv');if(!d||!x)return;const mine=d.id==me.id,c=mine?(MY_&&MY_.mayor&&MY_.mayor.id==me.id?MY_.cur:''):d.mayor;
+  if(c&&CUR[c]){x.prepend(H('span','pfmy','🏛️ '+lrnJ(MYT().t,{c:S.lang=='en'?CUR[c].enC:CUR[c].arC}).replace(/^🏛️\s*/,'')));x.hidden=false}}catch(e){}}}
 
 }
 </script>

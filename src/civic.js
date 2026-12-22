@@ -4,6 +4,7 @@
 // Brand: name + logo + colour, shown on the profile, the city and the home card. First one free, then BRD_GEMS per change.
 import { log as gemLog } from './shop.js';
 import { NAME_BAD } from './names.js';
+import { mayorNow, frnHosted } from './city.js';
 
 export const CHR_KINDS = ['school', 'hosp', 'well', 'park', 'lib'];
 export const CHR_STEP = 5, CHR_DAY = 3;
@@ -28,9 +29,9 @@ export async function civicSetup(db) {
 // what other players see (profile, city)
 export async function civicPublic(db, id) {
   const p = await db.prepare('SELECT chr_b, brd_n, brd_l, brd_c FROM players WHERE id = ?1').bind(id).first();
-  if (!p) return { chr: [], brand: null };
+  if (!p) return { chr: [], brand: null, mayor: '', frn: [] };
   const { results } = await db.prepare('SELECT k FROM charity WHERE player = ?1 AND n >= ?2').bind(id, CHR_STEP).all();
-  return { chr: results.map(r => r.k), brand: p.brd_n ? { n: p.brd_n, l: p.brd_l, c: p.brd_c } : null };
+  return { chr: results.map(r => r.k), brand: p.brd_n ? { n: p.brd_n, l: p.brd_l, c: p.brd_c } : null, mayor: await mayorNow(db, id), frn: await frnHosted(db, id) };
 }
 
 export function brandClean(raw) {
