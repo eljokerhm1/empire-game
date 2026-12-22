@@ -32,6 +32,14 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet"></noscript>
 <style>
+#boot{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#0f1222;pointer-events:none;transition:opacity .35s}
+#boot.off{opacity:0}.bt-c{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(78vw,320px);text-align:center;font-family:"Readex Pro",Cairo,system-ui,sans-serif}
+.bt-l{font-size:64px;width:104px;height:104px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#f5c451 45%,#b98516);box-shadow:0 0 40px #f5c45155}
+#boot b{font-size:24px;color:#f5c451;font-weight:800}.bt-b{display:block;width:100%;height:6px;border-radius:6px;background:#ffffff14;overflow:hidden}
+.bt-b>i{display:block;height:100%;width:100%;border-radius:6px;background:linear-gradient(90deg,#f5c451,#ffd76a);transform-origin:left;transform:scaleX(.04);animation:btG 9s cubic-bezier(.1,.7,.2,1) forwards}
+#boot[dir=ltr] .bt-b>i{transform-origin:left}#boot:not([dir=ltr]) .bt-b>i{transform-origin:right}#boot small{color:#c9c3b4;font-size:13.5px;min-height:2.6em;line-height:1.35}#boot.off .bt-b>i{transform:scaleX(1);animation:none;transition:transform .3s}
+@keyframes btG{to{transform:scaleX(.92)}}@media (prefers-reduced-motion:reduce){.bt-l,.bt-b>i{animation:none}.bt-b>i{transform:scaleX(.6)}}
+
 .frr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .frr:last-child{border-bottom:0}.frr .av{width:40px;height:40px;border-radius:50%;background:#1b2230;display:grid;place-items:center;font-weight:700;position:relative;cursor:pointer}
 .frr .av.on::after{content:'';position:absolute;inset:auto -1px -1px auto;width:11px;height:11px;border-radius:50%;background:#22c08a;border:2px solid var(--bg)}
@@ -1108,6 +1116,13 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 </style>
 </head>
 <body class="onhome">
+<div id="boot" aria-hidden="true"><div class="bt-c"><div class="bt-l">👑</div><b id="btN">إمبراطورية الثروة</b><i class="bt-b"><i></i></i><small id="btT">بنجهّز إمبراطوريتك…</small></div></div>
+<script>(function(){try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('egp-empire-v1')||'',m=s.match(/"lang":"(en|ar)"/),
+l=q=='en'||q=='ar'?q:m?m[1]:/^ar/i.test(navigator.language||'')?'ar':'en';if(l=='en'){document.getElementById('boot').dir='ltr';document.getElementById('btN').textContent='Wealth Empire';
+document.getElementById('btT').textContent='Getting your empire ready…'}var t=l=='en'?['Tip: start small, then buy upgrades that pay back fastest','Tip: your projects keep earning while you are away','Tip: join an alliance and grow faster together']
+:['نصيحة: ابدأ صغير، واشتري الترقيات اللي بترجّع فلوسها أسرع','نصيحة: مشاريعك بتكسب حتى وانت قافل اللعبة','نصيحة: ادخل تحالف وكبروا مع بعض أسرع'],i=0;
+window.__btI=setInterval(function(){var e=document.getElementById('btT');if(!e)return clearInterval(window.__btI);e.textContent=t[i++%t.length]},2600);
+setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},30000)}catch(e){}})();</script>
 <div id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="sTitle">
   <div class="sbox">
     <h2 id="sTitle" data-k="setupTitle"></h2>
@@ -8509,6 +8524,8 @@ $('#yrC').addEventListener('click',yrOpen);$('#duC').addEventListener('click',()
 setTimeout(()=>{yrCard();yrLoad();duLoad()},2600);setInterval(()=>{if(!document.hidden)duLoad()},180000);
 {const o=updGo;updGo=function(k){if(k=='duel'||k=='yr'){document.querySelector('nav [data-t=home]')?.click();setTimeout(()=>{k=='duel'?duOpen():yrOpen()},500);return}return o.apply(this,arguments)}}
 
+/* loading screen (boot1): the main script reached its end */
+try{const b=document.getElementById('boot');if(b){clearInterval(window.__btI);b.classList.add('off');setTimeout(()=>b.remove(),380)}}catch(e){}
 }
 </script>
 </body>

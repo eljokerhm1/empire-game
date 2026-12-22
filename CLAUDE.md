@@ -489,3 +489,10 @@
   (keys ending in `_` are prefixes of evLog keys), players who opened / used it in the last 7 days (feat, UTC days), uses, players the 7 days before,
   and the share of its users seen on 3+ of the last 7 days (`seen`) against every active player. New features: add a FUSE row and log
   `<k>_open` plus a real "used it" event. The quiz now logs `qz_ans`.
+
+## Loading screen (boot1)
+- `#boot` right after `<body>` (CSS at the top of the main <style>): logo, name and rotating tips in the link's / saved language (small inline script;
+  `S.lang` read from the save with a regex), a CSS progress bar. The main script's very last statement fades it out; a 30 s timer removes it if
+  the script never gets there. pointer-events: none. Keep it light: animations there cost load time on weak phones (only the bar moves).
+- Measured (local, Chrome throttling): page = 390 KB gzip; slow 3G + 6× CPU ≈ 9.4 s download + ~1.5 s script. Minifying would save only ~5%.
+  Moving the late feature blocks to a lazy file was not done: offline earnings at start need their income bonuses (album, charity, weather…).
