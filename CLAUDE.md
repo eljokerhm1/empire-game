@@ -684,3 +684,6 @@
 - Events: eff_open, eff_buy_<k>. UPD row eff1.
 - Cost shocks (strike/minw → automation, fuel → solar, short → supplier contracts) show effShock(k) under the event line in the costs card:
   how much the player's line already softens it, or which line would.
+- The golden manager (perk_mgr) also buys the cheapest efficiency level: when it costs up to 15 minutes of income it pauses
+  project buys and saves until cash is 1.25× the price (event eff_mgr). Note: the main script is one block, so window.fn
+  overrides in Playwright tests do not reach game code; grant perks through the server instead (gem/buy).

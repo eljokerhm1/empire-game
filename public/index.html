@@ -7561,13 +7561,13 @@ function gpkDraw(){const box=$('#gpkC');if(!box)return;const A=GMT();
 /* ---- gems2: streak shield, golden manager, city decorations ---- */
 function G2T(){return S.lang=='en'?{shH:'🛡️ Streak shield',shN:'You have {n} of {m}. Miss a day and a shield keeps your streak by itself.',shBuy:'🛡️ Buy a shield · {c} 💎',shFull:'Shields full ✓',
   shUse:'🛡️ You missed {n} day(s): a shield keeps your streak when you claim today.',shGot:'🛡️ A shield is ready for you',shUsed:'🛡️ Your shield saved your {n}-day streak!',full:'You already have the most shields',
-  mgH:'👑 Golden manager',mgS:'Spends up to 50% of cash and also buys the upgrades by itself',mgOn:'👑 Golden',mgBuy:'👑 Golden manager · {c} 💎',mgUp:'🤖 Your manager bought the upgrade: {n}',
+  mgH:'👑 Golden manager',mgS:'Spends up to 50% of cash and also buys the upgrades and efficiency levels by itself',mgEff:'🤖 Your manager invested: {i} {n} level {l}',mgOn:'👑 Golden',mgBuy:'👑 Golden manager · {c} 💎',mgUp:'🤖 Your manager bought the upgrade: {n}',
   dH:'🏙️ Decorate your city',dS:'Shows in your city and in your profile for everyone who visits.',dBtn:'🎨 Decorate',dOwn:'✓ In your city',dGot:'🏙️ {n} is in your city now!',
   d:{dec_park:['🌴','Palm garden','Palms and green along the street'],dec_fount:['⛲','Dancing fountain','A fountain in the middle of the city'],dec_statue:['🗽','Golden statue','Your statue on a marble base'],
    dec_fire:['🎆','Fireworks','Fireworks over your city at night'],dec_yacht:['🛥️','Private yacht','Your yacht by the shore'],dec_tower:['🗼','Empire tower','The tallest tower, lit up all night']}}
  :{shH:'🛡️ درع السلسلة',shN:'عندك {n} من {m}. لو فوّت يوم، الدرع بيحمي سلسلتك لوحده.',shBuy:'🛡️ اشتري درع · {c} 💎',shFull:'الدروع كاملة ✓',
   shUse:'🛡️ فوّت {n} يوم، والدرع هيحمي سلسلتك لما تستلم النهارده.',shGot:'🛡️ الدرع جاهز يحميك',shUsed:'🛡️ الدرع حمى سلسلة الـ {n} يوم بتاعتك!',full:'عندك أقصى عدد دروع',
-  mgH:'👑 المدير الذهبي',mgS:'بيصرف لحد 50% من الكاش وبيشتري التطويرات لوحده كمان',mgOn:'👑 ذهبي',mgBuy:'👑 المدير الذهبي · {c} 💎',mgUp:'🤖 المدير اشترى التطوير: {n}',
+  mgH:'👑 المدير الذهبي',mgS:'بيصرف لحد 50% من الكاش وبيشتري التطويرات ومستويات الكفاءة لوحده كمان',mgEff:'🤖 المدير استثمر: {i} {n} مستوى {l}',mgOn:'👑 ذهبي',mgBuy:'👑 المدير الذهبي · {c} 💎',mgUp:'🤖 المدير اشترى التطوير: {n}',
   dH:'🏙️ زيّن مدينتك',dS:'بيظهر في مدينتك وفي صفحتك لكل اللي يزورها.',dBtn:'🎨 زيّن',dOwn:'✓ في مدينتك',dGot:'🏙️ {n} بقى في مدينتك!',
   d:{dec_park:['🌴','حديقة نخيل','نخل وخضرة على الشارع'],dec_fount:['⛲','نافورة راقصة','نافورة في نص المدينة'],dec_statue:['🗽','تمثال ذهبي','تمثالك على قاعدة رخام'],
    dec_fire:['🎆','ألعاب نارية','صواريخ فوق مدينتك بالليل'],dec_yacht:['🛥️','يخت خاص','يختك على الشط'],dec_tower:['🗼','برج الإمبراطورية','أعلى برج، منوّر طول الليل']}}}
@@ -7591,10 +7591,17 @@ mgrBiz=function(){const l=S.mgr.biz,gold=perkOn('perk_mgr');if(!(l||gold)||admin
   if(gold&&!S.mgr.gI){S.mgr.gI=1;S.mgr.bizOn=true}if(!S.mgr.bizOn)return;
   let budget=S.cash*(gold?.5:[0,.1,.2,.35][l]),n=0,u=[];
   if(gold)UPS.forEach((x,i)=>{if(has(i))return;const c=pay(x[0]);if(c<=budget){budget-=c;S.cash-=c;S.ups.push(i);u.push(i)}});
+  // eff1: the golden manager also buys one efficiency level per round, the cheapest one
+  let ef=null;if(gold&&typeof effPrice=='function')try{let bp=Infinity;EFF.forEach(e=>{const k=e[0];if(effLv(k)>=EFF_MAX||effSave(k)<=0)return;const c=effPrice(k);if(c<bp){bp=c;ef=k}});
+    // a level worth up to 15 minutes of income is saved up for: project buys pause until cash reaches 1.25× its price
+    let r=0;try{r=rate()}catch(x){}
+    if(ef&&S.cash>=bp*1.25){budget=Math.min(budget,S.cash-bp)*.5;S.cash-=bp;S.eff=Object.assign({},S.eff||{},{[ef]:effLv(ef)+1});evLog('eff_mgr')}
+    else{if(ef&&r>0&&bp<=r*900)budget=0;ef=null}}catch(e){ef=null}
   for(let k=0;k<(gold?16:8);k++){let best=-1,bv=0;SLOT.forEach((b,i)=>{const locked=i>0&&S.own[i-1]==0&&S.own[i]==0;if(locked)return;const c=cost(i,1);if(c>budget)return;const v=SLOT[i][1]*2**msCount(S.own[i]+1)/c;if(v>bv){bv=v;best=i}});
     if(best<0)break;const c=cost(best,1);budget-=c;S.cash-=c;S.own[best]++;n++}
   if(u.length){try{renderUps()}catch(e){}toast(fill(G2T().mgUp,{n:u.map(i=>UPN[S.lang][i]).join('، ')}))}
-  if(n||u.length){drawCity();update()}}
+  if(ef){const e=EFF.find(x=>x[0]==ef);toast(fill(G2T().mgEff,{i:e[1],n:EFT().n[ef],l:effLv(ef)}));try{cxDraw()}catch(x){}}
+  if(n||u.length||ef){drawCity();update()}}
 {const o=uMgr;uMgr=function(){o.apply(this,arguments);try{if(!perkOn('perk_mgr'))return;const A=G2T(),X=XL();const L=$('#mgLbiz'),I=$('#mgIbiz'),B=$('#mgBbiz'),T=$('#mgTbiz');if(!L)return;
   L.textContent=A.mgOn;I.textContent=A.mgS;if(B)B.hidden=true;if(T){T.hidden=false;T.textContent=(S.mgr.bizOn?'⏸ ':'▶ ')+(S.mgr.bizOn?X.on:X.off)}const g=$('#mgGold');if(g)g.remove()}catch(e){}}}
 {const o=rMgr;rMgr=function(box){o.apply(this,arguments);try{if(perkOn('perk_mgr'))return;const c=$('#mgBbiz')&&$('#mgBbiz').closest('.vcard');if(!c)return;
