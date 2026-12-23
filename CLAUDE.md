@@ -857,3 +857,11 @@
   sells one whole project kind slowed today and tomorrow when its half-price refund beats 7 days of its net income (never a kind the next slot needs).
   The status line shows weather, temperature and the focused kind.
 - The offline manager has a toggle too (`offOn` false → mgrOffH 0). Company general manager can be hired with gems (`HRGM_GEMS` 25, gem/buy kind 'hrgm').
+
+## Wealth counter and manager waste (nw2, mgr7)
+- `netWorth()` adds `heldOut()`: stakes of running deals (d.a) and cargo at sea (x.c). Without it wealth dropped by the whole amount while managers had money out.
+- `exGet` gives the cargo cost back as cash and only the profit through `earn` (before, the whole payout counted as earnings and inflated S.total/S.life → influence).
+- The big home number is cash: label «💵 الكاش اللي معاك»; `#nw` line «🏦 ثروتك كلها» is the total wealth.
+- Projects manager: `mgBizGain(i)` = real extra income of one unit (milestones included, after running costs); units that pay back slower than
+  `MG_PB` (2 days) are skipped (late game it burned ~20% of wealth for +1.6% income). Status says so (pbSkip).
+- Soak test (scratchpad soak2.t.js): all 11 managers on a late save → income ×2.3 in 2 min, wealth steady, no NaN, no errors.

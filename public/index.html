@@ -108,7 +108,7 @@ h1{font-size:clamp(22px,4.4vw,32px);background:var(--gg);-webkit-background-clip
 .big{font-size:clamp(34px,6.4vw,50px);background:var(--gg);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
 .ps{color:var(--mute);font-weight:500;font-size:14px}
 #rate{color:var(--g2);font-weight:600;background:#10b98114;border:1px solid #10b98133;border-radius:999px;padding:2px 12px}
-#nw{font-weight:600;color:var(--mute);font-size:14px}
+#nw{font-weight:700;color:var(--gold2,#f7bd2b);font-size:15px}
 #coin{position:relative;width:156px;height:156px;margin:10px 0 4px;border-radius:50%;padding:0;
  background:radial-gradient(circle at 32% 28%,#fff3c4 0%,#ffd970 18%,#f5c451 42%,#d0921a 72%,#8a5a06 100%);
  color:#5b3a00;font:700 44px var(--disp);text-shadow:none;
@@ -1626,7 +1626,7 @@ const UNITS={ar:[[1e63,'فيجينتيليون'],[1e60,'نوفمديسيليون
  en:[[1e63,'Vg'],[1e60,'Nod'],[1e57,'Ocd'],[1e54,'Spd'],[1e51,'Sxd'],[1e48,'Qid'],[1e45,'Qad'],[1e42,'Td'],[1e39,'Dd'],[1e36,'Ud'],[1e33,'Dc'],[1e30,'No'],[1e27,'Oc'],[1e24,'Sp'],[1e21,'Sx'],[1e18,'Qi'],[1e15,'Qa'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']]};
 const T={
  ar:{setupTitle:'اختر عملتك ولغتك',langLbl:'اللغة',curLbl:'العملة',setupNote:'المشاريع وشكل المدينة تتغيّر حسب منطقتك. يمكنك تغيير اختيارك لاحقاً.',start:'ابدأ اللعب',accept:'اقبل التحدّي',
-  wealth:'ثروتك',perSec:' / ثانية',perTap:'كل نقرة: ',tBiz:'المشاريع',tUps:'الترقيات',tCards:'البطاقات',tPres:'النفوذ',tShare:'تحدَّ أصدقاءك',buyLbl:'شراء:',max:'الأقصى',
+  wealth:'💵 الكاش اللي معاك',perSec:' / ثانية',perTap:'كل نقرة: ',tBiz:'المشاريع',tUps:'الترقيات',tCards:'البطاقات',tPres:'النفوذ',tShare:'تحدَّ أصدقاءك',buyLbl:'شراء:',max:'الأقصى',
   msNote:'دخل كل مشروع يتضاعف عند امتلاك 25 و50 و100 و200 و300 و400 منه.',presTxt:'ابدأ من جديد واحصل على نقاط نفوذ حسب كل ما كسبته. كل نقطة تزيد دخلك 1.5% للأبد.',
   repNow:'نفوذك الحالي',repGain:'ستحصل عليه الآن',repBonus:'زيادة الدخل',presBtn:'ابدأ من جديد بالنفوذ',presSure:'متأكد؟ انقر مرة أخرى',presNote:'أول نقطة نفوذ عندما يصل مجموع أرباحك إلى ',
   saveH:'الحفظ',saveTxt:'اللعبة تُحفظ تلقائياً على هذا الجهاز. لنقلها إلى جهاز آخر انسخ كود الحفظ والصقه هناك.',exp:'انسخ كود الحفظ',imp:'حمّل من كود',wipe:'امسح كل شيء',wipeSure:'انقر مرة أخرى للتأكيد',savePh:'الصق كود الحفظ هنا ثم انقر حمّل من كود',
@@ -1639,7 +1639,7 @@ const T={
   share:'🏆 بنيت إمبراطوريتي في {g}!\n• ثروتي: {w}\n• بطاقتي: {t}\nافتح الرابط وأرني إن كنت تستطيع التفوّق عليّ 👇\n{l}',
   chal:'{n} يتحدّاك! ثروته {w} وبطاقته {t}. هل تتفوّق عليه؟',go:'هيا! عليك الوصول إلى ',settings:'العملة / اللغة'},
  en:{setupTitle:'Choose your currency and language',langLbl:'Language',curLbl:'Currency',setupNote:'Businesses and your city change to match your region. You can change this later.',start:'Start playing',accept:'Accept challenge',
-  wealth:'Your wealth',perSec:' / sec',perTap:'Per tap: ',tBiz:'Businesses',tUps:'Upgrades',tCards:'Cards',tPres:'Influence',tShare:'Challenge friends',buyLbl:'Buy:',max:'Max',
+  wealth:'💵 Cash on hand',perSec:' / sec',perTap:'Per tap: ',tBiz:'Businesses',tUps:'Upgrades',tCards:'Cards',tPres:'Influence',tShare:'Challenge friends',buyLbl:'Buy:',max:'Max',
   msNote:'Each business doubles its income when you own 25, 50, 100, 200, 300 and 400 of it.',presTxt:'Start over and earn influence points based on everything you have earned. Each point adds 1.5% to all income, forever.',
   repNow:'Current influence',repGain:'Gain if you restart now',repBonus:'Income bonus',presBtn:'Start over with influence',presSure:'Sure? Tap again',presNote:'Your first influence point comes when lifetime earnings reach ',
   saveH:'Saving',saveTxt:'The game saves automatically on this device. To move it to another device, copy your save code and paste it there.',exp:'Copy save code',imp:'Load from code',wipe:'Erase everything',wipeSure:'Tap again to confirm',savePh:'Paste a save code here, then tap Load from code',
@@ -2383,7 +2383,7 @@ const E={
   myCos:'شركاتك',noCos:'لم تفتح أي شركة بعد. اختر مجالاً بالأعلى وابدأ.',lvl:'المستوى {l} · {s}',inc:'الدخل: {x} / ثانية',val:'قيمة البيع: {v}',expand:'توسعة بـ {c}',sellCo:'بيع الشركة',sure:'متأكد؟ انقر مرة أخرى',
   founded:'مبروك! افتتحت {n}',soldCo:'بعت {n} بـ {v}',expanded:'{n} وصلت للمستوى {l}',
   luxH:'عدد مقتنياتك',luxB:'زيادة الدخل من المقتنيات',luxNote:'أسعار المقتنيات تتحرك كل ثانية: اشترِ وهي رخيصة وبِع وهي غالية (البيع بـ 95% من السعر الحالي). كل فئة لها ميزة خاصة فوق زيادة الدخل.',bonus:'يزيد كل الدخل {b}%',sellL:'بيع بـ {v}',luxBought:'مبروك! اشتريت {n}',luxSold:'بعت {n} بـ {v}',
-  nw:'صافي الثروة: ',sellBiz:'بيع',tPm:'سوق اللاعبين',listIt:'اعرض في سوق اللاعبين',bizSold:'بعت {q} من {n} بـ {v}',pmIntro:'اشترِ شركات ومقتنيات من لاعبين آخرين، أو اعرض ما تملكه بالسعر الذي تختاره. عندما يشتري أحد ما عرضته تصلك الفلوس حتى لو لم تكن تلعب.',pmAll:'الكل',pmCo:'شركات',pmLux:'مقتنيات',pmMine:'معروضاتي',pmNote:'البائع يحصل على 95% من السعر (عمولة السوق 5%). ما لا يُباع خلال 7 أيام يرجع لصاحبه. حد أقصى 10 معروضات لكل لاعب.',coDefault:'شركتي',cats:['ساعات','سيارات','يخوت','طائرات','عقارات','مجوهرات','فن ومقتنيات','خيول ورياضة','فضاء وتكنولوجيا']},
+  nw:'🏦 ثروتك كلها: ',sellBiz:'بيع',tPm:'سوق اللاعبين',listIt:'اعرض في سوق اللاعبين',bizSold:'بعت {q} من {n} بـ {v}',pmIntro:'اشترِ شركات ومقتنيات من لاعبين آخرين، أو اعرض ما تملكه بالسعر الذي تختاره. عندما يشتري أحد ما عرضته تصلك الفلوس حتى لو لم تكن تلعب.',pmAll:'الكل',pmCo:'شركات',pmLux:'مقتنيات',pmMine:'معروضاتي',pmNote:'البائع يحصل على 95% من السعر (عمولة السوق 5%). ما لا يُباع خلال 7 أيام يرجع لصاحبه. حد أقصى 10 معروضات لكل لاعب.',coDefault:'شركتي',cats:['ساعات','سيارات','يخوت','طائرات','عقارات','مجوهرات','فن ومقتنيات','خيول ورياضة','فضاء وتكنولوجيا']},
  en:{tMkt:'Stocks',tCo:'My company',tLux:'Shop',local:'Local market: ',world:'Global market',pv:'Portfolio value',pl:'Profit / loss',
   cgT:'profit tax {v}',fee:'0.5% fee on every buy and sell, plus 30% tax on the profit only when you sell at a gain. Prices move every second and are the same for every player at the same moment. Companies are fictional.',
   own:'You own {q} · {v}',none:'No shares yet',ch:'last hour',buyS:'Buy',sellS:'Sell',bought:'Bought {q} shares of {n}',sold:'Sold {q} shares of {n} for {v}',
@@ -2391,7 +2391,7 @@ const E={
   myCos:'Your companies',noCos:'No companies yet. Pick a sector above and start.',lvl:'Level {l} · {s}',inc:'Income: {x} / sec',val:'Sale value: {v}',expand:'Expand for {c}',sellCo:'Sell company',sure:'Sure? Tap again',
   founded:'Congratulations! You opened {n}',soldCo:'Sold {n} for {v}',expanded:'{n} reached level {l}',
   luxH:'Items owned',luxB:'Income bonus from items',luxNote:'Item prices move every second: buy cheap, sell high (you sell at 95% of the current price). Each category also gives its own perk on top of the income bonus.',bonus:'+{b}% to all income',sellL:'Sell for {v}',luxBought:'Congratulations! You bought {n}',luxSold:'Sold {n} for {v}',
-  nw:'Net worth: ',sellBiz:'Sell',tPm:'Player market',listIt:'List on player market',bizSold:'Sold {q} {n} for {v}',pmIntro:'Buy companies and items from other players, or list what you own at the price you choose. When someone buys your listing, the money reaches you even if you are not playing.',pmAll:'All',pmCo:'Companies',pmLux:'Items',pmMine:'My listings',pmNote:'The seller gets 95% of the price (5% market fee). Anything unsold after 7 days returns to its owner. Up to 10 listings per player.',coDefault:'My company',cats:['Watches','Cars','Yachts','Planes','Property','Jewellery','Art','Horses & sport','Space & tech']}
+  nw:'🏦 Total wealth: ',sellBiz:'Sell',tPm:'Player market',listIt:'List on player market',bizSold:'Sold {q} {n} for {v}',pmIntro:'Buy companies and items from other players, or list what you own at the price you choose. When someone buys your listing, the money reaches you even if you are not playing.',pmAll:'All',pmCo:'Companies',pmLux:'Items',pmMine:'My listings',pmNote:'The seller gets 95% of the price (5% market fee). Anything unsold after 7 days returns to its owner. Up to 10 listings per player.',coDefault:'My company',cats:['Watches','Cars','Yachts','Planes','Property','Jewellery','Art','Horses & sport','Space & tech']}
 };
 const EL=()=>E[S.lang];
 
@@ -2698,7 +2698,9 @@ $('#luxList').addEventListener('click',e=>{
 
 // projects count at what they sell for now: half of what they cost
 function bizValue(){let v=0;for(let i=0;i<SLOT.length;i++){const o=S.own[i];if(o)v+=.5*SLOT[i][0]*bizF(i)*(1.15**o-1)/.15}return v}
-function netWorth(){return S.cash+bizValue()+stocksValue()+(S.cos||[]).reduce((a,co)=>a+coVal(co),0)+luxValue()+reValue()+ipoHeld()+wValue()+amValue()+pwinValue()+(S.fundV||0)-(S.loan?S.loan.d:0)}
+function netWorth(){return S.cash+bizValue()+stocksValue()+(S.cos||[]).reduce((a,co)=>a+coVal(co),0)+luxValue()+reValue()+ipoHeld()+wValue()+amValue()+pwinValue()+(S.fundV||0)+heldOut()-(S.loan?S.loan.d:0)}
+// nw2: money parked in running deals (the stake) and in cargo at sea (its cost) is still the player's: count it, or wealth dips while it is out
+function heldOut(){let v=0;try{(S.dv||[]).forEach(d=>{v+=+d.a||0});(S.ex||[]).forEach(x=>{v+=+x.c||0})}catch(e){}return v}
 const vis=id=>!$('#t-'+id).hidden;
 function ecoLang(){
   document.querySelectorAll('[data-e]').forEach(el=>el.textContent=EL()[el.dataset.e]);
@@ -8116,6 +8118,10 @@ GPERK.perk_mgr=250;
 /* wx2: the projects manager follows the city weather. Kinds busier today or tomorrow get bought first, slower ones last.
    From level 3 (or golden) he also sells a whole project kind when the weather slows it today AND tomorrow and selling it brings back more than
    it would earn in the next 7 days (half the price back), at most one kind a day; never a kind the next one needs unlocked. */
+// mgr7: the real extra income of one more unit (milestones double the whole kind), after running costs; the manager skips any unit that
+// would take longer than MG_PB seconds to pay back (late game the price grows 15% a unit and buying more only burns wealth)
+const MG_PB=2*86400;
+function mgBizGain(i){const o=S.own[i];try{return SLOT[i][1]*((o+1)*2**msCount(o+1)-o*2**msCount(o))*allMult()*incF(i)*mood()*(1-slotCost(i))}catch(e){return 0}}
 function mgWx(sell){const td=wxNow(),tm=wxOf(evDay()+1),ar=S.lang!='en',f=i=>(1+(td.fx[i]||0)/100)*(1+(tm.fx[i]||0)/200);let sold=0,sn='';
   if(sell&&S.mgr.wxD!=evDay()){let bi=-1,bg=0;SLOT.forEach((b,i)=>{const o=S.own[i];if(!o||(td.fx[i]||0)>=0||(tm.fx[i]||0)>=0)return;if(i+1<SLOT.length&&S.own[i+1]==0&&i>0)return;
       const v=.5*SLOT[i][0]*bizF(i)*(1.15**o-1)/.15;let keep=0;try{keep=bizRateG(i)*(1-slotCost(i))*86400*7}catch(e){return}if(v>keep&&v-keep>bg){bg=v-keep;bi=i}});
@@ -8134,13 +8140,13 @@ mgrBiz=function(){const l=S.mgr.biz,gold=perkOn('perk_mgr');if(!(l||gold)||admin
     let r=0;try{r=rate()}catch(x){}
     if(ef&&S.cash>=bp*1.25){budget=Math.min(budget,S.cash-bp)*.5;S.cash-=bp;S.eff=Object.assign({},S.eff||{},{[ef]:effLv(ef)+1});evLog('eff_mgr')}
     else{if(ef&&r>0&&bp<=r*900)budget=0;ef=null}}catch(e){ef=null}
-  const wx=mgWx(gold||l>=3);if(wx.sold)budget+=wx.sold*.5;
-  for(let k=0;k<(gold?16:8);k++){let best=-1,bv=0;SLOT.forEach((b,i)=>{const locked=i>0&&S.own[i-1]==0&&S.own[i]==0;if(locked)return;const c=cost(i,1);if(c>budget)return;const v=SLOT[i][1]*2**msCount(S.own[i]+1)/c*wx.f(i);if(v>bv){bv=v;best=i}});
+  const wx=mgWx(gold||l>=3);if(wx.sold)budget+=wx.sold*.5;let pbSkip=0;
+  for(let k=0;k<(gold?16:8);k++){let best=-1,bv=0;SLOT.forEach((b,i)=>{const locked=i>0&&S.own[i-1]==0&&S.own[i]==0;if(locked)return;const c=cost(i,1);if(c>budget)return;const g=mgBizGain(i);if(!(g>0)||c/g>MG_PB){pbSkip=1;return}const v=g/c*wx.f(i);if(v>bv){bv=v;best=i}});
     if(best<0)break;const c=cost(best,1);budget-=c;S.cash-=c;S.own[best]++;n++}
   if(u.length){try{renderUps()}catch(e){}toast(fill(G2T().mgUp,{n:u.map(i=>UPN[S.lang][i]).join('، ')}))}
   if(ef){const e=EFF.find(x=>x[0]==ef);toast(fill(G2T().mgEff,{i:e[1],n:EFT().n[ef],l:effLv(ef)}));try{cxDraw()}catch(x){}}
   if(n||u.length||ef){mgRec('biz',n+u.length+(ef?1:0),c0-S.cash+wx.sold,wx.sold);mgSt('biz','✅ اشترى '+(n+u.length+(ef?1:0))+' حاجة دلوقتي'+wx.ar,'✅ Just bought '+(n+u.length+(ef?1:0))+wx.en);drawCity();update()}
-  else{if(wx.sold){mgRec('biz',0,0,wx.sold);drawCity();update()}mgSt('biz',(S.cash>mgFree()+1?'⏳ سايب الكاش لمدير الصفقات والتصدير':'⏳ مستني الكاش يكفي المشروع الجاي')+wx.ar,(S.cash>mgFree()+1?'⏳ Leaving cash for the deals and export managers':'⏳ Waiting for cash for the next project')+wx.en)}}
+  else{if(wx.sold){mgRec('biz',0,0,wx.sold);drawCity();update()}mgSt('biz',(pbSkip?'💡 مفيش مشروع بيرجّع تمنه في يومين دلوقتي، فمبيصرفش (الكاش للمديرين التانيين)':S.cash>mgFree()+1?'⏳ سايب الكاش لمدير الصفقات والتصدير':'⏳ مستني الكاش يكفي المشروع الجاي')+wx.ar,(pbSkip?'💡 No project pays back within 2 days right now, so he holds the cash for the other managers':S.cash>mgFree()+1?'⏳ Leaving cash for the deals and export managers':'⏳ Waiting for cash for the next project')+wx.en)}}
 {const o=uMgr;uMgr=function(){o.apply(this,arguments);try{if(!perkOn('perk_mgr'))return;const A=G2T(),X=XL();const L=$('#mgLbiz'),I=$('#mgIbiz'),B=$('#mgBbiz'),T=$('#mgTbiz');if(!L)return;
   L.textContent=A.mgOn;I.textContent=A.mgS;if(B)B.hidden=true;if(T){T.hidden=false;T.textContent=(S.mgr.bizOn?'⏸ ':'▶ ')+(S.mgr.bizOn?X.on:X.off)}const g=$('#mgGold');if(g)g.remove()}catch(e){}}}
 {const o=rMgr;rMgr=function(box){o.apply(this,arguments);try{if(perkOn('perk_mgr'))return;const c=$('#mgBbiz')&&$('#mgBbiz').closest('.vcard');if(!c)return;
@@ -8866,7 +8872,7 @@ function exShip(k,m,z){const L=EXT();S.ex=S.ex||[];if(S.ex.length>=exMax()){toas
   const t=Date.now(),e0=t+P.min*60000,e=ev=='late'?t+P.min*90000:e0;
   const pay=Math.round(P.p*(ev=='storm'?.65:ev=='hot'?1.2:ev=='late'?.95:1));
   S.cash-=P.c;S.ex.push({k,m,z,c:P.c,pay,ev,t,e0,e});update();save();evLog('exp_ship_'+m);try{sfx('buy')}catch(e){}toast(lrnJ(L.sent,{n:exName(k)}));exDraw();return true}
-function exGet(i){const x=(S.ex||[])[i],L=EXT();if(!x||Date.now()<x.e)return;S.ex.splice(i,1);earn(x.pay);S.st=S.st||{};S.st.exN=(S.st.exN||0)+1;
+function exGet(i){const x=(S.ex||[])[i],L=EXT();if(!x||Date.now()<x.e)return;S.ex.splice(i,1);{const back=Math.min(x.c||0,x.pay);S.cash+=back;if(x.pay>back)earn(x.pay-back)}S.st=S.st||{};S.st.exN=(S.st.exN||0)+1;
   toast(L.ev[x.ev]+' · +'+money(x.pay),5000);evLog('exp_get_'+x.ev);try{x.ev=='storm'?sfx('err'):celebrate()}catch(e){}if(Math.random()<.25)setTimeout(()=>albDrop('exp'),1200);update();save();exDraw()}
 // export lines manager (mgr exm): collects arrived cargo, then ships to the best market it may use; L1 small by air, L2 sea or air (best
 // expected value), small or medium, L3 any size and one more line (exMax). Cost within 10/20/30% of cash.
