@@ -433,7 +433,7 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     return json({ ok: true, id: p.id, token: body.token, username: uname, created: true });
   }
 
-  if (!['auth/me', 'auth/logout', 'auth/passwd', 'save/get', 'save/put', 'daily/state', 'daily/claim', 'daily/mission', 'daily/spin', 'daily/shield', 'stage/state', 'stage/claim'].includes(path)) return null;
+  if (!['auth/me', 'auth/logout', 'auth/passwd', 'save/get', 'save/put', 'save/at', 'daily/state', 'daily/claim', 'daily/mission', 'daily/spin', 'daily/shield', 'stage/state', 'stage/claim'].includes(path)) return null;
   const me = await who(db, body);
   if (path === 'auth/me' && !me) return json({ account: null, known: false });
   if (!me) return json({ error: 'not_yours' }, 403);
@@ -469,12 +469,25 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     const row = await db.prepare('SELECT data, updated FROM saves WHERE player = ?1').bind(me.id).first();
     return json(row ? { data: row.data, updated: row.updated } : { data: null });
   }
+  // sync1: `updated` of the cloud save, so a device can see that another device saved since it last synced
+  if (path === 'save/at') {
+    const u = await db.prepare('SELECT updated FROM saves WHERE player = ?1').bind(me.id).first('updated');
+    return json({ updated: u || 0 });
+  }
   if (path === 'save/put') {
     const data = typeof body.data === 'string' ? body.data : '';
     if (!data || data.length > SAVE_MAX) return json({ error: 'bad_input' }, 400);
     try { if (typeof JSON.parse(data) !== 'object') throw 0; } catch { return json({ error: 'bad_input' }, 400); }
-    await db.prepare('INSERT OR REPLACE INTO saves (player, data, updated) VALUES (?1, ?2, ?3)').bind(me.id, data, Date.now()).run();
-    return json({ ok: true });
+    // `base` = the cloud save's `updated` this device last saw; a newer one came from another device: never overwrite it blindly
+    // (the device then compares progress and keeps the bigger game). Old pages send no base and keep the old behaviour.
+    const base = Number(body.base);
+    if (body.base !== undefined && Number.isFinite(base)) {
+      const u = await db.prepare('SELECT updated FROM saves WHERE player = ?1').bind(me.id).first('updated');
+      if (u && u > base) return json({ error: 'newer', updated: u }, 409);
+    }
+    const now = Date.now();
+    await db.prepare('INSERT OR REPLACE INTO saves (player, data, updated) VALUES (?1, ?2, ?3)').bind(me.id, data, now).run();
+    return json({ ok: true, updated: now });
   }
 
   if (path === 'stage/state' || path === 'stage/claim') {

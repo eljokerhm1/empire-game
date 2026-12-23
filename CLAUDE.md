@@ -693,3 +693,13 @@
 ## Haptics (hap1)
 - `hap(k)` runs at the top of `sfx(k)`: navigator.vibrate on tap/click (6 ms, max one per 70 ms), buy, cash, level, err.
   Switch #auHap in the sound settings (AU.hap, default on), hidden where the phone has no vibrate (iPhone). UPD row hap1.
+
+## Same game on every device (sync1)
+- Bug fixed 2026-12-23: a device already logged in never read the cloud save; on load it pushed its own older copy over the one
+  another device had saved (the owner lost laptop progress on the phone).
+- Now: `save/put` takes `base` (the cloud `updated` this device last synced, localStorage 'empire-cloud-at') and answers 409 'newer'
+  when another device saved since; `save/at` returns `updated` only. `cloudSync()` runs on load (authInit), when the tab comes back
+  (max every 30 s; cheap save/at first) and after a 409: it keeps the game with more progress (`svProg` = max(S.life, S.best), both
+  only grow) — loads the cloud one (reload + toast «☁️ اتحمّلت آخر نسخة…», event sync_pull) or pushes this one over it (sync_keep).
+- Logout clears 'empire-cloud-at'; login (`adopt`) sets it. Tests: editing localStorage must happen off the game page
+  (e.g. on /robots.txt), because the game's pagehide save() overwrites it.

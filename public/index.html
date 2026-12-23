@@ -3120,7 +3120,7 @@ function showAuth(){nOnce('n_auth');$('#auth').hidden=false;acText();if(GCID)gBu
 // after logging in to an account that may live on another device: take its cloud save and restart
 async function adopt(d){
   try{localStorage.setItem(PKEY,JSON.stringify({id:d.id,token:d.token,tag:me.tag}))}catch(e){}
-  try{const g=await post('save/get',{id:d.id,token:d.token});if(g.data){S=Object.assign(fresh(),JSON.parse(g.data));localStorage.setItem(KEY,g.data);localStorage.removeItem(KEY+'-mode')}}catch(e){}
+  try{const g=await post('save/get',{id:d.id,token:d.token});if(g.data){S=Object.assign(fresh(),JSON.parse(g.data));localStorage.setItem(KEY,g.data);localStorage.removeItem(KEY+'-mode');caSet(g.updated)}}catch(e){}
   location.reload()}
 function joined(d){ACCT={username:d.username,google:!!d.google};$('#auth').hidden=true;
   if(d.name){S.name=d.name;save()}nmSync();if(!d.name)setTimeout(nmCheck,1200);toast(fill(AL_().welcome,{n:d.name||d.username}));celebrate();cloudPush(true);dLoad();acctBox();try{submit(true)}catch(e){}}
@@ -3146,14 +3146,14 @@ async function gDone(r){try{const d=await post('auth/google',{credential:r.crede
   joined({...d,google:true})}catch(err){$('#auErr').textContent=aErr(err);toast(aErr(err))}}
 $('#acOut').addEventListener('click',async()=>{await cloudPush(true);try{await post('auth/logout',{id:me.id,token:me.token})}catch(e){}
   S=Object.assign(fresh(),{cur:S.cur,lang:S.lang});
-  try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY);localStorage.removeItem(KEY+'-mode')}catch(e){}location.reload()});
+  try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY);localStorage.removeItem(KEY+'-mode');localStorage.removeItem('empire-cloud-at')}catch(e){}location.reload()});
 $('#acMake').addEventListener('click',()=>{$('#setup').hidden=true;showAuth()});
 async function authInit(){
   try{const c=await cfgGet();GCID=c.google||'';cfbLoad(c.cfb);pxLoad(c.px);ABC=c.ab||{};setTimeout(abSync,8000)}catch(e){}
   let d;try{d=await post('auth/me',{id:me.id,token:me.token})}catch(e){acctBox();return}
   if(d&&d.reset>(S.rs||0)&&!adminOn){rsDo(d.reset);return}
   ACCT=d.account;acctBox();if(d.name&&ACCT&&!adminOn){S.name=d.name;save();nmSync()}
-  if(ACCT){dLoad();cloudPush();if(!d.nmSet&&!isAdminDevice())setTimeout(()=>nmOpen(true),1500)}else if(!isAdminDevice()){AUTH_MUST=true;showAuth()}
+  if(ACCT){dLoad();cloudSync(true);if(!d.nmSet&&!isAdminDevice())setTimeout(()=>nmOpen(true),1500)}else if(!isAdminDevice()){AUTH_MUST=true;showAuth()}
 }
 /* the admin started this player over from zero: drop the old game on this device (name, currency and language stay) */
 let rsGone=false;
@@ -3166,11 +3166,33 @@ function rsDo(t){if(adminOn||rsGone)return;rsGone=true;
   try{sessionStorage.setItem('empire-rs','1')}catch(e){}
   removeEventListener('pagehide',save);location.reload()}
 try{if(sessionStorage.getItem('empire-rs')){sessionStorage.removeItem('empire-rs');setTimeout(()=>toast(S.lang=='en'?'🔄 Your game was started over from zero by the admin team. Good luck with the fresh start!':'🔄 حسابك اتبدأ من الصفر بقرار من الإدارة. بالتوفيق في البداية الجديدة!',7000),6000)}}catch(e){}
+/* sync1: one game on every device. A device remembers the cloud save's `updated` it last synced (empire-cloud-at) and sends it
+   as `base`; the server refuses (409 newer) when another device saved since. Then, and on load / on coming back to the tab,
+   cloudSync() compares progress (S.life = everything ever earned, kept through influence resets) and keeps the bigger game:
+   the cloud one is loaded (reload + toast) or this one is pushed over it. Nothing is overwritten without that check. */
+const CAK='empire-cloud-at';let cloudAt=0;try{cloudAt=+localStorage.getItem(CAK)||0}catch(e){}
+function caSet(u){cloudAt=+u||0;try{localStorage.setItem(CAK,String(cloudAt))}catch(e){}}
+const svProg=s=>Math.max(+(s&&s.life)||0,+(s&&s.best)||0);
+const pushBody=data=>Object.assign({id:me.id,token:me.token,data},cloudAt?{base:cloudAt}:{});
 async function cloudPush(force){if(!ACCT||adminOn)return;const data=JSON.stringify(S);if(!force&&data==lastPush)return;
-  try{await post('save/put',{id:me.id,token:me.token,data});lastPush=data}catch(e){}}
+  try{const r=await post('save/put',pushBody(data));lastPush=data;caSet(r.updated)}catch(e){if(e.message=='newer')cloudSync(true)}}
+let syncBusy=false,syncAt=0;
+async function cloudSync(must){if(!ACCT||adminOn||syncBusy||rsGone)return;if(!must&&Date.now()-syncAt<30000)return;syncBusy=true;syncAt=Date.now();
+  try{if(!must&&cloudAt){const a=await post('save/at',{id:me.id,token:me.token});if(a.updated&&a.updated==cloudAt){syncBusy=false;return cloudPush()}}
+    const g=await post('save/get',{id:me.id,token:me.token});
+    if(!g.data){caSet(0);syncBusy=false;return cloudPush(true)}
+    let c=null;try{c=JSON.parse(g.data)}catch(e){}
+    if(c&&typeof c=='object'&&svProg(c)>svProg(S)){evLog('sync_pull');S=Object.assign(fresh(),c);
+      try{localStorage.setItem(KEY,g.data);localStorage.removeItem(KEY+'-mode');sessionStorage.setItem('empire-synced','1')}catch(e){}
+      caSet(g.updated);lastPush=g.data;removeEventListener('pagehide',save);location.reload();return}
+    caSet(g.updated);if(g.data!==JSON.stringify(S))evLog('sync_keep');syncBusy=false;return cloudPush(true)}
+  catch(e){}syncBusy=false}
 setInterval(()=>{if(!document.hidden)cloudPush()},45000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&ACCT&&!adminOn){const data=JSON.stringify(S);if(data==lastPush)return;
-  try{fetch('/api/save/put',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,data}),keepalive:data.length<60000});lastPush=data}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{if(!ACCT||adminOn)return;
+  if(!document.hidden){cloudSync();return}
+  const data=JSON.stringify(S);if(data==lastPush)return;
+  try{fetch('/api/save/put',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(pushBody(data)),keepalive:data.length<60000}).then(r=>r.json()).then(r=>{if(r&&r.updated)caSet(r.updated)}).catch(()=>{});lastPush=data}catch(e){}});
+try{if(sessionStorage.getItem('empire-synced')){sessionStorage.removeItem('empire-synced');setTimeout(()=>toast(S.lang=='en'?'☁️ Loaded your latest game from your other device':'☁️ اتحمّلت آخر نسخة من لعبتك من جهازك التاني',6000),2500)}}catch(e){}
 
 /* daily progress kept in the save */
 const dayNow=()=>Math.floor((Date.now()+4*3600000)/86400000);
