@@ -3678,7 +3678,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
    loan:['سدّدت قرض في معاده','ابن البنك'],loanBig:['سدّدت قرض بالمليارات','حوت القروض'],re10:['10 أراضي','بارون العقارات'],mall:['بنيت مول','ملك المولات'],
    decide20:['20 قرار تنفيذي','الرئيس التنفيذي'],inv5:['5 صفقات مع المستثمر الغامض','صديق الغموض'],chal10:['كسبت 10 تحديات','المتحدّي'],
    stage25:['المرحلة 25','الصاعد'],stage50:['المرحلة 50','العملاق'],stage75:['المرحلة 75','الخرافي'],clan:['انضميت لتحالف','ابن العيلة'],auction:['كسبت مزاد','صاحب النادر'],
-   takeover:['استحواذ عدائي ناجح','المستحوذ'],ipo:['طرحت شركة في البورصة','صاحب الجرس'],crash:['عشت ساعة كاملة في الانهيار','ثابت في الأزمات']},
+   takeover:['استحواذ عدائي ناجح','المستحوذ'],ipo:['طرحت شركة في البورصة','صاحب الجرس'],crash:['عشت ساعة كاملة في الانهيار','ثابت في الأزمات'],effA:['أول استثمار في الكفاءة','المدير الموفّر'],effM:['خط كفاءة على أعلى مستوى','ملك الترشيد'],effX:['كل خطوط الكفاءة على أعلى مستوى','الإمبراطورية الذكية']},
   SE:{winter:'موسم الشتاء',spring:'موسم الربيع',summer:'موسم الصيف',autumn:'موسم الخريف',ramadan:'رمضان كريم',eidf:'عيد الفطر',eida:'عيد الأضحى',nat:'الأيام الوطنية',ny:'رأس السنة'},
   SI:{winter:['مدفأة ذهبية','شاليه الجبل'],spring:['حديقة الزهور','منطاد الربيع'],summer:['يخت الصيف','قصر الشاطئ'],autumn:['مزرعة الخريف','قطار الحصاد'],ramadan:['فانوس الذهب','مائدة الخير'],eidf:['كعك العيد الماسي','عيدية الإمبراطور'],eida:['خيمة الضيافة','قافلة العيد'],nat:['علم من ذهب','موكب الاحتفال'],ny:['ألعاب نارية','ساعة منتصف الليل']},
   DEC:[
@@ -3745,7 +3745,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
    loan:['Repaid a loan on time','Bank\'s friend'],loanBig:['Repaid a billion-size loan','Loan whale'],re10:['10 plots','Property baron'],mall:['Built a mall','Mall king'],
    decide20:['20 executive decisions','CEO'],inv5:['5 mystery deals','Friend of mystery'],chal10:['10 challenges won','Challenger'],
    stage25:['Stage 25','Climber'],stage50:['Stage 50','Giant'],stage75:['Stage 75','Mythic'],clan:['Joined an alliance','Family member'],auction:['Won an auction','Rare owner'],
-   takeover:['A hostile takeover','Raider'],ipo:['Listed a company','Bell ringer'],crash:['A full hour inside a crash','Crisis-proof']},
+   takeover:['A hostile takeover','Raider'],ipo:['Listed a company','Bell ringer'],crash:['A full hour inside a crash','Crisis-proof'],effA:['First efficiency investment','Thrifty boss'],effM:['An efficiency line maxed','Lean king'],effX:['Every efficiency line maxed','Smart empire']},
   SE:{winter:'Winter season',spring:'Spring season',summer:'Summer season',autumn:'Autumn season',ramadan:'Ramadan Kareem',eidf:'Eid al-Fitr',eida:'Eid al-Adha',nat:'National days',ny:'New Year'},
   SI:{winter:['Golden fireplace','Mountain chalet'],spring:['Flower garden','Spring balloon'],summer:['Summer yacht','Beach palace'],autumn:['Autumn farm','Harvest train'],ramadan:['Golden lantern','Table of plenty'],eidf:['Diamond Eid cookies','Emperor\'s Eidiya'],eida:['Hospitality tent','Eid caravan'],nat:['Golden flag','Parade'],ny:['Fireworks','Midnight clock']},
   DEC:[
@@ -3868,12 +3868,12 @@ function ipoPrice(id,base,sold,t){if(t==null)t=tickNow();const sd=sSeed(id);retu
 function ipoHeld(){try{let v=0;for(const id in S.ipoH||{}){const h=S.ipoH[id];v+=h.q*ipoPrice(id,h.base,h.sold)}return v}catch(e){return 0}}
 
 /* ---- achievements ---- */
-const ACHL=[['tap1k',2],['tap10k',5],['tap100k',10],['biz100',3],['biz1000',8],['co1',2],['coLegend',15],['emp1000',10],['lux10',5],['dip',8],['robbed10',5],['thief',5],['giver',5],['loan',4],['loanBig',8],['re10',5],['mall',8],['decide20',5],['inv5',5],['chal10',5],['stage25',5],['stage50',10],['stage75',15],['clan',3],['auction',10],['takeover',10],['ipo',10],['crash',8]];
+const ACHL=[['tap1k',2],['tap10k',5],['tap100k',10],['biz100',3],['biz1000',8],['co1',2],['coLegend',15],['emp1000',10],['lux10',5],['dip',8],['robbed10',5],['thief',5],['giver',5],['loan',4],['loanBig',8],['re10',5],['mall',8],['decide20',5],['inv5',5],['chal10',5],['stage25',5],['stage50',10],['stage75',15],['clan',3],['auction',10],['takeover',10],['ipo',10],['crash',8],['effA',2],['effM',5],['effX',12]];
 function achOk(k){const st=S.st,own=S.own.reduce((a,b)=>a+b,0),sg=stageOf(S.best);
   return {tap1k:S.clicks>=1e3,tap10k:S.clicks>=1e4,tap100k:S.clicks>=1e5,biz100:own>=100,biz1000:own>=1000,co1:S.cos.length>0,coLegend:S.cos.some(c=>coTier(c)>=8),
    emp1000:S.cos.reduce((a,c)=>a+(c.E||0),0)>=1000,lux10:S.lux.length>=10,dip:(st.dip||0)>0,robbed10:(st.robbed||0)>=10,thief:(st.stole||0)>0,giver:(st.gave||0)>=5,
    loan:(st.loans||0)>0,loanBig:(st.loanBig||0)>0,re10:S.re.length>=10,mall:S.re.some(p=>p.b==3),decide20:(st.dec||0)>=20,inv5:(st.inv||0)>=5,chal10:(st.chal||0)>=10,
-   stage25:sg>=25,stage50:sg>=50,stage75:sg>=75,clan:!!clanC||!!st.clan,auction:S.uniq.length>0,takeover:(st.takeover||0)>0,ipo:(st.ipo||0)>0,crash:(st.crashS||0)>=3600}[k]}
+   stage25:sg>=25,stage50:sg>=50,stage75:sg>=75,clan:!!clanC||!!st.clan,auction:S.uniq.length>0,takeover:(st.takeover||0)>0,ipo:(st.ipo||0)>0,crash:(st.crashS||0)>=3600,effA:Object.values(S.eff||{}).some(v=>v>0),effM:Object.values(S.eff||{}).some(v=>v>=5),effX:['s','a','m','h'].every(x=>((S.eff||{})[x]||0)>=5)}[k]}
 function achScan(){if(adminOn)return;const A=XL();ACHL.forEach(([k])=>{if(!S.ach.includes(k)&&achOk(k)){S.ach.push(k);xp(50);toast(xf(A.achNew,{n:A.T[k][0]}));exDot('evt',true)}})}
 
 /* ---- battle pass ---- */

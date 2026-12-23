@@ -687,3 +687,4 @@
 - The golden manager (perk_mgr) also buys the cheapest efficiency level: when it costs up to 15 minutes of income it pauses
   project buys and saves until cash is 1.25× the price (event eff_mgr). Note: the main script is one block, so window.fn
   overrides in Playwright tests do not reach game code; grant perks through the server instead (gem/buy).
+- Achievements effA (first level, 2 💎), effM (a line at 5, 5 💎), effX (all four at 5, 12 💎); gems in ACH of src/extra.js.

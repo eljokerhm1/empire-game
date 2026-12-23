@@ -133,6 +133,7 @@ export const ACH = {
   tap1k: 2, tap10k: 5, tap100k: 10, biz100: 3, biz1000: 8, co1: 2, coLegend: 15, emp1000: 10, lux10: 5,
   dip: 8, robbed10: 5, thief: 5, giver: 5, loan: 4, loanBig: 8, re10: 5, mall: 8, decide20: 5, inv5: 5,
   chal10: 5, stage25: 5, stage50: 10, stage75: 15, clan: 3, auction: 10, takeover: 10, ipo: 10, crash: 8,
+  effA: 2, effM: 5, effX: 12,
 };
 const PASS_FREE = { 5: 2, 10: 3, 15: 3, 20: 5, 25: 5, 30: 10 };
 const PASS_PREM = { 3: 5, 8: 10, 13: 10, 18: 15, 23: 20, 28: 30 };
