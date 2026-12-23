@@ -878,6 +878,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .mgr button,.mgk button{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:700;font-size:13px;background:var(--gg);color:#2a1a00;cursor:pointer;white-space:nowrap}
 .mgr button:disabled,.mgk button:disabled{opacity:.4;cursor:default}
 .mgok{color:#34d399;font-weight:700;font-size:13px;white-space:nowrap}
+.exrg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.exrg button{flex:1 1 40%;padding:7px 4px;font-size:13px}.exrg button.on{background:var(--gold,#e5b54a);color:#111;border-color:transparent}.exrg button.hot:not(.on){border-color:#f97316}
 .cmpn{color:#fbbf24;font-size:12px;display:block}
 .hrtop{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-bottom:6px}.hrtop .prog{margin-top:4px}.hrpol{display:flex;gap:6px;margin:4px 0}.hrpol button{flex:1;padding:8px 4px}.hrpol button.on{background:var(--gold,#e5b54a);color:#111;border-color:transparent}.hrb.bad{border-color:#ef4444;background:rgba(239,68,68,.08)}.hrsum{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0}.hrsum div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px;display:flex;flex-direction:column}.hrlg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
 .mgk{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:6px}.mgk.on{border-color:#60a5fa;background:rgba(37,99,235,.1)}
@@ -3878,7 +3879,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   reH:'العقارات',reTxt:'اشتري أراضي وابني عليها. الإيجار دخل ثابت كل ثانية، والأسعار بتختلف من منطقة للتانية وبتتحرك.',reRent:'إيجار',reVal:'القيمة',reLand:'اشتري أرض {c}',reBuild:'ابني {n} بـ {c}',reSell:'بيع {v}',reMax:'وصلت لأقصى عدد أراضي',reTot:'دخل الإيجار',reCnt:'عدد الأراضي',
   reB:['أرض فضاء','عمارة سكنية','برج','مول'],
   mgrH:'مديرين الأعمال',mgrTxt:'وظّف مديرين يشتغلوا عنك وانت مش موجود.',hire:'وظّف بـ {c}',up:'رقّي بـ {c}',lvl:'مستوى {n}',maxL:'أعلى مستوى',on:'شغال',off:'متوقف',
-  mg:{off:['مدير الغياب','يزوّد ساعات أرباح الغياب ونسبتها'],biz:['مدير المشاريع','بيشتري المشاريع الأوفر لوحده بجزء من الكاش'],trd:['مدير التداول','بيشتري لما السعر ينزل ويبيع بربح، بالقواعد اللي تحددها'],ups:['مدير التطوير','بيشتري التطويرات لوحده أول ما تبقى في حدود الميزانية'],lux:['مدير الرفاهية','بيشتري الحاجات الفاخرة لوحده، وكل حاجة بتزوّد دخلك'],dvm:['مدير صفقات الاستثمار','بيبدأ أحسن صفقة استثمار لوحده وبيستلم نتيجتها لما تخلص']},mgDvm:'{t} · لحد {p}% من الكاش',mgDvmT:['صفقات آمنة','آمنة وطموحة + دراسة جدوى','كل الصفقات + دراسة وتأمين'],mgGem:'💎 {c} جوهرة',mgUps:'بيصرف لحد {p}% من الكاش على التطويرات',mgLux:'بيصرف لحد {p}% من الكاش على الفخامة',mgUpsT:'🔧 مدير التطوير اشترى {n} تطوير',mgLuxT:'💎 مدير الرفاهية اشترى {n}',
+  mg:{off:['مدير الغياب','يزوّد ساعات أرباح الغياب ونسبتها'],biz:['مدير المشاريع','بيشتري المشاريع الأوفر لوحده بجزء من الكاش'],trd:['مدير التداول','بيشتري لما السعر ينزل ويبيع بربح، بالقواعد اللي تحددها'],ups:['مدير التطوير','بيشتري التطويرات لوحده أول ما تبقى في حدود الميزانية'],lux:['مدير الرفاهية','بيشتري الحاجات الفاخرة لوحده، وكل حاجة بتزوّد دخلك'],dvm:['مدير صفقات الاستثمار','بيبدأ أحسن صفقة استثمار لوحده وبيستلم نتيجتها لما تخلص'],exm:['مدير خطوط التصدير','بيشحن لأسخن أسواق العالم لوحده وبيستلم الشحنات لما توصل']},mgExm:'{t} · لحد {p}% من الكاش',mgExmT:['شحنات جوية صغيرة','بحر وجو · صغيرة ومتوسطة','كل الأحجام + خط تصدير زيادة'],mgDvm:'{t} · لحد {p}% من الكاش',mgDvmT:['صفقات آمنة','آمنة وطموحة + دراسة جدوى','كل الصفقات + دراسة وتأمين'],mgGem:'💎 {c} جوهرة',mgUps:'بيصرف لحد {p}% من الكاش على التطويرات',mgLux:'بيصرف لحد {p}% من الكاش على الفخامة',mgUpsT:'🔧 مدير التطوير اشترى {n} تطوير',mgLuxT:'💎 مدير الرفاهية اشترى {n}',
   mgOff:'+{h} ساعة غياب · أرباح ×{x}',mgBiz:'بيصرف لحد {p}% من الكاش',mgTrd:'ميزانية {p}% من الكاش لكل صفقة',dip:'يشتري لما ينزل',tp:'يبيع بربح',mk:'السوق',bot:'صفقات المدير',botBuy:'🤖 المدير اشترى {n}',botSell:'🤖 المدير باع {n} بربح {v}',
   clanNone:'مش في تحالف لسه. اعمل تحالف أو انضم لواحد، والتحالف الأول كل أسبوع بياخد جايزة.',cName:'اسم التحالف',cTag:'الرمز (2-5 حروف)',cEmb:'الشعار',cMake:'اعمل التحالف ({c})',cJoin:'انضم',cLeave:'اخرج من التحالف',cBank:'خزنة التحالف',cLvl:'مستوى {n} · دخل +{n}% لكل الأعضاء',cRank:'ترتيب الأسبوع #{n}',
   cwT:'⚔️ حرب التحالفات',cwTx:'كل أسبوع تحالفك بيتقابل مع تحالف قريب منه في القوة. اللي متوسط نمو ثروة أعضائه أعلى بيكسب، وكل عضو فيه ياخد {g} 💎.',cwMe:'تحالفك',cwOp:'الخصم',cwG:'نمو {g}% · {n} عضو',cwEnd:'الحرب بتخلص بعد {t}',cwLead:'🔥 انتو متقدمين! حافظوا على الفرق',cwBehind:'💪 انتو متأخرين: كل واحد يكبّر ثروته ويستثمر',cwTie:'متعادلين لحد دلوقتي',cwNone:'الحرب للتحالفات اللي فيها {n} أعضاء أو أكتر من أول الأسبوع. التحالف الجديد يدخل الحرب من الأسبوع الجاي.',cwWait:'مالقيناش خصم الأسبوع ده. هتدخلوا الحرب الأسبوع الجاي.',cwWon:'🏆 الأسبوع اللي فات كسبتوا {o} ({a}% ضد {b}%)',cwLost:'الأسبوع اللي فات خسرتوا قدام {o} ({a}% ضد {b}%)',cwDraw:'الأسبوع اللي فات اتعادلتوا مع {o}',cwWins:'🏅 مرات الفوز: {n}',
@@ -3945,7 +3946,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   reH:'Real estate',reTxt:'Buy land and build on it. Rent is steady income every second; prices differ by district and keep moving.',reRent:'Rent',reVal:'Value',reLand:'Buy land {c}',reBuild:'Build {n} for {c}',reSell:'Sell {v}',reMax:'Most plots reached',reTot:'Rent income',reCnt:'Plots',
   reB:['Empty land','Apartments','Tower','Mall'],
   mgrH:'Business managers',mgrTxt:'Hire managers who work for you while you are away.',hire:'Hire for {c}',up:'Promote for {c}',lvl:'Level {n}',maxL:'Top level',on:'On',off:'Off',
-  mg:{off:['Away manager','More hours and more money while you are away'],biz:['Projects manager','Buys the best-value projects with part of your cash'],trd:['Trading manager','Buys dips and sells at a profit, by your rules'],ups:['Upgrades manager','Buys upgrades by himself once they fit his budget'],lux:['Luxury manager','Buys luxury items by himself, each one adds to your income'],dvm:['Investment deals manager','Starts the best investment deal by himself and collects it when it ends']},mgDvm:'{t} · up to {p}% of cash',mgDvmT:['Safe deals','Safe and bold + feasibility study','All deals + study and insurance'],mgGem:'💎 {c} gems',mgUps:'Spends up to {p}% of cash on upgrades',mgLux:'Spends up to {p}% of cash on luxury',mgUpsT:'🔧 Upgrades manager bought {n} upgrade(s)',mgLuxT:'💎 Luxury manager bought {n}',
+  mg:{off:['Away manager','More hours and more money while you are away'],biz:['Projects manager','Buys the best-value projects with part of your cash'],trd:['Trading manager','Buys dips and sells at a profit, by your rules'],ups:['Upgrades manager','Buys upgrades by himself once they fit his budget'],lux:['Luxury manager','Buys luxury items by himself, each one adds to your income'],dvm:['Investment deals manager','Starts the best investment deal by himself and collects it when it ends'],exm:['Export lines manager','Ships to the hottest markets in the world by himself and collects on arrival']},mgExm:'{t} · up to {p}% of cash',mgExmT:['Small air cargo','Sea and air · small and medium','All sizes + one more export line'],mgDvm:'{t} · up to {p}% of cash',mgDvmT:['Safe deals','Safe and bold + feasibility study','All deals + study and insurance'],mgGem:'💎 {c} gems',mgUps:'Spends up to {p}% of cash on upgrades',mgLux:'Spends up to {p}% of cash on luxury',mgUpsT:'🔧 Upgrades manager bought {n} upgrade(s)',mgLuxT:'💎 Luxury manager bought {n}',
   mgOff:'+{h}h away · earnings ×{x}',mgBiz:'Spends up to {p}% of cash',mgTrd:'Budget {p}% of cash per trade',dip:'Buy after a drop of',tp:'Sell at a profit of',mk:'Market',bot:'Manager trades',botBuy:'🤖 Manager bought {n}',botSell:'🤖 Manager sold {n} for a {v} profit',
   clanNone:'You are not in an alliance yet. Make one or join one; the top alliance each week wins a prize.',cName:'Alliance name',cTag:'Tag (2-5 letters)',cEmb:'Emblem',cMake:'Create alliance ({c})',cJoin:'Join',cLeave:'Leave alliance',cBank:'Alliance vault',cLvl:'Level {n} · income +{n}% for every member',cRank:'Week rank #{n}',
   cwT:'⚔️ Alliance war',cwTx:'Every week your alliance meets one of similar power. The side whose members grow their wealth more on average wins, and each of its members gets {g} 💎.',cwMe:'Your alliance',cwOp:'Rival',cwG:'growth {g}% · {n} members',cwEnd:'The war ends in {t}',cwLead:'🔥 You are ahead! Hold the lead',cwBehind:'💪 You are behind: everyone grow your wealth and invest',cwTie:'Level so far',cwNone:'The war is for alliances with {n}+ members from the start of the week. A new alliance joins next week.',cwWait:'No rival this week. You will join the war next week.',cwWon:'🏆 Last week you beat {o} ({a}% vs {b}%)',cwLost:'Last week you lost to {o} ({a}% vs {b}%)',cwDraw:'Last week you drew with {o}',cwWins:'🏅 Wars won: {n}',
@@ -4011,7 +4012,7 @@ const DECE=[
  [{cash:.4,inc:[.97,60]},{risk:[.5,{inc:[1.15,60]},{inc:[.9,60]}]}]];
 const WEEKMS=7*864e5,weekNow=()=>Math.floor((Date.now()-4*864e5)/WEEKMS),weekEnd=()=>(weekNow()+1)*WEEKMS+4*864e5;
 const monthKey=(t=Date.now())=>{const d=new Date(t);return d.getUTCFullYear()*100+d.getUTCMonth()+1};
-function X0(){if(!S.mods)S.mods=[];if(!S.st)S.st={};if(!S.re)S.re=[];for(const k of ['ups','lux','dvm']){if(S.mgr&&S.mgr[k]==null){S.mgr[k]=0;S.mgr[k+'On']=true}}if(!S.mgr)S.mgr={off:0,biz:0,trd:0,ups:0,lux:0,dvm:0,upsOn:true,luxOn:true,dvmOn:true,bizOn:true,trdOn:true,tm:'fant',dip:2,tp:3,bot:{}};
+function X0(){if(!S.mods)S.mods=[];if(!S.st)S.st={};if(!S.re)S.re=[];for(const k of ['ups','lux','dvm','exm']){if(S.mgr&&S.mgr[k]==null){S.mgr[k]=0;S.mgr[k+'On']=true}}if(!S.mgr)S.mgr={off:0,biz:0,trd:0,ups:0,lux:0,dvm:0,exm:0,upsOn:true,luxOn:true,dvmOn:true,exmOn:true,bizOn:true,trdOn:true,tm:'fant',dip:2,tp:3,bot:{}};
   if(!S.mgr.bot)S.mgr.bot={};if(!S.uniq)S.uniq=[];if(!S.sitems)S.sitems=[];if(!S.ipoH)S.ipoH={};if(!S.ach)S.ach=[];if(!S.decLog)S.decLog=[];
   const m=monthKey();if(!S.pass||S.pass.m!=m)S.pass={m,xp:0,cl:[]};const w=weekNow();if(!S.wk||S.wk.w!=w)S.wk={w,e:0};if(S.credit==null)S.credit=0;if(!S.skin)S.skin={}}
 
@@ -4070,9 +4071,9 @@ function reRate(){try{return (S.re||[]).reduce((a,p)=>a+reRent(p),0)}catch(e){re
 function reValue(){try{return (S.re||[]).reduce((a,p)=>a+reVal(p),0)}catch(e){return 0}}
 
 /* ---- managers ---- */
-const MGR=['off','biz','trd','ups','lux','dvm'],MGH=[2,6,18];
+const MGR=['off','biz','trd','ups','lux','dvm','exm'],MGH=[2,6,18];
 // same table as src/extra.js MGR_GEMS (mgr2)
-const MGR_GEMS={off:[25,60,120],biz:[30,70,140],trd:[40,90,180],ups:[25,60,120],lux:[25,60,120],dvm:[35,80,160]};
+const MGR_GEMS={off:[25,60,120],biz:[30,70,140],trd:[40,90,180],ups:[25,60,120],lux:[25,60,120],dvm:[35,80,160],exm:[35,80,160]};
 const mgrCost=(k,l)=>Math.max(5e4*10**(l+(k=='trd'?1:0)),(rate()||0)*3600*MGH[l]*(k=='trd'?1.5:1));
 function mgrOffH(){try{return [0,4,8,12][S.mgr?.off||0]}catch(e){return 0}}
 function mgrOffX(){try{return [1,1.1,1.25,1.5][S.mgr?.off||0]}catch(e){return 1}}
@@ -4299,7 +4300,7 @@ function rMgr(box){const A=XL();box.textContent='';panel(box,'🧑‍💼 '+A.mg
       const sp=f.querySelectorAll('span');sp[0].textContent=A.mk;sp[1].textContent=A.dip;sp[2].textContent=A.tp;d.appendChild(f);setTimeout(()=>{$('#mgM').value=S.mgr.tm;$('#mgD').value=S.mgr.dip;$('#mgP').value=S.mgr.tp},0)}
     g.appendChild(d)});uMgr(box)}
 function uMgr(){const A=XL();MGR.forEach(k=>{const l=S.mgr[k],b=$('#mgB'+k);if(!b)return;$('#mgL'+k).textContent=l?xf(A.lvl,{n:l}):'—';
-  {const l1=Math.max(1,l);$('#mgI'+k).textContent=k=='off'?xf(A.mgOff,{h:[0,4,8,12][l1],x:[1,1.1,1.25,1.5][l1]}):k=='biz'?xf(A.mgBiz,{p:[0,10,20,35][l1]}):k=='ups'?xf(A.mgUps,{p:[0,15,30,50][l1]}):k=='lux'?xf(A.mgLux,{p:[0,5,10,20][l1]}):k=='dvm'?xf(A.mgDvm,{t:A.mgDvmT[l1-1],p:[0,10,20,30][l1]}):xf(A.mgTrd,{p:[0,5,10,20][l1]})}+(k=='trd'&&Object.keys(S.mgr.bot).length?' · '+A.bot+': '+Object.keys(S.mgr.bot).map(stName).join('، '):'');
+  {const l1=Math.max(1,l);$('#mgI'+k).textContent=k=='off'?xf(A.mgOff,{h:[0,4,8,12][l1],x:[1,1.1,1.25,1.5][l1]}):k=='biz'?xf(A.mgBiz,{p:[0,10,20,35][l1]}):k=='ups'?xf(A.mgUps,{p:[0,15,30,50][l1]}):k=='lux'?xf(A.mgLux,{p:[0,5,10,20][l1]}):k=='exm'?xf(A.mgExm,{t:A.mgExmT[l1-1],p:[0,10,20,30][l1]}):k=='dvm'?xf(A.mgDvm,{t:A.mgDvmT[l1-1],p:[0,10,20,30][l1]}):xf(A.mgTrd,{p:[0,5,10,20][l1]})}+(k=='trd'&&Object.keys(S.mgr.bot).length?' · '+A.bot+': '+Object.keys(S.mgr.bot).map(stName).join('، '):'');
   const gb=$('#mgG'+k);if(gb){gb.hidden=l>=3;if(l<3)gb.textContent=fill(A.mgGem,{c:MGR_GEMS[k][l]})}
   if(l>=3){b.textContent=A.maxL;b.disabled=true}else{const c=mgrCost(k,l);b.textContent=xf(l?A.up:A.hire,{c:money(c)});b.disabled=S.cash<pay(c)}
   const t=$('#mgT'+k);if(t){const on=S.mgr[k+'On']!==false;t.textContent=(on?'⏸ ':'▶ ')+(on?A.on:A.off);t.hidden=!l}})}
@@ -4513,7 +4514,7 @@ setInterval(()=>{X0();tk++;const n=Date.now();S.mods=S.mods.filter(x=>x.u>n);
   const own=S.own.reduce((a,b)=>a+b,0),dc=S.clicks-lastClicks,dob=own-lastOwn,dt=S.total-lastTot;lastClicks=S.clicks;lastOwn=own;lastTot=S.total;
   if(!adminOn){if(dc>0)S.pass.xp+=dc/10;if(dob>0&&dob<1e4)S.pass.xp+=dob*2;if(dt>0)S.wk.e+=dt}
   const fz=Date.now()<fzUntil;if(fz&&!wasFz)S.st.fz=(S.st.fz||0)+1;wasFz=fz;if(crashOn())S.st.crashS=(S.st.crashS||0)+1;
-  loanCheck();chalTick();evTick();evBanner();if(tk%5==0){mgrBiz();achScan()}if(tk%15==0)mgrTrd();if(tk%7==0)mgrUps();if(tk%11==0)mgrLux();if(tk%13==0)mgrDvm();
+  loanCheck();chalTick();evTick();evBanner();if(tk%5==0){mgrBiz();achScan()}if(tk%15==0)mgrTrd();if(tk%7==0)mgrUps();if(tk%11==0)mgrLux();if(tk%13==0)mgrDvm();if(tk%17==0)mgrExm();
   if(!document.hidden){exLive();if(!$('#t-co').hidden)ipoUpd()}
   if(tk%600==0)drawCity()},1000);
 setInterval(()=>{if(!document.hidden){exSync()}},120000);
@@ -8539,11 +8540,17 @@ setTimeout(()=>{chrLoad();bdLoad()},3200);setInterval(()=>{if(me&&!document.hidd
 {const o=updGo;updGo=function(k){if(k=='chr'){setTimeout(chrOpen,500);return}if(k=='brd'){setTimeout(bdOpen,500);return}return o.apply(this,arguments)}}
 
 /* ===== export lines (exp1): ship goods abroad by sea or air; result fixed when shipped (roll r), shown on arrival ===== */
-const EXD=[['sa','🇸🇦','السعودية','Saudi Arabia',1],['ae','🇦🇪','الإمارات','UAE',1],['eg','🇪🇬','مصر','Egypt',1],['de','🇩🇪','ألمانيا','Germany',2],['jp','🇯🇵','اليابان','Japan',3],['br','🇧🇷','البرازيل','Brazil',3]];
+// exw1: the whole world. [key, flag, ar, en, distance 1..3, region 0 Gulf & Arab / 1 Europe / 2 Asia / 3 Americas, Africa, Oceania]; append only
+const EXD=[['sa','🇸🇦','السعودية','Saudi Arabia',1,0],['ae','🇦🇪','الإمارات','UAE',1,0],['eg','🇪🇬','مصر','Egypt',1,0],['de','🇩🇪','ألمانيا','Germany',2,1],['jp','🇯🇵','اليابان','Japan',3,2],['br','🇧🇷','البرازيل','Brazil',3,3],
+ ['kw','🇰🇼','الكويت','Kuwait',1,0],['qa','🇶🇦','قطر','Qatar',1,0],['om','🇴🇲','عُمان','Oman',1,0],['jo','🇯🇴','الأردن','Jordan',1,0],['ma','🇲🇦','المغرب','Morocco',2,0],['iq','🇮🇶','العراق','Iraq',1,0],
+ ['tr','🇹🇷','تركيا','Turkey',2,1],['gb','🇬🇧','بريطانيا','United Kingdom',2,1],['fr','🇫🇷','فرنسا','France',2,1],['it','🇮🇹','إيطاليا','Italy',2,1],['es','🇪🇸','إسبانيا','Spain',2,1],['ru','🇷🇺','روسيا','Russia',2,1],
+ ['in','🇮🇳','الهند','India',2,2],['cn','🇨🇳','الصين','China',3,2],['kr','🇰🇷','كوريا الجنوبية','South Korea',3,2],['id','🇮🇩','إندونيسيا','Indonesia',3,2],['sg','🇸🇬','سنغافورة','Singapore',2,2],
+ ['us','🇺🇸','أمريكا','United States',3,3],['ca','🇨🇦','كندا','Canada',3,3],['mx','🇲🇽','المكسيك','Mexico',3,3],['za','🇿🇦','جنوب أفريقيا','South Africa',2,3],['ng','🇳🇬','نيجيريا','Nigeria',2,3],['au','🇦🇺','أستراليا','Australia',3,3]];
+const EXRG={ar:['الخليج والعرب','أوروبا','آسيا','أمريكا وأفريقيا وأستراليا'],en:['Gulf & Arab world','Europe','Asia','Americas, Africa, Oceania']};let exRg=-1;
 const EXM={sea:{i:'🚢',min:90,x:1.45,risk:.14},air:{i:'✈️',min:25,x:1.2,risk:.05}};
 const EXZ={s:.5,m:2,l:6},EX_MIN=5e4,EX_BIG=1e6;
-const exMax=()=>2+(vipOn()?1:0);
-function exDem(k,d){d=d==null?evDay():d;const i=EXD.findIndex(x=>x[0]==k),hot=Math.floor(wxRnd(d,77)*EXD.length);return i==hot?1.35:+(0.85+wxRnd(d,30+i)*0.35).toFixed(2)}
+const exMax=()=>2+(vipOn()?1:0)+((S.mgr&&S.mgr.exm>=3)?1:0);
+function exDem(k,d){d=d==null?evDay():d;const i=EXD.findIndex(x=>x[0]==k),hot=Math.floor(wxRnd(d,77)*EXD.length);if(i==hot||i==Math.floor(wxRnd(d,78)*EXD.length)||i==Math.floor(wxRnd(d,79)*EXD.length))return 1.35;return +(0.85+wxRnd(d,30+i)*0.35).toFixed(2)}
 const EXT=()=>S.lang=='en'?{t:'🌍 Export lines',sub:'Ship your goods abroad. Sea is slow but pays more; air is fast and safer. Prices change every day.',
   lock:'Opens at {m} best wealth',new:'🚢 New shipment',full:'All {n} lines busy',to:'To',how:'How',sz:'Cargo',szN:{s:'Small',m:'Medium',l:'Large'},
   sea:'Sea',air:'Air',risk:'Risk {r}%',time:'{t}',ship:'Ship for {m}',exp:'Expected back: {m}',dem:'Demand ×{x}',hot:'🔥 Hot market today',
@@ -8567,6 +8574,15 @@ function exShip(k,m,z){const L=EXT();S.ex=S.ex||[];if(S.ex.length>=exMax()){toas
   S.cash-=P.c;S.ex.push({k,m,z,c:P.c,pay,ev,t,e0,e});update();save();evLog('exp_ship_'+m);try{sfx('buy')}catch(e){}toast(lrnJ(L.sent,{n:exName(k)}));exDraw();return true}
 function exGet(i){const x=(S.ex||[])[i],L=EXT();if(!x||Date.now()<x.e)return;S.ex.splice(i,1);earn(x.pay);S.st=S.st||{};S.st.exN=(S.st.exN||0)+1;
   toast(L.ev[x.ev]+' · +'+money(x.pay),5000);evLog('exp_get_'+x.ev);try{x.ev=='storm'?sfx('err'):celebrate()}catch(e){}if(Math.random()<.25)setTimeout(()=>albDrop('exp'),1200);update();save();exDraw()}
+// export lines manager (mgr exm): collects arrived cargo, then ships to the best market it may use; L1 small by air, L2 sea or air (best
+// expected value), small or medium, L3 any size and one more line (exMax). Cost within 10/20/30% of cash.
+function mgrExm(){const g=S.mgr,l=g&&g.exm;if(!l||g.exmOn===false||adminOn||(S.best||0)<EX_MIN)return;
+  for(let i=(S.ex||[]).length-1;i>=0;i--){const x=S.ex[i];if(x&&Date.now()>=x.e)exGet(i)}
+  let budget=S.cash*[0,.1,.2,.3][l],guard=0;const modes=l>=2?['sea','air']:['air'],sizes=l>=3&&(S.best||0)>=EX_BIG?['l','m','s']:l>=2?['m','s']:['s'];
+  while((S.ex||[]).length<exMax()&&guard++<4){let best=null,bv=0;const busy=(S.ex||[]).map(x=>x.k);
+    for(const d of EXD){if(busy.includes(d[0]))continue;for(const m of modes)for(const z of sizes){const P=exPlan(d[0],m,z),M=EXM[m];if(P.c>budget||S.cash<P.c)continue;
+      const v=(P.p*(1-M.risk*.3)-P.c)/P.min;if(v>bv){bv=v;best=[d[0],m,z,P.c]}}}
+    if(!best||!exShip(best[0],best[1],best[2]))break;budget-=best[3];evLog('exp_bot_'+best[1])}}
 function exLeft(ms){ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1000);return h?h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'):m+':'+String(s).padStart(2,'0')}
 function exRow(x,i){const L=EXT(),n=Date.now(),f=exFlag(x.k);
   if(n>=x.e)return '<div class="exr ok"><span>'+H_(lrnJ(L.arr,{f,n:exName(x.k)}))+'</span><button class="pri sm" data-exg="'+i+'">'+H_(lrnJ(L.get,{m:'?'}).replace(' ?',''))+'</button></div>';
@@ -8583,14 +8599,15 @@ function exTick(){const box=$('#exC');if(!box||!box.firstChild)return;const sec=
 function exOpen(){const L=EXT();evLog('exp_open');if((S.best||0)<EX_MIN){toast('🔒 '+lrnJ(L.lock,{m:money(EX_MIN)}));return}const x=lrnDlg('exDlg','exd');let sel={k:EXD[0][0],m:'sea',z:'s'};
   const hot=EXD.find(d=>exDem(d[0])>=1.35);if(hot)sel.k=hot[0];
   const draw=()=>{const P=exPlan(sel.k,sel.m,sel.z),M=EXM[sel.m],big=(S.best||0)>=EX_BIG;
-    x.innerHTML='<h2>'+H_(L.t)+'</h2><p class="note">'+H_(L.sub)+'</p><p class="exl">'+H_(L.to)+'</p><div class="exg">'
-     +EXD.map(d=>{const dm=exDem(d[0]);return '<button type="button" data-k="'+d[0]+'" class="'+(sel.k==d[0]?'on':'')+(dm>=1.35?' hot':'')+'"><b>'+d[1]+'</b><span>'+H_(S.lang=='en'?d[3]:d[2])+'</span><small>×'+dm+'</small></button>'}).join('')+'</div>'
+    const rg=exRg>=0?exRg:((EXD.find(d=>d[0]==sel.k)||[])[5]||0),RG=EXRG[S.lang]||EXRG.ar;
+    x.innerHTML='<h2>'+H_(L.t)+'</h2><p class="note">'+H_(L.sub)+'</p><p class="exl">'+H_(L.to)+'</p><div class="exrg">'+RG.map((n,i)=>'<button type="button" data-rg="'+i+'" class="'+(i==rg?'on':'')+(EXD.some(d=>d[5]==i&&exDem(d[0])>=1.35)?' hot':'')+'">'+H_(n)+'</button>').join('')+'</div><div class="exg">'
+     +EXD.filter(d=>d[5]==rg).map(d=>{const dm=exDem(d[0]);return '<button type="button" data-k="'+d[0]+'" class="'+(sel.k==d[0]?'on':'')+(dm>=1.35?' hot':'')+'"><b>'+d[1]+'</b><span>'+H_(S.lang=='en'?d[3]:d[2])+'</span><small>×'+dm+'</small></button>'}).join('')+'</div>'
      +(exDem(sel.k)>=1.35?'<p class="exhot">'+H_(L.hot)+'</p>':'')
      +'<p class="exl">'+H_(L.how)+'</p><div class="exg ex2">'+['sea','air'].map(m=>{const Q=exPlan(sel.k,m,sel.z);return '<button type="button" data-m="'+m+'" class="'+(sel.m==m?'on':'')+'"><b>'+EXM[m].i+'</b><span>'+H_(L[m])+' · '+exLeft(Q.min*60000)+'</span><small>×'+EXM[m].x+' · '+H_(lrnJ(L.risk,{r:Math.round(EXM[m].risk*100)}))+'</small></button>'}).join('')+'</div>'
      +'<p class="exl">'+H_(L.sz)+'</p><div class="exg ex3">'+['s','m','l'].map(z=>'<button type="button" data-z="'+z+'" class="'+(sel.z==z?'on':'')+'"'+(z=='l'&&!big?' disabled title="'+H_(lrnJ(L.bigLock,{m:money(EX_BIG)}))+'"':'')+'><span>'+H_(L.szN[z])+'</span><small>'+money(Math.round(rMoney(EXZ[z])))+'</small></button>').join('')+'</div>'
      +'<div class="exsum"><span>'+H_(lrnJ(L.exp,{m:money(P.p)}))+'</span><small>'+H_(lrnJ(L.dem,{x:exDem(sel.k)}))+' · '+H_(lrnJ(L.risk,{r:Math.round(M.risk*100)}))+'</small></div>'
      +'<div class="row"><button class="pri" id="exGo">'+H_(lrnJ(L.ship,{m:money(P.c)}))+'</button><button class="sec" data-close>'+H_(EVT().close)+'</button></div>'};
-  draw();x.onclick=e=>{const b=e.target.closest('[data-k],[data-m],[data-z]');if(b&&!b.disabled){if(b.dataset.k)sel.k=b.dataset.k;if(b.dataset.m)sel.m=b.dataset.m;if(b.dataset.z)sel.z=b.dataset.z;draw();return}
+  exRg=-1;draw();x.onclick=e=>{const rb=e.target.closest('[data-rg]');if(rb){exRg=+rb.dataset.rg;draw();return}const b=e.target.closest('[data-k],[data-m],[data-z]');if(b&&!b.disabled){if(b.dataset.k)sel.k=b.dataset.k;if(b.dataset.m)sel.m=b.dataset.m;if(b.dataset.z)sel.z=b.dataset.z;draw();return}
     if(e.target.id=='exGo'&&exShip(sel.k,sel.m,sel.z))x.closest('.modal').hidden=true}}
 {const d=$('#dvC');if(d)d.insertAdjacentHTML('afterend','<div id="exC" class="lgc exc"></div>')}
 $('#exC').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-exg]');if(g){e.preventDefault();exGet(+g.dataset.exg);return}if(e.target.closest('#exNew')&&!e.target.closest('#exNew').disabled){e.preventDefault();exOpen()}});

@@ -786,3 +786,10 @@
   `dvSettle(i, '🤖 ')` (the same function the «📦» button uses now), then fills free deal slots with the best expected-value offer it
   may take (L1 safe, L2 + bold and a feasibility study when .12·x > .25, L3 + daring with insurance), stake within 10/20/30% of cash.
   Offers, slots (`dvMax`) and used keys (`S.dvU`) are shared with the player. Deals it starts carry `bot:1`. Events dv_bot_<tier>. UPD row dvm1.
+
+## Exports to the whole world + export lines manager (exw1)
+- `EXD` rows are now [key, flag, ar, en, distance, region] with 29 real countries (append only: `S.ex` keeps the key); `EXRG` region
+  names; the ship dialog shows region tabs (`exRg`, `data-rg`; a tab with a hot market has an orange border). `exDem` has 3 hot markets a day.
+- 7th business manager `exm` (MGR_GEMS exm 35/80/160 on both sides). `mgrExm` every 17 ticks: collects arrived cargo (`exGet`), then fills
+  free lines with the best (pay·(1−risk·0.3) − cost) per minute among markets not already used: L1 small by air, L2 sea or air and
+  small/medium, L3 every size (large from EX_BIG) and +1 line in `exMax`. Cost within 10/20/30% of cash. Events exp_bot_<mode>. UPD row exw1.
