@@ -2617,7 +2617,8 @@ renderBiz();applyLang();
 {let adm=false;try{adm=localStorage.getItem(KEY+'-mode')=='1'&&!!localStorage.getItem(KEY+'-akey')}catch(e){}
  const gone=(Date.now()-S.t)/1000;if(!firstRun&&!adm&&gone>30)setTimeout(()=>{if(!adminOn)offShow(gone)},900)}
 // calm1: when the phone's time zone already gave the currency, skip the extra screen (changeable later in settings)
-if(firstRun&&!(()=>{try{return /^(Africa\/Cairo|Asia\/(Riyadh|Dubai|Kuwait|Qatar|Bahrain|Muscat))$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'')}catch(e){return false}})())openSetup();
+// fs2: no currency/language screen on the first visit for anyone: both are already guessed from the phone (above), and the
+// player can change them in settings
 /* fast start (fs1): the 85-second story no longer plays before the first visit; 88 of 116 new visitors in a week never got past it
    to the sign-up box. The story stays on the share page (#stLink) and /story.html. n_land counts every first visit, so the
    funnel reads n_land → n_auth → n_autyp → n_acct. */

@@ -673,3 +673,5 @@
   reached the sign-up box behind it. A first visit now goes straight to the sign-up box. The story is still linked on the share page
   (#stLink) and used in ads; introShow() is kept but not called. New event n_land (first visit, after 1.5 s) heads the funnel in the
   panel's new-players page: n_land → n_auth → n_autyp → n_acct.
+- fs2: the currency/language screen (#setup) no longer opens on the first visit for anyone (it did outside Egypt/Gulf time zones):
+  S.cur and S.lang are already guessed from the phone's time zone and language; the player changes them from settings (#openSetup).
