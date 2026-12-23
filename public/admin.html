@@ -1121,6 +1121,7 @@ LOAD.of=async()=>{const d=await api('admin/x/offers',{days:+$('#ofD').value}),e=
      <p class="small" style="margin:10px 0 0">رسايل في الفترة: ${int(d.sup.n)} (دفع ${int(d.sup.pay)} · حساب ${int(d.sup.acc)}) · «نسيت كلمة السر»: ${int(e('pw_forgot'))} · غيّروا بعد المؤقتة: ${int(e('pw_new'))}</p>
      <p class="mut small">اللي فتحوا الدعم ومابعتوش غالبًا لقوا الحل في الإجابات أو قفلوا.</p></div>`;
   try{tapDraw(await api('admin/x/tap',{days:+$('#ofD').value}))}catch(e){}
+  try{gxDraw(await api('admin/x/gx',{days:+$('#ofD').value}))}catch(e){}
   try{vipDraw(await api('admin/x/vip',{days:+$('#ofD').value}))}catch(e){}};
 $('#ofD').addEventListener('change',reload);
 /* tap power: prices the owner sets, and what sold */
@@ -1138,6 +1139,18 @@ function tapDraw(d){let c=$('#tapCard');if(!c){c=document.createElement('div');c
   $('#tapSave').onclick=async()=>{const prices={};c.querySelectorAll('[data-tp]').forEach(i=>prices[i.dataset.tp]=+i.value);
     if(prices.off>=prices.x2&&!confirm('سعر العرض اليومي مش أرخص من سعر «ضغطة ×2». تحفظ كده؟'))return;
     try{tapDraw(await api('admin/x/tap/set',{prices,days:+$('#ofD').value}));toast('اتحفظت الأسعار ✅')}catch(x){toast('في سعر غلط: لازم كل سعر من 1 لـ 5000')}}}
+
+/* cash with gems: prices and what sold */
+const GXN={1:'💵 دخل ساعة',4:'💵 دخل 4 ساعات',12:'💵 دخل 12 ساعة',24:'💵 دخل يوم'};
+function gxDraw(d){let c=$('#gxCard');if(!c){c=document.createElement('div');c.className='card';c.id='gxCard';$('#ofG').appendChild(c)}
+  const tot=Object.values(d.sold).reduce((a,r)=>a+(+r.g||0),0);
+  c.innerHTML=`<h3>💵 كاش بالجواهر</h3>
+   <table class="small" style="width:100%"><tr><th style="text-align:start">الباقة</th><th>السعر 💎</th><th>اتباع</th><th>لاعبين</th><th>جواهر</th></tr>
+   ${Object.keys(GXN).map(k=>{const r=d.sold[k]||{};return `<tr><td>${esc(GXN[k])}</td><td><input type="number" min="1" max="5000" data-gx="${k}" value="${+d.prices[k]}" style="width:80px"></td><td>${int(r.n)}</td><td>${int(r.u)}</td><td>${int(r.g)}</td></tr>`}).join('')}</table>
+   <div class="row" style="margin-top:8px;align-items:center"><button class="btn pri" id="gxSave">💾 احفظ الأسعار</button><span class="mut small">لحد 5 مرات في اليوم لكل لاعب. الكاش ده مابيتحسبش في مسابقات النمو.</span></div>
+   <p class="small" style="margin:10px 0 0">فتحوا الشباك: ${int(d.opened)} لاعب · 💎 اتصرف: ${int(tot)} جوهرة</p>`;
+  $('#gxSave').onclick=async()=>{const prices={};c.querySelectorAll('[data-gx]').forEach(i=>prices[i.dataset.gx]=+i.value);
+    try{gxDraw(await api('admin/x/gx/set',{prices,days:+$('#ofD').value}));toast('اتحفظت الأسعار ✅')}catch(x){toast('في سعر غلط: لازم كل سعر من 1 لـ 5000')}}}
 
 /* VIP: subscribers, renewals, free trial, gems */
 const VIPN={bronze:'🥉 برونزي',silver:'🥈 فضي',gold:'🥇 ذهبي',royal:'👑 ملكي',diamond:'💎 ماسي'};

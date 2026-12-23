@@ -20,7 +20,7 @@ import { errAdmin, errCron, errCount } from './errs.js';
 import { growthAdmin, wdistAdmin, growthCron } from './growth.js';
 import { fuseAdmin } from './stats.js';
 import { bkAdmin, bkAge } from './backup.js';
-import { tapPrices, tapPricesSet } from './tap.js';
+import { tapPrices, tapPricesSet, gxPrices, gxPricesSet } from './tap.js';
 import { autoKeys, autoOn } from './autopay.js';
 import { mainHost, mainHostSeen } from './mig.js';
 import { promoList, promoSet } from './promo.js';
@@ -354,6 +354,20 @@ export async function adminRoute({ db, env, path, method, body, url, json, isAdm
     const ev = {};
     for (const r of await all(db, "SELECT k, COUNT(DISTINCT p) AS u, SUM(n) AS n FROM feat WHERE d >= ?1 AND (k LIKE 'tap%' OR k LIKE 'gold_%') GROUP BY k", d0)) ev[r.k] = { u: r.u || 0, n: r.n || 0 };
     return json({ ok: true, days, prices: await tapPrices(db, true), sold, trial, ev });
+  }
+  // cash with gems (gx1): prices the owner sets, and what sold
+  if (op === 'gx' || op === 'gx/set') {
+    if (op === 'gx/set') {
+      const p = await gxPricesSet(db, body.prices);
+      if (!p) return json({ error: 'bad_input' }, 400);
+      await audit(db, 'gx', '', '', p).run();
+    }
+    const days = [7, 30, 60].includes(Number(body.days)) ? Number(body.days) : 30, from = now - days * D, d0 = Math.floor(from / D);
+    const rows = await all(db, "SELECT substr(reason, 6) AS h, COUNT(*) AS n, COUNT(DISTINCT player) AS u, -SUM(delta) AS g FROM gemlog WHERE created > ?1 AND reason LIKE 'cash:%' GROUP BY h", from);
+    const sold = {};
+    for (const r of rows) sold[r.h] = { n: r.n || 0, u: r.u || 0, g: r.g || 0 };
+    const op1 = (await one(db, "SELECT COUNT(DISTINCT p) AS u FROM feat WHERE d >= ?1 AND k = 'gx_open'", d0)) || {};
+    return json({ ok: true, days, prices: await gxPrices(db, true), sold, opened: op1.u || 0 });
   }
   // VIP: subscribers now, renewals, free trial funnel, gems in, and who ends soon
   if (op === 'vip') {

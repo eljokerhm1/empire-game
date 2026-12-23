@@ -2135,7 +2135,7 @@ function auInit(){
     rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.32;musIn.connect(rev);rev.connect(rg);rg.connect(musBus)}catch(e){}
   dly=ac.createDelay(1.5);dly.delayTime.value=E8*3;const fb=ac.createGain();fb.gain.value=.18;const df=ac.createBiquadFilter();df.type='lowpass';df.frequency.value=1600;
   dly.connect(df);df.connect(fb);fb.connect(dly);df.connect(musIn);
-  document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?ac.suspend():ac.resume()});
+  document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?ac.suspend().catch(()=>{}):ac.resume().catch(()=>{})});
   return true;
 }
 function env(g,t,a,peak,d,end=.0001){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(end,t+a+d)}
@@ -2233,12 +2233,12 @@ function beatUp(i,t){const ci=Math.floor(i/16)%4,c=UPP[ci],s=i%16,loop=Math.floo
   if(s%2==1)bass(t,c.b+(s==7||s==15?12:0),E8*.9);
   arp(t,c.p[[0,1,2,3,2,1,3,2][s%8]]+12,brk?.022:.016);
   if(!brk)HOOK[ci].forEach(([st,n,len])=>{if(st==s)keys(t,n,len,.042)})}
-function musicStart(){if(!auInit()||schedT)return;ac.resume();styApply();musPlay='';step=0;nextT=ac.currentTime+.15;
+function musicStart(){if(!auInit()||schedT)return;ac.resume().catch(()=>{});styApply();musPlay='';step=0;nextT=ac.currentTime+.15;
   musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(.4,ac.currentTime+4);
   schedT=setInterval(()=>{while(nextT<ac.currentTime+.25){beat(step,nextT);nextT+=E8;step++}},60)}
 function musicStop(){if(!ac||!schedT)return;clearInterval(schedT);schedT=null;musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(0,ac.currentTime+.8)}
 function sfx(k){
-  if(!AU.sfx||!auInit())return;if(ac.state!='running')ac.resume();const t=ac.currentTime+.01,o=sfxBus;
+  if(!AU.sfx||!auInit())return;if(ac.state!='running')ac.resume().catch(()=>{});const t=ac.currentTime+.01,o=sfxBus;
   if(k=='tap'){const now=performance.now();tapN=now-tapAt<450?Math.min(tapN+1,7):0;tapAt=now;
     osc('sine',mf(PENT[tapN]),t,.18,o,.14);osc('triangle',mf(PENT[tapN])*2,t,.06,o,.04)}
   else if(k=='buy'){[0,.07].forEach((d,j)=>osc('triangle',mf([81,86][j]),t+d,.35,o,.12));osc('sine',2637,t+.07,.25,o,.05);osc('sine',3520,t+.11,.3,o,.04)}
@@ -2255,7 +2255,7 @@ function auApply(){
 }
 function audText(){let lg=S.lang;try{if(!$('#setup').hidden&&pick.lang)lg=pick.lang}catch(e){}const A=AUD[lg]||AUD.ar;document.querySelectorAll('[data-au]').forEach(el=>el.textContent=A[el.dataset.au]);auApply()}
 // browsers only allow sound after the first tap or key press
-const auFirst=()=>{removeEventListener('pointerdown',auFirst,true);removeEventListener('keydown',auFirst,true);if(auInit()){ac.resume();if(AU.music)musicStart()}};
+const auFirst=()=>{removeEventListener('pointerdown',auFirst,true);removeEventListener('keydown',auFirst,true);if(auInit()){ac.resume().catch(()=>{});if(AU.music)musicStart()}};
 addEventListener('pointerdown',auFirst,true);addEventListener('keydown',auFirst,true);
 // buying anything = a cash-register sound; getting money back = coins; other buttons = a soft click
 let cashBefore=0;
@@ -3060,10 +3060,10 @@ async function vRender(){
     body.innerHTML='<div class="panel vlv" style="max-width:none;margin-bottom:12px"><b id="vLv"></b><small id="vLvN"></small><p class="note" id="vLvT"></p></div><div class="grid" id="vips"></div>';const cur0=vipOn();
     {const l=SH.lvl||0,nx=VIP_LV[l];$('#vLv').textContent=fill(VL().vLvl,{l});$('#vLvN').textContent=nx?' · '+fill(VL().vLvlN,{g:nx-(SH.paid||0)>0?(nx-(SH.paid||0)).toLocaleString('en'):nx.toLocaleString('en'),n:l+1}):' · '+VL().vLvlMax;$('#vLvT').textContent=VL().vLvlNote}
     vShopNote(body);const off=vOffPct(),cur=vTrOn()?'':cur0;
-    Object.entries(cfg.vip).forEach(([k,v])=>{const c=document.createElement('div');c.className='vcard '+k+(cur==k?' on':'');const pr=off?Math.ceil(v.gems*(100-off)/100):v.gems;
+    Object.entries(cfg.vip).forEach(([k,v])=>{if(!VL().vipT[k])return;const c=document.createElement('div');c.className='vcard '+k+(cur==k?' on':'');const pr=off?Math.ceil(v.gems*(100-off)/100):v.gems;
       c.innerHTML='<h3></h3><span></span><ul></ul><span class="gp"></span><button></button>';
       c.querySelector('h3').textContent=VL().vipT[k];c.querySelector('span').textContent=v.days?fill(VL().days,{n:v.days}):VL().perm;
-      VL().vipB[k].forEach(t=>{const li=document.createElement('li');li.textContent=t;c.querySelector('ul').appendChild(li)});
+      (VL().vipB[k]||[]).forEach(t=>{const li=document.createElement('li');li.textContent=t;c.querySelector('ul').appendChild(li)});
       c.querySelector('.gp').textContent=pr.toLocaleString('en')+' 💎';if(off){const o=H('s','',v.gems.toLocaleString('en'));o.style.cssText='opacity:.55;margin-inline-end:6px';c.querySelector('.gp').prepend(o)}const b=c.querySelector('button');
       const low=(VRK[k]||0)<(VRK[cur]||0);b.textContent=cur==k?fill(VL().extend,{g:pr}):low?(S.lang==='en'?'You have a higher plan':'معاك باقة أعلى'):fill(VL().getFor,{g:pr});b.disabled=low||g<pr;{const ap=vipUsd(pr);if(ap){const u=H('small','vusd','≈ $'+ap);c.querySelector('.gp').appendChild(u)}}
       b.addEventListener('click',async()=>{if(shopBusy)return;shopBusy=true;try{const d=await api('shop/vip',{tier:k});setShop(d);if(d.early)evLog('vip_early');if(d.off)evLog('vtr_buy');toast(fill(VL().vipOk,{t:VL().vipT[k]})+(d.back?' · '+fill(VL().vBack,{g:d.back}):'')+(d.early?' · '+fill(VH().earlyOk,{d:d.early}):''),6000)}catch(e){toast(ve(e))}shopBusy=false});
@@ -4551,7 +4551,7 @@ function callAv(c,sz){
   return `<svg viewBox="0 0 80 80" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="${c.c}"/>${back}<path d="M10 80 Q12 58 40 56 Q68 58 70 80Z" fill="${c.su}"/><path d="M34 56 L40 66 L46 56" fill="#fff"/><circle cx="40" cy="36" r="17" fill="${c.sk}"/>${front}<circle cx="34" cy="37" r="1.8" fill="#222"/><circle cx="46" cy="37" r="1.8" fill="#222"/><path d="M35 44 Q40 47 45 44" stroke="#5a3520" stroke-width="1.6" fill="none" stroke-linecap="round"/>${c.gl?'<g fill="none" stroke="#111" stroke-width="1.6"><circle cx="34" cy="37" r="4.5"/><circle cx="46" cy="37" r="4.5"/><path d="M38.5 37h3"/></g>':''}</svg>`}
 let callCur=null,callRingT=null,callClk=null;
 function callOpen(){return !!callCur}
-function callRing(){if(!AU.sfx||!auInit())return;if(ac.state!='running')ac.resume();const t=ac.currentTime+.02;
+function callRing(){if(!AU.sfx||!auInit())return;if(ac.state!='running')ac.resume().catch(()=>{});const t=ac.currentTime+.02;
   for(let i=0;i<2;i++){osc('sine',1046,t+i*.42,.32,sfxBus,.07);osc('sine',1318,t+i*.42+.02,.3,sfxBus,.05)}
   try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
 let callForce=null,callForceId=null;
@@ -5336,7 +5336,7 @@ function adPlay(name,onView,onFail){const A=AVL(),st=advState();
   const done=why=>{if(fin)return;fin=true;adBusy=false;advDraw();if(!viewed)onFail&&onFail(why||'none')};
   try{adBreak({type:'reward',name,
     beforeAd:()=>{try{if(ac&&ac.state=='running')ac.suspend()}catch(x){}},
-    afterAd:()=>{try{if(ac)ac.resume()}catch(x){}},
+    afterAd:()=>{try{if(ac)ac.resume().catch(()=>{})}catch(x){}},
     beforeReward:show=>show(),
     adDismissed:()=>toast(A.skip),
     adViewed:()=>{viewed=true;evLog('ad_view');const s2=advState();s2.n++;s2.t=Date.now();onView()},
@@ -5914,7 +5914,7 @@ function spyTick(){if(!S||adminOn||resOpen||document.hidden||!$('#setup').hidden
   const now=Date.now();if(S.spyT&&now-S.spyT<2*36e5)return;
   for(let k=0;k<(S.wco||[]).length;k++){const c=S.wco[k];if(!c.t||now-c.t<2*36e5)continue;if(Math.random()<wcoRisk(c)/(60*20)){S.spyT=now;spyRun(k);return}}}
 setInterval(()=>{try{spyTick()}catch(e){}},60000);
-try{if(new URLSearchParams(location.search).has('nointro')&&location.hostname=='localhost'){window.__sr=spyRun;window.__mu={get:()=>({musPlay,musMood,E8,on:!!schedT,mood:moodNow()}),set:m=>{musMood=m},go:()=>{auInit();ac.resume();if(!schedT)musicStart();const an=ac.createAnalyser();an.fftSize=2048;musBus.connect(an);window.__rms=[];setInterval(()=>{const d=new Float32Array(2048);an.getFloatTimeDomainData(d);let s=0;for(const x of d)s+=x*x;window.__rms.push(Math.sqrt(s/d.length))},200)}}}}catch(e){}
+try{if(new URLSearchParams(location.search).has('nointro')&&location.hostname=='localhost'){window.__sr=spyRun;window.__mu={get:()=>({musPlay,musMood,E8,on:!!schedT,mood:moodNow()}),set:m=>{musMood=m},go:()=>{auInit();ac.resume().catch(()=>{});if(!schedT)musicStart();const an=ac.createAnalyser();an.fftSize=2048;musBus.connect(an);window.__rms=[];setInterval(()=>{const d=new Float32Array(2048);an.getFloatTimeDomainData(d);let s=0;for(const x of d)s+=x*x;window.__rms.push(Math.sqrt(s/d.length))},200)}}}}catch(e){}
 
 /* ================= Arab mega projects (joint funding), listed-company control, dividends, AGM, rumours ================= */
 Object.assign(X.ar,{amH:'🏗️ مشاريع عربية عملاقة · تمويل جماعي',amP:'مشاريع كبيرة في مصر والوطن العربي بيموّلها كل اللاعبين مع بعض. كل واحد بياخد دخل على قد اللي حطه، واللي يوصل لـ51% من التمويل بيستحوذ على المشروع: دخله بيزيد 25% وبياخد 10% من أرباح باقي الشركا. كل مشروع ليه طاقة محدودة: كل ما حصتك تكبر، العائد على الفلوس الزيادة بيقل.',
@@ -9149,7 +9149,7 @@ setTimeout(()=>{try{dbtTick();dbtDraw()}catch(e){}},2500);
 {const o=ntNext;ntNext=function(){let e=o.apply(this,arguments);try{const d=S.dbt;if(d){const n=Date.now();const t=Math.max(d.due-36e5,n+61000);if(d.due>n+90000&&(!e||t<e[0]))e=[t,'dbt']}}catch(x){}return e}}
 
 /* ---- cash for gems (gx1): anything bought with cash can be paid with gems too ---- */
-const GXO=[[1,6],[4,20],[12,50],[24,90]];
+let GXO=[[1,6],[4,20],[12,50],[24,90]];
 function GXT(){return S.lang=='en'?{t:'💵 Cash with gems',s:'Short on cash? Turn gems into game cash and buy what you need right away.',need:'You need {v} more.',
   h:'{h} h of income',hc:'Pack {n}',get:'+{v}',buy:'{c} 💎',done:'💵 +{v} added to your cash!',lim:'You used all {n} gem exchanges for today. Back tomorrow.',low:'Not enough gems',
   left:'{n} left today',note:'Up to 5 a day. Cash bought with gems does not count in growth contests.',btn:'💎 Pay with gems',fit:'Enough'}
@@ -9157,7 +9157,7 @@ function GXT(){return S.lang=='en'?{t:'💵 Cash with gems',s:'Short on cash? Tu
   h:'دخل {h} ساعة',hc:'باقة {n}',get:'+{v}',buy:'{c} 💎',done:'💵 اتضاف {v} لكاشك!',lim:'استخدمت التحويلات الـ{n} بتوع النهارده. ارجع بكرة.',low:'الجواهر مش كفاية',
   left:'فاضل {n} النهارده',note:'لحد 5 مرات في اليوم. الكاش اللي بالجواهر مابيتحسبش في مسابقات النمو.',btn:'💎 ادفع بالجواهر',fit:'يكفّي'}}
 let GXQ=null;const gxV=h=>{const v=rMoney(h);return GXQ&&GXQ.unit>0?Math.min(v,GXQ.unit*h):v};
-async function gxOpen(need){const A=GXT(),g=gemsHave();evLog('gx_open');try{const {ok,d}=await xApi('gem/cashq',{});if(ok)GXQ=d}catch(e){}
+async function gxOpen(need){const A=GXT(),g=gemsHave();evLog('gx_open');try{const {ok,d}=await xApi('gem/cashq',{});if(ok){GXQ=d;if(d.prices)GXO=GXO.map(([h,c])=>[h,+d.prices[h]>0?+d.prices[h]:c])}}catch(e){}
   const bx=lrnDlg('gxDlg','gxd');if(!bx)return;bx.textContent='';bx.appendChild(H('h2','',A.t));bx.appendChild(H('p','ps',A.s));
   if(need>0)bx.appendChild(H('p','gxn',fill(A.need,{v:money(need)})));
   bx.appendChild(H('p','ps',fill(GMT().have,{g:fmt(g)})));

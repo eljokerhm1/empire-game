@@ -22,6 +22,27 @@ export async function tapPricesSet(db, b) {
   return tapPrices(db, true);
 }
 
+// cash with gems (gx1): gems for h hours of income; the owner sets them from the panel (settings 'gx_prices')
+export const GX_DEF = { 1: 6, 4: 20, 12: 50, 24: 90 };
+let gxc = null, gxat = 0;
+export async function gxPrices(db, fresh) {
+  const now = Date.now();
+  if (!fresh && gxc && now - gxat < 20000) return gxc;
+  let v = {};
+  try { v = JSON.parse((await db.prepare("SELECT value FROM settings WHERE name = 'gx_prices'").first('value')) || '{}') || {}; } catch { v = {}; }
+  const out = {};
+  for (const h of Object.keys(GX_DEF)) { const x = Math.round(Number(v[h])); out[h] = Number.isFinite(x) && x >= 1 && x <= 5000 ? x : GX_DEF[h]; }
+  gxc = out; gxat = now;
+  return out;
+}
+export async function gxPricesSet(db, b) {
+  const out = {};
+  for (const h of Object.keys(GX_DEF)) { const x = Math.round(Number(b && b[h])); if (!Number.isFinite(x) || x < 1 || x > 5000) return null; out[h] = x; }
+  await db.prepare("INSERT INTO settings (name, value) VALUES ('gx_prices', ?1) ON CONFLICT (name) DO UPDATE SET value = ?1").bind(JSON.stringify(out)).run();
+  gxc = null;
+  return gxPrices(db, true);
+}
+
 /* ---------- weekly tap tournament ----------
    Points come from the game with each score update (body.tp = {w, s}: the week and the points so far that week):
    a tap = 1 point (2 with a ×2 tap boost, 3 with ×3), the auto-tapper 1 point a second (half while closed).

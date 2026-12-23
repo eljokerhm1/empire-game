@@ -36,7 +36,7 @@ import { abJoin } from './ab.js';
 import { nmkOf } from './api.js';
 import { pushEvent } from './push.js';
 import { featAdd } from './stats.js';
-import { TAP_ITEMS, TAP_AUTO, tapPrices, ttTop } from './tap.js';
+import { TAP_ITEMS, TAP_AUTO, tapPrices, ttTop, gxPrices } from './tap.js';
 const DAY = 86400000, WEEK = 7 * DAY;
 export const weekOf = t => Math.floor((t - 4 * DAY) / WEEK);          // weeks start Monday 00:00 UTC
 const dayOf = t => Math.floor((t + 4 * 3600000) / DAY);
@@ -155,7 +155,7 @@ export function weekDeal(now = Date.now()) {
 const dealCost = (k, c, now) => (weekDeal(now).k === k ? Math.ceil(c * (100 - DEAL_PCT) / 100) : c);
 // skipping a wait with gems (gems1): price per minute left, rounded up, at least 1; 'en' (tap energy) and 'dvr' (new deals) are fixed
 const SKIP = { ch: 12, con: 10, dv: 8 }, SKIP_FIX = { en: 5, dvr: 3, law: 15 }, SKIP_MAX_MIN = 24 * 60;
-const GX = { 1: 6, 4: 20, 12: 50, 24: 90 }, GX_DAY = 5, GX_FLOOR = 2e6;
+const GX_DAY = 5, GX_FLOOR = 2e6;
 export const skipCost = (what, min) => SKIP_FIX[what] || Math.max(1, Math.ceil(Math.min(SKIP_MAX_MIN, Math.max(0, min)) / SKIP[what]));
 export const SKINS = { card_metal: 150, card_emerald: 250, card_ruby: 250, card_diamond: 500, coin_silver: 100, coin_emerald: 200, coin_diamond: 400 };
 
@@ -813,8 +813,8 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     const p = await db.prepare('SELECT wealth, nw FROM players WHERE id = ?1').bind(me.id).first();
     const unit = Math.max(GX_FLOOR, (p && p.wealth) || 0, (p && p.nw) || 0) / 6, d0 = dayOf(now) * DAY - 4 * 3600000;
     const n = await db.prepare("SELECT COUNT(*) AS n FROM gemlog WHERE player = ?1 AND reason LIKE 'cash:%' AND created >= ?2").bind(me.id, d0).first('n');
-    if (path === 'gem/cashq') return json({ ok: true, unit, left: Math.max(0, GX_DAY - n), max: GX_DAY });
-    const h = Number(body.h), cost = GX[h];
+    if (path === 'gem/cashq') return json({ ok: true, unit, left: Math.max(0, GX_DAY - n), max: GX_DAY, prices: await gxPrices(db) });
+    const GX = await gxPrices(db), h = Number(body.h), cost = GX[h];
     if (!cost) return json({ error: 'bad_input' }, 400);
     const v = Math.min(Math.max(0, Number(body.v) || 0), unit * h);
     if (!(v > 0)) return json({ error: 'bad_input' }, 400);

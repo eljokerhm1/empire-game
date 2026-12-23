@@ -627,8 +627,9 @@
   Real influencers only through an official partnership with their written consent (creator codes), never as made-up callers.
 
 ## Cash with gems (gx1)
-- Anything priced in cash can be paid with gems: `gem/cash {h, v}` (src/extra.js) sells h hours of income for GX gems
-  {1: 6, 4: 20, 12: 50, 24: 90}, max GX_DAY 5 a day (gemlog 'cash:<h>', UAE day). The device sends v = rMoney(h); the server caps it at
+- Anything priced in cash can be paid with gems: `gem/cash {h, v}` (src/extra.js) sells h hours of income for gems from `gxPrices`
+  (src/tap.js, default GX_DEF {1: 6, 4: 20, 12: 50, 24: 90}, settings 'gx_prices', panel «of» card «💵 كاش بالجواهر» = `admin/x/gx|gx/set`;
+  `gem/cashq` also returns them), max GX_DAY 5 a day (gemlog 'cash:<h>', UAE day). The device sends v = rMoney(h); the server caps it at
   max(GX_FLOOR 2e6, wealth, nw) / 6 per hour (`gem/cashq` returns that `unit` and the buys left), counts it as a grant (anti-cheat) and raises
   gw_base / gd_base, open duels' a0/b0 and ny.base by v, so gem cash never moves anyone up a growth contest (cups, country cup, alliance war,
   today/week boards, duels, New Year). Don't add growth contests without the same adjustment.
@@ -640,3 +641,7 @@
   username + password (6+ characters everywhere now); email/phone is optional (only for a lost password); the game-name box is hidden: auth/register
   uses the username (or username + digits when taken, else «لاعب NNNN»), and the free rename stays for later. The Google button sits on top,
   above the sign-up/login tabs. A name error from an old saved name retries with no name. No UPD_CODE row (only new players see it).
+
+## Small fixes from the device-error list
+- `ac.resume()` / `ac.suspend()` always carry `.catch` (iPhone 'Failed to start the audio device'); the VIP shop skips tiers the page
+  has no texts for (an old cached page met the new 5-tier config).
