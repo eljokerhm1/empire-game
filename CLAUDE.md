@@ -735,3 +735,8 @@
 
 ## No internet (net1)
 - #netPill (fixed, top) while navigator.onLine is false: «📴 مفيش نت: لعبتك شغالة وبتتحفظ على موبايلك». aErr() answers «no internet» instead of a generic error. On 'online': save(), then if ACCT is empty (opened offline: auth/me failed, so the session never knew the account — found by off.t.js) authInit() again (it syncs), else cloudPush(true); toast «✅ النت رجع، ولعبتك اتحفظت». NETT is a function declaration (aErr can run early). Events net_off/net_back. Test off.t.js (setOffline after the service worker took over).
+
+## Start over for influence: confirm window (pr1)
+- #prestige used to need only a second tap (presSure). Now the first tap opens #prDlg (presAsk): points gained, income bonus before → after (<bdi> so RTL keeps '+N%'), what goes (money, projects, companies with how many are listed, companies abroad, mega/Arab projects, stocks, luxury) and what stays; «👑 أيوه» needs two taps, then sets `sure` and clicks #prestige. Events pres_ask/pres_no/pres_do.
+- Bug fixed: #repBonus showed rep×2%; income (rate) uses rep×1.5% (presTxt was right). fmtPct formats big percentages.
+- Open question for the owner: repFor = floor(sqrt(life/1e10)) with +1.5% a point is uncapped; the owner's save would get ~182k points (+273,000% income).

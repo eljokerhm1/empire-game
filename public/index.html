@@ -1172,6 +1172,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .bank .gxb{display:block;margin:2px auto 4px;width:auto;height:24px;min-height:0;padding:0 12px;border-radius:12px;font-size:12px;font-weight:700;line-height:22px;background:#1e293b;border:1px solid #f5c45188;color:#f5c451;box-shadow:none}.gxl{display:grid;gap:8px;margin:10px 0}.gxo{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;text-align:start;gap:2px 10px;padding:10px 12px}
 .gxo b{font-size:16px}.gxo span{grid-row:2;font-size:12px;opacity:.8}.gxo i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800}.gxn{color:#fbbf24;font-weight:700}.gxnote{font-size:12px;opacity:.7}
 #gxBtn[hidden]{display:none!important}
+.prb h3{margin:14px 0 6px;font-size:14px}.prb ul{margin:0;padding-inline-start:20px;line-height:1.7;font-size:13.5px}.prb .prg{margin:0;line-height:1.7}.prb .prg b{color:#fbbf24;font-size:17px}.prb .prgo{background:linear-gradient(180deg,#f87171,#dc2626);color:#fff}
 #netPill{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:9000;background:#3f1d1d;color:#fecaca;border:1px solid #f8717166;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;max-width:92vw;text-align:center;box-shadow:0 4px 14px #0008;pointer-events:none}#netPill[hidden]{display:none}
 .wkb .wkr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;padding:10px 0;border-bottom:1px solid rgba(148,163,184,.15)}.wkb .wkr b{font-size:18px}.wkb .wkr small{flex:1 1 100%;font-size:12px}.wkU{color:#4ade80}.wkD{color:#f87171}.wkbest{text-align:center;font-weight:700;color:#fbbf24;margin:10px 0 0}.wkb .row{margin-top:14px}
 #qkW{margin:4px 0 10px}#qkW .pri{width:100%}.qkn{color:var(--mute);font-size:12px;margin:6px 0 0;text-align:center}#qkW[hidden]{display:none}
@@ -2106,7 +2107,7 @@ function update(){
   UPS.forEach((u,i)=>{const b=document.querySelector(`[data-u="${i}"]`);if(b&&!has(i))b.disabled=S.cash<pay(u[0])});
   setT($('#repNow'),String(S.rep));
   const gain=Math.max(0,repFor(S.life)-S.rep);
-  setT($('#repGain'),String(gain));setT($('#repBonus'),'+'+(S.rep*2)+'%');
+  setT($('#repGain'),String(gain));setT($('#repBonus'),'+'+fmtPct(S.rep*1.5)+'%');
   $('#prestige').disabled=gain<1;
   try{setT($('#nw'),E[S.lang].nw+money(netWorth()))}catch(e){}
   shareText();
@@ -2297,9 +2298,8 @@ document.querySelectorAll('nav [data-t]').forEach(b=>b.addEventListener('click',
 }));
 let sure=0;
 $('#prestige').addEventListener('click',()=>{
-  const gain=repFor(S.life)-S.rep;if(gain<1)return;const btn=$('#prestige');
-  if(!sure){sure=1;btn.textContent=L().presSure;setTimeout(()=>{sure=0;btn.textContent=L().presBtn},4000);return}
-  sure=0;btn.textContent=L().presBtn;
+  const gain=repFor(S.life)-S.rep;if(gain<1)return;
+  if(!sure){presAsk(gain);return}sure=0;evLog('pres_do');
   S=Object.assign(fresh(),{go:S.go,radAuto:S.radAuto,radT:S.radT,use:S.use,useT:S.useT,adv:S.adv,remL:S.remL,remN:S.remN,rep:S.rep+gain,life:S.life,best:S.best,wkr:S.wkr,name:S.name,cur:S.cur,lang:S.lang,vipc:S.vipc,daily:S.daily,pol:S.pol,polT:S.polT,st:S.st,ach:S.ach,title:S.title,pass:S.pass,alb:S.alb,skin:S.skin,uniq:S.uniq,sitems:S.sitems,credit:S.credit,loan:S.loan,mgr:S.mgr,decAt:S.decAt,invAt:S.invAt,decLog:S.decLog,wk:S.wk,toSeen:S.toSeen,ipoH:S.ipoH,wlic:S.wlic,unl:S.unl,unlAll:S.unlAll,tut:S.tut,wT:S.wT});
   renderUps();drawCity();update();save();toast(fill(L().reborn,{n:S.rep}));
 });
@@ -3276,6 +3276,31 @@ addEventListener('offline',()=>{netSh();evLog('net_off')});
 // opened offline: auth/me failed, so ACCT is still empty: check the account again (that also syncs), else just push
 addEventListener('online',()=>{netSh();try{save()}catch(e){}setTimeout(async()=>{try{if(!ACCT){await authInit();if(!ACCT)return}else await cloudPush(true);toast(NETT().back);evLog('net_back')}catch(e){}},1500)});
 setTimeout(netSh,0);
+/* pr1: starting over for influence used to need only a second tap. Now a window shows what the player gets (points and the
+   income bonus before → after), what goes (money, projects, companies incl. listed ones, companies abroad, mega projects,
+   stocks, luxury) and what stays. The bonus line under the card showed 2% a point; income uses 1.5% (rate()). */
+function fmtPct(v){return v>=1e4?Math.round(v).toLocaleString('en-US'):v>=100?String(Math.round(v)):String(Math.round(v*10)/10)}
+function PRT(){return S.lang=='en'?{t:'👑 Start over with influence',get:'You get',pts:'+{n} influence points',inc:'Income bonus: +{a}% → +{b}%',
+  lose:'You lose',keep:'You keep',cash:'Money: {v}',biz:'{n} projects',co:'{n} companies',ipo:' ({n} listed on the exchange)',wco:'{n} companies abroad',
+  mega:'Mega projects and Arab projects',stk:'Stocks and crypto',lux:'Luxury items',kp:'Influence, achievements, VIP, gems, the shop items you bought, your stakes in other players’ companies, fund managers, settings',
+  go:'👑 Yes, start over',no:'No, keep my empire',sure:'Tap again to confirm'}
+  :{t:'👑 ابدأ من جديد بالنفوذ',get:'هتاخد',pts:'+{n} نقطة نفوذ',inc:'زيادة الدخل: +{a}% ← +{b}%',
+  lose:'هتخسر',keep:'هيفضل معاك',cash:'الفلوس: {v}',biz:'{n} مشروع',co:'{n} شركة',ipo:' (منهم {n} مطروحين في البورصة)',wco:'{n} شركة برا البلد',
+  mega:'المشاريع الكبرى والمشاريع العربية',stk:'الأسهم والعملات الرقمية',lux:'الحاجات الفاخرة',kp:'النفوذ، الإنجازات، الـVIP، الجواهر، الحاجات اللي اشتريتها من المتجر، حصصك في شركات اللاعبين، مديرين الصناديق، الإعدادات',
+  go:'👑 أيوه، ابدأ من جديد',no:'لأ، خليني في إمبراطوريتي',sure:'دوس تاني للتأكيد'}}
+function presAsk(gain){const T=PRT(),E=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let m=$('#prDlg');if(!m){m=document.createElement('div');m.id='prDlg';m.className='modal';m.hidden=true;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m)}
+  const nb=(S.own||[]).reduce((a,b)=>a+(+b||0),0),co=(S.cos||[]).length,ipo=(S.cos||[]).filter(c=>c.ipo).length,wco=(S.wco||[]).length,
+    stk=Object.values(S.stocks||{}).some(x=>x&&x.q>0),mega=Object.keys(S.mega||{}).length+Object.keys(S.am||{}).length,lux=(S.lux||[]).length;
+  const L=[T.cash.replace('{v}',money(S.cash))];if(nb)L.push(fill(T.biz,{n:nb}));if(co)L.push(fill(T.co,{n:co})+(ipo?fill(T.ipo,{n:ipo}):''));
+  if(wco)L.push(fill(T.wco,{n:wco}));if(mega)L.push(T.mega);if(stk)L.push(T.stk);if(lux)L.push(T.lux);
+  m.innerHTML=`<div class="sbox prb"><h2>${E(T.t)}</h2><h3>✅ ${E(T.get)}</h3><p class="prg"><b>${E(T.pts).replace('+{n}','<bdi dir="ltr">+'+gain.toLocaleString('en-US')+'</bdi>')}</b><br>${E(T.inc).replace('+{a}%','<bdi dir="ltr">+'+fmtPct(S.rep*1.5)+'%</bdi>').replace('+{b}%','<bdi dir="ltr">+'+fmtPct((S.rep+gain)*1.5)+'%</bdi>')}</p>
+   <h3>❌ ${E(T.lose)}</h3><ul>${L.map(x=>'<li>'+E(x)+'</li>').join('')}</ul><h3>💾 ${E(T.keep)}</h3><p class="ps">${E(T.kp)}</p>
+   <div class="row"><button class="sec" id="prNo">${E(T.no)}</button><button class="pri prgo" id="prGo">${E(T.go)}</button></div></div>`;
+  let armed=false;$('#prNo').onclick=()=>{m.hidden=true;evLog('pres_no')};m.onclick=e=>{if(e.target===m)m.hidden=true};
+  $('#prGo').onclick=()=>{if(!armed){armed=true;$('#prGo').textContent=T.sure;setTimeout(()=>{armed=false;const b=$('#prGo');if(b)b.textContent=T.go},4000);return}
+    m.hidden=true;sure=1;$('#prestige').click()};
+  m.hidden=false;evLog('pres_ask')}
 /* sync1: one game on every device. A device remembers the cloud save's `updated` it last synced (empire-cloud-at) and sends it
    as `base`; the server refuses (409 newer) when another device saved since. Then, and on load / on coming back to the tab,
    cloudSync() compares progress (S.life = everything ever earned, kept through influence resets) and keeps the bigger game:
