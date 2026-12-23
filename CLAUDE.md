@@ -780,3 +780,9 @@
 ## Campaigns grow (cmp1)
 - Every run of the same campaign in a company adds 10% of its base boost: `cmpX(n)` = 1 + min(10, n)·0.1, n = `co.Cn[k]` (runs so far),
   so ×2 after 10 runs. The card shows the boost of the next run and `cmpTxt` (runs so far, the run after). Events cmp_<k>_<n>. UPD row cmp1.
+
+## Investment deals manager (dvm1)
+- 6th business manager `dvm` (MGR, MGR_GEMS dvm 35/80/160 on both sides). `mgrDvm` every 13 ticks: settles finished deals with
+  `dvSettle(i, '🤖 ')` (the same function the «📦» button uses now), then fills free deal slots with the best expected-value offer it
+  may take (L1 safe, L2 + bold and a feasibility study when .12·x > .25, L3 + daring with insurance), stake within 10/20/30% of cash.
+  Offers, slots (`dvMax`) and used keys (`S.dvU`) are shared with the player. Deals it starts carry `bot:1`. Events dv_bot_<tier>. UPD row dvm1.

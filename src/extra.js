@@ -158,7 +158,7 @@ const dealCost = (k, c, now) => (weekDeal(now).k === k ? Math.ceil(c * (100 - DE
 // business managers with gems instead of cash (mgr2): price of level 1, 2, 3; the game mirrors this table
 // company rename card (con1): gems per rename, the game shows the same number
 export const CONAME_GEMS = 40;
-export const MGR_GEMS = { off: [25, 60, 120], biz: [30, 70, 140], trd: [40, 90, 180], ups: [25, 60, 120], lux: [25, 60, 120] };
+export const MGR_GEMS = { off: [25, 60, 120], biz: [30, 70, 140], trd: [40, 90, 180], ups: [25, 60, 120], lux: [25, 60, 120], dvm: [35, 80, 160] };
 const SKIP = { ch: 12, con: 10, dv: 8 }, SKIP_FIX = { en: 5, dvr: 3, law: 15 }, SKIP_MAX_MIN = 24 * 60;
 const GX_DAY = 5, GX_FLOOR = 2e6;
 export const skipCost = (what, min) => SKIP_FIX[what] || Math.max(1, Math.ceil(Math.min(SKIP_MAX_MIN, Math.max(0, min)) / SKIP[what]));
