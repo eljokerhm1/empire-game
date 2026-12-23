@@ -1172,6 +1172,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .bank .gxb{display:block;margin:2px auto 4px;width:auto;height:24px;min-height:0;padding:0 12px;border-radius:12px;font-size:12px;font-weight:700;line-height:22px;background:#1e293b;border:1px solid #f5c45188;color:#f5c451;box-shadow:none}.gxl{display:grid;gap:8px;margin:10px 0}.gxo{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;text-align:start;gap:2px 10px;padding:10px 12px}
 .gxo b{font-size:16px}.gxo span{grid-row:2;font-size:12px;opacity:.8}.gxo i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800}.gxn{color:#fbbf24;font-weight:700}.gxnote{font-size:12px;opacity:.7}
 #gxBtn[hidden]{display:none!important}
+#netPill{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:9000;background:#3f1d1d;color:#fecaca;border:1px solid #f8717166;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;max-width:92vw;text-align:center;box-shadow:0 4px 14px #0008;pointer-events:none}#netPill[hidden]{display:none}
 .wkb .wkr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;padding:10px 0;border-bottom:1px solid rgba(148,163,184,.15)}.wkb .wkr b{font-size:18px}.wkb .wkr small{flex:1 1 100%;font-size:12px}.wkU{color:#4ade80}.wkD{color:#f87171}.wkbest{text-align:center;font-weight:700;color:#fbbf24;margin:10px 0 0}.wkb .row{margin-top:14px}
 #qkW{margin:4px 0 10px}#qkW .pri{width:100%}.qkn{color:var(--mute);font-size:12px;margin:6px 0 0;text-align:center}#qkW[hidden]{display:none}
 .acqk{margin:6px 0;padding:8px 10px;border:1px dashed var(--line,#334);border-radius:10px;font-size:13px}.acqk code{direction:ltr;unicode-bidi:isolate;font-weight:700;user-select:all}.acqk .row{gap:6px;margin-top:6px}.acqk .sec{padding:4px 10px;font-size:12px}
@@ -3101,7 +3102,7 @@ let ACCT=null,DS=null,authMode='signup',GCID='',gLoaded=false,lastPush='',wheelR
 const isAdminDevice=()=>{try{return OWNER||!!localStorage.getItem(KEY+'-akey')}catch(e){return false}};
 async function post(path,body){const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
   let d={};try{d=await r.json()}catch(e){}if(!r.ok){const er=new Error(d.error||'off');er.d=d;throw er}return d}
-const aErr=e=>fill(AL_().e[e.message]||AL_().e.off,{w:e.d?.wait||10});
+const aErr=e=>navigator.onLine===false?NETT().err:fill(AL_().e[e.message]||AL_().e.off,{w:e.d?.wait||10});
 function acText(){try{pwForgotDraw()}catch(e){}document.querySelectorAll('[data-ac]').forEach(el=>el.textContent=AL_()[el.dataset.ac]);
   document.querySelectorAll('[data-acp]').forEach(el=>el.placeholder=AL_()[el.dataset.acp]);
   $('#auGo').textContent=authMode=='signup'?AL_().go1:AL_().go2;try{qkText()}catch(e){}
@@ -3264,6 +3265,17 @@ setTimeout(zmDraw,0);
     if(low>=2){try{localStorage.setItem('empire-slow','1')}catch(e){}document.documentElement.classList.add('slow');try{window.__citySlow&&window.__citySlow()}catch(e){}evLog('slow_on_'+Math.round(fps))}}};
   requestAnimationFrame(f)};
  setTimeout(meas,10000);setTimeout(meas,16000);setInterval(meas,180000)}
+/* net1: no internet. The game keeps running and saving on the device (offline shell in sw.js); a small pill says so, actions
+   that need the server say «no internet» instead of a generic error, and the moment the connection is back the game saves to
+   the cloud and says so. */
+function NETT(){return S.lang=='en'?{off:'📴 No internet: your game keeps running and saving on this phone',back:'✅ Back online, your game is saved',err:'📴 No internet right now. Try again when you are back online'}
+  :{off:'📴 مفيش نت: لعبتك شغالة وبتتحفظ على موبايلك',back:'✅ النت رجع، ولعبتك اتحفظت',err:'📴 مفيش نت دلوقتي. جرّب تاني لما النت يرجع'}}
+function netSh(){let p=$('#netPill');if(!p){p=document.createElement('div');p.id='netPill';p.setAttribute('role','status');p.hidden=true;document.body.appendChild(p)}
+  p.textContent=NETT().off;p.hidden=navigator.onLine!==false}
+addEventListener('offline',()=>{netSh();evLog('net_off')});
+// opened offline: auth/me failed, so ACCT is still empty: check the account again (that also syncs), else just push
+addEventListener('online',()=>{netSh();try{save()}catch(e){}setTimeout(async()=>{try{if(!ACCT){await authInit();if(!ACCT)return}else await cloudPush(true);toast(NETT().back);evLog('net_back')}catch(e){}},1500)});
+setTimeout(netSh,0);
 /* sync1: one game on every device. A device remembers the cloud save's `updated` it last synced (empire-cloud-at) and sends it
    as `base`; the server refuses (409 newer) when another device saved since. Then, and on load / on coming back to the tab,
    cloudSync() compares progress (S.life = everything ever earned, kept through influence resets) and keeps the bigger game:
