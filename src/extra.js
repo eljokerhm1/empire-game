@@ -637,7 +637,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     return json({ ok: true });
   }
   if (path === 'adv/ask' || path === 'adv/state') return advRoute(env, db, me, path, body, json);
-  if (path === 'hold/ask' || path === 'hold/state') return holdRoute(env, db, me, path, body, json);
+  if (path === 'hold/ask' || path === 'hold/state' || path === 'hold/decide') return holdRoute(env, db, me, path, body, json);
   if (path === 'ref/slug') return slugSet(db, me, body.slug, json);
   if (path === 'promo/use') return promoUse(db, me, body, json);
   if (path === 'ab/join') return abJoin(db, me, body, json);

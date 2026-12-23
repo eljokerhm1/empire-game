@@ -841,3 +841,13 @@
 ## Holding history (hold2)
 - `hdSnap()` (every 60 s check, writes at most every 30 min; also on founding) stores `S.hd.h` = up to 48 points {t, v:{co,wco,prj,re,mega,stk(value),all}}.
 - `hdTr(k, cur)` draws a small SVG line + ▲/▼ % vs the oldest stored point («من امبارح» after 20 h) on each sector and on the total. UPD row hold2.
+
+## 31 countries, expansion manager, AI decisions (wld2, mgr6, hold3, trd2)
+- `WM` rows gain index 13 = region (WRG: ar, eu, as, af, am, oc); 31 countries. Only the first `WRANK`=8 are ranked markets (server MKS/MARKETS):
+  leaderboards, `lbMine` and the «top» button use WM.slice(0, WRANK). Region tabs `wRg` / [data-wrg] on the country cards. Title 15 (`t15`). WLAB has every country.
+- `mgrWcm` = international expansion manager: L1 upgrades, L2 + opens companies (wBestNew: best income per cost sector), L3 + buys new country
+  licenses with a first company (gain includes the +5% spread). New countries toast.
+- Holding decisions: `hdOpts()` lists allowed actions (inv:co|re|wco|mega with daily return, sell:<stock> down >10%, fire:<co>_<slot> caught
+  traitor, keep). Server `hold/decide` (src/ai.js HOLD_DEC_SYS, JSON pick of ids, fallback decPlain by score; counts in the same ai_hold quota).
+  `hdDo` runs each id after checking it again (invest = run that sector's manager at L3 once). Log `S.hd.log`, auto every 6 h (`S.hd.auto`).
+- `TRDMX` / `trdMax()`: trading manager stock slots by VIP ('' 3, bronze 3, silver 4, gold 5, royal 7, diamond 10); listed in the VIP hub perks.

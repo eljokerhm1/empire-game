@@ -727,7 +727,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .warc{animation:wfl 1.4s linear infinite}@keyframes wfl{to{stroke-dashoffset:-11}}
 .wsum{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.wsum small{color:var(--mute);font-size:11px;display:block}
 .wttl{color:var(--gold2)}
-.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin:14px 0}
+.wrgt{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.wrgt button{flex:none;padding:6px 10px;font-size:12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}.wrgt button.on{background:#f7bd2b;color:#1a1200}.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin:14px 0}
 .wmk{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .2s,transform .2s}
 .wmk:hover{transform:translateY(-2px)}.wmk.on{border-color:#f5c451cc;box-shadow:0 0 0 1px #f5c45166 inset}.wmk.own{background:linear-gradient(160deg,#f7bd2b14,var(--card) 60%)}
 .wmh{display:flex;align-items:center;gap:8px}.wmh b{flex:1;font-size:16px}.wfl{font-size:24px;line-height:1}.wfl.big{font-size:40px}
@@ -878,7 +878,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .mgr button,.mgk button{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:700;font-size:13px;background:var(--gg);color:#2a1a00;cursor:pointer;white-space:nowrap}
 .mgr button:disabled,.mgk button:disabled{opacity:.4;cursor:default}
 .mgok{color:#34d399;font-weight:700;font-size:13px;white-space:nowrap}
-.hdc input{width:100%;margin:6px 0}.hdgm{border:1px solid rgba(229,181,74,.5);border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:4px}.hdgm p{margin:0;font-size:13px}.hdai{white-space:pre-line;font-size:13px;background:rgba(255,255,255,.05);border-radius:8px;padding:8px}.hds{border-top:1px solid rgba(255,255,255,.1);padding:8px 0;display:flex;flex-direction:column;gap:3px}.hdsh{display:flex;justify-content:space-between;align-items:center}.hdsh button{padding:3px 12px;font-size:12px}.hdu{display:flex;flex-direction:column;padding:4px 8px;border-inline-start:3px solid #f59e0b;margin-top:3px}.hdu.g{border-color:#10b981}.hdu.w{border-color:#ef4444}.hdu small{opacity:.85}.hdtr{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}.hdtr svg{flex:none}
+.hdc input{width:100%;margin:6px 0}.hdgm{border:1px solid rgba(229,181,74,.5);border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:4px}.hdgm p{margin:0;font-size:13px}.hdai{white-space:pre-line;font-size:13px;background:rgba(255,255,255,.05);border-radius:8px;padding:8px}.hds{border-top:1px solid rgba(255,255,255,.1);padding:8px 0;display:flex;flex-direction:column;gap:3px}.hdsh{display:flex;justify-content:space-between;align-items:center}.hdsh button{padding:3px 12px;font-size:12px}.hdu{display:flex;flex-direction:column;padding:4px 8px;border-inline-start:3px solid #f59e0b;margin-top:3px}.hdu.g{border-color:#10b981}.hdu.w{border-color:#ef4444}.hdu small{opacity:.85}.hdau{display:flex;gap:6px;align-items:center;font-size:12px}.hdlog{display:flex;flex-direction:column;gap:6px;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px;margin:8px 0}.hdlog p{margin:2px 0;font-size:13px}.hdtr{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}.hdtr svg{flex:none}
 .mgst{display:block;color:#93c5fd;font-size:12px;margin:4px 0}
 .mgrep{margin-bottom:10px}.mgrp{display:flex;flex-direction:column;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}.mgrp small{opacity:.85}
 .hrga{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px}.hrinv{width:100%;margin:8px 0}.hrdbl{margin:4px 0;font-size:13px}.hrev{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.hrc{display:flex;flex-direction:column;gap:5px;margin-top:6px}.hrc button{text-align:start;font-size:13px}.hrtr{border:1px solid #ef4444;border-radius:10px;padding:8px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(239,68,68,.08)}.hrtr b{flex:1 1 100%;color:#f87171}.hrtr .dng{background:#ef4444;color:#fff;border-color:transparent}.hrf{font-size:12px;padding:4px 10px;margin-top:4px}
@@ -1694,6 +1694,8 @@ const VIPB={bronze:8,silver:15,gold:25,royal:40,diamond:40};
 // monthly VIP perks (the server has the same numbers in shop.js)
 const VIPX={bronze:{off:6,en:.1,ch:0,sk:1,fee:0},silver:{off:8,en:.2,ch:0,sk:2,fee:0},gold:{off:12,en:.35,ch:.25,sk:4,fee:0},royal:{off:24,en:.5,ch:.5,sk:6,fee:.25},diamond:{off:36,en:.6,ch:.6,sk:8,fee:.35}};
 const vipX=()=>VIPX[vipOn()]||{off:8,en:0,ch:0,sk:0,fee:0};
+// stocks the trading manager may hold at once, by VIP tier
+const TRDMX={'':3,bronze:3,silver:4,gold:5,royal:7,diamond:10};function trdMax(){return TRDMX[vipOn()]||3}
 function FEE(){return .005*(1-vipX().fee)}
 const vipOn=()=>{const v=S.vipc||{};return v.vip&&v.until>Date.now()?v.vip:''};
 const vipBonus=()=>VIPB[vipOn()]||0;
@@ -1738,7 +1740,7 @@ function szF(){const b=Math.max(1e3,(S&&S.best)||0);return Math.min(1.15,.35+.07
 var SLC=[[.07,.13,.05],[.08,.11,.04],[.07,.15,.08],[.08,.15,.08],[.08,.12,.04],[.09,.12,.05],[.11,.13,.07],[.12,.13,.05],[.09,.08,.06],[.07,.08,.05],[.11,.16,.1],[.08,.11,.05],[.09,.13,.09]];
 var SECC=[[.14,.17,.06],[.07,.2,.03],[.22,.03,.04],[.11,.22,.08],[.07,.18,.03],[.11,.18,.12],[.16,.03,.02],[.07,.19,.05],[.11,.08,.07],[.17,.14,.1]];
 // labour costs differ between countries (cheap in Egypt and India, dear in the US and Europe)
-var WLAB={ae:1.1,sa:1,eg:.55,us:1.35,uk:1.25,cn:.8,in:.6,de:1.3};
+var WLAB={ae:1.1,sa:1,eg:.55,us:1.35,uk:1.25,cn:.8,in:.6,de:1.3,fr:1.25,it:1.1,es:1.0,ch:1.5,nl:1.25,tr:0.7,ru:0.75,jp:1.3,kr:1.15,sg:1.2,id:0.55,pk:0.45,jo:0.65,ma:0.55,ng:0.45,za:0.65,ke:0.45,ca:1.3,mx:0.7,br:0.75,ar:0.7,au:1.35,nz:1.2};
 // staff: [key, icon, income share each, wage share each (× local labour cost), max per office, spy weight]
 var WST=[['w','👷',.02,.009,40,1],['e','🛠️',.05,.024,12,3],['b','🎩',.03,.015,7,6]];
 
@@ -1926,15 +1928,40 @@ function callAv2(c,sz){
 
 /* ================= international expansion: data & formulas ================= */
 /* id, flag, ar, en, map x, map y, license, income ×, cost ×, exchange-rate swing, specialty sectors, label dx, label dy */
+/* + index 13: region (ar Arab world, eu Europe, as Asia, af Africa, am Americas, oc Oceania). The first 8 are the ranked markets (server MKS). */
 var WM=[
- ['ae','🇦🇪','الإمارات','UAE',237,64,1e10,1.0,1.2,.02,[4,5,6],9,2],
- ['sa','🇸🇦','السعودية','Saudi Arabia',224,68,1.2e10,1.15,1.1,.04,[7,4],-9,6],
- ['eg','🇪🇬','مصر','Egypt',211,60,2e9,1.35,.6,.22,[0,3,4],-9,-3],
- ['us','🇺🇸','أمريكا','USA',82,51,5e10,1.2,1.6,.05,[2,8,9],0,-7],
- ['uk','🇬🇧','بريطانيا','UK',178,37,2.5e10,.95,1.4,.07,[6,5],-9,-3],
- ['cn','🇨🇳','الصين','China',290,55,8e9,1.25,.8,.1,[3,1,5],0,-7],
- ['in','🇮🇳','الهند','India',258,69,3e9,1.3,.65,.14,[2,8],0,9],
- ['de','🇩🇪','ألمانيا','Germany',190,39,2e10,1.0,1.3,.06,[7,3],8,-4]];
+ ['ae','🇦🇪','الإمارات','UAE',237,64,1e10,1.0,1.2,.02,[4,5,6],9,2,'ar'],
+ ['sa','🇸🇦','السعودية','Saudi Arabia',224,68,1.2e10,1.15,1.1,.04,[7,4],-9,6,'ar'],
+ ['eg','🇪🇬','مصر','Egypt',211,60,2e9,1.35,.6,.22,[0,3,4],-9,-3,'ar'],
+ ['us','🇺🇸','أمريكا','USA',82,51,5e10,1.2,1.6,.05,[2,8,9],0,-7,'am'],
+ ['uk','🇬🇧','بريطانيا','UK',178,37,2.5e10,.95,1.4,.07,[6,5],-9,-3,'eu'],
+ ['cn','🇨🇳','الصين','China',290,55,8e9,1.25,.8,.1,[3,1,5],0,-7,'as'],
+ ['in','🇮🇳','الهند','India',258,69,3e9,1.3,.65,.14,[2,8],0,9,'as'],
+ ['de','🇩🇪','ألمانيا','Germany',190,39,2e10,1.0,1.3,.06,[7,3],8,-4,'eu'],
+ ['fr','🇫🇷','فرنسا','France',181,42,2.2e10,1.0,1.35,0.06,[0, 6],0,-5,'eu'],
+ ['it','🇮🇹','إيطاليا','Italy',192,47,1.6e10,1.05,1.2,0.07,[0, 3],0,-5,'eu'],
+ ['es','🇪🇸','إسبانيا','Spain',175,49,1.4e10,1.05,1.1,0.07,[4, 0],0,-5,'eu'],
+ ['ch','🇨🇭','سويسرا','Switzerland',187,43,4e10,0.9,1.7,0.03,[6, 3],0,-5,'eu'],
+ ['nl','🇳🇱','هولندا','Netherlands',184,37,2.2e10,1.0,1.35,0.05,[5, 1],0,-5,'eu'],
+ ['tr','🇹🇷','تركيا','Turkey',214,50,5e09,1.3,0.7,0.2,[3, 4],0,-5,'eu'],
+ ['ru','🇷🇺','روسيا','Russia',219,33,6e09,1.25,0.75,0.18,[7, 9],0,-5,'eu'],
+ ['jp','🇯🇵','اليابان','Japan',327,54,3e10,1.0,1.5,0.05,[2, 8],0,-5,'as'],
+ ['kr','🇰🇷','كوريا الجنوبية','South Korea',314,52,2.2e10,1.1,1.25,0.06,[8, 2],0,-5,'as'],
+ ['sg','🇸🇬','سنغافورة','Singapore',289,91,2.8e10,1.05,1.45,0.03,[6, 5],0,-5,'as'],
+ ['id','🇮🇩','إندونيسيا','Indonesia',292,99,3e09,1.3,0.6,0.15,[3, 0],0,-5,'as'],
+ ['pk','🇵🇰','باكستان','Pakistan',252,60,1.5e09,1.4,0.5,0.24,[0, 3],0,-5,'as'],
+ ['jo','🇯🇴','الأردن','Jordan',217,58,2e09,1.3,0.65,0.06,[2, 4],0,-5,'ar'],
+ ['ma','🇲🇦','المغرب','Morocco',171,56,2.5e09,1.35,0.6,0.14,[4, 0],0,-5,'ar'],
+ ['ng','🇳🇬','نيجيريا','Nigeria',187,82,1.5e09,1.45,0.55,0.26,[7, 8],0,-5,'af'],
+ ['za','🇿🇦','جنوب أفريقيا','South Africa',209,120,4e09,1.3,0.7,0.16,[7, 4],0,-5,'af'],
+ ['ke','🇰🇪','كينيا','Kenya',218,93,1.2e09,1.45,0.5,0.2,[1, 8],0,-5,'af'],
+ ['ca','🇨🇦','كندا','Canada',95,46,2.5e10,1.0,1.4,0.05,[7, 6],0,-5,'am'],
+ ['mx','🇲🇽','المكسيك','Mexico',74,71,6e09,1.25,0.75,0.14,[3, 5],0,-5,'am'],
+ ['br','🇧🇷','البرازيل','Brazil',130,117,6e09,1.3,0.75,0.18,[7, 3],0,-5,'am'],
+ ['ar','🇦🇷','الأرجنتين','Argentina',117,129,3e09,1.35,0.65,0.3,[3, 0],0,-5,'am'],
+ ['au','🇦🇺','أستراليا','Australia',339,128,2.5e10,1.05,1.4,0.07,[7, 4],0,-5,'oc'],
+ ['nz','🇳🇿','نيوزيلندا','New Zealand',352,131,1.2e10,1.05,1.3,0.07,[0, 4],0,-5,'oc']];
+var WRG={ar:['🕌 العالم العربي','🕌 Arab world'],eu:['🏰 أوروبا','🏰 Europe'],as:['🏯 آسيا','🏯 Asia'],af:['🦁 أفريقيا','🦁 Africa'],am:['🗽 الأمريكتين','🗽 Americas'],oc:['🦘 أوقيانوسيا','🦘 Oceania']},WRANK=8;
 var WHOMEPT={kwd:[228,61],qar:[231,65],bhd:[230,64],omr:[238,68]};
 /* the stage at which each menu tab opens (new players only) */
 var ULK={chat:2,ups:1,evt:1,mkt:2,soc:2,share:2,cards:3,lux:3,co:5,pm:6,tax:6,bank:8,clan:9,world:12};
@@ -1945,7 +1972,7 @@ function wPer(){return Math.floor(Date.now()/(2*864e5))}
 function wEv(i){const p=wPer();if(hsh(p*97+i*13+5)>=.3)return '';return ['boom','crisis','sale'][Math.floor(hsh(p*41+i*7+1)*3)]}
 function wWeek(){return Math.floor((Date.now()-4*864e5)/(7*864e5))}
 function wkSec(){return Math.floor(hsh(wWeek()*7+3)*10)}
-function wkMk(){return Math.floor(hsh(wWeek()*13+5)*8)}
+function wkMk(){return Math.floor(hsh(wWeek()*13+5)*WM.length)}
 function wkSecM(s){return s==wkSec()?1.5:1}
 function wIncM(i){const e=wEv(i);return WM[i][7]*(e=='boom'?1.25:e=='crisis'&&resLv(WM[i][0])<3?.8:1)*(i==wkMk()?1.25:1)*(WM[i][0]=='ae'?1.1:1)}
 function wCostM(i){return WM[i][8]*(wEv(i)=='sale'?.7:1)*wFx(i)}
@@ -2742,11 +2769,11 @@ let region='all',lbKind='all',lbData=null,lastSent='',sending=false;
 var LBH={aed:'ae',sar:'sa',kwd:'sa',qar:'sa',bhd:'sa',omr:'sa',egp:'eg',usd:'us',eur:'de'};
 var lbC='';
 function lbHome(){return LBH[S.cur]||'us'}
-function lbMine(){const o=new Set([lbHome()]);try{const v=wVals();for(const m in v)if(v[m]>0)o.add(m)}catch(e){}if(lbData&&lbData.me&&lbData.me.mk)lbData.me.mk.forEach(m=>o.add(m));return o}
+function lbMine(){const o=new Set([lbHome()]);try{const v=wVals();for(const m in v)if(v[m]>0&&wIdx(m)>=0&&wIdx(m)<WRANK)o.add(m)}catch(e){}if(lbData&&lbData.me&&lbData.me.mk)lbData.me.mk.forEach(m=>o.add(m));return o}
 function lbCName(m){const ar=S.lang=='ar';if(m=='global')return '🌍 '+(ar?'العالمي':'World');const i=wIdx(m);if(i<0)return m;
   return WM[i][1]+' '+(m=='sa'&&/^(kwd|qar|bhd|omr)$/.test(S.cur)?(ar?'السعودية والخليج':'Saudi & Gulf'):ar?WM[i][2]:WM[i][3])}
 function lbfDraw(){const e=$('#lbf');if(!e)return;if(!lbC)lbC=S.lbC||lbHome();const mine=lbMine(),h=lbHome();
-  const ord=[h,...WM.map(m=>m[0]).filter(m=>m!=h),'global'];e.textContent='';
+  const ord=[h,...WM.slice(0,WRANK).map(m=>m[0]).filter(m=>m!=h),'global'];e.textContent='';
   ord.forEach(m=>{const b=H('button',(m==lbC?'on ':'')+(mine.has(m)||m=='global'&&mine.size>=8?'in':'out'),lbCName(m));b.dataset.c=m;if(m==h)b.title=S.lang=='ar'?'بلدك':'Your country';e.appendChild(b)});
   const A=BL(),n=Math.min(mine.size,8),ci=$('#lbCi');
   ci.textContent=lbData&&lbData.me&&lbData.me.out?(lbC=='global'?fill(A.cOutG,{n}):fill(A.cOut,{c:lbCName(lbC)})):fill(A.cInfo,{n})}
@@ -3883,7 +3910,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   reH:'العقارات',reTxt:'اشتري أراضي وابني عليها. الإيجار دخل ثابت كل ثانية، والأسعار بتختلف من منطقة للتانية وبتتحرك.',reRent:'إيجار',reVal:'القيمة',reLand:'اشتري أرض {c}',reBuild:'ابني {n} بـ {c}',reSell:'بيع {v}',reMax:'وصلت لأقصى عدد أراضي',reTot:'دخل الإيجار',reCnt:'عدد الأراضي',
   reB:['أرض فضاء','عمارة سكنية','برج','مول'],
   mgrH:'مديرين الأعمال',mgrTxt:'وظّف مديرين يشتغلوا عنك وانت مش موجود.',hire:'وظّف بـ {c}',up:'رقّي بـ {c}',lvl:'مستوى {n}',maxL:'أعلى مستوى',on:'شغال',off:'متوقف',
-  mg:{off:['مدير الغياب','يزوّد ساعات أرباح الغياب ونسبتها'],biz:['مدير المشاريع','بيشتري المشاريع الأوفر لوحده بجزء من الكاش'],trd:['مدير التداول','بيشتري لما السعر ينزل ويبيع بربح، بالقواعد اللي تحددها'],ups:['مدير التطوير','بيشتري التطويرات لوحده أول ما تبقى في حدود الميزانية'],lux:['مدير الرفاهية','بيشتري الحاجات الفاخرة لوحده، وكل حاجة بتزوّد دخلك'],dvm:['مدير صفقات الاستثمار','بيبدأ أحسن صفقة استثمار لوحده وبيستلم نتيجتها لما تخلص'],exm:['مدير خطوط التصدير','بيشحن لأسخن أسواق العالم لوحده وبيستلم الشحنات لما توصل'],com:['مدير الشركات','بيوسّع شركاتك وبيعيّن موظفين وبيفتح فروع، على حسب اللي بيجيب أكتر دخل'],rem:['مدير العقارات','بيبني على أراضيك وبيشتري أراضي جديدة في أحسن الأحياء'],wcm:['مدير الشركات العالمية','بيطوّر شركاتك برّه البلد، الأول اللي بيجيب أكتر دخل'],mgm:['مدير المشاريع الكبرى','بيطوّر المشاريع الكبرى اللي عندك لحد أعلى مستوى']},mgCom:['توسيع بس','توسيع وتعيين موظفين','توسيع وموظفين وفروع'],mgRem:['بيبني على أراضيك','بيبني وبيشتري أراضي','بيبني وبيشتري في كل الأحياء'],mgN:'{t} · لحد {p}% من الكاش',mgExm:'{t} · لحد {p}% من الكاش',mgExmT:['شحنات جوية صغيرة','بحر وجو · صغيرة ومتوسطة','كل الأحجام + خط تصدير زيادة'],mgDvm:'{t} · لحد {p}% من الكاش',mgDvmT:['صفقات آمنة','آمنة وطموحة + دراسة جدوى','كل الصفقات + دراسة وتأمين'],mgGem:'💎 {c} جوهرة',mgUps:'بيصرف لحد {p}% من الكاش على التطويرات',mgLux:'بيصرف لحد {p}% من الكاش على الفخامة',mgUpsT:'🔧 مدير التطوير اشترى {n} تطوير',mgLuxT:'💎 مدير الرفاهية اشترى {n}',
+  mg:{off:['مدير الغياب','يزوّد ساعات أرباح الغياب ونسبتها'],biz:['مدير المشاريع','بيشتري المشاريع الأوفر لوحده بجزء من الكاش'],trd:['مدير التداول','بيشتري لما السعر ينزل ويبيع بربح، بالقواعد اللي تحددها'],ups:['مدير التطوير','بيشتري التطويرات لوحده أول ما تبقى في حدود الميزانية'],lux:['مدير الرفاهية','بيشتري الحاجات الفاخرة لوحده، وكل حاجة بتزوّد دخلك'],dvm:['مدير صفقات الاستثمار','بيبدأ أحسن صفقة استثمار لوحده وبيستلم نتيجتها لما تخلص'],exm:['مدير خطوط التصدير','بيشحن لأسخن أسواق العالم لوحده وبيستلم الشحنات لما توصل'],com:['مدير الشركات','بيوسّع شركاتك وبيعيّن موظفين وبيفتح فروع، على حسب اللي بيجيب أكتر دخل'],rem:['مدير العقارات','بيبني على أراضيك وبيشتري أراضي جديدة في أحسن الأحياء'],wcm:['مدير التوسع الدولي','بيطوّر شركاتك برّه، ومن المستوى 2 بيفتح شركات جديدة، ومن المستوى 3 بيشتري رخص دول جديدة في القارات كلها'],mgm:['مدير المشاريع الكبرى','بيطوّر المشاريع الكبرى اللي عندك لحد أعلى مستوى']},mgCom:['توسيع بس','توسيع وتعيين موظفين','توسيع وموظفين وفروع'],mgRem:['بيبني على أراضيك','بيبني وبيشتري أراضي','بيبني وبيشتري في كل الأحياء'],mgN:'{t} · لحد {p}% من الكاش',mgExm:'{t} · لحد {p}% من الكاش',mgExmT:['شحنات جوية صغيرة','بحر وجو · صغيرة ومتوسطة','كل الأحجام + خط تصدير زيادة'],mgDvm:'{t} · لحد {p}% من الكاش',mgDvmT:['صفقات آمنة','آمنة وطموحة + دراسة جدوى','كل الصفقات + دراسة وتأمين'],mgGem:'💎 {c} جوهرة',mgUps:'بيصرف لحد {p}% من الكاش على التطويرات',mgLux:'بيصرف لحد {p}% من الكاش على الفخامة',mgUpsT:'🔧 مدير التطوير اشترى {n} تطوير',mgLuxT:'💎 مدير الرفاهية اشترى {n}',
   mgOff:'+{h} ساعة غياب · أرباح ×{x}',mgBiz:'بيصرف لحد {p}% من الكاش',mgTrd:'ميزانية {p}% من الكاش لكل صفقة',dip:'يشتري لما ينزل',tp:'يبيع بربح',mk:'السوق',bot:'صفقات المدير',botBuy:'🤖 المدير اشترى {n}',botSell:'🤖 المدير باع {n} بربح {v}',
   clanNone:'مش في تحالف لسه. اعمل تحالف أو انضم لواحد، والتحالف الأول كل أسبوع بياخد جايزة.',cName:'اسم التحالف',cTag:'الرمز (2-5 حروف)',cEmb:'الشعار',cMake:'اعمل التحالف ({c})',cJoin:'انضم',cLeave:'اخرج من التحالف',cBank:'خزنة التحالف',cLvl:'مستوى {n} · دخل +{n}% لكل الأعضاء',cRank:'ترتيب الأسبوع #{n}',
   cwT:'⚔️ حرب التحالفات',cwTx:'كل أسبوع تحالفك بيتقابل مع تحالف قريب منه في القوة. اللي متوسط نمو ثروة أعضائه أعلى بيكسب، وكل عضو فيه ياخد {g} 💎.',cwMe:'تحالفك',cwOp:'الخصم',cwG:'نمو {g}% · {n} عضو',cwEnd:'الحرب بتخلص بعد {t}',cwLead:'🔥 انتو متقدمين! حافظوا على الفرق',cwBehind:'💪 انتو متأخرين: كل واحد يكبّر ثروته ويستثمر',cwTie:'متعادلين لحد دلوقتي',cwNone:'الحرب للتحالفات اللي فيها {n} أعضاء أو أكتر من أول الأسبوع. التحالف الجديد يدخل الحرب من الأسبوع الجاي.',cwWait:'مالقيناش خصم الأسبوع ده. هتدخلوا الحرب الأسبوع الجاي.',cwWon:'🏆 الأسبوع اللي فات كسبتوا {o} ({a}% ضد {b}%)',cwLost:'الأسبوع اللي فات خسرتوا قدام {o} ({a}% ضد {b}%)',cwDraw:'الأسبوع اللي فات اتعادلتوا مع {o}',cwWins:'🏅 مرات الفوز: {n}',
@@ -3950,7 +3977,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   reH:'Real estate',reTxt:'Buy land and build on it. Rent is steady income every second; prices differ by district and keep moving.',reRent:'Rent',reVal:'Value',reLand:'Buy land {c}',reBuild:'Build {n} for {c}',reSell:'Sell {v}',reMax:'Most plots reached',reTot:'Rent income',reCnt:'Plots',
   reB:['Empty land','Apartments','Tower','Mall'],
   mgrH:'Business managers',mgrTxt:'Hire managers who work for you while you are away.',hire:'Hire for {c}',up:'Promote for {c}',lvl:'Level {n}',maxL:'Top level',on:'On',off:'Off',
-  mg:{off:['Away manager','More hours and more money while you are away'],biz:['Projects manager','Buys the best-value projects with part of your cash'],trd:['Trading manager','Buys dips and sells at a profit, by your rules'],ups:['Upgrades manager','Buys upgrades by himself once they fit his budget'],lux:['Luxury manager','Buys luxury items by himself, each one adds to your income'],dvm:['Investment deals manager','Starts the best investment deal by himself and collects it when it ends'],exm:['Export lines manager','Ships to the hottest markets in the world by himself and collects on arrival'],com:['Companies manager','Expands your companies, hires staff and opens branches, whatever brings the most income'],rem:['Real estate manager','Builds on your land and buys new plots in the best districts'],wcm:['World companies manager','Upgrades your companies abroad, best income first'],mgm:['Mega projects manager','Upgrades your mega projects up to the top level']},mgCom:['Expansion only','Expansion and hiring','Expansion, hiring and branches'],mgRem:['Builds on your land','Builds and buys land','Builds and buys in every district'],mgN:'{t} · up to {p}% of cash',mgExm:'{t} · up to {p}% of cash',mgExmT:['Small air cargo','Sea and air · small and medium','All sizes + one more export line'],mgDvm:'{t} · up to {p}% of cash',mgDvmT:['Safe deals','Safe and bold + feasibility study','All deals + study and insurance'],mgGem:'💎 {c} gems',mgUps:'Spends up to {p}% of cash on upgrades',mgLux:'Spends up to {p}% of cash on luxury',mgUpsT:'🔧 Upgrades manager bought {n} upgrade(s)',mgLuxT:'💎 Luxury manager bought {n}',
+  mg:{off:['Away manager','More hours and more money while you are away'],biz:['Projects manager','Buys the best-value projects with part of your cash'],trd:['Trading manager','Buys dips and sells at a profit, by your rules'],ups:['Upgrades manager','Buys upgrades by himself once they fit his budget'],lux:['Luxury manager','Buys luxury items by himself, each one adds to your income'],dvm:['Investment deals manager','Starts the best investment deal by himself and collects it when it ends'],exm:['Export lines manager','Ships to the hottest markets in the world by himself and collects on arrival'],com:['Companies manager','Expands your companies, hires staff and opens branches, whatever brings the most income'],rem:['Real estate manager','Builds on your land and buys new plots in the best districts'],wcm:['International expansion manager','Upgrades companies abroad, from level 2 opens new ones, from level 3 buys licenses in new countries on every continent'],mgm:['Mega projects manager','Upgrades your mega projects up to the top level']},mgCom:['Expansion only','Expansion and hiring','Expansion, hiring and branches'],mgRem:['Builds on your land','Builds and buys land','Builds and buys in every district'],mgN:'{t} · up to {p}% of cash',mgExm:'{t} · up to {p}% of cash',mgExmT:['Small air cargo','Sea and air · small and medium','All sizes + one more export line'],mgDvm:'{t} · up to {p}% of cash',mgDvmT:['Safe deals','Safe and bold + feasibility study','All deals + study and insurance'],mgGem:'💎 {c} gems',mgUps:'Spends up to {p}% of cash on upgrades',mgLux:'Spends up to {p}% of cash on luxury',mgUpsT:'🔧 Upgrades manager bought {n} upgrade(s)',mgLuxT:'💎 Luxury manager bought {n}',
   mgOff:'+{h}h away · earnings ×{x}',mgBiz:'Spends up to {p}% of cash',mgTrd:'Budget {p}% of cash per trade',dip:'Buy after a drop of',tp:'Sell at a profit of',mk:'Market',bot:'Manager trades',botBuy:'🤖 Manager bought {n}',botSell:'🤖 Manager sold {n} for a {v} profit',
   clanNone:'You are not in an alliance yet. Make one or join one; the top alliance each week wins a prize.',cName:'Alliance name',cTag:'Tag (2-5 letters)',cEmb:'Emblem',cMake:'Create alliance ({c})',cJoin:'Join',cLeave:'Leave alliance',cBank:'Alliance vault',cLvl:'Level {n} · income +{n}% for every member',cRank:'Week rank #{n}',
   cwT:'⚔️ Alliance war',cwTx:'Every week your alliance meets one of similar power. The side whose members grow their wealth more on average wins, and each of its members gets {g} 💎.',cwMe:'Your alliance',cwOp:'Rival',cwG:'growth {g}% · {n} members',cwEnd:'The war ends in {t}',cwLead:'🔥 You are ahead! Hold the lead',cwBehind:'💪 You are behind: everyone grow your wealth and invest',cwTie:'Level so far',cwNone:'The war is for alliances with {n}+ members from the start of the week. A new alliance joins next week.',cwWait:'No rival this week. You will join the war next week.',cwWon:'🏆 Last week you beat {o} ({a}% vs {b}%)',cwLost:'Last week you lost to {o} ({a}% vs {b}%)',cwDraw:'Last week you drew with {o}',cwWins:'🏅 Wars won: {n}',
@@ -4106,9 +4133,21 @@ function mgrRem(){const g=S.mgr,l=g.rem;if(!l||g.remOn===false||adminOn)return;
     if(l>=2){let ds=RED.map((d,i)=>i).filter(i=>reCount(i)<RE_MAX&&(l>=3||reCount(i)>0||!(S.re||[]).length));
       ds.forEach(d=>o.push({c:landPrice(d),g:reRent({d,b:1})*.5,f:()=>{S.re.push({d,b:0,t:Date.now()})}}))}return o},l,()=>{drawCity();uRe(null,true)});
   mgSt('rem',n?'✅ عمل '+n+' عملية عقارات دلوقتي':(S.re||[]).length||l>=2?'⏳ مستني الكاش يكفي المبنى أو الأرض الجاية':'⏳ اشتري أول أرض والمدير يكمّل',n?'✅ Just made '+n+' real estate moves':(S.re||[]).length||l>=2?'⏳ Waiting for cash for the next building or plot':'⏳ Buy a first plot and he takes over')}
-function mgrWcm(){const g=S.mgr,l=g.wcm;if(!l||g.wcmOn===false||adminOn)return;if(!(S.wco||[]).length){mgSt('wcm','⏳ مفيش شركات عالمية لسه','⏳ No world companies yet');return}
-  const n=mgGo('wcm',()=>(S.wco||[]).map(c=>{const k=wUpCost(c);return {c:k,g:wCoInc({...c,L:c.L+1})-wCoInc(c),f:()=>{c.L++;c.inv=(c.inv||0)+k}}}),l,()=>{wHold=0;wRender(true)});
-  mgSt('wcm',n?'✅ طوّر '+n+' شركة برّه دلوقتي':'⏳ مستني الكاش يكفي التطوير الجاي',n?'✅ Just upgraded '+n+' companies abroad':'⏳ Waiting for cash for the next upgrade')}
+// mgr6: the international expansion manager. L1 upgrades companies abroad, L2 + opens companies (up to 3 a country) in licensed countries,
+// L3 + buys the license of a new country with its first company (a new market also adds +5% to all income through wSpread).
+function wBestNew(i){let b=null;SEC.forEach((x,s)=>{const c=wOpenCost(i,s),g=wCoInc({m:WM[i][0],s,L:1});if(g>0&&(!b||g/c>b.g/b.c))b={s,c,g}});return b}
+function wcmOpen(i,s,c){const id=WM[i][0];S.wco.push({m:id,s,L:1,n:secName(s)+' '+wNm(i),inv:c,t:Date.now()})}
+function mgrWcm(){const g=S.mgr,l=g.wcm;if(!l||g.wcmOn===false||adminOn)return;wInit();const k=allMult()*xMod('inc'),h=wIdx(wHome());let nNew=0,nLic=0;
+  if(!(S.wco||[]).length&&l<2){mgSt('wcm','⏳ مفيش شركات برّه لسه · من المستوى 2 بيفتح شركات لوحده','⏳ No companies abroad yet · from level 2 he opens them himself');return}
+  const mk0=wMarkets();
+  const n=mgGo('wcm',()=>{const o=(S.wco||[]).map(c=>{const u=wUpCost(c);return {c:u,g:(wCoInc({...c,L:c.L+1})-wCoInc(c))*k,f:()=>{c.L++;c.inv=(c.inv||0)+u}}});
+    if(l>=2)WM.forEach((m,i)=>{if(i==h||!S.wlic.includes(m[0])||S.wco.filter(x=>x.m==m[0]).length>=3)return;const b=wBestNew(i);if(b)o.push({c:b.c,g:b.g*k,f:()=>{wcmOpen(i,b.s,b.c);nNew++}})});
+    if(l>=3){const sp=rate()*.05/wSpread();WM.forEach((m,i)=>{if(i==h||S.wlic.includes(m[0]))return;const b=wBestNew(i);if(!b)return;const lc=wLicCost(i);
+      o.push({c:lc+b.c,g:b.g*k+sp,f:()=>{S.wlic.push(m[0]);wcmOpen(i,b.s,b.c);nLic++;toast('🌍 '+(S.lang=='en'?'Your expansion manager entered ':'مدير التوسع دخل ')+m[1]+' '+wNm(i),4000)}})})}
+    return o},l,()=>{if(wMarkets()>mk0)wTitles();try{exSync()}catch(e){}wHold=0;wRender(true)});
+  const ar=[],en=[];if(nLic){ar.push('دخل '+nLic+' دولة جديدة');en.push('entered '+nLic+' new countries')}if(nNew){ar.push('فتح '+nNew+' شركة');en.push('opened '+nNew+' companies')}
+  if(n-nNew-nLic>0){ar.push('طوّر '+(n-nNew-nLic)+' شركة');en.push('upgraded '+(n-nNew-nLic))}
+  mgSt('wcm',n?'✅ '+ar.join(' · ')+' · انت في '+wMarkets()+'/'+WM.length+' دولة':'⏳ مستني الكاش يكفي الخطوة الجاية · انت في '+wMarkets()+'/'+WM.length+' دولة',n?'✅ '+en.join(' · ')+' · in '+wMarkets()+'/'+WM.length+' countries':'⏳ Waiting for cash for the next step · in '+wMarkets()+'/'+WM.length+' countries')}
 function mgrMgm(){const g=S.mgr,l=g.mgm;if(!l||g.mgmOn===false||adminOn)return;const ids=Object.keys(S.mega||{}).filter(id=>S.mega[id].L<MEGA_MAX);
   if(!Object.keys(S.mega||{}).length){mgSt('mgm','⏳ مفيش مشاريع كبرى لسه','⏳ No mega projects yet');return}if(!ids.length){mgSt('mgm','✅ كل المشاريع الكبرى في أعلى مستوى','✅ Every mega project is at the top level');return}
   const n=mgGo('mgm',()=>ids.filter(id=>S.mega[id].L<MEGA_MAX).map(id=>{const m=S.mega[id],c=megaCost(id);return {c,g:megaInc(id,m.L+1)-megaInc(id),f:()=>{m.L++;m.inv=(m.inv||0)+c}}}),l,()=>{wHold=0;wRender(true)});
@@ -4145,11 +4184,11 @@ function mgrLux(){const g=S.mgr,l=g.lux;if(!l||g.luxOn===false||adminOn)return;l
   if(!todo.length)mgSt('lux','✅ اشترى كل الحاجات الفاخرة','✅ Owns every luxury item');else mgSt('lux','⏳ الحاجة الجاية بـ '+money(todo[0][0])+' · بيصرف لحد '+money(budget),'⏳ Next item '+money(todo[0][0])+' · spends up to '+money(budget));
   for(const [c,i] of todo){if(n>=4||c>budget)break;budget-=c;S.cash-=c;S.lux.push(i);S.luxc[i]=c;got.push(S.lang=='ar'?LUX[i][1]:LUX[i][2]);n++}
   if(n){mgRec('lux',n,b0-budget);try{updLux()}catch(e){}try{socSync(true)}catch(e){}update();save();toast(fill(XL().mgLuxT,{n:got.join('، ')}))}}
-function mgrTrd(){const g=S.mgr,l=g.trd;if(!l||g.trdOn===false||adminOn)return;mgSt('trd','📈 ماسك '+Object.keys(g.bot||{}).length+'/3 أسهم · بيشتري لما السهم ينزل '+g.dip+'%','📈 Holding '+Object.keys(g.bot||{}).length+'/3 · buys on a '+g.dip+'% dip');const A=XL(),t=tickNow(),mk=MKT[g.tm]?g.tm:'fant',ids=MKT[mk].list.map(x=>x[0]);
+function mgrTrd(){const g=S.mgr,l=g.trd;if(!l||g.trdOn===false||adminOn)return;mgSt('trd','📈 ماسك '+Object.keys(g.bot||{}).length+'/'+trdMax()+' أسهم · بيشتري لما السهم ينزل '+g.dip+'%','📈 Holding '+Object.keys(g.bot||{}).length+'/'+trdMax()+' · buys on a '+g.dip+'% dip');const A=XL(),t=tickNow(),mk=MKT[g.tm]?g.tm:'fant',ids=MKT[mk].list.map(x=>x[0]);
   for(const id of Object.keys(g.bot)){const b=g.bot[id],h=S.stocks[id];if(!h||!STK[id]){delete g.bot[id];continue}const p=price(id),q=Math.min(b.q,h.q),avg=b.c/b.q;
     if(p>=avg*(1+g.tp/100)||p<=avg*(1-2*g.tp/100)){const gs=p*q*(1-FEE()),v=gs-cgTax(h,q,gs);h.c*=(h.q-q)/h.q;h.q-=q;if(h.q<1e-9)delete S.stocks[id];S.cash+=v;mgRec('trd',0,0,v);delete g.bot[id];
       if(v>b.c)toast(xf(A.botSell,{n:stName(id),v:money(v-b.c)}));S.st.botT=(S.st.botT||0)+1}}
-  if(Object.keys(g.bot).length>=3)return;
+  if(Object.keys(g.bot).length>=trdMax())return;
   for(const id of ids){if(g.bot[id])continue;const p=price(id);let s=0;for(let k=1;k<=20;k++)s+=priceAt(id,t-k*9);const avg=s/20;
     if(p<avg*(1-g.dip/100)){const bud=S.cash*[0,.05,.1,.2][l];let q=bud/(p*(1+FEE()));if(!PICKM.includes(STK[id].mk))q=Math.floor(q);if(!(q>0)||bud<1)return;
       const c=p*q*(1+FEE());S.cash-=c;mgRec('trd',1,c,0);const h=S.stocks[id]||{q:0,c:0};h.q+=q;h.c+=c;S.stocks[id]=h;g.bot[id]={q,c};return}}}
@@ -4354,7 +4393,7 @@ function rMgr(box){const A=XL();box.textContent='';panel(box,'🧑‍💼 '+A.mg
       const sp=f.querySelectorAll('span');sp[0].textContent=A.mk;sp[1].textContent=A.dip;sp[2].textContent=A.tp;d.appendChild(f);setTimeout(()=>{$('#mgM').value=S.mgr.tm;$('#mgD').value=S.mgr.dip;$('#mgP').value=S.mgr.tp},0)}
     g.appendChild(d)});uMgr(box)}
 function uMgr(){const A=XL();{const rp=$('#mgRep');if(rp){const h=mgRepHtml();if(rp.dataset.h!=h){rp.dataset.h=h;rp.innerHTML=h}}}MGR.forEach(k=>{const l=S.mgr[k],b=$('#mgB'+k);if(!b)return;$('#mgL'+k).textContent=l?xf(A.lvl,{n:l}):'—';
-  {const l1=Math.max(1,l);$('#mgI'+k).textContent=k=='off'?xf(A.mgOff,{h:[0,4,8,12][l1],x:[1,1.1,1.25,1.5][l1]}):k=='biz'?xf(A.mgBiz,{p:[0,10,20,35][l1]}):k=='ups'?xf(A.mgUps,{p:[0,15,30,50][l1]}):k=='lux'?xf(A.mgLux,{p:[0,5,10,20][l1]}):k=='com'?xf(A.mgN,{t:A.mgCom[l1-1],p:[0,10,20,30][l1]}):k=='rem'?xf(A.mgN,{t:A.mgRem[l1-1],p:[0,10,20,30][l1]}):(k=='wcm'||k=='mgm')?xf(A.mgBiz,{p:[0,10,20,30][l1]}):k=='exm'?xf(A.mgExm,{t:A.mgExmT[l1-1],p:[0,10,20,30][l1]}):k=='dvm'?xf(A.mgDvm,{t:A.mgDvmT[l1-1],p:[0,10,20,30][l1]}):xf(A.mgTrd,{p:[0,5,10,20][l1]})}+(k=='trd'&&Object.keys(S.mgr.bot).length?' · '+A.bot+': '+Object.keys(S.mgr.bot).map(stName).join('، '):'');
+  {const l1=Math.max(1,l);$('#mgI'+k).textContent=k=='off'?xf(A.mgOff,{h:[0,4,8,12][l1],x:[1,1.1,1.25,1.5][l1]}):k=='biz'?xf(A.mgBiz,{p:[0,10,20,35][l1]}):k=='ups'?xf(A.mgUps,{p:[0,15,30,50][l1]}):k=='lux'?xf(A.mgLux,{p:[0,5,10,20][l1]}):k=='com'?xf(A.mgN,{t:A.mgCom[l1-1],p:[0,10,20,30][l1]}):k=='rem'?xf(A.mgN,{t:A.mgRem[l1-1],p:[0,10,20,30][l1]}):k=='wcm'?xf(A.mgN,{t:[S.lang=='en'?'Upgrades':'تطوير بس',S.lang=='en'?'Upgrades + new companies':'تطوير وفتح شركات',S.lang=='en'?'Upgrades, companies + new countries':'تطوير وشركات ودول جديدة'][l1-1],p:[0,10,20,30][l1]}):k=='mgm'?xf(A.mgBiz,{p:[0,10,20,30][l1]}):k=='exm'?xf(A.mgExm,{t:A.mgExmT[l1-1],p:[0,10,20,30][l1]}):k=='dvm'?xf(A.mgDvm,{t:A.mgDvmT[l1-1],p:[0,10,20,30][l1]}):xf(A.mgTrd,{p:[0,5,10,20][l1]})}+(k=='trd'&&Object.keys(S.mgr.bot).length?' · '+A.bot+': '+Object.keys(S.mgr.bot).map(stName).join('، '):'');
   {const st=$('#mgS'+k);if(st){const on=S.mgr[k+'On']!==false,v=!l?'':!on?(S.lang=='en'?'⏸ Paused':'⏸ واقف'):(MGST[k]||'');if(st.textContent!=v)st.textContent=v}}
   const gb=$('#mgG'+k);if(gb){gb.hidden=l>=3;if(l<3)gb.textContent=fill(A.mgGem,{c:MGR_GEMS[k][l]})}
   if(l>=3){b.textContent=A.maxL;b.disabled=true}else{const c=mgrCost(k,l);b.textContent=xf(l?A.up:A.hire,{c:money(c)});b.disabled=S.cash<pay(c)}
@@ -4874,7 +4913,7 @@ Object.assign(X.en,{tWorld:'World',gCo:'Companies & world',wH:'🌍 Going global
 var WT={ar:{mk:'الأسواق',home:'🏠 بلدك',lic:'🔒 ترخيص',licOk:'✓ مرخّص',spec:'تخصص',fx:'سعر الصرف',cos:'شركات',inc:'الدخل',val:'القيمة',
   buyLic:'اشتري ترخيص السوق · {c}',licTxt:'عشان تشتغل في {m} لازم ترخيص الأول. بعدها تقدر تفتح لحد 3 شركات هنا.',open:'افتح شركة جديدة',max:'وصلت للحد: 3 شركات في السوق ده',
   up:'طوّر · {c}',sell:'بيع · {c}',sure:'متأكد؟',lv:'مستوى',wInc:'دخل العالم',spread:'بونص الانتشار',markets:'الأسواق',title:'لقبك',
-  t5:'مستثمر عالمي 🌍',t8:'إمبراطور القارات 👑',tNext:'باقي {n} أسواق للقب «{t}»',
+  t5:'مستثمر عالمي 🌍',t8:'إمبراطور القارات 👑',t15:'سيد العالم 🌐',title15:'🌐 لقب جديد: سيد العالم',rgAll:'🌍 الكل',tNext:'باقي {n} أسواق للقب «{t}»',
   ev:{boom:'📈 طفرة: الدخل +25%',crisis:'⚠️ أزمة: الدخل أقل 20%',sale:'🏷️ حوافز: التكاليف أقل 30%'},evEnd:'لحد {t}',
   wk:'🔥 حدث الأسبوع',wkTxt:'قطاع «{s}» دخله +50% في كل مكان، وسوق {m} دخله +25%',wkLeft:'باقي {t}',
   top:'🏆 أغنى المستثمرين في {m}',topBtn:'🏆 ترتيب السوق',topNone:'لسه محدش استثمر هنا. خليك الأول!',
@@ -4884,7 +4923,7 @@ var WT={ar:{mk:'الأسواق',home:'🏠 بلدك',lic:'🔒 ترخيص',licOk
  en:{mk:'Markets',home:'🏠 Home',lic:'🔒 License',licOk:'✓ Licensed',spec:'Strong in',fx:'Exchange rate',cos:'Companies',inc:'Income',val:'Value',
   buyLic:'Buy market license · {c}',licTxt:'To do business in {m} you need a license first. Then you can open up to 3 companies here.',open:'Open a new company',max:'Limit reached: 3 companies in this market',
   up:'Upgrade · {c}',sell:'Sell · {c}',sure:'Sure?',lv:'Level',wInc:'World income',spread:'Spread bonus',markets:'Markets',title:'Your title',
-  t5:'Global investor 🌍',t8:'Emperor of continents 👑',tNext:'{n} more markets for «{t}»',
+  t5:'Global investor 🌍',t8:'Emperor of continents 👑',t15:'Master of the world 🌐',title15:'🌐 New title: Master of the world',rgAll:'🌍 All',tNext:'{n} more markets for «{t}»',
   ev:{boom:'📈 Boom: income +25%',crisis:'⚠️ Crisis: income down 20%',sale:'🏷️ Incentives: costs down 30%'},evEnd:'for {t}',
   wk:'🔥 Event of the week',wkTxt:'«{s}» earns +50% everywhere, and {m} earns +25%',wkLeft:'{t} left',
   top:'🏆 Top investors in {m}',topBtn:'🏆 Market ranking',topNone:'Nobody has invested here yet. Be the first!',
@@ -4932,14 +4971,17 @@ function wMapHtml(){const own=new Set(S.wco.map(c=>c.m)),h=wIdx(wHome()),hp=h>=0
       (e?`<circle cx="${m[4]}" cy="${m[5]}" r="7" fill="none" stroke="${e=='crisis'?'#ef3340':'#10b981'}" stroke-width=".8" class="wpulse"/>`:'')+
       (sel?`<circle cx="${m[4]}" cy="${m[5]}" r="5.2" fill="none" stroke="#fff" stroke-width=".8"/>`:'')+
       `<circle cx="${m[4]}" cy="${m[5]}" r="${o||hm?3.4:2.6}" fill="${hm?'#f7bd2b':o?'#f7bd2b':l?'#a78bfa':'#8d96ab'}" stroke="#070b14" stroke-width=".7"/>`+
-      `<circle cx="${m[4]}" cy="${m[5]}" r="10" fill="transparent"/>`+
+      `<circle cx="${m[4]}" cy="${m[5]}" r="${i<WRANK?10:5}" fill="transparent"/>`+
       `<text x="${m[4]+m[11]}" y="${m[5]+m[12]+2}" font-size="7" text-anchor="middle">${hm?'👑':m[1]}</text></g>`});
   return s}
-function wSumHtml(){const A=WL_(),n=wMarkets(),t=n>=8?A.t8:n>=5?A.t5:'';
-  return `<div><span>${A.wInc}</span><b>${money(wRate()*pol().inc)}${A.sec}</b></div><div><span>${A.markets}</span><b>${n} / 8</b></div>`+
-    `<div><span>${A.spread}</span><b>+${n*5}%</b></div><div><span>${A.title}</span><b class="wttl">${t||'—'}</b><small>${n<8?fill(A.tNext,{n:(n<5?5:8)-n,t:n<5?A.t5:A.t8}):''}</small></div>`}
-function wCardsHtml(){const A=WL_(),h=wIdx(wHome());
-  return WM.map((m,i)=>{const l=S.wlic.includes(m[0]),cs=S.wco.filter(c=>c.m==m[0]),inc=cs.reduce((a,c)=>a+wCoInc(c),0)*allMult(),e=wEv(i),f=wFx(i);
+function wSumHtml(){const A=WL_(),n=wMarkets(),t=n>=15?A.t15:n>=8?A.t8:n>=5?A.t5:'';
+  return `<div><span>${A.wInc}</span><b>${money(wRate()*pol().inc)}${A.sec}</b></div><div><span>${A.markets}</span><b>${n} / ${WM.length}</b></div>`+
+    `<div><span>${A.spread}</span><b>+${n*5}%</b></div><div><span>${A.title}</span><b class="wttl">${t||'—'}</b><small>${n<15?fill(A.tNext,{n:(n<5?5:n<8?8:15)-n,t:n<5?A.t5:n<8?A.t8:A.t15}):''}</small></div>`}
+var wRg='';
+function wCardsHtml(){const A=WL_(),h=wIdx(wHome()),own=new Set((S.wco||[]).map(c=>c.m));
+  const tabs=`<div class="wrgt">`+[['',A.rgAll]].concat(Object.keys(WRG).map(k=>[k,WRG[k][S.lang=='en'?1:0]])).map(([k,t])=>{const n=WM.filter(m=>(!k||m[13]==k)&&own.has(m[0])).length,all=WM.filter(m=>!k||m[13]==k).length;
+    return `<button class="${wRg==k?'on':''}" data-wrg="${k}">${t} <small>${n}/${all}</small></button>`}).join('')+`</div>`;
+  return tabs+WM.map((m,i)=>{if(wRg&&m[13]!=wRg)return '';const l=S.wlic.includes(m[0]),cs=S.wco.filter(c=>c.m==m[0]),inc=cs.reduce((a,c)=>a+wCoInc(c),0)*allMult(),e=wEv(i),f=wFx(i);
     return `<div class="wmk${i==wSel?' on':''}${cs.length?' own':''}" data-wm="${i}" role="button" tabindex="0">
       <div class="wmh"><span class="wfl">${m[1]}</span><b>${wNm(i)}</b><span class="wfx ${f>=1?'wup':'wdn'}" dir="ltr">${wPct(i)}</span></div>
       <small class="wsp">${A.spec}: ${m[10].map(secName).join(' · ')}</small>
@@ -4948,7 +4990,7 @@ function wCardsHtml(){const A=WL_(),h=wIdx(wHome());
 function wDetHtml(){const A=WL_(),i=wSel;if(i<0)return `<p class="note">${A.pick}</p>`;
   const m=WM[i],h=wIdx(wHome()),l=S.wlic.includes(m[0]),e=wEv(i),f=wFx(i);
   let s=`<div class="wdh"><span class="wfl big">${m[1]}</span><div><h2>${wNm(i)}</h2><small>${A.fx}: <b class="wfx ${f>=1?'wup':'wdn'}" dir="ltr">${wPct(i)}</b>${e?` · <span class="wev ${e}">${A.ev[e]} · ${fill(A.evEnd,{t:wLeft((wPer()+1)*2*864e5-Date.now())})}</span>`:''}</small></div>
-    <button class="sec" data-wtop="${i}">${A.topBtn}</button></div>`;
+    ${i<WRANK?`<button class="sec" data-wtop="${i}">${A.topBtn}</button>`:''}</div>`;
   if(f<.97&&i!=h)s+=`<p class="note wcheap">${A.cheap}</p>`;
   if(i==h)s+=`<p class="note">${A.homeNote}</p>`;
   else if(!l){const c=wLicCost(i);s+=`<p class="note">${fill(A.licTxt,{m:wNm(i)})}</p><button class="pri" data-wlic="${i}" ${S.cash<pay(c)?'disabled':''}>${fill(A.buyLic,{c:money(c)})}</button>`}
@@ -4965,7 +5007,7 @@ function wDetHtml(){const A=WL_(),i=wSel;if(i<0)return `<p class="note">${A.pick
 function wRender(force){if(!$('#t-world')||$('#t-world').hidden&&!force)return;wInit();if(!force&&Date.now()-wHold<1500)return;
   wSet('#wMega',megaHtml());wSet('#wAm',amHtml());wSet('#wWk',wWkHtml());wSet('#wMap',wMapHtml());wSet('#wSum',wSumHtml());wSet('#wList',wCardsHtml());wSet('#wDet',wDetHtml())}
 function wCoWk(){wSet('#coWk',wWkHtml())}
-function wTitles(){const n=wMarkets(),A=WL_();if(n>=8&&(S.wT||0)<8){S.wT=8;toast(A.title8);sfx('level')}else if(n>=5&&(S.wT||0)<5){S.wT=5;toast(A.title5);sfx('level')}}
+function wTitles(){const n=wMarkets(),A=WL_();if(n>=15&&(S.wT||0)<15){S.wT=15;toast(A.title15);sfx('level')}else if(n>=8&&(S.wT||0)<8){S.wT=8;toast(A.title8);sfx('level')}else if(n>=5&&(S.wT||0)<5){S.wT=5;toast(A.title5);sfx('level')}}
 async function wTop(i){const id=WM[i][0];try{const r=await fetch('/api/intl/top?m='+id,{cache:'no-store'});const d=await r.json();wTopM=id;wTopL=d.list||[]}catch(e){wTopM=id;wTopL=[]}wHold=0;wRender(true)}
 $('#t-world').addEventListener('pointerdown',()=>{wHold=Date.now()});
 $('#t-world').addEventListener('click',e=>{wInit();const A=WL_();
@@ -4987,6 +5029,7 @@ $('#t-world').addEventListener('click',e=>{wInit();const A=WL_();
   const sl=e.target.closest('[data-wsell]');if(sl){const k=+sl.dataset.wsell,c=S.wco[k];if(!c)return;
     if(wSure!=k){wSure=k;clearTimeout(wSureT);wSureT=setTimeout(()=>{wSure=-1;wHold=0;wRender(true)},4000);wHold=0;wRender(true);return}
     wSure=-1;const v=wCoVal(c);S.cash+=v;S.wco.splice(k,1);toast(fill(A.sold,{v:money(v)}));sfx('cash');update();save();wHold=0;wRender(true);return}
+  const rg=e.target.closest('[data-wrg]');if(rg){wRg=rg.dataset.wrg;wHold=0;wRender(true);return}
   const mk=e.target.closest('[data-wm]');if(mk){wSel=+mk.dataset.wm;wSure=-1;wHold=0;wRender(true);
     if(e.target.closest('.wmk'))$('#wDet').scrollIntoView({block:'nearest',behavior:'smooth'})}});
 $('#t-world').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('.wmk'))e.target.click()});
@@ -7220,7 +7263,7 @@ function vipHub(){const A=VH(),v=vipOn();evLog('vip_hub');
   if(v=='gold'||v=='royal'||v=='diamond')item(A.chat,'',A.chatGo,()=>{close();navGo('chat');setTimeout(()=>{const b=document.querySelector('#chRooms [data-ch="vip"]');if(b)b.click()},300)});
   bx.appendChild(list);
   bx.appendChild(H('p','vhs',A.always));const ul=H('ul','vhl');const p=VHP[v]||VHP.silver;
-  [fill(A.inc,{p:p.inc}),fill(A.off,{h:p.off}),fill(A.en,{p:Math.round(x.en*100)}),x.ch?fill(A.ch,{p:Math.round(x.ch*100)}):'',v!='silver'&&v!='bronze'?fill(A.guard,{p:v=='diamond'?60:v=='royal'?50:25}):'',x.fee?fill(A.fee,{p:Math.round(x.fee*100)}):'',S.lang=='en'?'🤖 Official papers renew themselves':'🤖 الأوراق الرسمية بتتجدد لوحدها',A.badge]
+  [fill(A.inc,{p:p.inc}),fill(A.off,{h:p.off}),fill(A.en,{p:Math.round(x.en*100)}),x.ch?fill(A.ch,{p:Math.round(x.ch*100)}):'',v!='silver'&&v!='bronze'?fill(A.guard,{p:v=='diamond'?60:v=='royal'?50:25}):'',x.fee?fill(A.fee,{p:Math.round(x.fee*100)}):'',(TRDMX[v]||3)>3?(S.lang=='en'?'📈 Trading manager holds up to '+TRDMX[v]+' stocks':'📈 مدير التداول يمسك لحد '+TRDMX[v]+' أسهم في نفس الوقت'):'',S.lang=='en'?'🤖 Official papers renew themselves':'🤖 الأوراق الرسمية بتتجدد لوحدها',A.badge]
     .filter(Boolean).forEach(t=>ul.appendChild(H('li','',t)));bx.appendChild(ul);
   const row=H('div','row');const rn=H('button','sec',A.renew);rn.addEventListener('click',()=>{close();vipShop()});const c=H('button','pri',A.close);c.addEventListener('click',close);row.appendChild(rn);row.appendChild(c);bx.appendChild(row);
   m.appendChild(bx);m.hidden=false}
@@ -8660,7 +8703,7 @@ const HDL={ar:{h:'🏛️ الشركة القابضة',sub:'جمّع كل شرك
   dvS:'نجحت {w} · فشلت {l} · شغالة {r}',exS:'اتسلّمت {n} شحنة · شغالة {r}',today:'النهارده: صرف {s} · رجّع {b}',go:'روح',
   gm:'👔 المدير العام للقابضة',gmRead:'قراءة الأرقام',best:'أقوى وحدة: {n} · بترجّع فلوسها في {d}',weak:'أضعف وحدة: {n} · بترجّع فلوسها في {d}: طوّرها أو بطّل تحط فيها فلوس',
   pTr:'🚨 في خاين مكشوف في {c}: اتصرف معاه',pMo:'😟 الروح المعنوية في {c} واطية',pHr:'📉 الإدارة في {c} بتقلل الدخل {p}%',pSt:'📉 سهم {n} خسران {p}%',pNone:'✅ مفيش مشاكل دلوقتي',
-  ai:'🤖 اطلب تقرير من المدير العام (ذكاء اصطناعي)',aiLeft:'باقي {n} تقارير النهارده',aiWait:'المدير العام بيراجع الأرقام…',aiOff:'التقرير مش متاح دلوقتي، جرّب بعدين',aiLim:'خلصت تقارير النهارده، ارجع بكرة',
+  ai:'🤖 اطلب تقرير من المدير العام (ذكاء اصطناعي)',dec:'🧠 خلّي المدير العام ياخد قرار دلوقتي',auto:'يقرر لوحده كل 6 ساعات (بيستخدم تقرير من تقارير النهارده)',aiLeft:'باقي {n} تقارير النهارده',aiWait:'المدير العام بيراجع الأرقام…',aiOff:'التقرير مش متاح دلوقتي، جرّب بعدين',aiLim:'خلصت تقارير النهارده، ارجع بكرة',
   done:'🏛️ اتأسست {n}! كل شركاتك واستثماراتك بقت تحتها',none:'لسه مفيش وحدات: اشتري شركات ومشاريع واستثمارات',name2:'2 لـ 28 حرف',close:'إقفل',top:'الأقوى',bot:'الأضعف'},
  en:{h:'🏛️ Holding company',sub:'Put all your companies and investments under one company, each sector with its own management, to see who wins and who loses.',lock:'Opens at {m} best wealth',
   ph:'Holding company name',found:'Found the holding for {c}',open:'📊 Open the holding board',inc:'Income',inv:'Invested',units:'{n} units',share:'{p}% of income',
@@ -8669,7 +8712,7 @@ const HDL={ar:{h:'🏛️ الشركة القابضة',sub:'جمّع كل شرك
   dvS:'Won {w} · lost {l} · running {r}',exS:'Delivered {n} · running {r}',today:'Today: spent {s} · back {b}',go:'Go',
   gm:'👔 Holding general manager',gmRead:'Reading the numbers',best:'Strongest unit: {n} · pays back in {d}',weak:'Weakest unit: {n} · pays back in {d}: upgrade it or stop putting money in',
   pTr:'🚨 A caught traitor in {c}: deal with him',pMo:'😟 Morale is low in {c}',pHr:'📉 Management in {c} costs {p}% of income',pSt:'📉 {n} stock is down {p}%',pNone:'✅ No problems right now',
-  ai:'🤖 Ask the general manager for a report (AI)',aiLeft:'{n} reports left today',aiWait:'The general manager is reviewing the numbers…',aiOff:'Reports are not available right now, try later',aiLim:'No reports left today, come back tomorrow',
+  ai:'🤖 Ask the general manager for a report (AI)',dec:'🧠 Let the general manager decide now',auto:'Decides by himself every 6 hours (uses one of today\'s reports)',aiLeft:'{n} reports left today',aiWait:'The general manager is reviewing the numbers…',aiOff:'Reports are not available right now, try later',aiLim:'No reports left today, come back tomorrow',
   done:'🏛️ {n} is founded! All your companies and investments are under it',none:'No units yet: buy companies, projects and investments',name2:'2 to 28 characters',close:'Close',top:'Strongest',bot:'Weakest'}};
 const HDT=()=>HDL[S.lang]||HDL.ar;
 function hdUnits(){const U=[],A=HDT();
@@ -8714,13 +8757,41 @@ function hdCard(){const box=$('#hdC');if(!box)return;const A=HDT(),hd=S.hd;let h
     if(box.dataset.h!=h){box.dataset.h=h;box.innerHTML=h}const e=$('#hdSt');if(e&&e.textContent!=st)e.textContent=st;return}
   if(box.dataset.h!=h){const keep=$('#hdIn')&&$('#hdIn').value;box.dataset.h=h;box.innerHTML=h;if(keep&&$('#hdIn'))$('#hdIn').value=keep}}
 let hdAiTxt='';
+/* hold3: the general manager decides with AI. The game lists the allowed actions (hdOpts), the AI (hold/decide) picks 1-3 ids,
+   and the game checks and runs each one here. Auto mode: every 6 hours while the game is open. */
+const HDM={co:['com',()=>mgrCom()],re:['rem',()=>mgrRem()],wco:['wcm',()=>mgrWcm()],mega:['mgm',()=>mgrMgm()]};
+function hdOpts(){const A=HDT(),ar=S.lang!='en',U=hdUnits(),SC=hdSecs(U),o=[];
+  Object.keys(HDM).forEach(k=>{const x=SC[k];if(!x.us.length&&!(k=='wco'&&(S.wlic||[]).length))return;const r=x.inv>0?x.inc*86400/x.inv:.5;
+    o.push({id:'inv:'+k,t:(ar?'استثمر حوالي 30% من الكاش المتاح في ':'Invest about 30% of free cash in ')+A.sec[k]+(ar?' (عائد يومي ':' (daily return ')+Math.round(r*100)+'%)',sc:+r.toFixed(3)})});
+  U.filter(u=>u.stk&&u.inv&&u.pl/u.inv<-.1).forEach(u=>{const id=Object.keys(S.stocks).find(i=>stName(i)==u.n);if(id)o.push({id:'sell:'+id,t:(ar?'بيع سهم ':'Sell the stock ')+u.n+(ar?' الخسران ':' down ')+Math.round(-u.pl/u.inv*100)+'%',sc:+(-u.pl/u.inv*2).toFixed(3)})});
+  (S.cos||[]).forEach((co,i)=>{const T=co.H&&co.H.tr||{};Object.keys(T).forEach(j=>{if(T[j].kn)o.push({id:'fire:'+i+'_'+j,t:(ar?'ارفد الخاين المكشوف في ':'Fire the caught traitor in ')+co.n,sc:5})})});
+  o.push({id:'keep',t:ar?'احتفظ بالكاش ومتعملش حاجة':'Keep the cash, do nothing',sc:0});return o}
+function hdDo(id){const ar=S.lang!='en',A=HDT(),[a,v]=id.split(':');
+  if(a=='inv'&&HDM[v]){const [mk,fn]=HDM[v],g=S.mgr,l0=g[mk],o0=g[mk+'On'],c0=S.cash;g[mk]=3;g[mk+'On']=true;try{fn()}catch(e){}finally{g[mk]=l0;g[mk+'On']=o0}
+    const sp=c0-S.cash;return sp>0?(ar?'صرف ':'Spent ')+money(sp)+(ar?' على ':' on ')+A.sec[v]:(ar?'مفيش كاش كفاية لـ ':'Not enough cash for ')+A.sec[v]}
+  if(a=='sell'){const h=S.stocks[v];if(!h||!STK[v])return '';const p=price(v),q=h.q,gs=p*q*(1-FEE()),val=gs-cgTax(h,q,gs);S.cash+=val;delete S.stocks[v];if(S.mgr&&S.mgr.bot)delete S.mgr.bot[v];
+    return (ar?'باع ':'Sold ')+stName(v)+(ar?' ورجّع ':' for ')+money(val)}
+  if(a=='fire'){const [i,j]=v.split('_'),co=S.cos[+i];if(!co||!co.H||!co.H.tr||!co.H.tr[j]||!co.H.tr[j].kn)return '';const b=hrFire(co,+j,'f',1);return (ar?'رفد الخاين في ':'Fired the traitor in ')+co.n+(b?' (+'+money(b)+')':'')}
+  if(a=='keep')return ar?'احتفظ بالكاش':'Kept the cash';return ''}
+let hdDecBusy=0;
+async function hdDecide(auto){if(hdDecBusy||!S.hd)return;hdDecBusy=1;const ar=S.lang!='en';S.hd.lt=Date.now();
+  try{const opts=hdOpts(),U=hdUnits();let r=null;try{r=(await xApi('hold/decide',{s:hdSum(U,hdSecs(U)),opts,lang:ar?'ar':'en'})).d}catch(e){}
+    if(!r||!r.ok){if(!auto)toast(r&&r.error=='limit'?HDT().aiLim:HDT().aiOff);return}
+    const ok=new Set(opts.map(x=>x.id)),done=[];for(const p of r.pick||[]){if(!ok.has(p.id))continue;const t=hdDo(p.id);if(t)done.push({a:t,w:p.why||''})}
+    S.hd.log=S.hd.log||[];S.hd.log.unshift({t:Date.now(),n:r.note||'',d:done,au:auto?1:0});S.hd.log=S.hd.log.slice(0,10);evLog(auto?'hd_dec_auto':'hd_dec');
+    toast('👔 '+(done.map(x=>x.a).join(' · ')||r.note),5000);update();save();
+    const x=$('#hdDlg');if(x&&!x.closest('.modal').hidden)hdOpen()}finally{hdDecBusy=0}}
+setInterval(()=>{try{if(S.hd&&S.hd.auto&&!document.hidden&&Date.now()-(S.hd.lt||0)>216e5)hdDecide(1)}catch(e){}},60000);
+function hdLogHtml(){const L=(S.hd&&S.hd.log)||[],ar=S.lang!='en';if(!L.length)return '';
+  return `<div class="hdlog"><b>${ar?'📜 قرارات المدير العام':'📜 General manager decisions'}</b>`+L.slice(0,6).map(e=>`<div><small class="note">${new Date(e.t).toLocaleString(ar?'ar-EG':'en-GB',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}${e.au?(ar?' · لوحده':' · auto'):''}</small>`
+    +e.d.map(d=>`<p>✅ ${H_(d.a)}${d.w?` <small>— ${H_(d.w)}</small>`:''}</p>`).join('')+(e.n?`<small>${H_(e.n)}</small>`:'')+`</div>`).join('')+`</div>`}
 function hdOpen(){const A=HDT();if(!S.hd)return;evLog('hd_open');const x=lrnDlg('hdDlg','hdd');
   const draw=()=>{const U=hdUnits(),SC=hdSecs(U),sm=hdSum(U,SC),R=S.mgRep&&S.mgRep.d==Math.floor((Date.now()+4*36e5)/864e5)?S.mgRep.k:{};let h=`<h2>🏛️ ${H_(S.hd.n)}</h2>`+hdTr('all',HD_SEC.filter(k=>k!='stk').reduce((a,k)=>a+SC[k].inc,0));
     h+=`<div class="hdgm"><b>${A.gm}</b><small>${A.gmRead}</small>`;
     if(sm.best[0])h+=`<p class="up1">💪 ${fill(A.best,{n:H_(sm.best[0].n),d:sm.best[0].pb})}</p>`;
     if(sm.weak[0]&&sm.weak[0].n!=(sm.best[0]||{}).n)h+=`<p class="dn1">⚠️ ${fill(A.weak,{n:H_(sm.weak[0].n),d:sm.weak[0].pb})}</p>`;
     const pr=sm.probs;h+=pr.length?pr.map(p=>`<p>${H_(p)}</p>`).join(''):`<p>${A.pNone}</p>`;
-    h+=`<button class="sec" id="hdAi">${A.ai}</button><small id="hdAiL" class="note"></small><div id="hdAiT" class="hdai"${hdAiTxt?'':' hidden'}>${H_(hdAiTxt)}</div></div>`;
+    h+=`<button class="sec" id="hdAi">${A.ai}</button><button class="pri" id="hdDec">${A.dec}</button><label class="hdau"><input type="checkbox" id="hdAuto"${S.hd.auto?' checked':''}> ${A.auto}</label><small id="hdAiL" class="note"></small><div id="hdAiT" class="hdai"${hdAiTxt?'':' hidden'}>${H_(hdAiTxt)}</div></div>`+hdLogHtml();
     if(!U.length)h+=`<p class="note">${A.none}</p>`;
     HD_SEC.forEach(k=>{const s=SC[k];if(k=='dv'||k=='ex'){const st=S.st||{},r=R[k=='dv'?'dvm':'exm'];const has=k=='dv'?(st.dvW||st.dvL||(S.dv||[]).length):(st.exN||(S.ex||[]).length);if(!has)return;
         h+=`<div class="hds"><div class="hdsh"><b>${A.sec[k]}</b><button class="sec" data-hdg="${HD_GO[k]}">${A.go}</button></div><small>${k=='dv'?fill(A.dvS,{w:st.dvW||0,l:st.dvL||0,r:(S.dv||[]).length}):fill(A.exS,{n:st.exN||0,r:(S.ex||[]).length})}</small>`
@@ -8734,6 +8805,8 @@ function hdOpen(){const A=HDT();if(!S.hd)return;evLog('hd_open');const x=lrnDlg(
     h+=`<button class="sec" data-close>${A.close}</button>`;x.innerHTML=h;
     xApi('hold/state',{}).then(r=>{const l=$('#hdAiL');if(l&&r&&r.d&&r.d.ok)l.textContent=fill(A.aiLeft,{n:r.d.left})}).catch(()=>{})};
   draw();x.onclick=async e=>{const g=e.target.closest('[data-hdg]');if(g){x.closest('.modal').hidden=true;updGo(g.dataset.hdg);return}
+    if(e.target.closest('#hdDec')){const d=$('#hdDec');d.disabled=true;d.textContent=A.aiWait;await hdDecide(0);const d2=$('#hdDec');if(d2){d2.disabled=false;d2.textContent=A.dec}return}
+    if(e.target.id=='hdAuto'){S.hd.auto=e.target.checked;if(S.hd.auto)S.hd.lt=S.hd.lt||0;evLog(S.hd.auto?'hd_auto_on':'hd_auto_off');save();return}
     const b=e.target.closest('#hdAi');if(b){b.disabled=true;const t=$('#hdAiT');t.hidden=false;t.textContent=A.aiWait;evLog('hd_ai');
       let r=null;try{r=(await xApi('hold/ask',{s:hdSum(hdUnits(),hdSecs(hdUnits())),lang:S.lang=='en'?'en':'ar'})).d}catch(e){}
       if(r&&r.ok){hdAiTxt=r.text;t.textContent=r.text;const l=$('#hdAiL');if(l)l.textContent=fill(A.aiLeft,{n:r.left})}else{t.textContent=r&&r.error=='limit'?A.aiLim:A.aiOff}b.disabled=false}}}

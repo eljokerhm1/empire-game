@@ -454,6 +454,22 @@ function holdPlain(s, lang) {
   if (!out.length) out.push(en ? 'Buy your first companies, then come back for a review.' : 'اشتري أول شركاتك وارجعلي نراجع الأرقام.');
   return out.map((x, i) => (i + 1) + '. ' + x).join('\n');
 }
+const HOLD_DEC_SYS = `You are «the general manager» of the player's holding company inside the idle business game «Wealth Empire», and the player gave you
+the power to decide. You get the holding summary and "options": the only actions the game allows right now, each with an id, a text and a score
+(a higher score is a better return by the game's own numbers). Pick 1 to 3 options (never two invest options for the same sector), best first.
+Prefer fixing problems (traitors, big stock losses), then the investments with the best return. You may pick "keep" (keep the cash) alone if nothing is worth it.
+Reply with JSON only, no other text: {"pick":[{"id":"<an option id>","why":"<one short reason>"}],"note":"<one short line for the player>"}.
+Reasons and note in the language given in "lang" ("ar" = Egyptian Arabic, "en" = English), at most 120 characters each. Never promise gems, prizes or real money.`;
+function decOpts(a) {
+  return (Array.isArray(a) ? a : []).slice(0, 20).filter(x => x && typeof x.id === 'string' && /^[a-z]{2,6}(:[A-Za-z0-9_-]{1,40})?$/.test(x.id))
+    .map(x => ({ id: x.id, t: safe(x.t, 120), sc: Math.round((+x.sc || 0) * 100) / 100 }));
+}
+function decPlain(opts, lang) {
+  const en = lang === 'en', o = opts.filter(x => x.id !== 'keep').sort((a, b) => b.sc - a.sc), pick = [], secs = new Set();
+  for (const x of o) { const k = x.id.split(':')[0] + (x.id.startsWith('inv:') ? x.id : ''); if (secs.has(k) || pick.length >= 2 || x.sc <= 0) continue; secs.add(k); pick.push({ id: x.id, why: en ? 'Best return by the numbers' : 'أحسن عائد بالأرقام' }); }
+  if (!pick.length) pick.push({ id: 'keep', why: en ? 'Nothing worth it right now' : 'مفيش حاجة تستاهل دلوقتي' });
+  return { pick, note: en ? 'Decided by the numbers.' : 'القرار بالأرقام.' };
+}
 export async function holdRoute(env, db, me, path, body, json) {
   await db.prepare('CREATE TABLE IF NOT EXISTS ai_hold (player TEXT NOT NULL, d INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (player, d))').run();
   const p = await db.prepare('SELECT vip, vip_until FROM players WHERE id = ?1').bind(me.id).first();
@@ -465,6 +481,20 @@ export async function holdRoute(env, db, me, path, body, json) {
   const r = await db.prepare('INSERT INTO ai_hold (player, d, n) VALUES (?1, ?2, 1) ON CONFLICT (player, d) DO UPDATE SET n = n + 1 WHERE n < ?3').bind(me.id, d, lim).run();
   if (!r.meta.changes) return json({ error: 'limit', tier, lim, left: 0 }, 429);
   const lang = body.lang === 'en' ? 'en' : 'ar', s = holdClean(body.s), q = safe(body.q, 200);
+  if (path === 'hold/decide') {
+    const opts = decOpts(body.opts), ids = new Set(opts.map(x => x.id)).add('keep');
+    let out = null, src = 'ai';
+    if (!fake(env)) {
+      const t = await aiRun(env, db, 'hold', HOLD_DEC_SYS, JSON.stringify({ lang, holding: s, options: opts }), 400);
+      try {
+        const j = JSON.parse(String(t || '').replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
+        const pick = (Array.isArray(j.pick) ? j.pick : []).filter(x => x && ids.has(x.id)).slice(0, 3).map(x => ({ id: x.id, why: safe(x.why, 140) }));
+        if (pick.length) out = { pick, note: safe(j.note, 160) };
+      } catch { /* fallback below */ }
+    }
+    if (!out) { out = decPlain(opts, lang); src = fake(env) ? 'ai' : 'plain'; if (fake(env)) out.note = '[ai] ' + out.note; }
+    return json({ ok: true, ...out, src, tier, lim, left: Math.max(0, lim - used - 1) });
+  }
   let text = null, src = 'ai';
   if (fake(env)) text = '[ai] ' + holdPlain(s, lang);
   else {
