@@ -156,6 +156,8 @@ export function weekDeal(now = Date.now()) {
 const dealCost = (k, c, now) => (weekDeal(now).k === k ? Math.ceil(c * (100 - DEAL_PCT) / 100) : c);
 // skipping a wait with gems (gems1): price per minute left, rounded up, at least 1; 'en' (tap energy) and 'dvr' (new deals) are fixed
 // business managers with gems instead of cash (mgr2): price of level 1, 2, 3; the game mirrors this table
+// company rename card (con1): gems per rename, the game shows the same number
+export const CONAME_GEMS = 40;
 export const MGR_GEMS = { off: [25, 60, 120], biz: [30, 70, 140], trd: [40, 90, 180], ups: [25, 60, 120], lux: [25, 60, 120] };
 const SKIP = { ch: 12, con: 10, dv: 8 }, SKIP_FIX = { en: 5, dvr: 3, law: 15 }, SKIP_MAX_MIN = 24 * 60;
 const GX_DAY = 5, GX_FLOOR = 2e6;
@@ -762,6 +764,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     else if (body.kind === 'skin' && SKINS[body.key]) { cost = SKINS[body.key]; skin = body.key; key = 'skin:' + skin; }
     else if (body.kind === 'perk' && PERKS[body.key]) { cost = dealCost(body.key, PERKS[body.key], now); skin = body.key; key = 'perk:' + skin; }
     else if (body.kind === 'decor' && DECOR[body.key]) { cost = dealCost(body.key, DECOR[body.key], now); skin = body.key; key = 'decor:' + skin; }
+    else if (body.kind === 'coname') { cost = CONAME_GEMS; key = 'coname:' + now; }
     else if (body.kind === 'mgr' && typeof body.key === 'string' && /^[a-z]+:[123]$/.test(body.key) && Object.hasOwn(MGR_GEMS, body.key.split(':')[0])) {
       const [k, l] = body.key.split(':'); cost = MGR_GEMS[k][+l - 1]; key = 'mgr:' + k + ':' + l;
     }

@@ -878,6 +878,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .mgr button,.mgk button{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:700;font-size:13px;background:var(--gg);color:#2a1a00;cursor:pointer;white-space:nowrap}
 .mgr button:disabled,.mgk button:disabled{opacity:.4;cursor:default}
 .mgok{color:#34d399;font-weight:700;font-size:13px;white-space:nowrap}
+.cmpn{color:#fbbf24;font-size:12px;display:block}
 .hrtop{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-bottom:6px}.hrtop .prog{margin-top:4px}.hrpol{display:flex;gap:6px;margin:4px 0}.hrpol button{flex:1;padding:8px 4px}.hrpol button.on{background:var(--gold,#e5b54a);color:#111;border-color:transparent}.hrb.bad{border-color:#ef4444;background:rgba(239,68,68,.08)}.hrsum{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0}.hrsum div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px;display:flex;flex-direction:column}.hrlg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
 .mgk{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:6px}.mgk.on{border-color:#60a5fa;background:rgba(37,99,235,.1)}
 .mgrow{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;opacity:.9}
@@ -5316,7 +5317,7 @@ setTimeout(()=>{try{hrRun()}catch(e){}},8000);setInterval(()=>{try{hrRun()}catch
 function hrSlot(t){return Math.floor((t||Date.now())/18e5)}
 function hrOf(co){if(!co.H)co.H={gm:0,bm:0,pol:1,mo:70,sl:hrSlot()-1,f:1,lg:[]};const H=co.H;if(!H.lg)H.lg=[];return H}
 function coHRf(co){const f=co&&co.H&&co.H.f;return f>0?f:1}
-function hrSeed(co){return [...String(co.n)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,co.s*7+1)}
+function hrSeed(co){if(co.hk)return co.hk;return [...String(co.n)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,co.s*7+1)}
 function hrGmCost(co){return SEC[co.s][2]*30}
 function hrBmCost(co){const H=hrOf(co);return SEC[co.s][2]*6*1.35**H.bm}
 // one review: per location attendance, shortfall, net; deductions go down the chain by policy
@@ -5377,6 +5378,12 @@ function hrHtml(co){const A=HRT(),H=hrOf(co),r=H.r,L=(co.B||0)+1,now=Date.now(),
   if(H.lg.length>1)h+=`<h4>${A.lg}</h4><div class="hrlg">${H.lg.map(g=>`<span class="${g.f>=1?'up1':'dn1'}">${pct(g.f)}${g.loss?' ⚠️'+g.loss:''}</span>`).join('')}</div>`;
   h+=`<small class="mgn">${fill(A.next,{t:mgTime((hrSlot(now)+1)*18e5-now)})}</small>`;return h}
 
+/* campaigns grow (cmp1): every run of the same campaign in a company adds 10% of its base boost, up to ×2 after 10 runs (co.Cn[k]) */
+function cmpN(co,k){return (co&&co.Cn&&co.Cn[k])||0}
+function cmpX(n){return 1+Math.min(10,n)*.1}
+function cmpTxt(n,b){const ar=S.lang!='en',nx=Math.round(b*cmpX(n+1)*100),c=ar?(n==1?'مرة واحدة':n==2?'مرتين':n<=10?n+' مرات':n+' مرة'):n+(n>1?' times':' time');
+  if(n>=10)return ar?`🔥 اتشغّلت ${c} · وصلت لأعلى نسبة`:`🔥 Run ${c} · at its highest`;
+  return (n?(ar?`اتشغّلت ${c} · `:`Run ${c} · `):'')+(ar?`المرة اللي بعدها +${nx}%`:`The run after +${nx}%`)}
 /* ---- company management: executives, contracts, campaigns ---- */
 function coMgM(co){const X=co.X||{};let m=1+(X.cfo?.15:0)+(X.cto?.1:0)+(X.cmo?.05:0);const c=co.C;if(c&&c.e>Date.now())m+=c.m;return m*coHRf(co)}
 const coPS=co=>coInc(co)*incF(50+co.s)*allMult()*mood();
@@ -5408,8 +5415,8 @@ function mgDraw(){if(mgI<0||$('#cmg').hidden)return;const co=S.cos[mgI];if(!co){
       h+=`<div class="mgk"><b>${CKN[o.ni][S.lang=='ar'?0:1]}</b><div class="mgrow"><span>${A.fund}: <b>${money(f)}</b></span><span>${A.dur}: ${o.dm} ${S.lang=='ar'?'دقيقة':'min'}</span><span>${A.ch}: <b class="${p>=.7?'up1':p<.6?'dn1':''}">${Math.round(p*100)}%</b></span><span>${A.win}: <b class="up1">${money(f*o.r)}</b> (×${o.r.toFixed(1)})</span></div><button data-k="${o.k}" ${K||S.cash<pay(f)?'disabled':''}>${A.take}</button></div>`})}
   else if(mgTab==3){co.H&&(co.H.nv=0);h=hrHtml(co)}
   else{const C=co.C&&co.C.e>now?co.C:null;
-    h=CMK.map(([k,cm,b,mn])=>{const boost=b*(X.cmo?1.5:1),c=coPS(co)/coMgM(co)*60*cm,[nm,ic]=A.c[k],on=C&&C.k==k;
-      return `<div class="mgr${on?' on':''}"><div><b>${ic} ${nm}</b><small>${fill(A.cBoost,{p:Math.round(boost*100),m:mn})}</small></div>${on?`<span class="mgok">${fill(A.cOn,{t:mgTime(C.e-now)})}</span>`:`<button data-c="${k}" ${C||S.cash<pay(c)?'disabled':''}>${fill(A.cGo,{c:money(c)})}</button>`}</div>`}).join('')}
+    h=CMK.map(([k,cm,b,mn])=>{const cn=cmpN(co,k),boost=b*(X.cmo?1.5:1)*cmpX(cn),c=coPS(co)/coMgM(co)*60*cm,[nm,ic]=A.c[k],on=C&&C.k==k;
+      return `<div class="mgr${on?' on':''}"><div><b>${ic} ${nm}</b><small>${fill(A.cBoost,{p:Math.round(boost*100),m:mn})}</small><small class="cmpn">${cmpTxt(cn,b*(X.cmo?1.5:1))}</small></div>${on?`<span class="mgok">${fill(A.cOn,{t:mgTime(C.e-now)})}</span>`:`<button data-c="${k}" ${C||S.cash<pay(c)?'disabled':''}>${fill(A.cGo,{c:money(c)})}</button>`}</div>`}).join('')}
   const b=$('#cmgB');if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}
 }
 $('#cmgT').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;mgTab=+b.dataset.t;mgDraw()});
@@ -5433,7 +5440,7 @@ $('#cmgB').addEventListener('click',e=>{const co=S.cos[mgI];if(!co)return;const 
     else{toast(fill(A.kLose,{v:money(K.f)}));try{sfx('err')}catch(e){}}}
   const cb=e.target.closest('[data-c]');
   if(cb){if(co.C&&co.C.e>now){toast(A.cOne);return}const d=CMK.find(z=>z[0]==cb.dataset.c),c=pay(coPS(co)/coMgM(co)*60*d[1]);if(S.cash<c)return;
-    S.cash-=c;co.C={k:d[0],m:d[2]*((co.X||{}).cmo?1.5:1),e:now+d[3]*6e4};toast(fill(A.cH,{n:A.c[d[0]][0],c:co.n}));try{sfx('buy')}catch(e){}}
+    const cn=cmpN(co,d[0]);S.cash-=c;co.C={k:d[0],m:d[2]*((co.X||{}).cmo?1.5:1)*cmpX(cn),e:now+d[3]*6e4};co.Cn=co.Cn||{};co.Cn[d[0]]=cn+1;evLog('cmp_'+d[0]+'_'+Math.min(cn+1,10));toast(fill(A.cH,{n:A.c[d[0]][0],c:co.n}));try{sfx('buy')}catch(e){}}
   mgDraw();try{updCo()}catch(e){}update();save()});
 $('#coList').addEventListener('click',e=>{const b=e.target.closest('[data-mg]');if(b)mgOpen(+b.dataset.mg)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#cmg').hidden)mgClose()});
@@ -7874,6 +7881,30 @@ $('#dvC').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-dvs
 function gpkDraw(){const box=$('#gpkC');if(!box)return;const A=GMT();
   box.innerHTML=`<h3>${A.pH}</h3><small>${A.pS}</small>`+Object.keys(GPERK).map(k=>{const [i,n,d]=A.p[k],own=perkOn(k);
     return `<div class="gpr"><i>${i}</i><span><b>${n}</b><small>${d}</small></span>${own?`<b class="up1">${A.own}</b>`:`<button class="pri" data-gpk="${k}">${gBtn(k)}</button>`}</div>`}).join('')}
+// company rename card (con1): pick one of your companies (not listed on the exchange) and give it a new name for CONAME_GEMS gems
+const CONAME_GEMS=40;
+const CNL={ar:{t:'تغيير اسم شركة',d:'اختار شركة من شركاتك واكتبلها اسم جديد',h:'✏️ غيّر اسم شركتك',co:'الشركة',nm:'الاسم الجديد',go:'غيّر الاسم بـ {c} 💎',none:'معندكش شركات تقدر تغيّر اسمها. الشركات المطروحة في البورصة اسمها ثابت.',ipo:'الشركات المطروحة في البورصة مش ظاهرة هنا، لأن اسمها ثابت عند المساهمين.',bad:'اكتب اسم من حرفين لـ 28 حرف، ومختلف عن الاسم الحالي',done:'✅ اسم الشركة بقى «{n}»',ask:'تغيير اسم {o} لـ «{n}»'},
+ en:{t:'Rename a company',d:'Pick one of your companies and give it a new name',h:'✏️ Rename your company',co:'Company',nm:'New name',go:'Rename for {c} 💎',none:'You have no company you can rename. Companies listed on the exchange keep their name.',ipo:'Companies listed on the exchange are not shown: shareholders know them by their name.',bad:'Type a name of 2 to 28 characters, different from the current one',done:'✅ The company is now called «{n}»',ask:'Rename {o} to «{n}»'}};
+function CNT(){return CNL[S.lang]||CNL.ar}
+{const o=gpkDraw;gpkDraw=function(){o.apply(this,arguments);const box=$('#gpkC');if(!box)return;const A=CNT();
+  const r=H('div','gpr');r.innerHTML=`<i>✏️</i><span><b></b><small></small></span><button class="pri" data-gcn="1"></button>`;r.querySelector('b').textContent=A.t;r.querySelector('small').textContent=A.d;r.querySelector('button').textContent=CONAME_GEMS+' 💎';box.appendChild(r)}}
+function cnOpen(){const A=CNT(),list=(S.cos||[]).map((c,i)=>[c,i]).filter(([c])=>!c.ipo);let m=$('#cnDlg');
+  if(!m){m=H('div','modal');m.id='cnDlg';m.setAttribute('role','dialog');document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.hidden=true})}
+  m.textContent='';const bx=H('div','sbox');bx.style.maxWidth='400px';bx.appendChild(H('h2','',A.h));evLog('coname_open');
+  if(!list.length){bx.appendChild(H('p','ps',A.none))}
+  else{const l1=H('label','',A.co),sel=document.createElement('select');sel.id='cnSel';list.forEach(([c,i])=>{const op=document.createElement('option');op.value=i;op.textContent=c.n+' · '+secName(c.s);sel.appendChild(op)});l1.appendChild(sel);bx.appendChild(l1);
+    const l2=H('label','',A.nm),inp=document.createElement('input');inp.id='cnIn';inp.maxLength=28;l2.appendChild(inp);bx.appendChild(l2);
+    if((S.cos||[]).some(c=>c.ipo))bx.appendChild(H('small','note',A.ipo));
+    const go=H('button','pri',fill(A.go,{c:CONAME_GEMS}));go.id='cnGoB';bx.appendChild(go);
+    go.addEventListener('click',()=>{const i=+sel.value,co=S.cos[i],n=(inp.value||'').replace(/[<>\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim().slice(0,28);
+      if(!co||co.ipo)return;if(n.length<2||n==co.n){toast(A.bad);return}if(!ACCT){showAuth();return}const old=co.n;
+      gsAsk(fill(A.ask,{o:old,n}),CONAME_GEMS,async()=>{const {ok,d}=await xApi('gem/buy',{kind:'coname'});
+        if(!ok){toast(d.error=='no_gems'?GMT().low:xErr(d));try{sfx('err')}catch(e){}return}
+        if(SH&&d.gems!=null){SH.gems=d.gems;try{setShop(SH)}catch(e){}}if(EXME&&d.gems!=null)EXME.gems=d.gems;
+        const c2=S.cos[i];if(c2&&c2.n==old){if(!c2.hk)c2.hk=hrSeed(c2);c2.n=n}m.hidden=true;evLog('coname_buy');toast(fill(A.done,{n}));try{celebrate()}catch(e){}
+        try{renderCo()}catch(e){}try{socSync(true)}catch(e){}save()})})}
+  const no=H('button','sec',GMT().no);no.addEventListener('click',()=>m.hidden=true);bx.appendChild(no);m.appendChild(bx);m.hidden=false}
+document.addEventListener('click',e=>{if(e.target.closest('[data-gcn]'))cnOpen()});
 {const o=stShopCard;stShopCard=function(cfg,body){o.apply(this,arguments);try{if(!body||body.querySelector('#gpkC'))return;const c=H('div','gpk');c.id='gpkC';
   const packs=body.querySelector('#packs');if(packs)packs.after(c);else body.appendChild(c);
   c.addEventListener('click',e=>{const b=e.target.closest('[data-gpk]');if(b)perkBuy(b.dataset.gpk)});gpkDraw();evLog('perk_view')}catch(e){}}}

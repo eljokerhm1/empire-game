@@ -769,3 +769,14 @@
 - Perks: items 0..22 keep their rank-in-category perk; items 23+ get a rank 1..4 by price (`luxPerkOf`) so adding items stays sane;
   new category perks: jewellery tap .04·r, art inc .012·r·LUX_K, horses def .012·r, space tax .015·r. All 70 owned: tap +336%, extra income
   +34%, items bonus +150% (def/tax caps unchanged). UPD row lux2.
+
+## Company rename card (con1)
+- Shop gems-only card (`gpkDraw` wrapper) row «✏️ تغيير اسم شركة» → `cnOpen` (#cnDlg: pick a company that is not listed (`!co.ipo`;
+  listed names are on the server for shareholders), type 2..28 characters) → `gsAsk` → `gem/buy {kind:'coname'}` (CONAME_GEMS 40 in
+  src/extra.js and index.html, claim/gemlog 'coname:<time>', repeatable). Before the first rename `co.hk` keeps the old `hrSeed`, so the
+  staff names and reviews (hr1) don't change. Events coname_open / coname_buy. UPD row con1 (go 'vip').
+- Testing note: a window opened from code without a pointerdown is held back by the popup budget (`calmSeen`); real taps are fine.
+
+## Campaigns grow (cmp1)
+- Every run of the same campaign in a company adds 10% of its base boost: `cmpX(n)` = 1 + min(10, n)·0.1, n = `co.Cn[k]` (runs so far),
+  so ×2 after 10 runs. The card shows the boost of the next run and `cmpTxt` (runs so far, the run after). Events cmp_<k>_<n>. UPD row cmp1.
