@@ -1,7 +1,7 @@
 // Offline shell for the installed game. Pages come from the network first (so every deploy shows up at once)
 // and fall back to the last copy when offline. The API, video and music are never cached.
-const CACHE = 'empire-v2';
-const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png?v=2', '/logo.svg'];
+const CACHE = 'empire-v3';
+const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png?v=3', '/logo.svg'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
@@ -36,7 +36,7 @@ self.addEventListener('push', e => e.waitUntil((async () => {
     const r = await fetch('/api/push/msg?ep=' + encodeURIComponent(sub ? sub.endpoint : ''), { cache: 'no-store' });
     m = Object.assign(m, await r.json());
   } catch (err) { /* show the default */ }
-  await self.registration.showNotification(m.title, { body: m.body, icon: '/icon-192.png?v=2', badge: '/badge-96.png', tag: m.tag, data: { url: m.url || '/' }, dir: 'auto' });
+  await self.registration.showNotification(m.title, { body: m.body, icon: '/icon-192.png?v=3', badge: '/badge-96.png', tag: m.tag, data: { url: m.url || '/' }, dir: 'auto' });
 })()));
 self.addEventListener('notificationclick', e => {
   e.notification.close();
