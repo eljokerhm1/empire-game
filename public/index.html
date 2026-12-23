@@ -22,8 +22,10 @@
 </script>
 <meta name="apple-mobile-web-app-title" content="Wealth Empire">
 <meta name="application-name" content="Wealth Empire">
-<link rel="icon" type="image/png" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preload" as="image" href="/logo.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>إمبراطورية الثروة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,7 +36,7 @@
 <style>
 #boot{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#0f1222;pointer-events:none;transition:opacity .35s}
 #boot.off{opacity:0}.bt-c{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(78vw,320px);text-align:center;font-family:"Readex Pro",Cairo,system-ui,sans-serif}
-.bt-l{font-size:64px;width:104px;height:104px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#f5c451 45%,#b98516);box-shadow:0 0 40px #f5c45155}
+.bt-l{width:116px;height:139px;filter:drop-shadow(0 10px 28px #f5c45166)}
 #boot b{font-size:24px;color:#f5c451;font-weight:800}.bt-b{display:block;width:100%;height:6px;border-radius:6px;background:#ffffff14;overflow:hidden}
 .bt-b>i{display:block;height:100%;width:100%;border-radius:6px;background:linear-gradient(90deg,#f5c451,#ffd76a);transform-origin:left;transform:scaleX(.04);animation:btG 9s cubic-bezier(.1,.7,.2,1) forwards}
 #boot[dir=ltr] .bt-b>i{transform-origin:left}#boot:not([dir=ltr]) .bt-b>i{transform-origin:right}#boot small{color:#c9c3b4;font-size:13.5px;min-height:2.6em;line-height:1.35}#boot.off .bt-b>i{transform:scaleX(1);animation:none;transition:transform .3s}
@@ -87,7 +89,7 @@ header{position:relative;color:var(--ink)}
 .top{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;justify-content:space-between;padding-block:14px 6px}
 .top .row{align-items:center}
 .brand{display:flex;align-items:center;gap:12px}
-.brand svg{width:44px;height:44px;flex:none;filter:drop-shadow(0 6px 16px #f5c45155)}
+.brand img{width:43px;height:52px;flex:none;filter:drop-shadow(0 4px 12px #f5c45144)}
 h1{font-size:clamp(22px,4.4vw,32px);background:var(--gg);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tier,.hbtn{display:inline-flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--line2);border-radius:999px;padding:0 14px;font-weight:600;min-height:42px;color:var(--ink)}
 .tier i{width:20px;height:20px;border-radius:50%;display:inline-block;box-shadow:0 0 0 2px #ffffff30}
@@ -407,7 +409,7 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
 #auth{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:16px;overflow:auto;background:radial-gradient(800px 500px at 50% 0%,#f5c45126,transparent 60%),#05080fee;backdrop-filter:blur(10px)}
 #auth[hidden]{display:none}
 #auth .sbox{max-width:440px;text-align:center;align-items:stretch}
-#auth .sbox>svg{width:64px;height:64px;margin:auto;filter:drop-shadow(0 8px 24px #f5c45188)}
+#auth .sbox>img{display:block;width:76px;height:91px;margin:auto;filter:drop-shadow(0 8px 24px #f5c45166)}
 #auth form{display:flex;flex-direction:column;gap:10px;text-align:start}
 #auth label{font-weight:600;font-size:14px;color:var(--mute)}
 #auTabs{justify-content:center}
@@ -905,7 +907,7 @@ body{background:radial-gradient(1100px 420px at 50% -120px,color-mix(in srgb,var
  linear-gradient(180deg,color-mix(in srgb,var(--tc2) 10%,var(--bg)),var(--bg) 520px);background-color:var(--bg);background-attachment:fixed}
 h1{background:none;color:var(--ink)}
 .big{background:none;color:var(--gold2);-webkit-text-fill-color:currentColor;letter-spacing:-.02em}
-.brand svg{filter:none}
+
 .wrap.hero .bank{background:linear-gradient(180deg,color-mix(in srgb,var(--tc1) 7%,#141a25),#10151e);border-color:color-mix(in srgb,var(--tc1) 22%,var(--line2));box-shadow:0 1px 0 #ffffff0a inset,0 20px 40px -30px #000}
 .bank::before{display:none}
 .card-b,.biz,.up,.panel,.stk,.co,.lux,.pmc,.vcard,.stats div,.sum div,.lb li,.preq,.areq{box-shadow:none;background:var(--card)}
@@ -1136,10 +1138,11 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .atr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:#f5c45110}.atr span{flex:1;min-width:160px;font-size:13px}.atr button{padding:6px 12px}
 .atd{max-width:480px}.atg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:6px 0 10px}.atg .alc.sel{outline:2px solid #f5c451;outline-offset:1px;background:#f5c45122}
 .atg .alc[disabled]{opacity:.3}.atfl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.bank{isolation:isolate}.bkwm{position:absolute;z-index:-1;inset-inline-end:-40px;top:60px;width:190px;height:228px;opacity:.05;filter:grayscale(1) brightness(1.8);pointer-events:none}
 </style>
 </head>
 <body class="onhome">
-<div id="boot" aria-hidden="true"><div class="bt-c"><div class="bt-l">👑</div><b id="btN">إمبراطورية الثروة</b><i class="bt-b"><i></i></i><small id="btT">بنجهّز إمبراطوريتك…</small></div></div>
+<div id="boot" aria-hidden="true"><div class="bt-c"><img class="bt-l" src="/logo.svg" alt=""><b id="btN">إمبراطورية الثروة</b><i class="bt-b"><i></i></i><small id="btT">بنجهّز إمبراطوريتك…</small></div></div>
 <script>(function(){try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('egp-empire-v1')||'',m=s.match(/"lang":"(en|ar)"/),
 l=q=='en'||q=='ar'?q:m?m[1]:/^ar/i.test(navigator.language||'')?'ar':'en';if(l=='en'){document.getElementById('boot').dir='ltr';document.getElementById('btN').textContent='Wealth Empire';
 document.getElementById('btT').textContent='Getting your empire ready…'}var t=l=='en'?['Tip: start small, then buy upgrades that pay back fastest','Tip: your projects keep earning while you are away','Tip: join an alliance and grow faster together']
@@ -1160,7 +1163,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
   </div>
 </div>
 <div id="auth" hidden role="dialog" aria-modal="true" aria-labelledby="auT">
-  <div class="sbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".5" stop-color="#f5c451"/><stop offset="1" stop-color="#b9810f"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="url(#lg)"/><circle cx="24" cy="24" r="16.5" fill="none" stroke="#8a5a06" stroke-opacity=".5" stroke-width="1.5"/><path d="M14 30l2-11 5 5 3-7 3 7 5-5 2 11z" fill="#6d4704"/><rect x="14" y="31.5" width="20" height="3" rx="1.5" fill="#6d4704"/></svg>
+  <div class="sbox"><img src="/logo.svg" alt="" width="43" height="52" decoding="async">
     <h2 id="auT" data-ac="authT"></h2>
     <p class="ps" data-ac="authS"></p>
     <div class="subt" id="auTabs"><button data-am="signup" data-ac="signup"></button><button data-am="login" data-ac="login"></button></div>
@@ -1209,7 +1212,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
 <header>
   <div class="wrap top">
     <button class="meb" id="meBtn" type="button"><span class="mav" id="meAv"></span><span class="mtx"><b id="meNm" dir="auto"></b><small id="meSub"></small></span></button>
-    <div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".5" stop-color="#f5c451"/><stop offset="1" stop-color="#b9810f"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="url(#lg)"/><circle cx="24" cy="24" r="16.5" fill="none" stroke="#8a5a06" stroke-opacity=".5" stroke-width="1.5"/><path d="M14 30l2-11 5 5 3-7 3 7 5-5 2 11z" fill="#6d4704"/><rect x="14" y="31.5" width="20" height="3" rx="1.5" fill="#6d4704"/></svg><h1 id="title"></h1></div>
+    <div class="brand"><img src="/logo.svg" alt="" width="43" height="52" decoding="async"><h1 id="title"></h1></div>
     <div class="row">
       <button class="hbtn strk" id="strkChip" hidden type="button" aria-label="streak">🔥<span></span></button>
       <button class="hbtn" id="stChip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4M4 4h12l-2 4 2 4H4"/></svg><span></span></button>
@@ -1224,6 +1227,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
   <div class="wrap hero">
     <svg id="city" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax meet" role="img"></svg>
     <div class="bank">
+      <img class="bkwm" src="/logo.svg" alt="" aria-hidden="true">
       <div class="bkTop"><svg class="chip" viewBox="0 0 40 30" aria-hidden="true"><rect x="1" y="1" width="38" height="28" rx="6" fill="#e9c46a" stroke="#a5822b"/><path d="M1 10h12M1 20h12M27 10h12M27 20h12M13 1v28M27 1v28M13 15h14" stroke="#a5822b" stroke-width="1.4" fill="none"/></svg><span class="bkNo" id="bkNo" dir="ltr"></span><button type="button" class="bkVip" id="bkVip"></button></div>
       <div class="ps" data-k="wealth"></div>
       <div class="big" id="cash"></div>

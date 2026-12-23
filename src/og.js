@@ -29,7 +29,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replac
 export async function ogPage(request, env, url) {
   const res = await env.ASSETS.fetch(new Request(request.url, { method: 'GET', headers: { 'accept-encoding': request.headers.get('accept-encoding') || '' } }));
   if (!res.ok || !(res.headers.get('content-type') || '').includes('text/html')) return res;
-  const lang = ogLang(request, url), t = OG[lang], img = `${url.origin}/og-${lang}.jpg`;
+  const lang = ogLang(request, url), t = OG[lang], img = `${url.origin}/og-${lang}.jpg?v=2`;
   const fe = String(res.headers.get('etag') || '').replace(/^W\//, '').replace(/"/g, '');
   // AdSense site check: Google reads this meta tag (publisher id set in the panel; public anyway, it is in /ads.txt)
   let pub = '';

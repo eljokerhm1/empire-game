@@ -543,3 +543,14 @@
 - Client (end of index.html, texts `ATT()`): section `.atb` in the album window (incoming/outgoing offers, «بدّل مع صاحب» → `#atDlg` friend pick →
   card picker), profile button `#pfAlb` on a friend's page, red dot `#alDot` on the album card for incoming offers. The #alC click listener calls
   the original alOpen, so `atAfter` is also bound to it. Events albt_open/albt_ask/albt_ok/albt_cancel (feature health row 'at'). acct/delete clears both tables.
+
+## Logo (logo1)
+- The emblem (gold coin with a skyline rising like a chart, jewelled crown, sparkles; original art) lives in public/logo.svg (transparent,
+  ids prefixed `wl`), drawn from a source kept outside the repo. Made from it: icon-192/512.png (full-bleed navy background), icon-maskable.png
+  (art at 76% for the safe circle), apple-touch-icon.png (180), favicon-32.png, badge-96.png (white silhouette for Android notifications),
+  og-ar/en.jpg (link covers, `?v=2` in src/og.js so social sites fetch them again), brand-ar/en.jpg (logo + name, creators page).
+- manifest icons carry `?v=2` (a new URL makes installed Android apps pick up the new icon); sw.js cache 'empire-v2'. iPhone keeps the old
+  icon until the player removes the app from the Home Screen and adds it again. Next change: bump both `v=` and the sw cache name.
+- In the game: loading screen (`.bt-l`), sign-up box, header `.brand` (hidden in the compact layout), a faint watermark on the wealth card
+  (`.bkwm`, z-index −1 inside `.bank{isolation:isolate}`), story intro (#lg / #lg2), guide page headers. The promo videos (story*.mp4,
+  public/creators/*.mp4) still show the old coin; they need to be recorded again.
