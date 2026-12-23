@@ -1176,7 +1176,7 @@ const pc=v=>v==null?'—':v+'%';
 const DEVN={weak:'📱 جهاز ضعيف',strong:'💪 جهاز قوي','?':'❔ مش معروف'};
 LOAD.nw=async()=>{const d=NWD=await api('admin/x/newp',{days:+$('#nwD').value}),m=k=>d.ms[k]||0,r=d.ret;
   $('#nwSt').textContent=d.start&&Date.now()-d.start<60*864e5?'العد بدأ من '+new Date(d.start).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})+'، فاللاعبين اللي دخلوا قبلها مش محسوبين. «رجعوا تاني يوم» بيحتاج يومين، و«بعد أسبوع» 8 أيام.':'';
-  $('#nwF').innerHTML=funnel([['دخلوا اللعبة',d.total],['شافوا شاشة التسجيل',m('n_auth')],['بدأوا يكتبوا بياناتهم',m('n_autyp')],['خلّصوا التسجيل',m('n_acct')],['لعبوا دقيقة',m('n_1m')],['داسوا على العملة 10 مرات',m('n_tap10')],['اشتروا أول مشروع',m('n_buy1')],['خلصوا الشرح',m('n_tut')],
+  $('#nwF').innerHTML=funnel([['دخلوا اللعبة',d.total],['فتحوا الصفحة (بيتعد من 23 ديسمبر)',m('n_land')],['شافوا شاشة التسجيل',m('n_auth')],['بدأوا يكتبوا بياناتهم',m('n_autyp')],['خلّصوا التسجيل',m('n_acct')],['لعبوا دقيقة',m('n_1m')],['داسوا على العملة 10 مرات',m('n_tap10')],['اشتروا أول مشروع',m('n_buy1')],['خلصوا الشرح',m('n_tut')],
       ['لعبوا 5 دقايق',m('n_5m')],['اشتروا أول تطوير',m('n_up1')],['لعبوا 15 دقيقة',m('n_15m')],['عندهم 10 مشاريع',m('n_buy10')],['لعبوا نص ساعة',m('n_30m')]])+
     `<div class="fun" style="margin-top:12px">${[['رجعوا تاني يوم',r.d1,r.e1],['رجعوا بعد أسبوع أو أكتر',r.d7,r.e7],['رجعوا بعد أول يوم (أي وقت)',r.back,r.e1],['فعّلوا الإشعارات',m('n_push'),d.total],['عملوا حساب',d.acct,d.total],['شحنوا',d.paid,d.total]]
       .map(([l,v,of])=>`<div class="st"><span>${l}</span><div class="br"><i style="width:${of?Math.max(v?2:0,v/of*100):0}%"></i></div><b>${int(v)} <span class="pc">${of?Math.round(v/of*100)+'% من '+int(of):'—'}</span></b></div>`).join('')}</div>`;

@@ -1169,7 +1169,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .fblg{display:flex;gap:6px;overflow-x:auto;margin:4px 0 8px;padding-bottom:2px}.fblg button{flex:none;padding:6px 10px;border-radius:999px;border:1px solid #ffffff22;background:#ffffff0d;color:inherit;font:inherit;font-size:.85em;white-space:nowrap}.fblg button.on{background:#f5c45133;border-color:#f5c451;color:#fde68a}.fblg button.lk{opacity:.55}
 .bank .gxb{display:block;margin:2px auto 4px;width:auto;height:24px;min-height:0;padding:0 12px;border-radius:12px;font-size:12px;font-weight:700;line-height:22px;background:#1e293b;border:1px solid #f5c45188;color:#f5c451;box-shadow:none}.gxl{display:grid;gap:8px;margin:10px 0}.gxo{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;text-align:start;gap:2px 10px;padding:10px 12px}
 .gxo b{font-size:16px}.gxo span{grid-row:2;font-size:12px;opacity:.8}.gxo i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800}.gxn{color:#fbbf24;font-weight:700}.gxnote{font-size:12px;opacity:.7}
-</style>
+#gxBtn[hidden]{display:none!important}</style>
 </head>
 <body class="onhome">
 <div id="boot" aria-hidden="true"><div class="bt-c"><img class="bt-l" src="/logo.svg" alt=""><b id="btN">إمبراطورية الثروة</b><i class="bt-b"><i></i></i><small id="btT">بنجهّز إمبراطوريتك…</small></div></div>
@@ -2618,7 +2618,10 @@ renderBiz();applyLang();
  const gone=(Date.now()-S.t)/1000;if(!firstRun&&!adm&&gone>30)setTimeout(()=>{if(!adminOn)offShow(gone)},900)}
 // calm1: when the phone's time zone already gave the currency, skip the extra screen (changeable later in settings)
 if(firstRun&&!(()=>{try{return /^(Africa\/Cairo|Asia\/(Riyadh|Dubai|Kuwait|Qatar|Bahrain|Muscat))$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'')}catch(e){return false}})())openSetup();
-{let seen='';try{seen=localStorage.getItem('empire-intro')||''}catch(e){}if(firstRun&&!seen&&!/[?&]nointro/.test(location.search)&&!adVisit())introShow()}
+/* fast start (fs1): the 85-second story no longer plays before the first visit; 88 of 116 new visitors in a week never got past it
+   to the sign-up box. The story stays on the share page (#stLink) and /story.html. n_land counts every first visit, so the
+   funnel reads n_land → n_auth → n_autyp → n_acct. */
+if(firstRun)setTimeout(()=>nOnce('n_land'),1500);
 /* a visitor from an ad already watched the story in the ad: straight to the game (setup is one tap), event n_ad */
 function adVisit(){try{const q=new URLSearchParams(location.search),v=(q.get('src')||q.get('utm_source')||'').toLowerCase();
   return /^(fb|facebook|ig|instagram|tt|tiktok|sc|snapchat|yt|youtube|google|x|twitter|ad|ads|c-)/.test(v)||['fbclid','ttclid','gclid','sccid','code'].some(k=>q.get(k))}catch(e){return false}}
@@ -9095,7 +9098,9 @@ async function gxBuy(h,c,b){const A=GXT();if(gemsHave()<c&&SH){toast(A.low);try{
   const got=Math.min(v,+d.v||0);S.cash+=got;if(SH){SH.gems=d.gems;try{setShop(SH)}catch(e){}}if(EXME)EXME.gems=d.gems;
   evLog('gx_buy_'+h);save();toast(fill(A.done,{v:money(got)}));try{sfx('buy')}catch(e){}$('#gxDlg').hidden=true}
 // a cash button on the wealth card
-{const c=$('#cash');if(c){const b=H('button','gxb',S.lang=='en'?'＋ 💵 with 💎':'＋ 💵 بالجواهر');b.type='button';b.id='gxBtn';b.setAttribute('aria-label',GXT().t);c.after(b);b.addEventListener('click',()=>gxOpen(0))}}
+{const c=$('#cash');if(c){const b=H('button','gxb',S.lang=='en'?'＋ 💵 with 💎':'＋ 💵 بالجواهر');b.type='button';b.id='gxBtn';b.setAttribute('aria-label',GXT().t);c.after(b);b.addEventListener('click',()=>gxOpen(0));
+  // brand-new players don't see it until the tutorial is done (fs1)
+  const gs=()=>{b.hidden=!(S&&S.tut)};gs();setInterval(gs,3000)}}
 // when a buy the player tapped fails for cash, offer gems at once (not for automatic renewals)
 {const NOC=/كاش كفاية|الكاش مش كفاية|فلوسك (مش|لا) ت?كف|الفلوس مش كفاية|Not enough (cash|money)/;let gxLast=0;const o=toast;
   toast=function(m){const r=o.apply(this,arguments);try{if(typeof m=='string'&&NOC.test(m)&&Date.now()-calmBtn<2000&&Date.now()-gxLast>45000&&!$('#gxDlg:not([hidden])')){gxLast=Date.now();setTimeout(()=>gxOpen(0),350)}}catch(e){}return r}}

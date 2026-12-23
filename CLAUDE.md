@@ -667,3 +667,9 @@
   keeps the file playing. If the file can't play (mfBad) there is no music. Sound effects (sfx) are unchanged.
 - To change the music: replace public/music/calm.mp3 (keep it ~2–3 min, 128 kbps, ending on a fade so the loop restarts cleanly).
 - UPD 'mus2' was removed from UPD_CODE and from D1 (its text described styles that no longer exist); 'mus3' text was rewritten in both.
+
+## Fast start (fs1)
+- The 85 s story (introShow, /story.html) no longer opens on the first visit: in the week to 23 Dec, 88 of 116 new visitors never
+  reached the sign-up box behind it. A first visit now goes straight to the sign-up box. The story is still linked on the share page
+  (#stLink) and used in ads; introShow() is kept but not called. New event n_land (first visit, after 1.5 s) heads the funnel in the
+  panel's new-players page: n_land → n_auth → n_autyp → n_acct.
