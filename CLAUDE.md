@@ -739,4 +739,4 @@
 ## Start over for influence: confirm window (pr1)
 - #prestige used to need only a second tap (presSure). Now the first tap opens #prDlg (presAsk): points gained, income bonus before → after (<bdi> so RTL keeps '+N%'), what goes (money, projects, companies with how many are listed, companies abroad, mega/Arab projects, stocks, luxury) and what stays; «👑 أيوه» needs two taps, then sets `sure` and clicks #prestige. Events pres_ask/pres_no/pres_do.
 - Bug fixed: #repBonus showed rep×2%; income (rate) uses rep×1.5% (presTxt was right). fmtPct formats big percentages.
-- Open question for the owner: repFor = floor(sqrt(life/1e10)) with +1.5% a point is uncapped; the owner's save would get ~182k points (+273,000% income).
+- Owner chose (23 Dec) to cut late start-over gains: repFor = sqrt(life/1e10) up to life 1e16 (1000 points, unchanged for everyone below), then 1000·(life/1e16)^(1/6) (life 1e20 → 4,641; 6.5e20 → 6,340 ≈ ×96 income; 1e24 → 21,544). No save had rep > 0 when it changed.
