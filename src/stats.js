@@ -65,6 +65,7 @@ export const FUSE = [
   ['fm', '👔 مديرين المحافظ', ['fm_open'], ['fm_hire_', 'fm_put']],
   ['ac', '🧮 المحاسبين', ['ac_open'], ['ac_hire_']],
   ['onl', '🟢 الأونلاين دلوقتي', ['onl_open'], ['onl_add']],
+  ['gx', '💵 كاش بالجواهر', ['gx_open'], ['gx_buy_']],
   ['bk', '🧾 الديون والإفلاس', ['bk_open'], ['bk_deal', 'bk_ext', 'bk_paid', 'bk_bk']],
   ['nj', '🧭 مشوار أول 7 أيام', ['nj_open'], ['nj_1', 'nj_2', 'nj_3', 'nj_4', 'nj_5', 'nj_6', 'nj_7']],
   ['mnt', '🎓 المرشدين', ['mnt_open'], ['mnt_pick', 'mnt_claim']], ['adv', '💡 المستشار المالي', ['adv_open'], ['adv_ask']],

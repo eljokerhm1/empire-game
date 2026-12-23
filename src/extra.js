@@ -155,6 +155,7 @@ export function weekDeal(now = Date.now()) {
 const dealCost = (k, c, now) => (weekDeal(now).k === k ? Math.ceil(c * (100 - DEAL_PCT) / 100) : c);
 // skipping a wait with gems (gems1): price per minute left, rounded up, at least 1; 'en' (tap energy) and 'dvr' (new deals) are fixed
 const SKIP = { ch: 12, con: 10, dv: 8 }, SKIP_FIX = { en: 5, dvr: 3, law: 15 }, SKIP_MAX_MIN = 24 * 60;
+const GX = { 1: 6, 4: 20, 12: 50, 24: 90 }, GX_DAY = 5, GX_FLOOR = 2e6;
 export const skipCost = (what, min) => SKIP_FIX[what] || Math.max(1, Math.ceil(Math.min(SKIP_MAX_MIN, Math.max(0, min)) / SKIP[what]));
 export const SKINS = { card_metal: 150, card_emerald: 250, card_ruby: 250, card_diamond: 500, coin_silver: 100, coin_emerald: 200, coin_diamond: 400 };
 
@@ -804,6 +805,29 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     await gemLog(db, me.id, -cost, 'skip:' + what).run();
     const g = await db.prepare('SELECT gems FROM players WHERE id = ?1').bind(me.id).first('gems');
     return json({ ok: true, cost, gems: g });
+  }
+  // cash for gems (gx1): hours of income bought with gems. The device says how much cash that is (its economy runs there);
+  // the server caps it by the player's wealth, counts it as a grant (anti-cheat) and lifts every growth-contest start by the same
+  // amount, so gem cash never moves a player up a growth board.
+  if (path === 'gem/cash' || path === 'gem/cashq') {
+    const p = await db.prepare('SELECT wealth, nw FROM players WHERE id = ?1').bind(me.id).first();
+    const unit = Math.max(GX_FLOOR, (p && p.wealth) || 0, (p && p.nw) || 0) / 6, d0 = dayOf(now) * DAY - 4 * 3600000;
+    const n = await db.prepare("SELECT COUNT(*) AS n FROM gemlog WHERE player = ?1 AND reason LIKE 'cash:%' AND created >= ?2").bind(me.id, d0).first('n');
+    if (path === 'gem/cashq') return json({ ok: true, unit, left: Math.max(0, GX_DAY - n), max: GX_DAY });
+    const h = Number(body.h), cost = GX[h];
+    if (!cost) return json({ error: 'bad_input' }, 400);
+    const v = Math.min(Math.max(0, Number(body.v) || 0), unit * h);
+    if (!(v > 0)) return json({ error: 'bad_input' }, 400);
+    if (n >= GX_DAY) return json({ error: 'limit', max: GX_DAY }, 429);
+    const r = await db.prepare('UPDATE players SET gems = gems - ?2 WHERE id = ?1 AND gems >= ?2').bind(me.id, cost).run();
+    if (!r.meta.changes) return json({ error: 'no_gems', cost }, 402);
+    await db.batch([gemLog(db, me.id, -cost, 'cash:' + h), grant(db, me.id, v),
+      db.prepare('UPDATE players SET gw_base = CASE WHEN gw_base > 0 THEN gw_base + ?2 ELSE gw_base END, gd_base = CASE WHEN gd_base > 0 THEN gd_base + ?2 ELSE gd_base END WHERE id = ?1').bind(me.id, v)]);
+    for (const q of ["UPDATE duel SET a0 = a0 + ?2 WHERE a = ?1 AND st = 'a'", "UPDATE duel SET b0 = b0 + ?2 WHERE b = ?1 AND st = 'a'", 'UPDATE ny SET base = base + ?2 WHERE player = ?1']) {
+      try { await db.prepare(q).bind(me.id, v).run(); } catch { /* table not made yet */ }
+    }
+    const g = await db.prepare('SELECT gems FROM players WHERE id = ?1').bind(me.id).first('gems');
+    return json({ ok: true, cost, v, gems: g, left: GX_DAY - n - 1 });
   }
   if (path === 'tt/top') return json({ ok: true, ...(await ttTop(db, me.id, now)) });
   if (path === 'gem/wear') {

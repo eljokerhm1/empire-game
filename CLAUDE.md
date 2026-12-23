@@ -625,3 +625,12 @@
   age, catchphrases, famous quotes) or likeness, even with a letter changed. The g:1 group used to echo real billionaires; they now have
   their own businesses (robots, shipping, mobile games, hotels, charity, spices). New archetype callers: noga (ar) and skye (en) vloggers.
   Real influencers only through an official partnership with their written consent (creator codes), never as made-up callers.
+
+## Cash with gems (gx1)
+- Anything priced in cash can be paid with gems: `gem/cash {h, v}` (src/extra.js) sells h hours of income for GX gems
+  {1: 6, 4: 20, 12: 50, 24: 90}, max GX_DAY 5 a day (gemlog 'cash:<h>', UAE day). The device sends v = rMoney(h); the server caps it at
+  max(GX_FLOOR 2e6, wealth, nw) / 6 per hour (`gem/cashq` returns that `unit` and the buys left), counts it as a grant (anti-cheat) and raises
+  gw_base / gd_base, open duels' a0/b0 and ny.base by v, so gem cash never moves anyone up a growth contest (cups, country cup, alliance war,
+  today/week boards, duels, New Year). Don't add growth contests without the same adjustment.
+- Client (end of index.html): pill `#gxBtn` under the cash on the wealth card, dialog `#gxDlg` (`gxOpen`, `gxBuy`, `GXT`). A "not enough
+  cash" toast right after a button press (calmBtn < 2 s) opens it (max once per 45 s). Events gx_open / gx_buy_<h>, FUSE row 'gx'.
