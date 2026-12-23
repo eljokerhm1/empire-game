@@ -878,6 +878,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .mgr button,.mgk button{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:700;font-size:13px;background:var(--gg);color:#2a1a00;cursor:pointer;white-space:nowrap}
 .mgr button:disabled,.mgk button:disabled{opacity:.4;cursor:default}
 .mgok{color:#34d399;font-weight:700;font-size:13px;white-space:nowrap}
+.hdc input{width:100%;margin:6px 0}.hdgm{border:1px solid rgba(229,181,74,.5);border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:4px}.hdgm p{margin:0;font-size:13px}.hdai{white-space:pre-line;font-size:13px;background:rgba(255,255,255,.05);border-radius:8px;padding:8px}.hds{border-top:1px solid rgba(255,255,255,.1);padding:8px 0;display:flex;flex-direction:column;gap:3px}.hdsh{display:flex;justify-content:space-between;align-items:center}.hdsh button{padding:3px 12px;font-size:12px}.hdu{display:flex;flex-direction:column;padding:4px 8px;border-inline-start:3px solid #f59e0b;margin-top:3px}.hdu.g{border-color:#10b981}.hdu.w{border-color:#ef4444}.hdu small{opacity:.85}
 .mgst{display:block;color:#93c5fd;font-size:12px;margin:4px 0}
 .mgrep{margin-bottom:10px}.mgrp{display:flex;flex-direction:column;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}.mgrp small{opacity:.85}
 .hrga{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px}.hrinv{width:100%;margin:8px 0}.hrdbl{margin:4px 0;font-size:13px}.hrev{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.hrc{display:flex;flex-direction:column;gap:5px;margin-top:6px}.hrc button{text-align:start;font-size:13px}.hrtr{border:1px solid #ef4444;border-radius:10px;padding:8px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(239,68,68,.08)}.hrtr b{flex:1 1 100%;color:#f87171}.hrtr .dng{background:#ef4444;color:#fff;border-color:transparent}.hrf{font-size:12px;padding:4px 10px;margin-top:4px}
@@ -8624,6 +8625,89 @@ $('#chC').addEventListener('click',chrOpen);$('#bdC').addEventListener('click',b
 setTimeout(()=>{chrLoad();bdLoad()},3200);setInterval(()=>{if(me&&!document.hidden){chrLoad()}},10*60000);setTimeout(()=>{chrCard();bdCard()},1500);
 {const o=updGo;updGo=function(k){if(k=='chr'){setTimeout(chrOpen,500);return}if(k=='brd'){setTimeout(bdOpen,500);return}return o.apply(this,arguments)}}
 
+/* ===== holding company (hold1): every company and investment under one roof, sector by sector, with a general manager (fixed read + AI report) ===== */
+const HD_MIN=1e6;
+const HDL={ar:{h:'🏛️ الشركة القابضة',sub:'جمّع كل شركاتك واستثماراتك تحت شركة واحدة، وكل قطاع ليه إدارته، عشان تعرف مين كسبان ومين خسران.',lock:'بتفتح لما ثروتك توصل {m}',
+  ph:'اسم الشركة القابضة',found:'أسّس القابضة بـ {c}',open:'📊 افتح لوحة القابضة',inc:'الدخل',inv:'المستثمر',units:'{n} وحدة',share:'{p}% من الدخل',
+  sec:{co:'🏭 الشركات',wco:'🌍 الشركات العالمية',prj:'🏗️ المشاريع',re:'🏘️ العقارات',stk:'📈 الأسهم',mega:'🏛️ المشاريع الكبرى',dv:'💼 الصفقات',ex:'🚢 التصدير'},
+  rt:{g:'🟢 كسبانة',m:'🟡 متوسطة',w:'🔴 ضعيفة'},pb:'بترجّع فلوسها في {d}',pl:'{s}{v} ({p}%)',mgr:'الإدارة: {t}',noMgr:'تحت إدارة القابضة مباشرة',gms:'{n} من {m} شركة عليها مدير عام',
+  dvS:'نجحت {w} · فشلت {l} · شغالة {r}',exS:'اتسلّمت {n} شحنة · شغالة {r}',today:'النهارده: صرف {s} · رجّع {b}',go:'روح',
+  gm:'👔 المدير العام للقابضة',gmRead:'قراءة الأرقام',best:'أقوى وحدة: {n} · بترجّع فلوسها في {d}',weak:'أضعف وحدة: {n} · بترجّع فلوسها في {d}: طوّرها أو بطّل تحط فيها فلوس',
+  pTr:'🚨 في خاين مكشوف في {c}: اتصرف معاه',pMo:'😟 الروح المعنوية في {c} واطية',pHr:'📉 الإدارة في {c} بتقلل الدخل {p}%',pSt:'📉 سهم {n} خسران {p}%',pNone:'✅ مفيش مشاكل دلوقتي',
+  ai:'🤖 اطلب تقرير من المدير العام (ذكاء اصطناعي)',aiLeft:'باقي {n} تقارير النهارده',aiWait:'المدير العام بيراجع الأرقام…',aiOff:'التقرير مش متاح دلوقتي، جرّب بعدين',aiLim:'خلصت تقارير النهارده، ارجع بكرة',
+  done:'🏛️ اتأسست {n}! كل شركاتك واستثماراتك بقت تحتها',none:'لسه مفيش وحدات: اشتري شركات ومشاريع واستثمارات',name2:'2 لـ 28 حرف',close:'إقفل',top:'الأقوى',bot:'الأضعف'},
+ en:{h:'🏛️ Holding company',sub:'Put all your companies and investments under one company, each sector with its own management, to see who wins and who loses.',lock:'Opens at {m} best wealth',
+  ph:'Holding company name',found:'Found the holding for {c}',open:'📊 Open the holding board',inc:'Income',inv:'Invested',units:'{n} units',share:'{p}% of income',
+  sec:{co:'🏭 Companies',wco:'🌍 World companies',prj:'🏗️ Projects',re:'🏘️ Real estate',stk:'📈 Stocks',mega:'🏛️ Mega projects',dv:'💼 Deals',ex:'🚢 Exports'},
+  rt:{g:'🟢 Winning',m:'🟡 Average',w:'🔴 Weak'},pb:'Pays back in {d}',pl:'{s}{v} ({p}%)',mgr:'Management: {t}',noMgr:'Run by the holding directly',gms:'{n} of {m} companies have a general manager',
+  dvS:'Won {w} · lost {l} · running {r}',exS:'Delivered {n} · running {r}',today:'Today: spent {s} · back {b}',go:'Go',
+  gm:'👔 Holding general manager',gmRead:'Reading the numbers',best:'Strongest unit: {n} · pays back in {d}',weak:'Weakest unit: {n} · pays back in {d}: upgrade it or stop putting money in',
+  pTr:'🚨 A caught traitor in {c}: deal with him',pMo:'😟 Morale is low in {c}',pHr:'📉 Management in {c} costs {p}% of income',pSt:'📉 {n} stock is down {p}%',pNone:'✅ No problems right now',
+  ai:'🤖 Ask the general manager for a report (AI)',aiLeft:'{n} reports left today',aiWait:'The general manager is reviewing the numbers…',aiOff:'Reports are not available right now, try later',aiLim:'No reports left today, come back tomorrow',
+  done:'🏛️ {n} is founded! All your companies and investments are under it',none:'No units yet: buy companies, projects and investments',name2:'2 to 28 characters',close:'Close',top:'Strongest',bot:'Weakest'}};
+const HDT=()=>HDL[S.lang]||HDL.ar;
+function hdUnits(){const U=[],A=HDT();
+  (S.cos||[]).forEach((co,i)=>{let inc=0;try{inc=coPS(co)}catch(e){}U.push({d:'co',n:co.n,inc,inv:co.inv||SEC[co.s][2],co})});
+  (S.wco||[]).forEach(c=>{let inc=0;try{inc=wCoInc(c)*allMult()*xMod('inc')}catch(e){}U.push({d:'wco',n:c.n,inc,inv:c.inv||1})});
+  SLOT.forEach((b,i)=>{if(!S.own[i])return;let inc=0;try{inc=bizRateG(i)*(1-slotCost(i))*xMod('inc')}catch(e){}U.push({d:'prj',n:bizNameW(i)+' ×'+S.own[i],inc,inv:bpGet(i)||SLOT[i][0]})});
+  const rg={};(S.re||[]).forEach(p=>{const g=rg[p.d]=rg[p.d]||{d:'re',n:RED[p.d][S.lang=='en'?1:0],inc:0,inv:0};try{g.inc+=reRent(p);g.inv+=reVal(p)}catch(e){}});Object.values(rg).forEach(g=>U.push(g));
+  for(const id in S.mega||{}){const m=S.mega[id],d=megaDef(id);if(!d)continue;let inc=0;try{inc=megaInc(id)*allMult()*xMod('inc')}catch(e){}U.push({d:'mega',n:d[2]+' '+d[S.lang=='en'?4:3],inc,inv:m.inv||d[5]})}
+  for(const id in S.stocks||{}){const h=S.stocks[id];if(!STK[id]||!h.q)continue;let v=0;try{v=price(id)*h.q}catch(e){}U.push({d:'stk',n:stName(id),inc:0,inv:h.c,val:v,pl:v-h.c,stk:1})}
+  const rs=U.filter(u=>!u.stk&&u.inv>0&&u.inc>0).map(u=>u.r=u.inc*86400/u.inv).sort((a,b)=>a-b),med=rs.length?rs[Math.floor(rs.length/2)]:0;
+  U.forEach(u=>{if(u.stk){const p=u.inv?u.pl/u.inv:0;u.rt=p>.03?'g':p<-.03?'w':'m';return}u.pb=u.inc>0?u.inv/(u.inc*86400):Infinity;
+    const bad=u.co&&u.co.H&&(coHRf(u.co)<.97||Object.values(u.co.H.tr||{}).some(t=>t.kn));u.rt=rs.length<2?'m':(u.r>=med*1.3?'g':(u.r<med*.6||bad)?'w':'m');if(bad&&u.rt=='g')u.rt='m'});
+  return U}
+function hdProbs(U){const A=HDT(),o=[];(S.cos||[]).forEach(co=>{const H=co.H;if(!H)return;if(Object.values(H.tr||{}).some(t=>t.kn))o.push(fill(A.pTr,{c:co.n}));
+    else if(coHRf(co)<.97)o.push(fill(A.pHr,{c:co.n,p:Math.round((1-coHRf(co))*100)}));if(H.mo<45)o.push(fill(A.pMo,{c:co.n}))});
+  U.filter(u=>u.stk&&u.inv&&u.pl/u.inv<-.1).sort((a,b)=>a.pl/a.inv-b.pl/b.inv).slice(0,2).forEach(u=>o.push(fill(A.pSt,{n:u.n,p:Math.round(-u.pl/u.inv*100)})));return o}
+// payback (days) as minutes, hours or days
+function hdPb(d){const ar=S.lang!='en';if(!isFinite(d))return '—';const m=d*1440;if(m<90)return Math.max(1,Math.round(m))+(ar?' دقيقة':' min');if(m<2880)return Math.round(m/60)+(ar?' ساعة':' h');return Math.round(d)+(ar?' يوم':' days')}
+const HD_SEC=['co','wco','prj','re','mega','stk','dv','ex'],HD_GO={co:'co',wco:'world',prj:'biz',re:'bank',mega:'world',stk:'mkt',dv:'biz',ex:'biz'};
+function hdSecs(U){const tot=U.reduce((a,u)=>a+u.inc,0)||1,o={};HD_SEC.forEach(k=>{const us=U.filter(u=>u.d==k);o[k]={us,inc:us.reduce((a,u)=>a+u.inc,0),inv:us.reduce((a,u)=>a+u.inv,0),val:us.reduce((a,u)=>a+(u.val||0),0)};o[k].sh=Math.round(o[k].inc/tot*100)});return o}
+function hdMgr(k){const A=HDT(),M=MGST||{},on=x=>S.mgr&&S.mgr[x]&&S.mgr[x+'On']!==false;
+  if(k=='co'){const n=(S.cos||[]).filter(c=>c.H&&c.H.gm).length;return fill(A.gms,{n,m:(S.cos||[]).length})}
+  const mk={prj:'biz',stk:'trd',dv:'dvm',ex:'exm'}[k];if(!mk)return A.noMgr;const X=XL();return on(mk)?X.mg[mk][0]+(M[mk]?' · '+M[mk]:''):X.mg[mk][0]+' · '+(S.lang=='en'?'not hired':'مش متعيّن')}
+function hdSum(U,SC){const o=x=>money(x),A=HDT(),g=U.filter(u=>!u.stk&&isFinite(u.pb)).sort((a,b)=>a.pb-b.pb),pb=u=>hdPb(u.pb);
+  return {name:S.hd.n,cash:o(S.cash),inc:pmoney(rate())+'/s',wealth:o(S.total||0),sec:HD_SEC.filter(k=>SC[k].us.length).map(k=>({d:A.sec[k],inc:pmoney(SC[k].inc)+'/s',inv:o(SC[k].inv),n:SC[k].us.length,sh:SC[k].sh+'%'})),
+    best:g.slice(0,3).map(u=>({n:u.n,d:A.sec[u.d],inc:pmoney(u.inc)+'/s',pb:pb(u),r:u.rt})),weak:g.slice(-3).reverse().map(u=>({n:u.n,d:A.sec[u.d],inc:pmoney(u.inc)+'/s',pb:pb(u),r:u.rt})),probs:hdProbs(U)}}
+function hdCard(){const box=$('#hdC');if(!box)return;const A=HDT(),hd=S.hd;let h;
+  if(!hd){const lock=(S.best||0)<HD_MIN,c=Math.max(5e5,rMoney(.5));
+    h=`<h3>${A.h}</h3><small class="note">${A.sub}</small>`+(lock?`<small class="note">🔒 ${fill(A.lock,{m:money(HD_MIN)})}</small>`:`<input id="hdIn" maxlength="28" placeholder="${A.ph}"><button class="pri" id="hdGo"${S.cash<pay(c)?' disabled':''}>${fill(A.found,{c:money(c)})}</button>`)}
+  else{const U=hdUnits(),SC=hdSecs(U),tot=U.reduce((a,u)=>a+u.inc,0),w=U.filter(u=>u.rt=='w').length,g=U.filter(u=>u.rt=='g').length;
+    const st=`${A.inc} ${pmoney(tot)}${L().perSec} · ${fill(A.units,{n:U.length})} · ${A.rt.g} ${g} · ${A.rt.w} ${w}`;
+    h=`<h3>🏛️ ${H_(hd.n)}</h3><small class="note" id="hdSt"></small><button class="pri" id="hdOpen">${A.open}</button>`;
+    if(box.dataset.h!=h){box.dataset.h=h;box.innerHTML=h}const e=$('#hdSt');if(e&&e.textContent!=st)e.textContent=st;return}
+  if(box.dataset.h!=h){const keep=$('#hdIn')&&$('#hdIn').value;box.dataset.h=h;box.innerHTML=h;if(keep&&$('#hdIn'))$('#hdIn').value=keep}}
+let hdAiTxt='';
+function hdOpen(){const A=HDT();if(!S.hd)return;evLog('hd_open');const x=lrnDlg('hdDlg','hdd');
+  const draw=()=>{const U=hdUnits(),SC=hdSecs(U),sm=hdSum(U,SC),R=S.mgRep&&S.mgRep.d==Math.floor((Date.now()+4*36e5)/864e5)?S.mgRep.k:{};let h=`<h2>🏛️ ${H_(S.hd.n)}</h2>`;
+    h+=`<div class="hdgm"><b>${A.gm}</b><small>${A.gmRead}</small>`;
+    if(sm.best[0])h+=`<p class="up1">💪 ${fill(A.best,{n:H_(sm.best[0].n),d:sm.best[0].pb})}</p>`;
+    if(sm.weak[0]&&sm.weak[0].n!=(sm.best[0]||{}).n)h+=`<p class="dn1">⚠️ ${fill(A.weak,{n:H_(sm.weak[0].n),d:sm.weak[0].pb})}</p>`;
+    const pr=sm.probs;h+=pr.length?pr.map(p=>`<p>${H_(p)}</p>`).join(''):`<p>${A.pNone}</p>`;
+    h+=`<button class="sec" id="hdAi">${A.ai}</button><small id="hdAiL" class="note"></small><div id="hdAiT" class="hdai"${hdAiTxt?'':' hidden'}>${H_(hdAiTxt)}</div></div>`;
+    if(!U.length)h+=`<p class="note">${A.none}</p>`;
+    HD_SEC.forEach(k=>{const s=SC[k];if(k=='dv'||k=='ex'){const st=S.st||{},r=R[k=='dv'?'dvm':'exm'];const has=k=='dv'?(st.dvW||st.dvL||(S.dv||[]).length):(st.exN||(S.ex||[]).length);if(!has)return;
+        h+=`<div class="hds"><div class="hdsh"><b>${A.sec[k]}</b><button class="sec" data-hdg="${HD_GO[k]}">${A.go}</button></div><small>${k=='dv'?fill(A.dvS,{w:st.dvW||0,l:st.dvL||0,r:(S.dv||[]).length}):fill(A.exS,{n:st.exN||0,r:(S.ex||[]).length})}</small>`
+          +(r&&r[0]?`<small>${fill(A.today,{s:money(r[1]),b:money(r[2])})}</small>`:'')+`<small class="mgst">${fill(A.mgr,{t:H_(hdMgr(k))})}</small></div>`;return}
+      if(!s.us.length)return;const us=s.us.slice().sort((a,b)=>k=='stk'?(b.pl/b.inv)-(a.pl/a.inv):b.inc-a.inc);
+      h+=`<div class="hds"><div class="hdsh"><b>${A.sec[k]}</b><button class="sec" data-hdg="${HD_GO[k]}">${A.go}</button></div>`
+        +`<small>${k=='stk'?A.inv+' '+money(s.inv)+' · '+fill(A.pl,{s:s.val>=s.inv?'+':'−',v:money(Math.abs(s.val-s.inv)),p:s.inv?Math.round(Math.abs(s.val-s.inv)/s.inv*100):0}):A.inc+' '+pmoney(s.inc)+L().perSec+' · '+fill(A.share,{p:s.sh})+' · '+A.inv+' '+money(s.inv)}</small>`
+        +`<small class="mgst">${fill(A.mgr,{t:H_(hdMgr(k))})}</small>`
+        +us.slice(0,12).map(u=>`<div class="hdu ${u.rt}"><span>${H_(u.n)}</span><small>${A.rt[u.rt]} · ${u.stk?fill(A.pl,{s:u.pl>=0?'+':'−',v:money(Math.abs(u.pl)),p:u.inv?Math.round(Math.abs(u.pl)/u.inv*100):0}):pmoney(u.inc)+L().perSec+' · '+(isFinite(u.pb)?fill(A.pb,{d:hdPb(u.pb)}):'—')}</small></div>`).join('')
+        +(us.length>12?`<small class="note">+${us.length-12}</small>`:'')+`</div>`});
+    h+=`<button class="sec" data-close>${A.close}</button>`;x.innerHTML=h;
+    xApi('hold/state',{}).then(r=>{const l=$('#hdAiL');if(l&&r&&r.d&&r.d.ok)l.textContent=fill(A.aiLeft,{n:r.d.left})}).catch(()=>{})};
+  draw();x.onclick=async e=>{const g=e.target.closest('[data-hdg]');if(g){x.closest('.modal').hidden=true;updGo(g.dataset.hdg);return}
+    const b=e.target.closest('#hdAi');if(b){b.disabled=true;const t=$('#hdAiT');t.hidden=false;t.textContent=A.aiWait;evLog('hd_ai');
+      let r=null;try{r=(await xApi('hold/ask',{s:hdSum(hdUnits(),hdSecs(hdUnits())),lang:S.lang=='en'?'en':'ar'})).d}catch(e){}
+      if(r&&r.ok){hdAiTxt=r.text;t.textContent=r.text;const l=$('#hdAiL');if(l)l.textContent=fill(A.aiLeft,{n:r.left})}else{t.textContent=r&&r.error=='limit'?A.aiLim:A.aiOff}b.disabled=false}}}
+{const sec=$('#t-co');if(sec){const d=H('div','vcard hdc');d.id='hdC';sec.prepend(d)}}
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('#hdOpen')){hdOpen();return}
+  if(t.closest('#hdGo')){const A=HDT(),n=($('#hdIn').value||'').trim().replace(/[<>]/g,''),c=pay(Math.max(5e5,rMoney(.5)));if(S.hd||(S.best||0)<HD_MIN)return;
+    if(n.length<2||n.length>28){toast(A.name2);return}if(S.cash<c)return;S.cash-=c;S.hd={n,t:Date.now()};evLog('hd_found');toast(fill(A.done,{n}),5000);try{celebrate()}catch(x){}update();save();hdCard();hdOpen()}});
+setInterval(()=>{try{if(!$('#t-co').hidden)hdCard()}catch(e){}},2000);
+document.querySelectorAll('nav [data-t="co"],#bbar [data-bb="co"]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{try{hdCard()}catch(e){}},60)));
 /* ===== export lines (exp1): ship goods abroad by sea or air; result fixed when shipped (roll r), shown on arrival ===== */
 // exw1: the whole world. [key, flag, ar, en, distance 1..3, region 0 Gulf & Arab / 1 Europe / 2 Asia / 3 Americas, Africa, Oceania]; append only
 const EXD=[['sa','🇸🇦','السعودية','Saudi Arabia',1,0],['ae','🇦🇪','الإمارات','UAE',1,0],['eg','🇪🇬','مصر','Egypt',1,0],['de','🇩🇪','ألمانيا','Germany',2,1],['jp','🇯🇵','اليابان','Japan',3,2],['br','🇧🇷','البرازيل','Brazil',3,3],

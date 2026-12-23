@@ -818,3 +818,14 @@
   the later golden-manager override is the one that runs), upgrades and luxury, when the reserve is reachable within 2 h of income.
   Deals/export managers may now use 40/60/80% of cash. Luxury buys up to 4 a round. `bizOn`/`trdOn` count as on unless === false.
 - `mgSt(k, ar, en)` → `MGST[k]`, shown as `#mgS<k>` (.mgst) on each manager card: what it is doing or waiting for (⏸ when paused).
+
+## Holding company (hold1)
+- Card `#hdC` on top of «الشركات» (from HD_MIN 1M best wealth; fee max(500K, rMoney(0.5)); name 2..28 → `S.hd` {n, t}). Card status text
+  is in `#hdSt` only (the button must not be re-rendered every 2 s, or taps miss it).
+- Board `#hdDlg` (`hdOpen`): `hdUnits()` = companies (coPS, co.inv), world companies (wCoInc), projects per slot (bizRateG·(1−slotCost),
+  bpGet), real estate per district (reRent/reVal), mega projects (megaInc), stocks (unrealised P/L). Rating by daily return vs the median:
+  🟢 ≥1.3×, 🔴 <0.6× or HR trouble (factor < 0.97 or a caught traitor); stocks by P/L ±3%. Payback `hdPb` (min/h/days).
+  Sectors `HD_SEC` (+ deals and exports from S.st and today's mgRep) with share of income, their manager line (`hdMgr`) and a «روح» button (updGo).
+- General manager: fixed read (strongest / weakest unit, `hdProbs`: traitors, morale, HR loss, stocks −10%) + AI report `hold/ask`
+  (src/ai.js `holdRoute`, HOLD_SYS, limit HOLD_LIM by VIP 3..30 a day, table ai_hold, budget kind 'hold', plain fallback `holdPlain`,
+  uses the ai_cfg `adv` switch; `hold` added to the `known` prefixes in src/extra.js). Events hd_*. UPD row hold1.

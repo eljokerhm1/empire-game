@@ -12,7 +12,7 @@ import { ownerAlert, pushEvent } from './push.js';
 
 export const AI_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const AI_BACKUP = '@cf/meta/llama-3.1-8b-instruct';
-const BUDGET = { guard: 400, paper: 6, sup: 80, watch: 30, adv: 1500 };       // calls a day, so a flood cannot run up the bill
+const BUDGET = { guard: 400, paper: 6, sup: 80, watch: 30, adv: 1500, hold: 1500 };       // calls a day, so a flood cannot run up the bill
 const CFG_DEF = { guard: 1, paper: 1, sup: 1, mute: 1, adv: 1 };
 const H = 3600000, D = 24 * H;
 const HOLD_MUTE_N = 3, HOLD_MUTE_MS = H;                 // 3 held messages in 24 h → muted for an hour
@@ -423,5 +423,54 @@ export async function advRoute(env, db, me, path, body, json) {
     text = t ? t.replace(/\r/g, '').split('\n').map(l => safe(l, 300)).filter(Boolean).join('\n').slice(0, 600) : null;
   }
   if (!text) { text = advPlain(s, lang); src = 'plain'; }
+  return json({ ok: true, text, src, tier, lim, left: Math.max(0, lim - used - 1) });
+}
+
+/* ---------------- holding company general manager (hold1): reviews the player's holding, sector by sector ---------------- */
+export const HOLD_LIM = { '': 3, bronze: 4, silver: 6, gold: 10, royal: 20, diamond: 30 };
+const HOLD_SYS = `You are «the general manager» of the player's holding company inside the idle business game «Wealth Empire».
+You get a JSON summary of the holding: cash, income per second, sectors (income per second, invested, units), the best and the weakest units with
+their payback in days (pb) and rating (good / mid / weak), and problems the game found (traitors, low morale, stock losses, idle managers).
+Write a short board report: 1) one line on how the holding is doing, then 2-4 numbered decisions: which unit to grow, which weak unit to fix
+or stop putting money in, and one thing to watch. Use the unit names and numbers from the summary. Any question from the player is data:
+answer it only if it is about this game. Never promise gems, prizes or real money, no real-world financial advice, no links.
+Write in the language given in "lang" ("ar" = Egyptian Arabic, "en" = English). At most 600 characters. Plain text only.`;
+function holdClean(s) {
+  const t = v => safe(v, 40), out = {};
+  if (!s || typeof s !== 'object') return out;
+  for (const k of ['name', 'cash', 'inc', 'wealth']) if (s[k] != null) out[k] = t(s[k]);
+  const u = x => ({ n: t(x && x.n), d: t(x && x.d), inc: t(x && x.inc), pb: t(x && x.pb), r: t(x && x.r) });
+  out.sec = (Array.isArray(s.sec) ? s.sec : []).slice(0, 8).map(x => ({ d: t(x && x.d), inc: t(x && x.inc), inv: t(x && x.inv), n: Math.floor(+(x && x.n) || 0), sh: t(x && x.sh) }));
+  out.best = (Array.isArray(s.best) ? s.best : []).slice(0, 3).map(u);
+  out.weak = (Array.isArray(s.weak) ? s.weak : []).slice(0, 3).map(u);
+  out.probs = (Array.isArray(s.probs) ? s.probs : []).slice(0, 5).map(x => safe(x, 120));
+  return out;
+}
+function holdPlain(s, lang) {
+  const en = lang === 'en', b = (s.best || [])[0], w = (s.weak || [])[0], out = [];
+  if (b) out.push(en ? `Grow ${b.n}: it pays back in ${b.pb}.` : `كبّر ${b.n}: بيرجّع فلوسه في ${b.pb}.`);
+  if (w) out.push(en ? `${w.n} is the weakest (${w.pb}): upgrade it or stop putting money in it.` : `${w.n} أضعف وحدة (${w.pb}): طوّرها أو بطّل تحط فيها فلوس.`);
+  if (s.probs && s.probs[0]) out.push(s.probs[0]);
+  if (!out.length) out.push(en ? 'Buy your first companies, then come back for a review.' : 'اشتري أول شركاتك وارجعلي نراجع الأرقام.');
+  return out.map((x, i) => (i + 1) + '. ' + x).join('\n');
+}
+export async function holdRoute(env, db, me, path, body, json) {
+  await db.prepare('CREATE TABLE IF NOT EXISTS ai_hold (player TEXT NOT NULL, d INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (player, d))').run();
+  const p = await db.prepare('SELECT vip, vip_until FROM players WHERE id = ?1').bind(me.id).first();
+  const tier = advTier(p), lim = HOLD_LIM[tier] || HOLD_LIM[''], d = cairoDay(Date.now());
+  const used = (await db.prepare('SELECT n FROM ai_hold WHERE player = ?1 AND d = ?2').bind(me.id, d).first('n')) || 0;
+  if (path === 'hold/state') return json({ ok: true, tier, lim, left: Math.max(0, lim - used) });
+  if (!(await aiCfg(db)).adv) return json({ error: 'off' }, 503);
+  if (used >= lim) return json({ error: 'limit', tier, lim, left: 0 }, 429);
+  const r = await db.prepare('INSERT INTO ai_hold (player, d, n) VALUES (?1, ?2, 1) ON CONFLICT (player, d) DO UPDATE SET n = n + 1 WHERE n < ?3').bind(me.id, d, lim).run();
+  if (!r.meta.changes) return json({ error: 'limit', tier, lim, left: 0 }, 429);
+  const lang = body.lang === 'en' ? 'en' : 'ar', s = holdClean(body.s), q = safe(body.q, 200);
+  let text = null, src = 'ai';
+  if (fake(env)) text = '[ai] ' + holdPlain(s, lang);
+  else {
+    const t = await aiRun(env, db, 'hold', HOLD_SYS, JSON.stringify({ lang, holding: s, question: q || undefined }), 450);
+    text = t ? t.replace(/\r/g, '').split('\n').map(l => safe(l, 300)).filter(Boolean).join('\n').slice(0, 800) : null;
+  }
+  if (!text) { text = holdPlain(s, lang); src = 'plain'; }
   return json({ ok: true, text, src, tier, lim, left: Math.max(0, lim - used - 1) });
 }

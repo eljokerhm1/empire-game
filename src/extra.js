@@ -26,7 +26,7 @@ import { liveGet } from './admin.js';
 // (kinds clan, refund, unique, toco, lostco, ipo), and the receiver's leaderboard grant is raised.
 
 import { vipLevel, openChest, CHESTS } from './shop.js';
-import { chatGuard, advRoute } from './ai.js';
+import { chatGuard, advRoute, holdRoute } from './ai.js';
 import { cwarState } from './cwar.js';
 import { rcState } from './refcon.js';
 import { slugMine, slugSet } from './slug.js';
@@ -458,7 +458,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     return json({ s: out });
   }
 
-  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev|fr|tt|adv|promo|cc|ab|ny|nm)\//.test(path);
+  const known = /^(ex|clan|league|auction|pauc|fund|to|ipo|amega|gem|ref|acct|chat|ev|fr|tt|adv|hold|promo|cc|ab|ny|nm)\//.test(path);
   if (!known) return null;
   const me = await player(body);
   if (!me) return json({ error: 'not_yours' }, 403);
@@ -637,6 +637,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     return json({ ok: true });
   }
   if (path === 'adv/ask' || path === 'adv/state') return advRoute(env, db, me, path, body, json);
+  if (path === 'hold/ask' || path === 'hold/state') return holdRoute(env, db, me, path, body, json);
   if (path === 'ref/slug') return slugSet(db, me, body.slug, json);
   if (path === 'promo/use') return promoUse(db, me, body, json);
   if (path === 'ab/join') return abJoin(db, me, body, json);
