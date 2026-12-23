@@ -567,7 +567,8 @@ export async function handleApi(request, env, path) {
 /* ------------------------------------------------------------------ */
 // Must match the game (public/index.html): sector opening costs and luxury item prices.
 const SECTOR_COST = [5e3, 8e4, 1.5e6, 3e7, 6e8, 1.2e10, 2.5e11, 5e12, 1e14, 2e15];
-const LUX_PRICE = [2e3, 5e4, 2e6, 5e7, 3e4, 3e5, 2e6, 3e7, 4e8, 5e5, 5e8, 2e10, 8e11, 2e8, 1e9, 8e9, 6e10, 5e14, 5e5, 5e6, 2e8, 5e11, 1e17];
+const LUX_PRICE = [2e3, 5e4, 2e6, 5e7, 3e4, 3e5, 2e6, 3e7, 4e8, 5e5, 5e8, 2e10, 8e11, 2e8, 1e9, 8e9, 6e10, 5e14, 5e5, 5e6, 2e8, 5e11, 1e17,
+  3e09, 2e12, 8e15, 5e09, 3e12, 2e16, 3e13, 5e16, 4e19, 4e12, 3e15, 9e17, 6e13, 4e17, 5e20, 5000, 80000, 1.5e06, 4e07, 9e08, 3e10, 2e13, 5e17, 10000, 200000, 5e06, 1e08, 3e09, 8e10, 6e12, 4e16, 300000, 8e06, 2e08, 5e09, 1.5e11, 4e12, 9e14, 3e18, 20000, 1e07, 6e09, 2e11, 7e13, 2e16, 6e18, 1e21];
 const MARKET_FEE = 0.05;           // the seller receives 95%
 const MAX_OPEN = 10;               // open listings per seller
 const LISTING_DAYS = 7;            // unsold items come back after this

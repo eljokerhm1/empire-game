@@ -761,3 +761,11 @@
   + fair ≈ +9%; strict ≈ +3% over a day (morale falls to 40); lenient raises morale but shortfalls grow. Simulate with the hrReview code
   before changing numbers. Costs: general manager SEC[s][2]×30, each branch manager SEC[s][2]×6×1.35^bm (cash).
 - A red dot on the company's «⚙️ إدارة» button when a new review has a loss (nv cleared when the tab opens). Events hr_pol<k>, hr_gm, hr_bm. UPD row hr1 (go 'co').
+
+## 47 more luxury items (lux2)
+- `LUX` now has 70 rows; the new ones are appended only (saves, the player market and the feed use the item number). Row [4] is an emoji
+  drawn by `luxArt` in a tinted circle when `A_LUXART` has no drawing. New categories 5 jewellery, 6 art, 7 horses & sport, 8 space & tech
+  (`cats` in both languages). src/api.js `LUX_PRICE` must list the same prices in the same order (checked by a script before commit).
+- Perks: items 0..22 keep their rank-in-category perk; items 23+ get a rank 1..4 by price (`luxPerkOf`) so adding items stays sane;
+  new category perks: jewellery tap .04·r, art inc .012·r·LUX_K, horses def .012·r, space tax .015·r. All 70 owned: tap +336%, extra income
+  +34%, items bonus +150% (def/tax caps unchanged). UPD row lux2.

@@ -1875,7 +1875,7 @@ const A_LUXART=[
    <path d="M0 92 Q30 80 60 86 T120 82 V120 H0Z" fill="url(#g-moon)"/><ellipse cx="22" cy="104" rx="10" ry="3" fill="#6c757d" opacity=".6"/><ellipse cx="96" cy="108" rx="14" ry="3.6" fill="#6c757d" opacity=".6"/>
    <path d="M26 86 Q26 54 60 50 Q94 54 94 86Z" fill="url(#g-gls)" opacity=".55" stroke="#e0f2fe" stroke-width="1.2"/><rect x="42" y="66" width="36" height="20" fill="url(#g-wall)"/><path d="M48 66 Q48 54 60 52 Q72 54 72 66Z" fill="url(#g-gold)"/><rect x="56" y="74" width="8" height="12" rx="4" fill="url(#g-wood)"/><path d="M60 52 V46" stroke="url(#g-gold)" stroke-width="1.6"/><path d="M34 70 Q40 58 52 56" stroke="url(#g-shine)" stroke-width="3" fill="none"/>`
 ];
-function luxArt(i){const f=A_LUXART[i],w=i>=13&&i<=16;return `<svg viewBox="0 0 120 120" aria-hidden="true">${w?'<g transform="translate(8 4) scale(.9)">':''}${f?f():''}${w?'</g>':''}</svg>`}
+function luxArt(i){const f=A_LUXART[i],w=i>=13&&i<=16;if(!f&&LUX[i]&&LUX[i][4]){const hue=[45,0,200,215,30,330,280,140,250][LUX[i][0]]||45;return `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="hsla(${hue},70%,55%,.16)" stroke="hsla(${hue},70%,60%,.5)" stroke-width="2"/><text x="60" y="80" font-size="58" text-anchor="middle">${LUX[i][4]}</text></svg>`}return `<svg viewBox="0 0 120 120" aria-hidden="true">${w?'<g transform="translate(8 4) scale(.9)">':''}${f?f():''}${w?'</g>':''}</svg>`}
 const A_BIZART=[
  c=>A_SH(60,104,44)+`<rect x="22" y="58" width="70" height="32" rx="5" fill="url(#g-wood)"/><rect x="22" y="58" width="70" height="7" fill="#00000025"/><path d="M28 56 h58" stroke="url(#g-sil)" stroke-width="3"/><ellipse cx="44" cy="54" rx="9" ry="4" fill="url(#g-sil)"/><ellipse cx="66" cy="54" rx="9" ry="4" fill="url(#g-sil)"/><path d="M56 12 V58" stroke="#475569" stroke-width="2.4"/><path d="M20 30 Q56 6 92 30Z" fill="url(#g-red)"/><path d="M38 30 Q56 10 56 12 Q56 10 74 30" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><path d="M92 74 H108 M104 70 V96" stroke="#475569" stroke-width="3" stroke-linecap="round"/>${A_WH(34,94,9)}${A_WH(82,94,9)}`,
  c=>A_SH(60,104,46)+`<rect x="20" y="40" width="80" height="58" fill="url(#g-wall)"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${16+i*12.6} 30 h12.6 v12 a6.3 6.3 0 0 1 -12.6 0z" fill="${i%2?'#fff':c}"/>`).join('')}<rect x="14" y="26" width="92" height="6" rx="2" fill="url(#g-wood)"/><rect x="28" y="50" width="64" height="26" fill="url(#g-glsd)"/><g>${[0,1,2,3,4].map(i=>`<rect x="${32+i*12}" y="${62-(i%2)*4}" width="7" height="${12+(i%2)*4}" rx="2" fill="${['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7'][i]}"/>`).join('')}</g><rect x="20" y="78" width="80" height="20" fill="url(#g-wood)"/><path d="M30 52 L44 50" stroke="#fff" stroke-width="2" opacity=".6"/>`,
@@ -2350,7 +2350,7 @@ const E={
   myCos:'شركاتك',noCos:'لم تفتح أي شركة بعد. اختر مجالاً بالأعلى وابدأ.',lvl:'المستوى {l} · {s}',inc:'الدخل: {x} / ثانية',val:'قيمة البيع: {v}',expand:'توسعة بـ {c}',sellCo:'بيع الشركة',sure:'متأكد؟ انقر مرة أخرى',
   founded:'مبروك! افتتحت {n}',soldCo:'بعت {n} بـ {v}',expanded:'{n} وصلت للمستوى {l}',
   luxH:'عدد مقتنياتك',luxB:'زيادة الدخل من المقتنيات',luxNote:'أسعار المقتنيات تتحرك كل ثانية: اشترِ وهي رخيصة وبِع وهي غالية (البيع بـ 95% من السعر الحالي). كل فئة لها ميزة خاصة فوق زيادة الدخل.',bonus:'يزيد كل الدخل {b}%',sellL:'بيع بـ {v}',luxBought:'مبروك! اشتريت {n}',luxSold:'بعت {n} بـ {v}',
-  nw:'صافي الثروة: ',sellBiz:'بيع',tPm:'سوق اللاعبين',listIt:'اعرض في سوق اللاعبين',bizSold:'بعت {q} من {n} بـ {v}',pmIntro:'اشترِ شركات ومقتنيات من لاعبين آخرين، أو اعرض ما تملكه بالسعر الذي تختاره. عندما يشتري أحد ما عرضته تصلك الفلوس حتى لو لم تكن تلعب.',pmAll:'الكل',pmCo:'شركات',pmLux:'مقتنيات',pmMine:'معروضاتي',pmNote:'البائع يحصل على 95% من السعر (عمولة السوق 5%). ما لا يُباع خلال 7 أيام يرجع لصاحبه. حد أقصى 10 معروضات لكل لاعب.',coDefault:'شركتي',cats:['ساعات','سيارات','يخوت','طائرات','عقارات']},
+  nw:'صافي الثروة: ',sellBiz:'بيع',tPm:'سوق اللاعبين',listIt:'اعرض في سوق اللاعبين',bizSold:'بعت {q} من {n} بـ {v}',pmIntro:'اشترِ شركات ومقتنيات من لاعبين آخرين، أو اعرض ما تملكه بالسعر الذي تختاره. عندما يشتري أحد ما عرضته تصلك الفلوس حتى لو لم تكن تلعب.',pmAll:'الكل',pmCo:'شركات',pmLux:'مقتنيات',pmMine:'معروضاتي',pmNote:'البائع يحصل على 95% من السعر (عمولة السوق 5%). ما لا يُباع خلال 7 أيام يرجع لصاحبه. حد أقصى 10 معروضات لكل لاعب.',coDefault:'شركتي',cats:['ساعات','سيارات','يخوت','طائرات','عقارات','مجوهرات','فن ومقتنيات','خيول ورياضة','فضاء وتكنولوجيا']},
  en:{tMkt:'Stocks',tCo:'My company',tLux:'Shop',local:'Local market: ',world:'Global market',pv:'Portfolio value',pl:'Profit / loss',
   cgT:'profit tax {v}',fee:'0.5% fee on every buy and sell, plus 30% tax on the profit only when you sell at a gain. Prices move every second and are the same for every player at the same moment. Companies are fictional.',
   own:'You own {q} · {v}',none:'No shares yet',ch:'last hour',buyS:'Buy',sellS:'Sell',bought:'Bought {q} shares of {n}',sold:'Sold {q} shares of {n} for {v}',
@@ -2358,7 +2358,7 @@ const E={
   myCos:'Your companies',noCos:'No companies yet. Pick a sector above and start.',lvl:'Level {l} · {s}',inc:'Income: {x} / sec',val:'Sale value: {v}',expand:'Expand for {c}',sellCo:'Sell company',sure:'Sure? Tap again',
   founded:'Congratulations! You opened {n}',soldCo:'Sold {n} for {v}',expanded:'{n} reached level {l}',
   luxH:'Items owned',luxB:'Income bonus from items',luxNote:'Item prices move every second: buy cheap, sell high (you sell at 95% of the current price). Each category also gives its own perk on top of the income bonus.',bonus:'+{b}% to all income',sellL:'Sell for {v}',luxBought:'Congratulations! You bought {n}',luxSold:'Sold {n} for {v}',
-  nw:'Net worth: ',sellBiz:'Sell',tPm:'Player market',listIt:'List on player market',bizSold:'Sold {q} {n} for {v}',pmIntro:'Buy companies and items from other players, or list what you own at the price you choose. When someone buys your listing, the money reaches you even if you are not playing.',pmAll:'All',pmCo:'Companies',pmLux:'Items',pmMine:'My listings',pmNote:'The seller gets 95% of the price (5% market fee). Anything unsold after 7 days returns to its owner. Up to 10 listings per player.',coDefault:'My company',cats:['Watches','Cars','Yachts','Planes','Property']}
+  nw:'Net worth: ',sellBiz:'Sell',tPm:'Player market',listIt:'List on player market',bizSold:'Sold {q} {n} for {v}',pmIntro:'Buy companies and items from other players, or list what you own at the price you choose. When someone buys your listing, the money reaches you even if you are not playing.',pmAll:'All',pmCo:'Companies',pmLux:'Items',pmMine:'My listings',pmNote:'The seller gets 95% of the price (5% market fee). Anything unsold after 7 days returns to its owner. Up to 10 listings per player.',coDefault:'My company',cats:['Watches','Cars','Yachts','Planes','Property','Jewellery','Art','Horses & sport','Space & tech']}
 };
 const EL=()=>E[S.lang];
 
@@ -2539,7 +2539,55 @@ const LUX=[
  [1,'سيارة عائلية','Family car',3e4],[1,'سيارة رياضية','Sports car',3e5],[1,'سيارة فاخرة بسائق','Luxury car with driver',2e6],[1,'سيارة سباق خارقة','Hypercar',3e7],[1,'سيارة كلاسيكية نادرة','Rare classic car',4e8],
  [2,'قارب سريع','Speedboat',5e5],[2,'يخت فاخر','Luxury yacht',5e8],[2,'يخت عملاق','Superyacht',2e10],[2,'يخت بغوّاصة','Yacht with a submarine',8e11],
  [3,'طائرة مروحية','Helicopter',2e8],[3,'طائرة خاصة صغيرة','Light private jet',1e9],[3,'طائرة رجال أعمال','Business jet',8e9],[3,'طائرة ركاب خاصة','Private airliner',6e10],[3,'مكوك فضاء خاص','Private space shuttle',5e14],
- [4,'شقة على البحر','Seaside apartment',5e5],[4,'فيلا بمسبح','Villa with a pool',5e6],[4,'قصر','Palace',2e8],[4,'جزيرة خاصة','Private island',5e11],[4,'قصر على القمر','Palace on the Moon',1e17]
+ [4,'شقة على البحر','Seaside apartment',5e5],[4,'فيلا بمسبح','Villa with a pool',5e6],[4,'قصر','Palace',2e8],[4,'جزيرة خاصة','Private island',5e11],[4,'قصر على القمر','Palace on the Moon',1e17],
+ // lux2: appended only (saves keep item numbers); [4] is the picture (emoji) for items without a drawing
+ [0,'ساعة بغطاء من حجر نيزك','Meteorite stone watch',3e09,'⌚'],
+ [0,'ساعة فلكية بألف تعقيد','Grand astronomical watch',2e12,'⏱️'],
+ [0,'ساعة القرن الوحيدة','The one-of-a-century watch',8e15,'🕰️'],
+ [1,'سيارة كهربا فاخرة','Luxury electric car',5e09,'🚘'],
+ [1,'موكب سيارات مدرّعة','Armoured car convoy',3e12,'🚙'],
+ [1,'سيارة طايرة','Flying car',2e16,'🛸'],
+ [2,'يخت بمهبط طيارات','Yacht with a helipad',3e13,'🛳️'],
+ [2,'مدينة عايمة','Floating city',5e16,'🌊'],
+ [2,'أسطول يخوت','Yacht fleet',4e19,'⚓'],
+ [3,'طيارة بغرف نوم وجناح','Jet with bedrooms and a suite',4e12,'🛩️'],
+ [3,'أسطول طيارات خاصة','Private jet fleet',3e15,'✈️'],
+ [3,'صاروخ خاص','Private rocket',9e17,'🚀'],
+ [4,'برج سكني باسمك','A tower in your name',6e13,'🏙️'],
+ [4,'مدينة ذكية خاصة','Private smart city',4e17,'🌆'],
+ [4,'قصر تحت البحر','Palace under the sea',5e20,'🏰'],
+ [5,'خاتم فضة منقوش','Engraved silver ring',5000,'💍'],
+ [5,'سلسلة ذهب عيار 21','21-karat gold chain',80000,'📿'],
+ [5,'طقم لؤلؤ بحري','Sea pearl set',1.5e06,'🦪'],
+ [5,'عقد زمرد ملكي','Royal emerald necklace',4e07,'💚'],
+ [5,'تاج ياقوت','Ruby crown',9e08,'👑'],
+ [5,'ماسة زرقاء نادرة','Rare blue diamond',3e10,'💎'],
+ [5,'مجموعة جواهر أسطورية','Legendary jewel collection',2e13,'🧿'],
+ [5,'جوهرة النجم المفقود','Jewel of the lost star',5e17,'🌟'],
+ [6,'لوحة لفنان صاعد','Painting by a rising artist',10000,'🖼️'],
+ [6,'تمثال برونز','Bronze statue',200000,'🗿'],
+ [6,'مخطوطة قديمة','Ancient manuscript',5e06,'📜'],
+ [6,'لوحة زيتية من القرن اللي فات','Oil painting from the last century',1e08,'🎨'],
+ [6,'مزهرية أثرية','Antique vase',3e09,'🏺'],
+ [6,'مكتبة كتب نادرة','Library of rare books',8e10,'📚'],
+ [6,'متحف خاص','Private museum',6e12,'🏛️'],
+ [6,'قطعة من نيزك','A piece of a meteorite',4e16,'☄️'],
+ [7,'حصان عربي أصيل','Purebred Arabian horse',300000,'🐎'],
+ [7,'إسطبل خيول','Horse stables',8e06,'🏇'],
+ [7,'نادي جولف خاص','Private golf club',2e08,'⛳'],
+ [7,'فريق كورة محلي','Local football team',5e09,'⚽'],
+ [7,'حلبة سباق','Racing circuit',1.5e11,'🏁'],
+ [7,'نادي كورة عالمي','World football club',4e12,'🏆'],
+ [7,'استاد خاص','Private stadium',9e14,'🏟️'],
+ [7,'دوري رياضي باسمك','A sports league in your name',3e18,'🥇'],
+ [8,'روبوت منزلي','Home robot',20000,'🤖'],
+ [8,'معمل ذكاء اصطناعي','AI lab',1e07,'🧠'],
+ [8,'قمر صناعي خاص','Private satellite',6e09,'🛰️'],
+ [8,'مرصد فلكي','Observatory',2e11,'🔭'],
+ [8,'محطة فضاء صغيرة','Small space station',7e13,'🛸'],
+ [8,'رحلة للمريخ','A trip to Mars',2e16,'🪐'],
+ [8,'مستعمرة على المريخ','A colony on Mars',6e18,'🔴'],
+ [8,'كوكب صغير باسمك','A small planet in your name',1e21,'🌍']
 ];
 const luxB=i=>Math.round(Math.round(Math.log10(LUX[i][3]))*.5*LUX_K*100)/100;
 const LUX_SELL=.95;
@@ -3576,7 +3624,8 @@ setInterval(()=>{if(Date.now()-cbLast>700&&cb>0)cb=Math.max(0,cb-2.5);comboDraw(
 /* luxury: moving prices and category perks */
 function luxPrice(i){const x=LUX[i];if(!x)return 0;const t=tickNow(),sd=i*977+31,l=.15*vnoise(sd,0,t/45)+.05*vnoise(sd,1,t/6);return x[3]*Math.exp(Math.max(-.3,Math.min(.3,l)))*crashF(t)}
 function luxRank(i){return LUX.slice(0,i+1).filter(y=>y[0]==LUX[i][0]).length}
-function luxPerkOf(i){const r=luxRank(i);return [{tap:.2*r},{def:.03*r},{inc:.03*r*LUX_K},{tax:.04*r},{def:.02*r,tax:.02*r}][LUX[i][0]]}
+// items after the first 23 (lux2) get a rank 1..4 by price instead of their place, so adding many items keeps perks sane
+function luxPerkOf(i){const x=LUX[i],r=i<23?luxRank(i):1+Math.min(3,Math.floor(Math.log10(x[3])/5));return [{tap:.2*r},{def:.03*r},{inc:.03*r*LUX_K},{tax:.04*r},{def:.02*r,tax:.02*r},{tap:.04*r},{inc:.012*r*LUX_K},{def:.012*r},{tax:.015*r}][x[0]]}
 function luxPerk(){const z={tap:0,def:0,inc:0,tax:0};let k;try{k=(S.lux||[]).join()+'|'+LUX.length}catch(e){return z}
   if(luxPerk.k===k)return luxPerk.v;
   for(const i of S.lux){if(!LUX[i])continue;const p=luxPerkOf(i);for(const q in p)z[q]+=p[q]}
