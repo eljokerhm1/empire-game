@@ -2168,7 +2168,7 @@ function musicStart(){if(!auInit()||schedT)return;ac.resume().catch(()=>{});styA
   schedT=setInterval(()=>{while(nextT<ac.currentTime+.25){beat(step,nextT);nextT+=E8;step++}},60)}
 function musicStop(){mfStop();if(!ac||!schedT)return;clearInterval(schedT);schedT=null;musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(0,ac.currentTime+.8)}
 /* haptics (hap1): a short buzz on Android phones for taps, buys and errors; switch in the sound settings (AU.hap) */
-let hapAt=0;function hap(k){try{if(AU.hap===false||!navigator.vibrate||document.hidden)return;const p={tap:6,click:6,buy:18,cash:14,level:[20,60,30],err:[25,40,25]}[k];if(!p)return;
+let hapAt=0;function hap(k){try{if(AU.hap===false||!navigator.vibrate||document.hidden||(navigator.userActivation&&!navigator.userActivation.hasBeenActive))return;const p={tap:6,click:6,buy:18,cash:14,level:[20,60,30],err:[25,40,25]}[k];if(!p)return;
   const n=performance.now();if(k=='tap'&&n-hapAt<70)return;hapAt=n;navigator.vibrate(p)}catch(e){}}
 function sfx(k){
   hap(k);
