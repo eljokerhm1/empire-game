@@ -51,7 +51,8 @@ export async function perfRoute({ db, path, body, json, request }) {
   if (mem > 8 && typeof body.id === 'string' && /^[0-9a-f-]{36}$/.test(body.id)) await botMark(db, body.id, 'mem');
   const net = ['slow-2g', '2g', '3g', '4g'].includes(body.net) ? body.net : '';
   // a weak device: a phone with 4 cores or fewer, or any device with 3 GB of memory or less (iPhones do not tell memory)
-  const weak = (body.mob && cores && cores <= 4) || (mem && mem <= 3) ? 1 : 0;
+  // 2 = the game measured this device as slow and runs it in light mode (slw1)
+  const weak = body.slow ? 2 : (body.mob && cores && cores <= 4) || (mem && mem <= 3) ? 1 : 0;
   const id = typeof body.id === 'string' && /^[0-9a-f-]{36}$/.test(body.id) ? body.id : '';
   await growthSetup(db);
   await db.prepare(`INSERT INTO perf (created, player, weak, cores, mem, net, mob, ttfb, fcp, dcl, load, fps, lt)

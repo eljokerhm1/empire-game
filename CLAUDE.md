@@ -728,3 +728,6 @@
 
 ## Boot crash fix (Dec 23)
 - Owner's phone (holds a controlling stake in a listed company): 'Cannot access IPO_CTLX before initialization'. ipoDivRaw → wRate → rate → update ran from the first applyLang() before `const IPO_CTLX` (much further down) existed, which stopped the whole start script. ipoDivRaw now writes 1.5 out. The first renderBiz()/applyLang() is wrapped in a boot guard (error rethrown async so it is still reported, the game keeps starting). Test: ipo0.t.js (save with ipoH ctl). Rule: nothing reached from rate()/update() may use a const/let declared later in the script.
+
+## Light mode by measured speed (slw1)
+- Perf 23 Dec (bots out): 'weak' phones in light mode 52–58 fps, but 8-core 4 GB phones counted as strong 18–40 fps. The game now counts frames for 3 s (10 s and 16 s after load, then every 3 min, max 6 runs); two runs under 40 fps in a row → localStorage 'empire-slow', html.slow (no backdrop blur anywhere, coin glow paused) and the city clock at 10 fps (window.__citySlow). The <head> zoom script also applies html.slow before first paint. perf reports slow → perf.weak = 2. Event slow_on_<fps>. Test: slw.t.js 8 (CPU ×8 → slow) and slw.t.js 1 (stays off). No UPD row: it is automatic.

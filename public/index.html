@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070b14">
 <link rel="manifest" href="/manifest.webmanifest">
 <script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script>
-<script>try{var z=+localStorage.getItem('empire-zoom');if(z>=.85&&z<=1.3&&z!=1)document.documentElement.style.zoom=z}catch(e){}</script>
+<script>try{var z=+localStorage.getItem('empire-zoom');if(z>=.85&&z<=1.3&&z!=1)document.documentElement.style.zoom=z;if(localStorage.getItem('empire-slow'))document.documentElement.classList.add('slow')}catch(e){}</script>
 <script>
 /* moving to the game's own domain (src/mig.js): the old address hands this device's game to the new one */
 (function(){try{var q=new URLSearchParams(location.search),c=q.get('mig');
@@ -117,6 +117,7 @@ h1{font-size:clamp(22px,4.4vw,32px);background:var(--gg);-webkit-background-clip
 #coin::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 35%,#ffffff70 48%,transparent 60%);transform:translateX(-110%);animation:shine 4.5s ease-in-out infinite;will-change:transform;pointer-events:none}
 #coin:active{transform:translateY(6px) scale(.98);box-shadow:0 0 0 6px #e0a92a,0 0 0 8px #8a5a06,0 0 0 9px #ffe29a55,0 4px 0 #6d4704}
 #coin.nv,#coin.nv::after{animation-play-state:paused!important}
+html.slow *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.slow #coin,html.slow #coin::after{animation-play-state:paused!important}
 /* the glare sweeps with transform only, so the phone's graphics chip draws it, not the main thread */
 @keyframes shine{0%,60%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
 .ripple{position:fixed;pointer-events:none;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid #ffe29a;z-index:9;animation:rip .5s ease-out forwards}
@@ -3254,6 +3255,15 @@ function zmDraw(){const T=ZMT(),z=zmNow();const h=$('#zmH');if(!h)return;h.textC
 document.addEventListener('click',e=>{const b=e.target.closest('[data-zm]');if(!b)return;const z=+b.dataset.zm;
   try{localStorage.setItem('empire-zoom',String(z))}catch(x){}document.documentElement.style.zoom=z==1?'':z;zmDraw();evLog('zoom_'+String(z).replace('.',''))});
 setTimeout(zmDraw,0);
+/* slw1: phones that claim to be strong but draw slowly (data 23 Dec: 8-core 4 GB phones at 18-40 fps, while 'weak' phones in
+   light mode run at 52-58). Count frames for 3 s now and then; two low counts in a row put this device in light mode for good:
+   html.slow (no blur behind glass, coin glow paused) and the city at 10 fps. Saved per device in 'empire-slow'. */
+{let low=0,runs=0;const meas=()=>{if(document.hidden||adminOn||document.documentElement.classList.contains('slow')||runs>=6)return;runs++;
+  let fr=0;const t0=performance.now();const f=()=>{fr++;if(performance.now()-t0<3000)requestAnimationFrame(f);else{
+    if(document.hidden)return;const fps=fr/((performance.now()-t0)/1000);if(fps<40)low++;else low=0;
+    if(low>=2){try{localStorage.setItem('empire-slow','1')}catch(e){}document.documentElement.classList.add('slow');try{window.__citySlow&&window.__citySlow()}catch(e){}evLog('slow_on_'+Math.round(fps))}}};
+  requestAnimationFrame(f)};
+ setTimeout(meas,10000);setTimeout(meas,16000);setInterval(meas,180000)}
 /* sync1: one game on every device. A device remembers the cloud save's `updated` it last synced (empire-cloud-at) and sends it
    as `base`; the server refuses (409 newer) when another device saved since. Then, and on load / on coming back to the tab,
    cloudSync() compares progress (S.life = everything ever earned, kept through influence resets) and keeps the bigger game:
@@ -5512,7 +5522,8 @@ function vipEndNote(){const v=S.vipc||{},left=(v.until||0)-Date.now(),d=new Date
 // The city's SVG animations move slowly (clouds, a plane, smoke, lights), so they run on our own clock at 20 frames a
 // second (10 on weak phones) instead of the screen's 60: the same look for a fraction of the drawing work.
 {const city=$('#city');let seen=true,ct=0,cl=0,tm=0;
- const weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3||!!(navigator.connection&&navigator.connection.saveData),FPS=weak?10:20;
+ const weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3||!!(navigator.connection&&navigator.connection.saveData);let FPS=weak?10:20;
+ window.__citySlow=()=>{if(FPS==10)return;FPS=10;clearInterval(tm);tm=0;sync()};if(document.documentElement.classList.contains('slow'))FPS=10;
  const step=()=>{const n=performance.now();ct+=Math.min(1,(n-cl)/1000);cl=n;try{city.setCurrentTime(ct)}catch(e){}};
  const sync=()=>{try{city.pauseAnimations()}catch(e){}if(seen&&!document.hidden){if(!tm){cl=performance.now();tm=setInterval(step,1000/FPS)}}else{clearInterval(tm);tm=0}};
  sync();
@@ -6582,7 +6593,7 @@ setTimeout(()=>{try{if(document.hidden||adminOn||sessionStorage.getItem('empire-
     fetch('/api/perf',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id:me&&me.id||'',
       cores:navigator.hardwareConcurrency||0,mem:navigator.deviceMemory||0,net:c.effectiveType||'',save:!!c.saveData,mob:matchMedia('(pointer:coarse)').matches,
       ttfb:Math.round(n.responseStart||0),fcp:Math.round(fcp),dcl:Math.round(n.domContentLoadedEventEnd||0),load:Math.round(n.loadEventEnd||0),
-      fps:Math.round(fr/((performance.now()-t0)/1000)),lt,w:innerWidth})}).catch(()=>{})}catch(e){}},5200)}catch(e){}},25000);
+      fps:Math.round(fr/((performance.now()-t0)/1000)),lt,w:innerWidth,slow:document.documentElement.classList.contains('slow')})}).catch(()=>{})}catch(e){}},5200)}catch(e){}},25000);
 
 /* ask once to turn on notifications, a few minutes into play, saying why (the browser's own prompt comes only after «turn on»).
    Not on iPhone outside the installed app (it cannot), and never over another dialog. */
