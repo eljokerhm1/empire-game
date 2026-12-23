@@ -24,7 +24,7 @@ import { adminRoute, backGrant, liveGet } from './admin.js';
 import { supportRoute } from './support.js';
 import { rmRoute } from './ramadan.js';
 import { errRoute } from './errs.js';
-import { perfRoute, seenMark, seenFirst } from './growth.js';
+import { perfRoute, seenMark, seenFirst, botWhy, botMark } from './growth.js';
 
 // Leaderboard API for the game (called from src/worker.js for /api/* requests).
 // Needs a D1 database bound as DB, and an ADMIN_KEY secret for the admin panel.
@@ -401,6 +401,7 @@ export async function handleApi(request, env, path) {
     let body;
     try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
     if (!body || typeof body !== 'object') return json({ error: 'bad_json' }, 400);
+    { const bw = typeof body.id === 'string' && /^[0-9a-f-]{36}$/.test(body.id) ? botWhy(request) : ''; if (bw) await botMark(db, body.id, bw); }
 
     {
       const mg = await migRoute({ db, path, method: 'POST', url, body, json });
@@ -487,13 +488,13 @@ export async function handleApi(request, env, path) {
       const one = async (sql, ...a) => { try { return await db.prepare(sql).bind(...a).first('n') || 0; } catch { return 0; } };
       const st = {
         players: await one('SELECT COUNT(*) AS n FROM players'),
-        new1: await one('SELECT COUNT(*) AS n FROM players WHERE created > ?1', now - D),
-        new7: await one('SELECT COUNT(*) AS n FROM players WHERE created > ?1', now - 7 * D),
+        new1: await one('SELECT COUNT(*) AS n FROM players WHERE created > ?1 AND id NOT IN (SELECT player FROM bots)', now - D),
+        new7: await one('SELECT COUNT(*) AS n FROM players WHERE created > ?1 AND id NOT IN (SELECT player FROM bots)', now - 7 * D),
         act1: await one('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', now - D),
         act7: await one('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', now - 7 * D),
         // players who joined 2-9 days ago and came back at least a day after joining
-        retB: await one('SELECT COUNT(*) AS n FROM players WHERE created BETWEEN ?1 AND ?2', now - 9 * D, now - 2 * D),
-        retK: await one('SELECT COUNT(*) AS n FROM players WHERE created BETWEEN ?1 AND ?2 AND updated > created + ?3', now - 9 * D, now - 2 * D, D),
+        retB: await one('SELECT COUNT(*) AS n FROM players WHERE created BETWEEN ?1 AND ?2 AND id NOT IN (SELECT player FROM bots)', now - 9 * D, now - 2 * D),
+        retK: await one('SELECT COUNT(*) AS n FROM players WHERE created BETWEEN ?1 AND ?2 AND updated > created + ?3 AND id NOT IN (SELECT player FROM bots)', now - 9 * D, now - 2 * D, D),
         accounts: await one('SELECT COUNT(*) AS n FROM accounts'),
         chat1: await one('SELECT COUNT(*) AS n FROM chat WHERE created > ?1', now - D),
         refs: await one('SELECT COUNT(*) AS n FROM refs'),
@@ -501,13 +502,13 @@ export async function handleApi(request, env, path) {
         paidN: await one("SELECT COUNT(*) AS n FROM payments WHERE status IN ('approved', 'paid')"),
         pend: await one("SELECT COUNT(*) AS n FROM payments WHERE status = 'pending'"),
         online: await one('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', now - 5 * 60000),
-        newY: await one('SELECT COUNT(*) AS n FROM players WHERE created BETWEEN ?1 AND ?2', now - 2 * D, now - D),
+        newY: await one('SELECT COUNT(*) AS n FROM players WHERE created BETWEEN ?1 AND ?2 AND id NOT IN (SELECT player FROM bots)', now - 2 * D, now - D),
         paid1: await one("SELECT ROUND(COALESCE(SUM(usd), 0), 2) AS n FROM payments WHERE status IN ('approved', 'paid') AND created > ?1", now - D),
       };
       const all = async (sql, ...a) => { try { return (await db.prepare(sql).bind(...a).all()).results || []; } catch { return []; } };
       // per calendar day in the owner's time zone, last 14 days
       const tz = Math.max(-14, Math.min(14, Number(body.tz) || 0)) * 3600000, from = now - 14 * D;
-      const days = await all('SELECT CAST((created + ?1) / 86400000 AS INTEGER) AS d, COUNT(*) AS n FROM players WHERE created > ?2 GROUP BY d', tz, from);
+      const days = await all('SELECT CAST((created + ?1) / 86400000 AS INTEGER) AS d, COUNT(*) AS n FROM players WHERE created > ?2 AND id NOT IN (SELECT player FROM bots) GROUP BY d', tz, from);
       const rev = await all("SELECT CAST((created + ?1) / 86400000 AS INTEGER) AS d, ROUND(SUM(usd), 2) AS n FROM payments WHERE status IN ('approved', 'paid') AND created > ?2 GROUP BY d", tz, from);
       const regions = await all('SELECT region, COUNT(*) AS n FROM players GROUP BY region ORDER BY n DESC');
       const top = await all('SELECT name, wealth, cur FROM players WHERE banned = 0 ORDER BY wealth DESC LIMIT 5');

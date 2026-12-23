@@ -1170,6 +1170,8 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .bank .gxb{display:block;margin:2px auto 4px;width:auto;height:24px;min-height:0;padding:0 12px;border-radius:12px;font-size:12px;font-weight:700;line-height:22px;background:#1e293b;border:1px solid #f5c45188;color:#f5c451;box-shadow:none}.gxl{display:grid;gap:8px;margin:10px 0}.gxo{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;text-align:start;gap:2px 10px;padding:10px 12px}
 .gxo b{font-size:16px}.gxo span{grid-row:2;font-size:12px;opacity:.8}.gxo i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800}.gxn{color:#fbbf24;font-weight:700}.gxnote{font-size:12px;opacity:.7}
 #gxBtn[hidden]{display:none!important}
+#qkW{margin:4px 0 10px}#qkW .pri{width:100%}.qkn{color:var(--mute);font-size:12px;margin:6px 0 0;text-align:center}#qkW[hidden]{display:none}
+.acqk{margin:6px 0;padding:8px 10px;border:1px dashed var(--line,#334);border-radius:10px;font-size:13px}.acqk code{direction:ltr;unicode-bidi:isolate;font-weight:700;user-select:all}.acqk .row{gap:6px;margin-top:6px}.acqk .sec{padding:4px 10px;font-size:12px}
 .acsy{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;color:var(--mute);font-size:13px}.acsy .sec{padding:4px 10px;font-size:12px}.cidx .effgo{margin-top:6px;align-self:flex-start;min-height:36px;padding:0 14px;font-size:13px}.effbox h2{margin:0 0 4px}.efftot{color:var(--good,#34d399);font-weight:700;margin:6px 0}.effr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;display:flex;flex-direction:column;gap:6px;background:var(--glass)}.efft{display:flex;align-items:center;gap:10px}.efft>div{flex:1;display:flex;flex-direction:column}.efft small{color:var(--mute)}.effi{font-size:26px}.effl{font-size:12px;color:var(--mute);white-space:nowrap}.effd{display:flex;gap:4px}.effd i{flex:1;height:6px;border-radius:4px;background:var(--line2)}.effd i.on{background:var(--gold,#f5c451)}.effnow{color:#34d399;font-weight:700}.effnx{color:var(--mute)}.effmax{color:#34d399}.effr .pri{min-height:40px}</style>
 </head>
 <body class="onhome">
@@ -1188,7 +1190,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
     <div><b data-au="snd"></b><div class="aud" style="margin-top:6px"><button class="sec" id="auMus" data-au="music"></button><button class="sec" id="auSfx" data-au="sfx"></button><button class="sec" id="auHap" data-au="hap" hidden></button><label class="aud" style="flex:1 1 200px"><span data-au="vol"></span><input type="range" id="auVol" min="0" max="100"></label></div>
       <div class="aud" id="auSty" style="margin-top:8px" hidden><span data-au="sty" style="flex:1 1 100%;color:var(--mute);font-size:13px"></span><button class="sec" data-sty="calm" data-au="calm"></button><button class="sec" data-sty="arabic" data-au="arabic"></button><button class="sec" data-sty="up" data-au="up"></button></div></div>
     <div id="ntBox"><b id="ntH"></b><div class="aud" style="margin-top:6px;align-items:center"><span id="ntS" style="flex:1 1 100%;color:var(--mute);font-size:13px"></span><button class="sec" id="ntOn"></button><button class="sec" id="ntTest"></button></div></div>
-    <div><b data-ac="acct"></b><div id="acBox" style="margin-top:6px"><div><b id="acName"></b> <span id="acG"></span></div><div id="acSync" class="acsy" hidden><span id="acSyT"></span> <button class="sec" id="acSyB" type="button"></button></div><div class="row"><div id="gLink" hidden></div><button class="sec" id="acMake" data-ac="makeAcct" hidden></button><button class="sellb" id="acOut" data-ac="logout" hidden></button></div></div></div>
+    <div><b data-ac="acct"></b><div id="acBox" style="margin-top:6px"><div><b id="acName"></b> <span id="acG"></span></div><div id="acQk" class="acqk" hidden></div><div id="acSync" class="acsy" hidden><span id="acSyT"></span> <button class="sec" id="acSyB" type="button"></button></div><div class="row"><div id="gLink" hidden></div><button class="sec" id="acMake" data-ac="makeAcct" hidden></button><button class="sellb" id="acOut" data-ac="logout" hidden></button></div></div></div>
     <p class="note" data-k="setupNote"></p>
     <button class="pri" id="sGo" data-k="start"></button>
   </div>
@@ -1198,6 +1200,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
     <h2 id="auT" data-ac="authT"></h2>
     <p class="ps" data-ac="authS"></p>
     <div id="gBtn" hidden></div>
+    <div id="qkW"><button type="button" class="sec big2" id="auQuick"></button><p class="qkn" id="auQkN"></p></div>
     <div class="orl" data-ac="or"></div>
     <div class="subt" id="auTabs"><button data-am="signup" data-ac="signup"></button><button data-am="login" data-ac="login"></button></div>
     <form id="auForm">
@@ -3095,13 +3098,13 @@ async function post(path,body){const r=await fetch('/api/'+path,{method:'POST',h
 const aErr=e=>fill(AL_().e[e.message]||AL_().e.off,{w:e.d?.wait||10});
 function acText(){try{pwForgotDraw()}catch(e){}document.querySelectorAll('[data-ac]').forEach(el=>el.textContent=AL_()[el.dataset.ac]);
   document.querySelectorAll('[data-acp]').forEach(el=>el.placeholder=AL_()[el.dataset.acp]);
-  $('#auGo').textContent=authMode=='signup'?AL_().go1:AL_().go2;
+  $('#auGo').textContent=authMode=='signup'?AL_().go1:AL_().go2;try{qkText()}catch(e){}
   document.querySelectorAll('#auTabs button').forEach(b=>b.classList.toggle('on',b.dataset.am==authMode));
   $('#auPass').autocomplete=authMode=='signup'?'new-password':'current-password';
   acctBox();if(!$('#t-daily').hidden)dRender()}
 function acctBox(){const box=$('#acBox');if(!box)return;
   $('#acName').textContent=ACCT?ACCT.username:AL_().noAcct;$('#acG').textContent=ACCT&&ACCT.google?AL_().gOn:'';
-  $('#acOut').hidden=!ACCT;try{sySh()}catch(e){}$('#acMake').hidden=!!ACCT;$('#gLink').hidden=!ACCT||ACCT.google||!GCID;if(ACCT&&!ACCT.google&&GCID)gButton('#gLink')}
+  $('#acOut').hidden=!ACCT;try{sySh()}catch(e){}try{qkBox()}catch(e){}$('#acMake').hidden=!!ACCT;$('#gLink').hidden=!ACCT||ACCT.google||!GCID;if(ACCT&&!ACCT.google&&GCID)gButton('#gLink')}
 /* A/B tests (src/ab.js): new players get side A or B from their id; the server hears it once */
 var ABC={};
 function abV(k){const c=ABC[k]||{};if(c.win)return c.win;let v='';try{v=localStorage.getItem('empire-ab-'+k)||''}catch(e){}
@@ -3167,6 +3170,29 @@ function rsDo(t){if(adminOn||rsGone)return;rsGone=true;
   try{sessionStorage.setItem('empire-rs','1')}catch(e){}
   removeEventListener('pagehide',save);location.reload()}
 try{if(sessionStorage.getItem('empire-rs')){sessionStorage.removeItem('empire-rs');setTimeout(()=>toast(S.lang=='en'?'🔄 Your game was started over from zero by the admin team. Good luck with the fresh start!':'🔄 حسابك اتبدأ من الصفر بقرار من الإدارة. بالتوفيق في البداية الجديدة!',7000),6000)}}catch(e){}
+/* quick start (qk1): «ابدأ اللعب على طول» makes a real account with no typing: username we+8 digits, random password, name «لاعب NNNN».
+   The login is kept in localStorage 'empire-quick' and shown in the account box (copy, change password) until the password is changed. */
+const QKT=()=>S.lang=='en'?{b:'▶️ Start playing now',n:'Your account is made for you. Your login is in Settings, you can change it any time.',g:'🔐 Link Google so your account stays safe even if you lose this phone:',
+  h:'🔑 Your login (to play on another device):',u:'Username',p:'Password',cp:'📋 Copy',ch:'🔒 Change password',okc:'Copied ✓',busy:'Getting your empire ready…'}
+  :{b:'▶️ ابدأ اللعب على طول',n:'الحساب بيتعمل لوحده. بيانات دخولك في الإعدادات وتقدر تغيّرها في أي وقت.',g:'🔐 اربط حسابك بجوجل علشان يفضل في أمان حتى لو الموبايل ضاع:',
+  h:'🔑 بيانات دخولك (علشان تلعب من جهاز تاني):',u:'اسم المستخدم',p:'كلمة السر',cp:'📋 انسخ',ch:'🔒 غيّر كلمة السر',okc:'اتنسخت ✓',busy:'بنجهّزلك إمبراطوريتك…'};
+function qkGet(){try{const q=JSON.parse(localStorage.getItem('empire-quick')||'null');return q&&q.u&&q.p?q:null}catch(e){return null}}
+function qkText(){const T=QKT();$('#auQuick').textContent=T.b;$('#auQuick').className=(GCID?'sec':'pri')+' big2';$('#auQkN').textContent=T.n;$('#qkW').hidden=authMode!='signup'}
+function qkRnd(n,a){const v=crypto.getRandomValues(new Uint32Array(n));return [...v].map(x=>a[x%a.length]).join('')}
+$('#auQuick').addEventListener('click',async()=>{const b=$('#auQuick'),T=QKT();if(b.disabled)return;b.disabled=true;b.textContent=T.busy;$('#auErr').textContent='';evLog('su_quick_try');
+  const password=qkRnd(10,'abcdefghjkmnpqrstuvwxyz23456789');let d=null,username='',last=null;
+  for(let i=0;i<4&&!d;i++){username='we'+qkRnd(8,'0123456789');
+    const rb={id:me.id,token:me.token,username,password,name:(S.lang=='en'?'Player ':'لاعب ')+qkRnd(4,'0123456789'),contact:'',cur:S.cur,wealth:S.best,src:srcGet()};
+    try{d=await post('auth/register',rb)}catch(er){last=er;if(/^name_/.test(er.message)){rb.name='';try{d=await post('auth/register',rb)}catch(e2){last=e2}}else if(er.message!='taken')break}}
+  b.disabled=false;qkText();
+  if(!d){$('#auErr').textContent=aErr(last||new Error('off'));sfx('err');evLog('auth_err');return}
+  try{localStorage.setItem('empire-quick',JSON.stringify({u:username,p:password}))}catch(e){}
+  pxEv('reg');nOnce('n_acct');evLog('su_quick');evFlush();credSave(username,password,d.name);joined(d)});
+function qkBox(){const w=$('#acQk');if(!w)return;const q=qkGet();w.hidden=!(ACCT&&q&&q.u==ACCT.username);if(w.hidden)return;const T=QKT(),E=t=>String(t).replace(/[<&>"]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt;','"':'&quot;'})[c]);
+  w.innerHTML=`<div>${E(T.h)}</div><div>${E(T.u)}: <code>${E(q.u)}</code></div><div>${E(T.p)}: <code>${E(q.p)}</code></div><div class="row"><button class="sec" type="button" data-qk="cp">${E(T.cp)}</button><button class="sec" type="button" data-qk="ch">${E(T.ch)}</button></div>${GCID&&!ACCT.google?`<div style="margin-top:8px">${E(T.g)}</div>`:''}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qk]');if(!b)return;const q=qkGet();if(!q)return;
+  if(b.dataset.qk=='cp'){const t=`wealth-empires.com\n${QKT().u}: ${q.u}\n${QKT().p}: ${q.p}`;try{navigator.clipboard.writeText(t).then(()=>toast(QKT().okc)).catch(()=>{})}catch(x){}evLog('su_quick_copy')}
+  else{try{pwDlg(false)}catch(x){}}});
 /* sync1: one game on every device. A device remembers the cloud save's `updated` it last synced (empire-cloud-at) and sends it
    as `base`; the server refuses (409 newer) when another device saved since. Then, and on load / on coming back to the tab,
    cloudSync() compares progress (S.life = everything ever earned, kept through influence resets) and keeps the bigger game:
@@ -6467,7 +6493,8 @@ function pwDlg(must){const A=pwT();let m=$('#pwDlg');
     if(p1.length<6){e.textContent=A.e.short_password;return}if(p1!==p2){e.textContent=A.e.same;return}
     $('#pwSave').disabled=true;const {ok,d}=await xApi('auth/passwd',{password:p1,old:must?'':($('#pwOld')||{}).value||''});$('#pwSave').disabled=false;
     if(!ok){e.textContent=A.e[d&&d.error]||A.e.off;return}
-    try{localStorage.removeItem('empire-pw-new')}catch(er){}m.hidden=true;toast(A.done,6000);evLog(must?'pw_new':'pw_change')});
+    try{localStorage.removeItem('empire-pw-new');localStorage.removeItem('empire-quick')}catch(er){}try{acctBox()}catch(er){}m.hidden=true;toast(A.done,6000);evLog(must?'pw_new':'pw_change')});
+  try{const q=qkGet();if(!must&&q&&$('#pwOld'))$('#pwOld').value=q.p}catch(e){}
   m.hidden=false;setTimeout(()=>$(must?'#pwN1':'#pwOld')?.focus(),60)}
 // after signing in with a temporary password (the page reloads after sign-in): ask for a new one
 setTimeout(()=>{try{if(localStorage.getItem('empire-pw-new')&&me&&me.id)pwDlg(true)}catch(e){}},2500);

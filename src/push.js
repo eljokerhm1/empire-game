@@ -654,7 +654,7 @@ export async function ownerReport(db, now, p, keep) {
   const pay = await db.prepare("SELECT ROUND(COALESCE(SUM(usd), 0), 2) AS usd, COUNT(*) AS n FROM payments WHERE status IN ('approved', 'paid') AND created > ?1").bind(start).first().catch(() => null) || {};
   const v = {
     usd: +pay.usd || 0, pays: pay.n || 0,
-    nw: await c('SELECT COUNT(*) AS n FROM players WHERE created > ?1', start),
+    nw: await c('SELECT COUNT(*) AS n FROM players WHERE created > ?1 AND id NOT IN (SELECT player FROM bots)', start),
     act: await c('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', start),
     // players who joined yesterday and came back today
     d1: await c('SELECT COUNT(*) AS n FROM players WHERE created BETWEEN ?1 AND ?2 AND updated > ?2', start - 24 * H, start),

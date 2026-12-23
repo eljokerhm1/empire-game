@@ -704,3 +704,17 @@
 - Logout clears 'empire-cloud-at'; login (`adopt`) sets it. Tests: editing localStorage must happen off the game page
   (e.g. on /robots.txt), because the game's pagehide save() overwrites it.
 - sync2: account box line #acSync (`sySh`, texts `SYNT()`; SYT was taken) = time since `cloudAt` + «احفظ دلوقتي» (#acSyB → save + cloudPush(true), event sync_btn). UPD row sync1.
+
+## Quick start (qk1)
+- Data 16–23 Dec: 31 visitors saw the sign-up box, none typed in it. «▶️ ابدأ اللعب على طول» (#auQuick, under the Google button, `pri` when
+  there is no Google client id) registers a real account with no typing: username `we`+8 digits, random 10-letter password, name «لاعب NNNN».
+  The login is kept in localStorage 'empire-quick' and shown in the account box (#acQk: copy, change password, «link Google» hint) until the
+  password is changed (pwDlg pre-fills the old one). Events su_quick_try / su_quick / su_quick_copy; funnel row in the panel. Owner wants
+  Google sign-in kept as the first, safest option. No UPD row (only new players see it).
+
+## Bots out of the numbers (bot1)
+- 7 days to 23 Dec: 121 "new players", 113 of them from US/EU time zones on desktop, many reporting 16–32 GB memory and ~7 fps (browsers
+  report at most 8 GB): crawlers (Google, ad review, link previews). Table `bots` (player, why ua|net|mem, at): every API POST with a player id
+  checks `botWhy(request)` (user agent, or cf.asOrganization of a cloud network; Cloudflare WARP is not counted) and perf marks mem > 8.
+  New-player counts leave them out: growth cohort (+ `bots` count shown in the «nw» page), admin.js stats + mkt sources, api.js stats, push.js
+  owner report. The table was created in production by hand before the deploy (queries reference it).

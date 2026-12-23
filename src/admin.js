@@ -151,7 +151,7 @@ export async function adminRoute({ db, env, path, method, body, url, json, isAdm
         SUM(p.created < ?3) AS e7, SUM(p.created < ?3 AND p.updated > p.created + 7 * ?4) AS d7,
         SUM(m.usd IS NOT NULL) AS payers, ROUND(SUM(COALESCE(m.usd, 0)), 2) AS usd
       FROM players p LEFT JOIN (SELECT player, SUM(usd) AS usd FROM payments WHERE status IN ('approved', 'paid') GROUP BY player) m ON m.player = p.id
-      WHERE p.created > ?1 GROUP BY s ORDER BY n DESC LIMIT 40`).bind(from, now - D, now - 7 * D, D).all();
+      WHERE p.created > ?1 AND p.id NOT IN (SELECT player FROM bots) GROUP BY s ORDER BY n DESC LIMIT 40`).bind(from, now - D, now - 7 * D, D).all();
     let codes = [];
     try { codes = await promoList(db); } catch { codes = []; }
     return json({ ok: true, days, srcs, codes });
@@ -197,7 +197,7 @@ export async function adminRoute({ db, env, path, method, body, url, json, isAdm
       k: {
         online: await c('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', now - 5 * 60000),
         act1: await c('SELECT COUNT(*) AS n FROM players WHERE updated > ?1', now - D),
-        new1: await c('SELECT COUNT(*) AS n FROM players WHERE created > ?1', now - D),
+        new1: await c('SELECT COUNT(*) AS n FROM players WHERE created > ?1 AND id NOT IN (SELECT player FROM bots)', now - D),
         players: await c('SELECT COUNT(*) AS n FROM players'),
         pend: await c("SELECT COUNT(*) AS n FROM payments WHERE status = 'pending'"),
         sus: await c('SELECT COUNT(*) AS n FROM players WHERE ac_f > 0 AND trust = 0 AND banned = 0'),
@@ -331,7 +331,7 @@ export async function adminRoute({ db, env, path, method, body, url, json, isAdm
     const pay = {};
     for (const r of pays) pay[r.bonus || 'none'] = r;
     // payers and money in the period, and how much of the money came with an offer
-    const firstNew = ((await one(db, 'SELECT COUNT(*) AS n FROM players WHERE created > ?1', from)) || {}).n || 0;
+    const firstNew = ((await one(db, 'SELECT COUNT(*) AS n FROM players WHERE created > ?1 AND id NOT IN (SELECT player FROM bots)', from)) || {}).n || 0;
     const back = await one(db, `SELECT COUNT(*) AS n, SUM(cb_until = 0) AS used FROM players WHERE cb_at > ?1`, from) || {};
     const backBuy = await one(db, `SELECT COUNT(DISTINCT p.id) AS u, ROUND(COALESCE(SUM(m.usd), 0), 2) AS usd FROM players p JOIN payments m ON m.player = p.id
       WHERE p.cb_at > ?1 AND m.status IN ('approved', 'paid') AND m.created > p.cb_at AND m.created < p.cb_at + 30 * ?2`, from, D) || {};

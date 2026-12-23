@@ -17,6 +17,7 @@ async function growthSetup(db) {
       ttfb INTEGER NOT NULL, fcp INTEGER NOT NULL, dcl INTEGER NOT NULL, load INTEGER NOT NULL, fps INTEGER NOT NULL, lt INTEGER NOT NULL)`),
     db.prepare('CREATE INDEX IF NOT EXISTS perf_created ON perf (created)'),
     db.prepare('CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS bots (player TEXT PRIMARY KEY, why TEXT NOT NULL, at INTEGER NOT NULL)'),
   ]);
   // when counting began: players who joined earlier have no milestones, so the page only looks at players from then on
   await db.prepare("INSERT OR IGNORE INTO settings (name, value) VALUES ('growth_start', ?1)").bind(String(Date.now())).run();
@@ -46,6 +47,8 @@ export async function perfRoute({ db, path, body, json, request }) {
   RL.set(ip, r);
   const n = (v, hi) => Math.max(0, Math.min(hi, Math.round(Number(v) || 0)));
   const cores = n(body.cores, 64), mem = Math.max(0, Math.min(64, Number(body.mem) || 0));
+  // browsers report at most 8 GB (navigator.deviceMemory); more = a crawler or headless browser on a server
+  if (mem > 8 && typeof body.id === 'string' && /^[0-9a-f-]{36}$/.test(body.id)) await botMark(db, body.id, 'mem');
   const net = ['slow-2g', '2g', '3g', '4g'].includes(body.net) ? body.net : '';
   // a weak device: a phone with 4 cores or fewer, or any device with 3 GB of memory or less (iPhones do not tell memory)
   const weak = (body.mob && cores && cores <= 4) || (mem && mem <= 3) ? 1 : 0;
@@ -79,12 +82,13 @@ export async function growthAdmin(db, op, body, json) {
   const start = Number((await db.prepare("SELECT value FROM settings WHERE name = 'growth_start'").first('value')) || 0);
   const from = Math.max(now - days * D, start), today = day(now);
   // the cohort: players who joined in the period (not the owner's test account names; banned ones left out)
-  const cohort = `SELECT id, created, src, cur, updated FROM players WHERE created > ?1 AND banned = 0`;
+  const cohort = `SELECT id, created, src, cur, updated FROM players WHERE created > ?1 AND banned = 0 AND id NOT IN (SELECT player FROM bots)`;
+  const bots = (await db.prepare('SELECT COUNT(*) AS n FROM players WHERE created > ?1 AND id IN (SELECT player FROM bots)').bind(from).first('n')) || 0;
   const total = (await db.prepare(`SELECT COUNT(*) AS n FROM (${cohort})`).bind(from).first('n')) || 0;
   const ms = {};
   try {
     const { results } = await db.prepare(`SELECT f.k, COUNT(DISTINCT f.p) AS u FROM feat f JOIN (${cohort}) c ON c.id = f.p
-      WHERE f.k LIKE 'n\\_%' ESCAPE '\\' GROUP BY f.k`).bind(from).all();
+      WHERE (f.k LIKE 'n\\_%' ESCAPE '\\' OR f.k = 'su_quick') GROUP BY f.k`).bind(from).all();
     for (const r of results) ms[r.k] = r.u;
   } catch { /* no usage numbers yet */ }
   // came back: the next day, and a week or more later (only players old enough to have had the chance)
@@ -116,7 +120,7 @@ export async function growthAdmin(db, op, body, json) {
   const perf = { all: grp(pr), weak: grp(pr.filter(r => r.weak)), strong: grp(pr.filter(r => !r.weak)),
     net: Object.fromEntries(['4g', '3g', '2g', ''].map(k => [k || '?', grp(pr.filter(r => (r.net || '').replace('+save', '') === k || (k === '2g' && /2g/.test(r.net || ''))))])) };
 
-  return json({ ok: true, days, start, total, ms, ret: { e1: ret.e1 || 0, d1: ret.d1 || 0, e7: ret.e7 || 0, d7: ret.d7 || 0, back: ret.back || 0 }, acct, paid, splits, perf });
+  return json({ ok: true, days, start, total, bots, ms, ret: { e1: ret.e1 || 0, d1: ret.d1 || 0, e7: ret.e7 || 0, d7: ret.d7 || 0, back: ret.back || 0 }, acct, paid, splits, perf });
 }
 
 // Wealth spread (panel «pl» card): registered, not banned players with wealth > 0, grouped by powers of ten of their best wealth.
@@ -130,4 +134,26 @@ export async function wdistAdmin(db, body, json) {
   const sum = w.reduce((a, v) => a + v, 0), part = f => n ? w.slice(0, Math.max(1, Math.round(n * f))).reduce((a, v) => a + v, 0) / sum : 0;
   return json({ ok: true, n, buckets: (() => { const ks = Object.keys(b).map(Number); if (!ks.length) return []; const out = []; for (let k = Math.min(...ks); k <= Math.max(...ks); k++) out.push([k, b[k] || 0]); return out; })(),
     median: n ? w[Math.floor(n / 2)] : 0, top: n ? w[0] : 0, top1: part(0.01), top10: part(0.1) });
+}
+
+// bot1: crawlers and headless browsers (search engines, ad and link-preview checkers, test robots) run the game page and look like
+// new players. They are kept in table bots and left out of every "new players" count (panel, nightly report, funnel, sources).
+const BOT_UA = /bot\b|bot\/|crawl|spider|slurp|mediapartners|adsbot|google-inspectiontool|googleother|lighthouse|pagespeed|headlesschrome|facebookexternalhit|meta-externalagent|bytespider|tiktokspider|petalbot|yandex|baiduspider|python|curl|wget|go-http|java\/|node-fetch|axios|playwright|puppeteer|phantomjs|selenium/i;
+// cloud and data-centre networks: people don't browse from these (Cloudflare is left out: WARP users are real people)
+const BOT_ASN = /^(google llc|amazon|amazon\.com|amazon technologies|microsoft corporation|digitalocean|ovh|hetzner|linode|akamai|oracle|alibaba|tencent|bytedance|facebook|meta platforms|choopa|vultr|the constant company|m247|leaseweb|contabo|scaleway|datacamp|hostinger)/i;
+export function botWhy(request) {
+  try {
+    const ua = request.headers.get('user-agent') || '';
+    if (!ua || BOT_UA.test(ua)) return 'ua';
+    const org = String((request.cf && request.cf.asOrganization) || '');
+    if (org && BOT_ASN.test(org)) return 'net';
+  } catch { /* not a worker request */ }
+  return '';
+}
+const BM = new Set();
+export async function botMark(db, id, why) {
+  if (!id || BM.has(id)) return;
+  if (BM.size > 20000) BM.clear();
+  BM.add(id);
+  try { await growthSetup(db); await db.prepare('INSERT OR IGNORE INTO bots (player, why, at) VALUES (?1, ?2, ?3)').bind(id, why, Date.now()).run(); } catch { /* counted next time */ }
 }
