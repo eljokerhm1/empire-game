@@ -865,3 +865,10 @@
 - Projects manager: `mgBizGain(i)` = real extra income of one unit (milestones included, after running costs); units that pay back slower than
   `MG_PB` (2 days) are skipped (late game it burned ~20% of wealth for +1.6% income). Status says so (pbSkip).
 - Soak test (scratchpad soak2.t.js): all 11 managers on a late save → income ×2.3 in 2 min, wealth steady, no NaN, no errors.
+
+## Wealth breakdown (nw3)
+- Tap `#nw` («🏦 ثروتك كلها ›», role=button) → `nwOpen()` (lrnDlg 'nwDlg', class nwd).
+- `nwParts()` rows [key, icon, ar, en, value, go]: cash, biz, stocks+ipo, companies, lux, re, world+mega, heldOut, other (am, pwin, fundV), −loan.
+  They sum to netWorth(). go 're' → sub3.bank='re' + navGo('bank') + exRender('bank'); others → navGo.
+- `nwSnap()` keeps S.nwH ([t, value], 48 points, one per 30 min; every 60 s check). `nwSpark()` draws the SVG line, with the change since the first point.
+- Tip when idle cash is more than 40% of wealth.

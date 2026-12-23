@@ -108,7 +108,12 @@ h1{font-size:clamp(22px,4.4vw,32px);background:var(--gg);-webkit-background-clip
 .big{font-size:clamp(34px,6.4vw,50px);background:var(--gg);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
 .ps{color:var(--mute);font-weight:500;font-size:14px}
 #rate{color:var(--g2);font-weight:600;background:#10b98114;border:1px solid #10b98133;border-radius:999px;padding:2px 12px}
-#nw{font-weight:700;color:var(--gold2,#f7bd2b);font-size:15px}
+#nw{font-weight:700;color:var(--gold2,#f7bd2b);font-size:15px;cursor:pointer;text-decoration:underline dotted 1px;text-underline-offset:4px}
+.nwd .nwtot{font-size:26px;font-weight:800;color:var(--gold2,#f7bd2b)}.nwd .nwup{color:#22c55e;font-weight:700}.nwd .nwdn{color:#ef4444;font-weight:700}
+.nwd .nwsp{width:100%;height:60px;margin:6px 0}.nwd .nwbest{display:block;opacity:.8;margin-bottom:8px}.nwd .nwl{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.nwd .nwr{display:flex;align-items:center;gap:8px;width:100%;text-align:start;padding:8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:inherit;font:inherit}
+.nwd .nwi{font-size:20px}.nwd .nwt{flex:1;display:flex;flex-direction:column;gap:4px}.nwd .nwb{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.nwd .nwb i{display:block;height:100%;background:var(--gold2,#f7bd2b)}
+.nwd .nwv{display:flex;flex-direction:column;align-items:flex-end}.nwd .nwh{display:block;opacity:.7;margin:6px 0}.nwd .nwtip{padding:8px 10px;border-radius:10px;background:rgba(247,189,43,.12);border:1px solid rgba(247,189,43,.35);margin:6px 0;font-size:14px}
 #coin{position:relative;width:156px;height:156px;margin:10px 0 4px;border-radius:50%;padding:0;
  background:radial-gradient(circle at 32% 28%,#fff3c4 0%,#ffd970 18%,#f5c451 42%,#d0921a 72%,#8a5a06 100%);
  color:#5b3a00;font:700 44px var(--disp);text-shadow:none;
@@ -2146,7 +2151,7 @@ function update(){
   const gain=Math.max(0,repFor(S.life)-S.rep);
   setT($('#repGain'),String(gain));setT($('#repBonus'),'+'+fmtPct(S.rep*1.5)+'%');
   $('#prestige').disabled=gain<1;
-  try{setT($('#nw'),E[S.lang].nw+money(netWorth()))}catch(e){}
+  try{setT($('#nw'),E[S.lang].nw+money(netWorth())+' ›')}catch(e){}
   shareText();
 }
 
@@ -2700,6 +2705,26 @@ $('#luxList').addEventListener('click',e=>{
 function bizValue(){let v=0;for(let i=0;i<SLOT.length;i++){const o=S.own[i];if(o)v+=.5*SLOT[i][0]*bizF(i)*(1.15**o-1)/.15}return v}
 function netWorth(){return S.cash+bizValue()+stocksValue()+(S.cos||[]).reduce((a,co)=>a+coVal(co),0)+luxValue()+reValue()+ipoHeld()+wValue()+amValue()+pwinValue()+(S.fundV||0)+heldOut()-(S.loan?S.loan.d:0)}
 // nw2: money parked in running deals (the stake) and in cargo at sea (its cost) is still the player's: count it, or wealth dips while it is out
+// nw3: tap «ثروتك كلها» → what the wealth is made of (share bar + go button per part) and a 24h history (S.nwH, one point / 30 min, 48 kept)
+function nwSnap(){if(!S)return;const h=S.nwH=Array.isArray(S.nwH)?S.nwH:[],n=Date.now();if(h.length&&n-h[h.length-1][0]<18e5)return;const v=netWorth();if(!isFinite(v))return;h.push([n,Math.round(v)]);while(h.length>48)h.shift()}
+function nwParts(){const z=f=>{try{const v=f();return isFinite(v)?v:0}catch(e){return 0}};return [
+ ['cash','💵','الكاش','Cash',S.cash,'home'],['biz','🏪','المشاريع','Projects',z(bizValue),'biz'],['stk','📈','الأسهم','Stocks',z(stocksValue)+z(ipoHeld),'mkt'],
+ ['co','🏢','شركاتك','Your companies',z(()=>(S.cos||[]).reduce((a,c)=>a+coVal(c),0)),'co'],['lux','💎','الفخامة','Luxury',z(luxValue),'lux'],
+ ['re','🏙️','العقارات','Real estate',z(reValue),'re'],['w','🌍','العالم والمشاريع الضخمة','World & mega projects',z(wValue),'world'],
+ ['out','🤝','في صفقات وشحنات','In deals & shipments',z(heldOut),'co'],['oth','🎁','حاجات تانية (مزادات، صناديق)','Other (auctions, funds)',z(amValue)+z(pwinValue)+(S.fundV||0),'mkt'],
+ ['loan','🏦','القرض','Loan',-(S.loan?S.loan.d:0),'bank']].filter(r=>Math.abs(r[4])>=1)}
+function nwSpark(h){if(h.length<2)return '';const v=h.map(x=>x[1]),mn=Math.min(...v),mx=Math.max(...v),W=300,Hh=60,sp=mx-mn||1;
+  const pts=h.map((x,i)=>(i/(h.length-1)*W).toFixed(1)+','+(Hh-4-(x[1]-mn)/sp*(Hh-8)).toFixed(1)).join(' ');const up=v[v.length-1]>=v[0];
+  return `<svg viewBox="0 0 ${W} ${Hh}" class="nwsp" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up?'#22c55e':'#ef4444'}" stroke-width="2.5" stroke-linejoin="round"/></svg>`}
+function nwOpen(){nwSnap();evLog('nw_open');const en=S.lang=='en',x=lrnDlg('nwDlg','nwd');
+  const draw=()=>{const P=nwParts(),tot=netWorth(),pos=P.reduce((a,r)=>a+Math.max(0,r[4]),0)||1,h=S.nwH||[];
+    let ch='';if(h.length>1){const d=tot-h[0][1],pc=h[0][1]>0?d/h[0][1]*100:0;ch=`<small class="${d>=0?'nwup':'nwdn'}" dir="ltr">${d>=0?'▲':'▼'} ${Math.abs(pc).toFixed(1)}%</small> <small>${en?'over the last '+Math.max(1,Math.round((Date.now()-h[0][0])/36e5))+' h':'في آخر '+Math.max(1,Math.round((Date.now()-h[0][0])/36e5))+' ساعة'}</small>`}
+    let o=`<h2>🏦 ${en?'Your total wealth':'ثروتك كلها'}</h2><div class="nwtot">${money(tot)}</div><div>${ch}</div>${nwSpark(h)}`;
+    o+=`<small class="nwbest">🏆 ${en?'Record':'أعلى رقم وصلته'}: ${money(Math.max(S.best||0,tot))}</small><div class="nwl">`;
+    P.sort((a,b)=>b[4]-a[4]).forEach(r=>{const pc=Math.max(0,r[4])/pos*100;o+=`<button type="button" class="nwr" data-nwg="${r[5]}"><span class="nwi">${r[1]}</span><span class="nwt"><b>${en?r[3]:r[2]}</b><i class="nwb"><i style="width:${pc.toFixed(1)}%"></i></i></span><span class="nwv"><b>${money(r[4])}</b><small dir="ltr">${r[4]<0?'−':pc>0&&pc<.1?'<0.1%':pc.toFixed(pc<10?1:0)+'%'}</small></span></button>`});
+    o+='</div>';const cp=Math.max(0,S.cash)/pos;if(cp>.4&&tot>1e6)o+=`<div class="nwtip">💡 ${en?Math.round(cp*100)+'% of your wealth is idle cash. Cash earns nothing: put it in projects, stocks or the world, or turn your managers on.':Math.round(cp*100)+'% من ثروتك كاش واقف ومبيكسبش حاجة. حطه في مشاريع أو أسهم أو العالم، أو شغّل المديرين.'}</div>`;o+=`<small class="nwh">${en?'Money in deals and shipments still counts: it comes back when they finish.':'الفلوس اللي في الصفقات والشحنات بتتحسب من ثروتك، وبترجعلك لما تخلص.'}</small><button type="button" class="sec" data-close>${en?'Close':'قفل'}</button>`;x.innerHTML=o};
+  draw();if(!x.dataset.nw){x.dataset.nw=1;x.addEventListener('click',e=>{const b=e.target.closest('[data-nwg]');if(!b)return;const g=b.dataset.nwg;$('#nwDlg').hidden=true;
+    if(g=='re'){try{sub3.bank='re';navGo('bank');exRender('bank')}catch(er){navGo('bank')}}else if(g!='home')navGo(g)})}}
 function heldOut(){let v=0;try{(S.dv||[]).forEach(d=>{v+=+d.a||0});(S.ex||[]).forEach(x=>{v+=+x.c||0})}catch(e){}return v}
 const vis=id=>!$('#t-'+id).hidden;
 function ecoLang(){
@@ -2709,6 +2734,8 @@ function ecoLang(){
 }
 document.querySelectorAll('nav [data-t]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.t;if(t=='mkt')renderMkt();if(t=='co')renderCo();if(t=='lux')renderLux()}));
 ecoLang();
+{const nw=$('#nw');if(nw){nw.setAttribute('role','button');nw.tabIndex=0;nw.addEventListener('click',()=>{try{nwOpen()}catch(e){}});nw.addEventListener('keydown',e=>{if(e.key=='Enter')nwOpen()})}}
+setInterval(()=>{try{nwSnap()}catch(e){}},60000);setTimeout(()=>{try{nwSnap()}catch(e){}},5000);
 setInterval(()=>{if(document.hidden)return;if(vis('mkt'))updMkt();if(vis('co'))updCo();if(vis('lux'))updLux()},1000);
 
 // boot guard: a first draw that throws (e.g. a const defined further down) must not stop the rest of the game from starting;
