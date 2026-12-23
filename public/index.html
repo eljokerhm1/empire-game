@@ -3146,7 +3146,7 @@ function gButton(sel){
   if(!gLoaded){gLoaded=true;const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>{gButton('#gBtn');acctBox()};document.head.appendChild(s)}}
 async function gDone(r){try{const d=await post('auth/google',{credential:r.credential,id:me.id,token:me.token,cur:S.cur,wealth:S.best,src:srcGet()});if(d.created)pxEv('reg');
   if(d.login&&d.id!=me.id){$('#auErr').textContent=AL_().loading;return adopt(d)}
-  if(d.linked){ACCT.google=true;acctBox();toast(AL_().linked);return}
+  if(d.linked){ACCT.google=true;acctBox();const qm=$('#qk2Dlg');if(qm&&!qm.hidden){qm.hidden=true;evLog('qk2_linked');toast(QK2().done);return}toast(AL_().linked);return}
   joined({...d,google:true})}catch(err){$('#auErr').textContent=aErr(err);toast(aErr(err))}}
 $('#acOut').addEventListener('click',async()=>{await cloudPush(true);try{await post('auth/logout',{id:me.id,token:me.token})}catch(e){}
   S=Object.assign(fresh(),{cur:S.cur,lang:S.lang});
@@ -3193,6 +3193,24 @@ function qkBox(){const w=$('#acQk');if(!w)return;const q=qkGet();w.hidden=!(ACCT
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qk]');if(!b)return;const q=qkGet();if(!q)return;
   if(b.dataset.qk=='cp'){const t=`wealth-empires.com\n${QKT().u}: ${q.u}\n${QKT().p}: ${q.p}`;try{navigator.clipboard.writeText(t).then(()=>toast(QKT().okc)).catch(()=>{})}catch(x){}evLog('su_quick_copy')}
   else{try{pwDlg(false)}catch(x){}}});
+/* qk2: a quick-start account (random password) is easy to lose: after 20 min of play ask, max 3 times, 20 h apart, to link Google
+   (or, with no Google client id, to copy the login). Goes through calm mode like any window the game opens by itself. */
+const QK2=()=>S.lang=='en'?{t:'🔐 Keep your empire safe',b:'Your account was made with a random password. Link Google and you can always get back in, even on a new phone.',
+  b2:'Your account was made with a random password. Copy your login and keep it somewhere safe.',later:'Later',done:'🔐 Linked. Your account is safe now'}
+  :{t:'🔐 أمّن إمبراطوريتك',b:'حسابك اتعمل بكلمة سر عشوائية. اربطه بجوجل وهتقدر ترجعله دايمًا، حتى من موبايل جديد.',
+  b2:'حسابك اتعمل بكلمة سر عشوائية. انسخ بيانات دخولك واحفظها في مكان أمان.',later:'بعدين',done:'🔐 اتربط. حسابك في أمان دلوقتي'};
+function qk2Open(){let m=$('#qk2Dlg');const T=QK2(),q=qkGet();if(!q)return;
+  if(!m){m=document.createElement('div');m.id='qk2Dlg';m.className='modal';m.hidden=true;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m)}
+  m.innerHTML=`<div class="sbox"><h2></h2><p class="ps"></p><div id="qkG" style="min-height:44px;margin:10px 0"></div><div class="row"><button class="sec" type="button" data-qk="cp"></button><button class="sec" type="button" id="qk2L"></button></div></div>`;
+  m.querySelector('h2').textContent=T.t;m.querySelector('.ps').textContent=GCID?T.b:T.b2;m.querySelector('[data-qk="cp"]').textContent=QKT().cp;
+  $('#qk2L').textContent=T.later;$('#qk2L').onclick=()=>{m.hidden=true;evLog('qk2_later')};
+  m.onclick=e=>{if(e.target===m)m.hidden=true};
+  $('#qkG').hidden=!GCID;if(GCID){gButton('#qkG');setTimeout(()=>{if(!m.hidden&&!$('#qkG').childElementCount)gButton('#qkG')},1500)}
+  m.hidden=false;evLog('qk2_show')}
+setInterval(()=>{try{if(document.hidden||!ACCT||ACCT.google||adminOn)return;const q=qkGet();if(!q||q.u!=ACCT.username)return;
+  if(+(localStorage.getItem('empire-pt')||0)<1200)return;if(document.querySelector('.modal:not([hidden]),#auth:not([hidden])'))return;
+  const a=JSON.parse(localStorage.getItem('empire-qk2')||'{"n":0,"t":0}');if(a.n>=3||Date.now()-a.t<20*36e5)return;
+  localStorage.setItem('empire-qk2',JSON.stringify({n:a.n+1,t:Date.now()}));qk2Open()}catch(e){}},60000);
 /* sync1: one game on every device. A device remembers the cloud save's `updated` it last synced (empire-cloud-at) and sends it
    as `base`; the server refuses (409 newer) when another device saved since. Then, and on load / on coming back to the tab,
    cloudSync() compares progress (S.life = everything ever earned, kept through influence resets) and keeps the bigger game:

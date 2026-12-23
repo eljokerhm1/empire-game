@@ -718,3 +718,4 @@
   checks `botWhy(request)` (user agent, or cf.asOrganization of a cloud network; Cloudflare WARP is not counted) and perf marks mem > 8.
   New-player counts leave them out: growth cohort (+ `bots` count shown in the «nw» page), admin.js stats + mkt sources, api.js stats, push.js
   owner report. The table was created in production by hand before the deploy (queries reference it).
+- qk2: after 20 min of play (empire-pt) a quick-start player who hasn't linked Google gets #qk2Dlg «🔐 أمّن إمبراطوريتك» (Google button #qkG, or copy login when there is no client id), max 3 times 20 h apart (empire-qk2). Events qk2_show/qk2_later/qk2_linked. Tests: empire-pt is kept in memory and rewritten every 10 s, set it before load.
