@@ -61,6 +61,7 @@ export const FUSE = [
   ['dv', '💼 صفقات الاستثمار', [], ['dv_start_']], ['lim', '🎯 أوامر الأسعار', [], ['lim_set']],
   ['cal', '📅 تقويم الأحداث', ['cal_open'], ['cal_on']],
   ['cb', '🐋 وحش التحالف', ['cb_open'], ['cb_hit']],
+  ['at', '🔁 تبادل كروت الألبوم', ['albt_open'], ['albt_ask', 'albt_ok']],
   ['nj', '🧭 مشوار أول 7 أيام', ['nj_open'], ['nj_1', 'nj_2', 'nj_3', 'nj_4', 'nj_5', 'nj_6', 'nj_7']],
   ['mnt', '🎓 المرشدين', ['mnt_open'], ['mnt_pick', 'mnt_claim']], ['adv', '💡 المستشار المالي', ['adv_open'], ['adv_ask']],
 ];

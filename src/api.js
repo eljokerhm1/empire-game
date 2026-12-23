@@ -13,6 +13,7 @@ import { citySetup, cityRoute } from './city.js';
 import { calSetup, calRoute } from './cal.js';
 import { journeyRoute } from './journey.js';
 import { cbossSetup, cbossRoute } from './cboss.js';
+import { albSetup, albRoute } from './albtr.js';
 import { migRoute, MIG_MAX } from './mig.js';
 import { ttScore } from './tap.js';
 import { pushRoute, pushEvent, ownerAlert } from './push.js';
@@ -365,6 +366,7 @@ export async function handleApi(request, env, path) {
   await citySetup(db);
   await calSetup(db);
   await cbossSetup(db);
+  await albSetup(db);
   const url = new URL(request.url);
 
   try {
@@ -423,6 +425,8 @@ export async function handleApi(request, env, path) {
       if (nj) return nj;
       const cb = await cbossRoute({ db, path, body, json, player: b => player(db, b) });
       if (cb) return cb;
+      const al = await albRoute({ db, path, body, json, player: b => player(db, b) });
+      if (al) return al;
       const ex = await extraRoute({ db, path, method: 'POST', url, body, json, player: b => player(db, b), env });
       if (ex) return ex;
       const r = await shopRoute({ db, env, path, method: 'POST', url, body, json, country: env.PPP_TEST || request.cf?.country || '',

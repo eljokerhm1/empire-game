@@ -531,3 +531,15 @@
   push ev_cbk to the others (opens /?go=clan). The hitter gets `paid`/`bal` in the answer; the hit's own damage is `hit` (`dmg` = the week's total).
 - Client: panel `#cbP` in «تحالفي» after the war card (`cbDraw` from the clan view), Today board card `#cbC` (dot while hits are left), updGo 'boss'.
   Each hit costs `rMoney(.2)` cash on the device. Events cb_open / cb_hit (feature health row 'cb'). Calendar 'cup' line mentions it. acct/delete clears cboss_h.
+
+## Album swaps with friends (albtr1, src/albtr.js)
+- The album stays on the device; `alb/sync {have, dup}` keeps a snapshot in table alb_s (sent 4.5 s after load and 5 s after any new card, via an
+  alGive wrapper). A swap = one card each way, same rarity tier, friends only: the asker gives a card they own that the friend lacks and gets one the
+  friend owns that they lack; each side pays one spare (`S.alb.dup`). No gems move.
+- Table alb_tr (id, a asker, b, give, want, st p/a/x, got). `alb/ask {to, give, want}` (checks both snapshots; AT_OPEN 3 open, one open per pair,
+  AT_DAY 5 a day; takes the asker's spare on the device = escrow; push ev_albq), `alb/ok {t}` (receiver; the device takes its spare and adds `give`;
+  push ev_alba), `alb/no {t}` (decline or cancel), pending > AT_TTL 48 h = declined. `alb/got {t}`: the asker's device applies the result once
+  (card on 'a', spare back on 'x'; `applied` only the first time). The offer number goes in `t`: `id` is the player's own id.
+- Client (end of index.html, texts `ATT()`): section `.atb` in the album window (incoming/outgoing offers, «بدّل مع صاحب» → `#atDlg` friend pick →
+  card picker), profile button `#pfAlb` on a friend's page, red dot `#alDot` on the album card for incoming offers. The #alC click listener calls
+  the original alOpen, so `atAfter` is also bound to it. Events albt_open/albt_ask/albt_ok/albt_cancel (feature health row 'at'). acct/delete clears both tables.
