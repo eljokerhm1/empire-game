@@ -878,7 +878,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .mgr button,.mgk button{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:700;font-size:13px;background:var(--gg);color:#2a1a00;cursor:pointer;white-space:nowrap}
 .mgr button:disabled,.mgk button:disabled{opacity:.4;cursor:default}
 .mgok{color:#34d399;font-weight:700;font-size:13px;white-space:nowrap}
-.hdc input{width:100%;margin:6px 0}.hdgm{border:1px solid rgba(229,181,74,.5);border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:4px}.hdgm p{margin:0;font-size:13px}.hdai{white-space:pre-line;font-size:13px;background:rgba(255,255,255,.05);border-radius:8px;padding:8px}.hds{border-top:1px solid rgba(255,255,255,.1);padding:8px 0;display:flex;flex-direction:column;gap:3px}.hdsh{display:flex;justify-content:space-between;align-items:center}.hdsh button{padding:3px 12px;font-size:12px}.hdu{display:flex;flex-direction:column;padding:4px 8px;border-inline-start:3px solid #f59e0b;margin-top:3px}.hdu.g{border-color:#10b981}.hdu.w{border-color:#ef4444}.hdu small{opacity:.85}
+.hdc input{width:100%;margin:6px 0}.hdgm{border:1px solid rgba(229,181,74,.5);border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:4px}.hdgm p{margin:0;font-size:13px}.hdai{white-space:pre-line;font-size:13px;background:rgba(255,255,255,.05);border-radius:8px;padding:8px}.hds{border-top:1px solid rgba(255,255,255,.1);padding:8px 0;display:flex;flex-direction:column;gap:3px}.hdsh{display:flex;justify-content:space-between;align-items:center}.hdsh button{padding:3px 12px;font-size:12px}.hdu{display:flex;flex-direction:column;padding:4px 8px;border-inline-start:3px solid #f59e0b;margin-top:3px}.hdu.g{border-color:#10b981}.hdu.w{border-color:#ef4444}.hdu small{opacity:.85}.hdtr{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}.hdtr svg{flex:none}
 .mgst{display:block;color:#93c5fd;font-size:12px;margin:4px 0}
 .mgrep{margin-bottom:10px}.mgrp{display:flex;flex-direction:column;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}.mgrp small{opacity:.85}
 .hrga{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px}.hrinv{width:100%;margin:8px 0}.hrdbl{margin:4px 0;font-size:13px}.hrev{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.hrc{display:flex;flex-direction:column;gap:5px;margin-top:6px}.hrc button{text-align:start;font-size:13px}.hrtr{border:1px solid #ef4444;border-radius:10px;padding:8px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(239,68,68,.08)}.hrtr b{flex:1 1 100%;color:#f87171}.hrtr .dng{background:#ef4444;color:#fff;border-color:transparent}.hrf{font-size:12px;padding:4px 10px;margin-top:4px}
@@ -8696,6 +8696,15 @@ function hdMgr(k){const A=HDT(),M=MGST||{},on=x=>S.mgr&&S.mgr[x]&&S.mgr[x+'On']!
 function hdSum(U,SC){const o=x=>money(x),A=HDT(),g=U.filter(u=>!u.stk&&isFinite(u.pb)).sort((a,b)=>a.pb-b.pb),pb=u=>hdPb(u.pb);
   return {name:S.hd.n,cash:o(S.cash),inc:pmoney(rate())+'/s',wealth:o(S.total||0),sec:HD_SEC.filter(k=>SC[k].us.length).map(k=>({d:A.sec[k],inc:pmoney(SC[k].inc)+'/s',inv:o(SC[k].inv),n:SC[k].us.length,sh:SC[k].sh+'%'})),
     best:g.slice(0,3).map(u=>({n:u.n,d:A.sec[u.d],inc:pmoney(u.inc)+'/s',pb:pb(u),r:u.rt})),weak:g.slice(-3).reverse().map(u=>({n:u.n,d:A.sec[u.d],inc:pmoney(u.inc)+'/s',pb:pb(u),r:u.rt})),probs:hdProbs(U)}}
+// hold2: sector history every 30 min (48 points = 24 h), trend vs the oldest point and a small line
+function hdSnap(force){const hd=S.hd;if(!hd)return;const h=hd.h=hd.h||[],now=Date.now();if(!force&&h.length&&now-h[h.length-1].t<18e5)return;
+  const SC=hdSecs(hdUnits()),v={};HD_SEC.forEach(k=>{if(k=='dv'||k=='ex')return;const x=k=='stk'?SC[k].val:SC[k].inc;if(x>0)v[k]=+x.toPrecision(4)});
+  v.all=+(Object.keys(v).filter(k=>k!='stk').reduce((a,k)=>a+v[k],0)).toPrecision(4);h.push({t:now,v});while(h.length>48)h.shift()}
+function hdTr(k,cur){const h=(S.hd&&S.hd.h)||[];if(h.length<2&&!(h.length==1&&Date.now()-h[0].t>9e5))return '';const ar=S.lang!='en',ref=h.find(p=>p.v[k]>0);if(!ref||!(cur>0))return '';
+  const pc=(cur-ref.v[k])/ref.v[k]*100,hrs=Math.round((Date.now()-ref.t)/36e5),when=hrs>=20?(ar?'من امبارح':'vs yesterday'):hrs<1?(ar?'من شوية':'vs earlier'):(ar?'من '+hrs+' ساعة':'vs '+hrs+'h ago');
+  const pts=h.map(p=>p.v[k]||0).concat(cur),mx=Math.max(...pts),mn=Math.min(...pts),W=70,Hh=18,
+    line=pts.map((y,i)=>(i*W/(pts.length-1)).toFixed(1)+','+(mx==mn?Hh/2:Hh-(y-mn)/(mx-mn)*Hh).toFixed(1)).join(' '),c=pc>=1?'#10b981':pc<=-1?'#ef4444':'#f59e0b';
+  return `<span class="hdtr" style="color:${c}"><svg width="${W}" height="${Hh}" viewBox="0 -1 ${W} ${Hh+2}"><polyline fill="none" stroke="${c}" stroke-width="1.6" points="${line}"/></svg>${Math.abs(pc)<1?'≈':(pc>0?'▲ +':'▼ −')+Math.round(Math.abs(pc))+'%'} ${when}</span>`}
 function hdCard(){const box=$('#hdC');if(!box)return;const A=HDT(),hd=S.hd;let h;
   if(!hd){const lock=(S.best||0)<HD_MIN,c=Math.max(5e5,rMoney(.5));
     h=`<h3>${A.h}</h3><small class="note">${A.sub}</small>`+(lock?`<small class="note">🔒 ${fill(A.lock,{m:money(HD_MIN)})}</small>`:`<input id="hdIn" maxlength="28" placeholder="${A.ph}"><button class="pri" id="hdGo"${S.cash<pay(c)?' disabled':''}>${fill(A.found,{c:money(c)})}</button>`)}
@@ -8706,7 +8715,7 @@ function hdCard(){const box=$('#hdC');if(!box)return;const A=HDT(),hd=S.hd;let h
   if(box.dataset.h!=h){const keep=$('#hdIn')&&$('#hdIn').value;box.dataset.h=h;box.innerHTML=h;if(keep&&$('#hdIn'))$('#hdIn').value=keep}}
 let hdAiTxt='';
 function hdOpen(){const A=HDT();if(!S.hd)return;evLog('hd_open');const x=lrnDlg('hdDlg','hdd');
-  const draw=()=>{const U=hdUnits(),SC=hdSecs(U),sm=hdSum(U,SC),R=S.mgRep&&S.mgRep.d==Math.floor((Date.now()+4*36e5)/864e5)?S.mgRep.k:{};let h=`<h2>🏛️ ${H_(S.hd.n)}</h2>`;
+  const draw=()=>{const U=hdUnits(),SC=hdSecs(U),sm=hdSum(U,SC),R=S.mgRep&&S.mgRep.d==Math.floor((Date.now()+4*36e5)/864e5)?S.mgRep.k:{};let h=`<h2>🏛️ ${H_(S.hd.n)}</h2>`+hdTr('all',HD_SEC.filter(k=>k!='stk').reduce((a,k)=>a+SC[k].inc,0));
     h+=`<div class="hdgm"><b>${A.gm}</b><small>${A.gmRead}</small>`;
     if(sm.best[0])h+=`<p class="up1">💪 ${fill(A.best,{n:H_(sm.best[0].n),d:sm.best[0].pb})}</p>`;
     if(sm.weak[0]&&sm.weak[0].n!=(sm.best[0]||{}).n)h+=`<p class="dn1">⚠️ ${fill(A.weak,{n:H_(sm.weak[0].n),d:sm.weak[0].pb})}</p>`;
@@ -8717,7 +8726,7 @@ function hdOpen(){const A=HDT();if(!S.hd)return;evLog('hd_open');const x=lrnDlg(
         h+=`<div class="hds"><div class="hdsh"><b>${A.sec[k]}</b><button class="sec" data-hdg="${HD_GO[k]}">${A.go}</button></div><small>${k=='dv'?fill(A.dvS,{w:st.dvW||0,l:st.dvL||0,r:(S.dv||[]).length}):fill(A.exS,{n:st.exN||0,r:(S.ex||[]).length})}</small>`
           +(r&&r[0]?`<small>${fill(A.today,{s:money(r[1]),b:money(r[2])})}</small>`:'')+`<small class="mgst">${fill(A.mgr,{t:H_(hdMgr(k))})}</small></div>`;return}
       if(!s.us.length)return;const us=s.us.slice().sort((a,b)=>k=='stk'?(b.pl/b.inv)-(a.pl/a.inv):b.inc-a.inc);
-      h+=`<div class="hds"><div class="hdsh"><b>${A.sec[k]}</b><button class="sec" data-hdg="${HD_GO[k]}">${A.go}</button></div>`
+      h+=`<div class="hds"><div class="hdsh"><b>${A.sec[k]}</b><button class="sec" data-hdg="${HD_GO[k]}">${A.go}</button></div>`+hdTr(k,k=='stk'?s.val:s.inc)
         +`<small>${k=='stk'?A.inv+' '+money(s.inv)+' · '+fill(A.pl,{s:s.val>=s.inv?'+':'−',v:money(Math.abs(s.val-s.inv)),p:s.inv?Math.round(Math.abs(s.val-s.inv)/s.inv*100):0}):A.inc+' '+pmoney(s.inc)+L().perSec+' · '+fill(A.share,{p:s.sh})+' · '+A.inv+' '+money(s.inv)}</small>`
         +`<small class="mgst">${fill(A.mgr,{t:H_(hdMgr(k))})}</small>`
         +us.slice(0,12).map(u=>`<div class="hdu ${u.rt}"><span>${H_(u.n)}</span><small>${A.rt[u.rt]} · ${u.stk?fill(A.pl,{s:u.pl>=0?'+':'−',v:money(Math.abs(u.pl)),p:u.inv?Math.round(Math.abs(u.pl)/u.inv*100):0}):pmoney(u.inc)+L().perSec+' · '+(isFinite(u.pb)?fill(A.pb,{d:hdPb(u.pb)}):'—')}</small></div>`).join('')
@@ -8731,8 +8740,8 @@ function hdOpen(){const A=HDT();if(!S.hd)return;evLog('hd_open');const x=lrnDlg(
 {const sec=$('#t-co');if(sec){const d=H('div','vcard hdc');d.id='hdC';sec.prepend(d)}}
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('#hdOpen')){hdOpen();return}
   if(t.closest('#hdGo')){const A=HDT(),n=($('#hdIn').value||'').trim().replace(/[<>]/g,''),c=pay(Math.max(5e5,rMoney(.5)));if(S.hd||(S.best||0)<HD_MIN)return;
-    if(n.length<2||n.length>28){toast(A.name2);return}if(S.cash<c)return;S.cash-=c;S.hd={n,t:Date.now()};evLog('hd_found');toast(fill(A.done,{n}),5000);try{celebrate()}catch(x){}update();save();hdCard();hdOpen()}});
-setInterval(()=>{try{if(!$('#t-co').hidden)hdCard()}catch(e){}},2000);
+    if(n.length<2||n.length>28){toast(A.name2);return}if(S.cash<c)return;S.cash-=c;S.hd={n,t:Date.now()};try{hdSnap(1)}catch(x){}evLog('hd_found');toast(fill(A.done,{n}),5000);try{celebrate()}catch(x){}update();save();hdCard();hdOpen()}});
+setInterval(()=>{try{if(!$('#t-co').hidden)hdCard()}catch(e){}},2000);setInterval(()=>{try{hdSnap()}catch(e){}},60000);setTimeout(()=>{try{hdSnap()}catch(e){}},8000);
 document.querySelectorAll('nav [data-t="co"],#bbar [data-bb="co"]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{try{hdCard()}catch(e){}},60)));
 /* ===== export lines (exp1): ship goods abroad by sea or air; result fixed when shipped (roll r), shown on arrival ===== */
 // exw1: the whole world. [key, flag, ar, en, distance 1..3, region 0 Gulf & Arab / 1 Europe / 2 Asia / 3 Americas, Africa, Oceania]; append only

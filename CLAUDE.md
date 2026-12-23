@@ -837,3 +837,7 @@
   `mgrRem` (23): build (buildCost, reRent gain), L2 + land where you already own (or the first plot), L3 any district.
   `mgrWcm` (29): wUpCost upgrades by wCoInc gain. `mgrMgm` (31): megaCost upgrades below MEGA_MAX by megaInc gain.
 - The holding board's sector lines use them (co → com + general managers, re → rem, wco → wcm, mega → mgm). UPD row mgr5.
+
+## Holding history (hold2)
+- `hdSnap()` (every 60 s check, writes at most every 30 min; also on founding) stores `S.hd.h` = up to 48 points {t, v:{co,wco,prj,re,mega,stk(value),all}}.
+- `hdTr(k, cur)` draws a small SVG line + ▲/▼ % vs the oldest stored point («من امبارح» after 20 h) on each sector and on the total. UPD row hold2.
