@@ -910,3 +910,13 @@
 - Walkthrough (scratchpad nb.t.js): tutorial done in 18 s, beginner mode off at about 2.5 min of play.
 - Daily missions (src/account.js `missionsOf`): a player made today (UAE day) gets no 'stock' / 'lux' missions (LATE_KINDS), because
   those sections open later. No UPD row (only new players see it).
+
+## Start boost and fewer pop-ups (nb2)
+- A 9-minute play test: income was 8.6/s at minute 9, and nothing opened between minute 5 and ~15. There were also 5–12 toasts a minute
+  («✅ اشتريت 1 كشك» on every buy, «🔥 جنون النقر» every ~30 s).
+- Start boost: an `ecoK` wrapper (after nbSync) gives ×(2 − log10(best/1000)) while S.best < 1e4 (×2 up to 1K, ×1 at 10K; not with unlAll).
+  Same test after: markets, shop and community opened at minute 6, income 63/s at minute 9, 1–2 toasts a minute. No too_fast refusals.
+- Buying a project you already own shows a small «+n» pop over the button instead of a toast (the first unit and milestone doubles still toast).
+  The tap-frenzy toast and confetti show once a session (`window.__fz1`); the boost itself is unchanged.
+- Declining a call no longer says «مكالمة فائتة» (only an unanswered ring does).
+- Test note: a MutationObserver on the toast element re-reads its old text, so the same toast can look repeated across a test.
