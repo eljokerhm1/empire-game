@@ -883,3 +883,7 @@
   - `[data-mgia]` → `mgAllDo()`: the player taps it; it hires or upgrades the investing managers, level 1 for all first, then 2, then 3, up to half the cash (`mgAllPlan`). Never automatic.
 - nwOpen's tip links to the managers (data-nwg="mgr" → updGo('mgr')).
 - Test (owner save copy): one tap did 13 steps for 51Qi; income 210→424T/s in 2 min, idle 45%→30%.
+
+## Holding GM hires managers (hold4)
+- hdOpts adds `hire` when idle cash is over 35% and mgAllPlan has steps (sc = 2 + share×4). hdDo('hire') → mgAllDo() (at most half the cash).
+- The server needs no change: decOpts accepts the id `hire`.

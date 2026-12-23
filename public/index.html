@@ -8835,6 +8835,8 @@ function hdOpts(){const A=HDT(),ar=S.lang!='en',U=hdUnits(),SC=hdSecs(U),o=[];
     o.push({id:'inv:'+k,t:(ar?'استثمر حوالي 30% من الكاش المتاح في ':'Invest about 30% of free cash in ')+A.sec[k]+(ar?' (عائد يومي ':' (daily return ')+Math.round(r*100)+'%)',sc:+r.toFixed(3)})});
   U.filter(u=>u.stk&&u.inv&&u.pl/u.inv<-.1).forEach(u=>{const id=Object.keys(S.stocks).find(i=>stName(i)==u.n);if(id)o.push({id:'sell:'+id,t:(ar?'بيع سهم ':'Sell the stock ')+u.n+(ar?' الخسران ':' down ')+Math.round(-u.pl/u.inv*100)+'%',sc:+(-u.pl/u.inv*2).toFixed(3)})});
   (S.cos||[]).forEach((co,i)=>{const T=co.H&&co.H.tr||{};Object.keys(T).forEach(j=>{if(T[j].kn)o.push({id:'fire:'+i+'_'+j,t:(ar?'ارفد الخاين المكشوف في ':'Fire the caught traitor in ')+co.n,sc:5})})});
+  // hold4: idle cash over 35% and investing managers still to hire/upgrade → the GM may hire them (same plan as the managers' card button)
+  try{const w=netWorth(),sh=w>0?S.cash/w:0,P=mgAllPlan();if(sh>.35&&P.o.length)o.push({id:'hire',t:(ar?'عيّن وطوّر المديرين المستثمرين ('+P.o.length+' خطوة) بـ '+money(P.t)+'، لأن '+Math.round(sh*100)+'% من الثروة كاش واقف':'Hire and upgrade the investing managers ('+P.o.length+' steps) for '+money(P.t)+': '+Math.round(sh*100)+'% of wealth is idle cash'),sc:+(2+sh*4).toFixed(2)})}catch(e){}
   o.push({id:'keep',t:ar?'احتفظ بالكاش ومتعملش حاجة':'Keep the cash, do nothing',sc:0});return o}
 function hdDo(id){const ar=S.lang!='en',A=HDT(),[a,v]=id.split(':');
   if(a=='inv'&&HDM[v]){const [mk,fn]=HDM[v],g=S.mgr,l0=g[mk],o0=g[mk+'On'],c0=S.cash;g[mk]=3;g[mk+'On']=true;try{fn()}catch(e){}finally{g[mk]=l0;g[mk+'On']=o0}
@@ -8842,6 +8844,7 @@ function hdDo(id){const ar=S.lang!='en',A=HDT(),[a,v]=id.split(':');
   if(a=='sell'){const h=S.stocks[v];if(!h||!STK[v])return '';const p=price(v),q=h.q,gs=p*q*(1-FEE()),val=gs-cgTax(h,q,gs);S.cash+=val;delete S.stocks[v];if(S.mgr&&S.mgr.bot)delete S.mgr.bot[v];
     return (ar?'باع ':'Sold ')+stName(v)+(ar?' ورجّع ':' for ')+money(val)}
   if(a=='fire'){const [i,j]=v.split('_'),co=S.cos[+i];if(!co||!co.H||!co.H.tr||!co.H.tr[j]||!co.H.tr[j].kn)return '';const b=hrFire(co,+j,'f',1);return (ar?'رفد الخاين في ':'Fired the traitor in ')+co.n+(b?' (+'+money(b)+')':'')}
+  if(a=='hire'){const c0=S.cash,n=mgAllDo();return n?(ar?'عيّن وطوّر المديرين '+n+' خطوة بـ ':'Made '+n+' manager hires/upgrades for ')+money(c0-S.cash):(ar?'مفيش مديرين يتعيّنوا دلوقتي':'No managers to hire right now')}
   if(a=='keep')return ar?'احتفظ بالكاش':'Kept the cash';return ''}
 let hdDecBusy=0;
 async function hdDecide(auto){if(hdDecBusy||!S.hd)return;hdDecBusy=1;const ar=S.lang!='en';S.hd.lt=Date.now();
