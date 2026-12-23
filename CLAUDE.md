@@ -689,3 +689,7 @@
   overrides in Playwright tests do not reach game code; grant perks through the server instead (gem/buy).
 - Achievements effA (first level, 2 💎), effM (a line at 5, 5 💎), effX (all four at 5, 12 💎); gems in ACH of src/extra.js.
 - The away summary (#offTip) starts with what efficiency saved during the absence: effTotal() × away seconds (EFT().away).
+
+## Haptics (hap1)
+- `hap(k)` runs at the top of `sfx(k)`: navigator.vibrate on tap/click (6 ms, max one per 70 ms), buy, cash, level, err.
+  Switch #auHap in the sound settings (AU.hap, default on), hidden where the phone has no vibrate (iPhone). UPD row hap1.

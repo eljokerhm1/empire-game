@@ -1184,7 +1184,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
     <h2 id="sTitle" data-k="setupTitle"></h2>
     <div><b data-k="langLbl"></b><div class="row langs" id="langs" style="margin-top:6px"><button data-l="ar">العربية</button><button data-l="en">English</button></div></div>
     <div><b data-k="curLbl"></b><div class="curs" id="curs" style="margin-top:6px"></div></div>
-    <div><b data-au="snd"></b><div class="aud" style="margin-top:6px"><button class="sec" id="auMus" data-au="music"></button><button class="sec" id="auSfx" data-au="sfx"></button><label class="aud" style="flex:1 1 200px"><span data-au="vol"></span><input type="range" id="auVol" min="0" max="100"></label></div>
+    <div><b data-au="snd"></b><div class="aud" style="margin-top:6px"><button class="sec" id="auMus" data-au="music"></button><button class="sec" id="auSfx" data-au="sfx"></button><button class="sec" id="auHap" data-au="hap" hidden></button><label class="aud" style="flex:1 1 200px"><span data-au="vol"></span><input type="range" id="auVol" min="0" max="100"></label></div>
       <div class="aud" id="auSty" style="margin-top:8px" hidden><span data-au="sty" style="flex:1 1 100%;color:var(--mute);font-size:13px"></span><button class="sec" data-sty="calm" data-au="calm"></button><button class="sec" data-sty="arabic" data-au="arabic"></button><button class="sec" data-sty="up" data-au="up"></button></div></div>
     <div id="ntBox"><b id="ntH"></b><div class="aud" style="margin-top:6px;align-items:center"><span id="ntS" style="flex:1 1 100%;color:var(--mute);font-size:13px"></span><button class="sec" id="ntOn"></button><button class="sec" id="ntTest"></button></div></div>
     <div><b data-ac="acct"></b><div id="acBox" style="margin-top:6px"><div><b id="acName"></b> <span id="acG"></span></div><div class="row"><div id="gLink" hidden></div><button class="sec" id="acMake" data-ac="makeAcct" hidden></button><button class="sellb" id="acOut" data-ac="logout" hidden></button></div></div></div>
@@ -2105,10 +2105,10 @@ function update(){
 
 let tt;
 /* ---------- sound: generated live with Web Audio (no music files) ---------- */
-const AUD={ar:{sty:'نوع الموسيقى',calm:'🎵 هادية',arabic:'🪘 شرقي',up:'⚡ حماسية',music:'الموسيقى',sfx:'المؤثرات',vol:'مستوى الصوت',snd:'الصوت',mOn:'إيقاف الموسيقى',mOff:'تشغيل الموسيقى'},
-           en:{sty:'Music style',calm:'🎵 Calm',arabic:'🪘 Eastern',up:'⚡ Upbeat',music:'Music',sfx:'Effects',vol:'Volume',snd:'Sound',mOn:'Mute music',mOff:'Play music'}};
+const AUD={ar:{sty:'نوع الموسيقى',calm:'🎵 هادية',arabic:'🪘 شرقي',up:'⚡ حماسية',music:'الموسيقى',sfx:'المؤثرات',vol:'مستوى الصوت',snd:'الصوت',hap:'📳 اهتزاز',mOn:'إيقاف الموسيقى',mOff:'تشغيل الموسيقى'},
+           en:{sty:'Music style',calm:'🎵 Calm',arabic:'🪘 Eastern',up:'⚡ Upbeat',music:'Music',sfx:'Effects',vol:'Volume',snd:'Sound',hap:'📳 Vibration',mOn:'Mute music',mOff:'Play music'}};
 const AUK='empire-audio';
-let AU={music:true,sfx:true,vol:.6,sty:'calm'};try{Object.assign(AU,JSON.parse(localStorage.getItem(AUK)||'{}'))}catch(e){}
+let AU={music:true,sfx:true,hap:true,vol:.6,sty:'calm'};try{Object.assign(AU,JSON.parse(localStorage.getItem(AUK)||'{}'))}catch(e){}
 // the music was replaced by a softer ambient piece: everyone moves to it once (other styles can still be picked)
 if(!AU.v2){AU.v2=1;AU.sty='calm';try{localStorage.setItem(AUK,JSON.stringify(AU))}catch(e){}}
 let ac=null,master,musBus,musIn,sfxBus,dly,schedT=null,nextT=0,step=0,bar=0,tapN=0,tapAt=0;
@@ -2159,7 +2159,11 @@ function musicStart(){if(!auInit()||schedT)return;ac.resume().catch(()=>{});styA
   musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(.55,ac.currentTime+4);
   schedT=setInterval(()=>{while(nextT<ac.currentTime+.25){beat(step,nextT);nextT+=E8;step++}},60)}
 function musicStop(){mfStop();if(!ac||!schedT)return;clearInterval(schedT);schedT=null;musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(0,ac.currentTime+.8)}
+/* haptics (hap1): a short buzz on Android phones for taps, buys and errors; switch in the sound settings (AU.hap) */
+let hapAt=0;function hap(k){try{if(AU.hap===false||!navigator.vibrate||document.hidden)return;const p={tap:6,click:6,buy:18,cash:14,level:[20,60,30],err:[25,40,25]}[k];if(!p)return;
+  const n=performance.now();if(k=='tap'&&n-hapAt<70)return;hapAt=n;navigator.vibrate(p)}catch(e){}}
 function sfx(k){
+  hap(k);
   if(!AU.sfx||!auInit())return;if(ac.state!='running')ac.resume().catch(()=>{});const t=ac.currentTime+.01,o=sfxBus;
   if(k=='tap'){const now=performance.now();tapN=now-tapAt<450?Math.min(tapN+1,7):0;tapAt=now;
     osc('sine',mf(PENT[tapN]),t,.18,o,.14);osc('triangle',mf(PENT[tapN])*2,t,.06,o,.04)}
@@ -2173,7 +2177,7 @@ function auApply(){
   if(ac){master.gain.setTargetAtTime(AU.vol,ac.currentTime,.05);sfxBus.gain.value=AU.sfx?.9:0}
   if(AU.music&&ac)musicStart();else musicStop();
   const mb=$('#musBtn');if(mb){mb.classList.toggle('off',!AU.music);mb.setAttribute('aria-pressed',AU.music);mb.title=mb.ariaLabel=AUD[S.lang][AU.music?'mOn':'mOff']}
-  document.querySelectorAll('[data-sty]').forEach(x=>x.classList.toggle('on',x.dataset.sty==(AU.sty||'calm')));const a=$('#auMus'),b=$('#auSfx');if(a){a.classList.toggle('on',AU.music);b.classList.toggle('on',AU.sfx);$('#auVol').value=Math.round(AU.vol*100)}
+  document.querySelectorAll('[data-sty]').forEach(x=>x.classList.toggle('on',x.dataset.sty==(AU.sty||'calm')));const a=$('#auMus'),b=$('#auSfx'),hb=$('#auHap');if(hb){hb.hidden=!navigator.vibrate;hb.classList.toggle('on',AU.hap!==false)}if(a){a.classList.toggle('on',AU.music);b.classList.toggle('on',AU.sfx);$('#auVol').value=Math.round(AU.vol*100)}
 }
 function audText(){let lg=S.lang;try{if(!$('#setup').hidden&&pick.lang)lg=pick.lang}catch(e){}const A=AUD[lg]||AUD.ar;document.querySelectorAll('[data-au]').forEach(el=>el.textContent=A[el.dataset.au]);auApply()}
 // browsers only allow sound after the first tap or key press
@@ -2203,6 +2207,7 @@ document.querySelectorAll('nav [data-t]').forEach(b=>{const i=b.querySelector('.
 $('#musBtn').addEventListener('click',()=>{AU.music=!AU.music;auSave();if(AU.music)auInit();auApply()});
 $('#auMus').addEventListener('click',()=>{AU.music=!AU.music;auSave();if(AU.music)auInit();auApply()});
 $('#auSfx').addEventListener('click',()=>{AU.sfx=!AU.sfx;auSave();auApply();sfx('click')});
+$('#auHap').addEventListener('click',()=>{AU.hap=AU.hap===false;auSave();auApply();hap('buy')});
 $('#auSty').addEventListener('click',e=>{const x=e.target.closest('[data-sty]');if(!x)return;AU.sty=x.dataset.sty;AU.music=true;auSave();auInit();musicStop();setTimeout(()=>{musicStart();auApply()},350);auApply()});
 $('#auVol').addEventListener('input',e=>{AU.vol=e.target.value/100;auSave();auApply()});
 function toast(m,d){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),Math.min(+d||2600,8000))}
