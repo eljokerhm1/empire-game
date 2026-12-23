@@ -556,4 +556,4 @@
   icon until the player removes the app from the Home Screen and adds it again. Next change: bump both `v=` and the sw cache name.
 - In the game: loading screen (`.bt-l`), sign-up box, header `.brand` (hidden in the compact layout), a faint watermark on the wealth card
   (`.bkwm`, z-index −1 inside `.bank{isolation:isolate}`), story intro (#lg / #lg2), guide page headers. The promo videos (story*.mp4,
-  public/creators/*.mp4) still show the old coin; they need to be recorded again.
+  public/creators/*.mp4) were recorded again with the new logo on 2026-12-23 (scratchpad scripts render2*.js, prender.js, ad/endrec.js + build.py).
