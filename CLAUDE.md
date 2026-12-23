@@ -811,3 +811,10 @@
   biz/ups/lux (spent), trd (buys, sells), dvm (stake c.all as `ca` on bot deals; back on settle), exm (cost; pay on collect, bot cargo `bot:1`).
 - Card `#mgRep` on top of the managers tab (`mgRepHtml`, redrawn in `uMgr` only when it changes): actions, spent, back, still running
   (open bot deals/cargo/trades, so running money is not shown as a loss), profit or loss, and a total. UPD row mgr3.
+
+## Managers share the cash + status line (mgr4)
+- Bug fixed: the projects manager spent 35% of cash every 5 s, so the deals and export managers never reached a stake. Now `mgNeedK('dvm'|'exm')`
+  = the cheapest stake/cargo they wait for; `mgFree()` = cash minus that reserve (÷ their share), used by projects (both `mgrBiz` copies:
+  the later golden-manager override is the one that runs), upgrades and luxury, when the reserve is reachable within 2 h of income.
+  Deals/export managers may now use 40/60/80% of cash. Luxury buys up to 4 a round. `bizOn`/`trdOn` count as on unless === false.
+- `mgSt(k, ar, en)` → `MGST[k]`, shown as `#mgS<k>` (.mgst) on each manager card: what it is doing or waiting for (⏸ when paused).

@@ -878,6 +878,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .mgr button,.mgk button{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:700;font-size:13px;background:var(--gg);color:#2a1a00;cursor:pointer;white-space:nowrap}
 .mgr button:disabled,.mgk button:disabled{opacity:.4;cursor:default}
 .mgok{color:#34d399;font-weight:700;font-size:13px;white-space:nowrap}
+.mgst{display:block;color:#93c5fd;font-size:12px;margin:4px 0}
 .mgrep{margin-bottom:10px}.mgrp{display:flex;flex-direction:column;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}.mgrp small{opacity:.85}
 .hrga{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px}.hrinv{width:100%;margin:8px 0}.hrdbl{margin:4px 0;font-size:13px}.hrev{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.hrc{display:flex;flex-direction:column;gap:5px;margin-top:6px}.hrc button{text-align:start;font-size:13px}.hrtr{border:1px solid #ef4444;border-radius:10px;padding:8px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(239,68,68,.08)}.hrtr b{flex:1 1 100%;color:#f87171}.hrtr .dng{background:#ef4444;color:#fff;border-color:transparent}.hrf{font-size:12px;padding:4px 10px;margin-top:4px}
 .exrg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.exrg button{flex:1 1 40%;padding:7px 4px;font-size:13px}.exrg button.on{background:var(--gold,#e5b54a);color:#111;border-color:transparent}.exrg button.hot:not(.on){border-color:#f97316}
@@ -3038,7 +3039,7 @@ async function vRender(){
         try{setShop(await api('shop/pay',{pack:pk.id,method:pick,ref,cur:S.cur}));payPack=null;toast(VL().payDone);vRender()}catch(e){toast(ve(e))}});
       return}
     body.innerHTML=`${offOk()?'<div class="fobn" id="foBn"></div>':''}<div class="grid" id="packs"></div><p class="note"></p><div class="panel" style="margin-top:12px"><h2></h2><div class="row"><input id="rc" maxlength="13" style="flex:1 1 200px;text-transform:uppercase"><button class="sec" id="rcGo"></button></div></div><h2 style="margin:16px 0 8px;font-size:26px;color:var(--g2)"></h2><div id="reqs" class="lb"></div>`;
-    cfg.packs.forEach((pk,i)=>{const c=document.createElement('div');c.className='vcard';const best=Math.round((pk.gems/pk.usd)/(cfg.packs[0].gems/cfg.packs[0].usd)*100-100);
+    (cfg.packs||[]).forEach((pk,i)=>{const c=document.createElement('div');c.className='vcard';const best=Math.round((pk.gems/pk.usd)/(cfg.packs[0].gems/cfg.packs[0].usd)*100-100);
       c.innerHTML=`<h3 class="gemc">${GEM}<span></span></h3><span class="gp"></span><small></small><button></button>`;
       c.querySelector('h3 span').textContent=pk.gems.toLocaleString('en');c.querySelector('.gp').textContent=realPrice(pk.usd);if(pk.full&&pk.full>pk.usd){const o=document.createElement('s');o.className='gpo';o.textContent=realPrice(pk.full);c.querySelector('.gp').after(o)}
       c.querySelector('small').textContent=best>0?'+'+best+'%':'';c.querySelector('button').textContent=VL().buyPack;
@@ -4077,6 +4078,14 @@ const MGR=['off','biz','trd','ups','lux','dvm','exm'],MGH=[2,6,18];
 // same table as src/extra.js MGR_GEMS (mgr2)
 const MGR_GEMS={off:[25,60,120],biz:[30,70,140],trd:[40,90,180],ups:[25,60,120],lux:[25,60,120],dvm:[35,80,160],exm:[35,80,160]};
 const mgrCost=(k,l)=>Math.max(5e4*10**(l+(k=='trd'?1:0)),(rate()||0)*3600*MGH[l]*(k=='trd'?1.5:1));
+// mgr4: managers share the cash. Deals and export managers say what they wait for (mgNeed); the spending managers (projects, upgrades,
+// luxury) leave that reserve alone when it can be reached within 2 hours of income. MGS[k] = what each manager is doing now (card status).
+const MGST={};
+function mgSt(k,ar,en){MGST[k]=S.lang=='en'?en:ar}
+function mgNeedK(k){const g=S.mgr,l=g&&g[k];if(!l||g[k+'On']===false)return 0;
+  try{if(k=='dvm'){if((S.dv||[]).length>=dvMax())return 0;let m=Infinity;for(const t of ['s','a','b'].slice(0,l))for(const o of dvOffers(t))if(!dvUsed(o.key))m=Math.min(m,o.a);return m<Infinity?m:0}
+    if(k=='exm'){if((S.best||0)<EX_MIN||(S.ex||[]).length>=exMax())return 0;const busy=(S.ex||[]).map(x=>x.k);let m=Infinity;for(const d of EXD)if(!busy.includes(d[0]))m=Math.min(m,exPlan(d[0],'air','s').c);return m<Infinity?m:0}}catch(e){}return 0}
+function mgFree(){const r=mgNeedK('dvm')/[1,.4,.6,.8][S.mgr.dvm||0]+mgNeedK('exm')/[1,.4,.6,.8][S.mgr.exm||0];return r>0&&r<=Math.max(rate()*7200,1)?Math.max(0,S.cash-r):S.cash}
 // managers' report (mgr3): what each manager did today: actions, money put in, money back (S.mgRep {d, k:{key:[n, spent, back]}})
 function mgRec(k,n,sp,bk){const d=Math.floor((Date.now()+4*36e5)/864e5);if(!S.mgRep||S.mgRep.d!=d)S.mgRep={d,k:{},y:S.mgRep&&S.mgRep.d==d-1?S.mgRep.k:null};
   const r=S.mgRep.k[k]=S.mgRep.k[k]||[0,0,0];r[0]+=n||0;r[1]+=sp||0;r[2]+=bk||0}
@@ -4093,21 +4102,23 @@ function mgRepHtml(){const A=XL(),R=S.mgRep,d=Math.floor((Date.now()+4*36e5)/864
   return h}
 function mgrOffH(){try{return [0,4,8,12][S.mgr?.off||0]}catch(e){return 0}}
 function mgrOffX(){try{return [1,1.1,1.25,1.5][S.mgr?.off||0]}catch(e){return 1}}
-function mgrBiz(){const l=S.mgr.biz;if(!l||!S.mgr.bizOn||adminOn)return;let budget=S.cash*[0,.1,.2,.35][l],n=0;const b0=budget;
+function mgrBiz(){const l=S.mgr.biz;if(!l||S.mgr.bizOn===false||adminOn)return;let budget=mgFree()*[0,.1,.2,.35][l],n=0;const b0=budget;
   for(let k=0;k<8;k++){let best=-1,bv=0;SLOT.forEach((b,i)=>{const locked=i>0&&S.own[i-1]==0&&S.own[i]==0;if(locked)return;const c=cost(i,1);if(c>budget)return;const v=SLOT[i][1]*2**msCount(S.own[i]+1)/c;if(v>bv){bv=v;best=i}});
     if(best<0)break;const c=cost(best,1);budget-=c;S.cash-=c;S.own[best]++;n++}
-  if(n){mgRec('biz',n,b0-budget);drawCity();update()}}
+  if(n){mgRec('biz',n,b0-budget);drawCity();update();mgSt('biz','✅ اشترى '+n+' مشروع دلوقتي','✅ Just bought '+n)}else mgSt('biz',S.cash>mgFree()?'⏳ سايب الكاش لمدير الصفقات والتصدير':'⏳ مستني الكاش يكفي المشروع الجاي',S.cash>mgFree()?'⏳ Leaving cash for the deals and export managers':'⏳ Waiting for cash for the next project')}
 // upgrades manager (mgr2): cheapest upgrades first, within 15/30/50% of cash, 3 a tick
-function mgrUps(){const g=S.mgr,l=g.ups;if(!l||g.upsOn===false||adminOn)return;let budget=S.cash*[0,.15,.3,.5][l],n=0;const b0=budget;
+function mgrUps(){const g=S.mgr,l=g.ups;if(!l||g.upsOn===false||adminOn)return;let budget=mgFree()*[0,.15,.3,.5][l],n=0;const b0=budget;
   const todo=UPS.map((u,i)=>[pay(u[0]),i]).filter(([c,i])=>!has(i)).sort((a,b)=>a[0]-b[0]);
+  if(!todo.length)mgSt('ups','✅ اشترى كل التحسينات','✅ Bought every upgrade');else mgSt('ups','⏳ التحسين الجاي بـ '+money(todo[0][0])+' · بيصرف لحد '+money(budget),'⏳ Next upgrade '+money(todo[0][0])+' · spends up to '+money(budget));
   for(const [c,i] of todo){if(n>=3||c>budget)break;budget-=c;S.cash-=c;S.ups.push(i);n++}
   if(n){mgRec('ups',n,b0-budget);try{renderUps()}catch(e){}update();save();toast(fill(XL().mgUpsT,{n}))}}
 // luxury manager (mgr2): cheapest luxury items not owned, within 5/10/20% of cash, 2 a tick
-function mgrLux(){const g=S.mgr,l=g.lux;if(!l||g.luxOn===false||adminOn)return;let budget=S.cash*[0,.05,.1,.2][l],n=0;const b0=budget;if(!S.luxc)S.luxc={};
+function mgrLux(){const g=S.mgr,l=g.lux;if(!l||g.luxOn===false||adminOn)return;let budget=mgFree()*[0,.05,.1,.2][l],n=0;const b0=budget;if(!S.luxc)S.luxc={};
   const todo=LUX.map((x,i)=>[pay(luxPrice(i)),i]).filter(([c,i])=>c>0&&!S.lux.includes(i)).sort((a,b)=>a[0]-b[0]);const got=[];
-  for(const [c,i] of todo){if(n>=2||c>budget)break;budget-=c;S.cash-=c;S.lux.push(i);S.luxc[i]=c;got.push(S.lang=='ar'?LUX[i][1]:LUX[i][2]);n++}
+  if(!todo.length)mgSt('lux','✅ اشترى كل الحاجات الفاخرة','✅ Owns every luxury item');else mgSt('lux','⏳ الحاجة الجاية بـ '+money(todo[0][0])+' · بيصرف لحد '+money(budget),'⏳ Next item '+money(todo[0][0])+' · spends up to '+money(budget));
+  for(const [c,i] of todo){if(n>=4||c>budget)break;budget-=c;S.cash-=c;S.lux.push(i);S.luxc[i]=c;got.push(S.lang=='ar'?LUX[i][1]:LUX[i][2]);n++}
   if(n){mgRec('lux',n,b0-budget);try{updLux()}catch(e){}try{socSync(true)}catch(e){}update();save();toast(fill(XL().mgLuxT,{n:got.join('، ')}))}}
-function mgrTrd(){const g=S.mgr,l=g.trd;if(!l||!g.trdOn||adminOn)return;const A=XL(),t=tickNow(),mk=MKT[g.tm]?g.tm:'fant',ids=MKT[mk].list.map(x=>x[0]);
+function mgrTrd(){const g=S.mgr,l=g.trd;if(!l||g.trdOn===false||adminOn)return;mgSt('trd','📈 ماسك '+Object.keys(g.bot||{}).length+'/3 أسهم · بيشتري لما السهم ينزل '+g.dip+'%','📈 Holding '+Object.keys(g.bot||{}).length+'/3 · buys on a '+g.dip+'% dip');const A=XL(),t=tickNow(),mk=MKT[g.tm]?g.tm:'fant',ids=MKT[mk].list.map(x=>x[0]);
   for(const id of Object.keys(g.bot)){const b=g.bot[id],h=S.stocks[id];if(!h||!STK[id]){delete g.bot[id];continue}const p=price(id),q=Math.min(b.q,h.q),avg=b.c/b.q;
     if(p>=avg*(1+g.tp/100)||p<=avg*(1-2*g.tp/100)){const gs=p*q*(1-FEE()),v=gs-cgTax(h,q,gs);h.c*=(h.q-q)/h.q;h.q-=q;if(h.q<1e-9)delete S.stocks[id];S.cash+=v;mgRec('trd',0,0,v);delete g.bot[id];
       if(v>b.c)toast(xf(A.botSell,{n:stName(id),v:money(v-b.c)}));S.st.botT=(S.st.botT||0)+1}}
@@ -4310,13 +4321,14 @@ function uRe(box,force){const A=XL();if(!$('#reR'))return;$('#reR').textContent=
 
 /* managers */
 function rMgr(box){const A=XL();box.textContent='';panel(box,'🧑‍💼 '+A.mgrH,A.mgrTxt);{const rp=H('div','vcard mgrep');rp.id='mgRep';box.appendChild(rp)}const g=H('div','grid');box.appendChild(g);
-  MGR.forEach(k=>{const d=H('div','vcard');d.innerHTML=`<h3></h3><small class="note"></small><b class="gold" id="mgL${k}"></b><small id="mgI${k}"></small><button class="pri" data-mg="${k}" id="mgB${k}"></button><button class="sec mgg" data-mgg="${k}" id="mgG${k}"></button>`+(k!='off'?`<button class="sec" data-mgt="${k}" id="mgT${k}"></button>`:'');
+  MGR.forEach(k=>{const d=H('div','vcard');d.innerHTML=`<h3></h3><small class="note"></small><b class="gold" id="mgL${k}"></b><small id="mgI${k}"></small><small class="mgst" id="mgS${k}"></small><button class="pri" data-mg="${k}" id="mgB${k}"></button><button class="sec mgg" data-mgg="${k}" id="mgG${k}"></button>`+(k!='off'?`<button class="sec" data-mgt="${k}" id="mgT${k}"></button>`:'');
     d.querySelector('h3').textContent=A.mg[k][0];d.querySelector('small').textContent=A.mg[k][1];
     if(k=='trd'){const f=H('div','mgf');f.innerHTML=`<label><span></span><select id="mgM">${['fant','live','world',localKey()].map(m=>`<option value="${m}">${m=='fant'?'🦄':m=='live'?'🥇':m=='world'?'🌍':'🏠'} ${m}</option>`).join('')}</select></label><label><span></span><select id="mgD">${[1,2,3,5].map(v=>`<option value="${v}">${v}%</option>`).join('')}</select></label><label><span></span><select id="mgP">${[2,3,5,8].map(v=>`<option value="${v}">${v}%</option>`).join('')}</select></label>`;
       const sp=f.querySelectorAll('span');sp[0].textContent=A.mk;sp[1].textContent=A.dip;sp[2].textContent=A.tp;d.appendChild(f);setTimeout(()=>{$('#mgM').value=S.mgr.tm;$('#mgD').value=S.mgr.dip;$('#mgP').value=S.mgr.tp},0)}
     g.appendChild(d)});uMgr(box)}
 function uMgr(){const A=XL();{const rp=$('#mgRep');if(rp){const h=mgRepHtml();if(rp.dataset.h!=h){rp.dataset.h=h;rp.innerHTML=h}}}MGR.forEach(k=>{const l=S.mgr[k],b=$('#mgB'+k);if(!b)return;$('#mgL'+k).textContent=l?xf(A.lvl,{n:l}):'—';
   {const l1=Math.max(1,l);$('#mgI'+k).textContent=k=='off'?xf(A.mgOff,{h:[0,4,8,12][l1],x:[1,1.1,1.25,1.5][l1]}):k=='biz'?xf(A.mgBiz,{p:[0,10,20,35][l1]}):k=='ups'?xf(A.mgUps,{p:[0,15,30,50][l1]}):k=='lux'?xf(A.mgLux,{p:[0,5,10,20][l1]}):k=='exm'?xf(A.mgExm,{t:A.mgExmT[l1-1],p:[0,10,20,30][l1]}):k=='dvm'?xf(A.mgDvm,{t:A.mgDvmT[l1-1],p:[0,10,20,30][l1]}):xf(A.mgTrd,{p:[0,5,10,20][l1]})}+(k=='trd'&&Object.keys(S.mgr.bot).length?' · '+A.bot+': '+Object.keys(S.mgr.bot).map(stName).join('، '):'');
+  {const st=$('#mgS'+k);if(st){const on=S.mgr[k+'On']!==false,v=!l?'':!on?(S.lang=='en'?'⏸ Paused':'⏸ واقف'):(MGST[k]||'');if(st.textContent!=v)st.textContent=v}}
   const gb=$('#mgG'+k);if(gb){gb.hidden=l>=3;if(l<3)gb.textContent=fill(A.mgGem,{c:MGR_GEMS[k][l]})}
   if(l>=3){b.textContent=A.maxL;b.disabled=true}else{const c=mgrCost(k,l);b.textContent=xf(l?A.up:A.hire,{c:money(c)});b.disabled=S.cash<pay(c)}
   const t=$('#mgT'+k);if(t){const on=S.mgr[k+'On']!==false;t.textContent=(on?'⏸ ':'▶ ')+(on?A.on:A.off);t.hidden=!l}})}
@@ -7888,7 +7900,8 @@ function dvSettle(i,who){const A=DVT(),d=(S.dv||[])[i];if(!d||Date.now()<d.e)ret
 // L3 + daring (+ insurance on daring). Stake within 10/20/30% of cash. Uses the same offers and slots as the player.
 function mgrDvm(){const g=S.mgr,l=g&&g.dvm;if(!l||g.dvmOn===false||adminOn)return;const lab='🤖 ';let ch=0;
   for(let i=(S.dv||[]).length-1;i>=0;i--)if(dvSettle(i,lab))ch=1;
-  const run=S.dv=S.dv||[];let budget=S.cash*[0,.1,.2,.3][l];const tiers=['s','a','b'].slice(0,l);
+  const run=S.dv=S.dv||[];let budget=S.cash*[0,.4,.6,.8][l];const nd=mgNeedK('dvm');
+  mgSt('dvm',run.length>=dvMax()?'⏳ كل خانات الصفقات شغالة ('+run.length+'/'+dvMax()+')':nd?'⏳ أرخص صفقة بـ '+money(nd)+' · الكاش المتاح '+money(budget):'⏳ مستني عروض جديدة',run.length>=dvMax()?'⏳ All deal slots busy ('+run.length+'/'+dvMax()+')':nd?'⏳ Cheapest deal '+money(nd)+' · cash available '+money(budget):'⏳ Waiting for new offers');const tiers=['s','a','b'].slice(0,l);
   while(run.length<dvMax()){let best=null,bv=0,bs=null;
     for(const k of tiers)for(const o of dvOffers(k)){if(dvUsed(o.key))continue;const sel={fea:l>=2&&.12*o.x>.25,ins:l>=3&&k=='b',par:false},c=dvCost(o,sel);
       if(c.all>budget||S.cash<c.all)continue;const ev=(c.p*o.a*o.x+(1-c.p)*(sel.ins?o.a*.5:0))/c.all;if(ev>bv){bv=ev;best=o;bs=sel}}
@@ -8026,8 +8039,8 @@ function shBuy(){const A=G2T();gsAsk(A.shH,DS.shieldCost,async()=>{const {ok,d}=
 GPERK.perk_mgr=250;
 {const o=GMT;GMT=function(){const a=o.apply(this,arguments),A=G2T();a.p.perk_mgr=['👑',A.mgH.replace('👑 ',''),A.mgS];return a}}
 mgrBiz=function(){const l=S.mgr.biz,gold=perkOn('perk_mgr');if(!(l||gold)||adminOn)return;
-  if(gold&&!S.mgr.gI){S.mgr.gI=1;S.mgr.bizOn=true}if(!S.mgr.bizOn)return;
-  let budget=S.cash*(gold?.5:[0,.1,.2,.35][l]),n=0,u=[];
+  if(gold&&!S.mgr.gI){S.mgr.gI=1;S.mgr.bizOn=true}if(S.mgr.bizOn===false)return;
+  let budget=mgFree()*(gold?.5:[0,.1,.2,.35][l]),n=0,u=[];const b0=budget,c0=S.cash;
   if(gold)UPS.forEach((x,i)=>{if(has(i))return;const c=pay(x[0]);if(c<=budget){budget-=c;S.cash-=c;S.ups.push(i);u.push(i)}});
   // eff1: the golden manager also buys one efficiency level per round, the cheapest one
   let ef=null;if(gold&&typeof effPrice=='function')try{let bp=Infinity;EFF.forEach(e=>{const k=e[0];if(effLv(k)>=EFF_MAX||effSave(k)<=0)return;const c=effPrice(k);if(c<bp){bp=c;ef=k}});
@@ -8039,7 +8052,8 @@ mgrBiz=function(){const l=S.mgr.biz,gold=perkOn('perk_mgr');if(!(l||gold)||admin
     if(best<0)break;const c=cost(best,1);budget-=c;S.cash-=c;S.own[best]++;n++}
   if(u.length){try{renderUps()}catch(e){}toast(fill(G2T().mgUp,{n:u.map(i=>UPN[S.lang][i]).join('، ')}))}
   if(ef){const e=EFF.find(x=>x[0]==ef);toast(fill(G2T().mgEff,{i:e[1],n:EFT().n[ef],l:effLv(ef)}));try{cxDraw()}catch(x){}}
-  if(n||u.length||ef){drawCity();update()}}
+  if(n||u.length||ef){mgRec('biz',n+u.length+(ef?1:0),c0-S.cash);mgSt('biz','✅ اشترى '+(n+u.length+(ef?1:0))+' حاجة دلوقتي','✅ Just bought '+(n+u.length+(ef?1:0)));drawCity();update()}
+  else mgSt('biz',S.cash>mgFree()+1?'⏳ سايب الكاش لمدير الصفقات والتصدير':'⏳ مستني الكاش يكفي المشروع الجاي',S.cash>mgFree()+1?'⏳ Leaving cash for the deals and export managers':'⏳ Waiting for cash for the next project')}
 {const o=uMgr;uMgr=function(){o.apply(this,arguments);try{if(!perkOn('perk_mgr'))return;const A=G2T(),X=XL();const L=$('#mgLbiz'),I=$('#mgIbiz'),B=$('#mgBbiz'),T=$('#mgTbiz');if(!L)return;
   L.textContent=A.mgOn;I.textContent=A.mgS;if(B)B.hidden=true;if(T){T.hidden=false;T.textContent=(S.mgr.bizOn?'⏸ ':'▶ ')+(S.mgr.bizOn?X.on:X.off)}const g=$('#mgGold');if(g)g.remove()}catch(e){}}}
 {const o=rMgr;rMgr=function(box){o.apply(this,arguments);try{if(perkOn('perk_mgr'))return;const c=$('#mgBbiz')&&$('#mgBbiz').closest('.vcard');if(!c)return;
@@ -8647,9 +8661,10 @@ function exGet(i){const x=(S.ex||[])[i],L=EXT();if(!x||Date.now()<x.e)return;S.e
   toast(L.ev[x.ev]+' · +'+money(x.pay),5000);evLog('exp_get_'+x.ev);try{x.ev=='storm'?sfx('err'):celebrate()}catch(e){}if(Math.random()<.25)setTimeout(()=>albDrop('exp'),1200);update();save();exDraw()}
 // export lines manager (mgr exm): collects arrived cargo, then ships to the best market it may use; L1 small by air, L2 sea or air (best
 // expected value), small or medium, L3 any size and one more line (exMax). Cost within 10/20/30% of cash.
-function mgrExm(){const g=S.mgr,l=g&&g.exm;if(!l||g.exmOn===false||adminOn||(S.best||0)<EX_MIN)return;
+function mgrExm(){const g=S.mgr,l=g&&g.exm;if(!l||g.exmOn===false||adminOn)return;if((S.best||0)<EX_MIN){mgSt('exm','🔒 التصدير بيفتح لما ثروتك توصل '+money(EX_MIN),'🔒 Exports open at '+money(EX_MIN)+' best wealth');return}
   for(let i=(S.ex||[]).length-1;i>=0;i--){const x=S.ex[i];if(x&&Date.now()>=x.e){if(x.bot)mgRec('exm',0,0,x.pay);exGet(i)}}
-  let budget=S.cash*[0,.1,.2,.3][l],guard=0;const modes=l>=2?['sea','air']:['air'],sizes=l>=3&&(S.best||0)>=EX_BIG?['l','m','s']:l>=2?['m','s']:['s'];
+  let budget=S.cash*[0,.4,.6,.8][l],guard=0;const nd=mgNeedK('exm');
+  mgSt('exm',(S.ex||[]).length>=exMax()?'🚢 كل الخطوط شغالة ('+(S.ex||[]).length+'/'+exMax()+')':'⏳ أرخص شحنة بـ '+money(nd)+' · الكاش المتاح '+money(budget),(S.ex||[]).length>=exMax()?'🚢 All lines busy ('+(S.ex||[]).length+'/'+exMax()+')':'⏳ Cheapest cargo '+money(nd)+' · cash available '+money(budget));const modes=l>=2?['sea','air']:['air'],sizes=l>=3&&(S.best||0)>=EX_BIG?['l','m','s']:l>=2?['m','s']:['s'];
   while((S.ex||[]).length<exMax()&&guard++<4){let best=null,bv=0;const busy=(S.ex||[]).map(x=>x.k);
     for(const d of EXD){if(busy.includes(d[0]))continue;for(const m of modes)for(const z of sizes){const P=exPlan(d[0],m,z),M=EXM[m];if(P.c>budget||S.cash<P.c)continue;
       const v=(P.p*(1-M.risk*.3)-P.c)/P.min;if(v>bv){bv=v;best=[d[0],m,z,P.c]}}}
