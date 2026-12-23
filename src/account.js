@@ -391,6 +391,19 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     }
     // Not seen before: attach Google to this device's player (making an account if it has none).
     const me = await who(db, body);
+    // Google checked this e-mail (g.email is only set when verified): an account that signed up with it is the same person,
+    // so log in to it and link Google instead of making a second account (only when this device has no account of its own).
+    if (g.email) {
+      const mine = me ? await db.prepare('SELECT 1 AS t FROM accounts WHERE player = ?1').bind(me.id).first('t') : null;
+      const byMail = mine ? null : await db.prepare("SELECT player, uname FROM accounts WHERE lower(email) = ?1 AND (google IS NULL OR google = '')")
+        .bind(g.email.toLowerCase()).first();
+      if (byMail) {
+        const ban = await db.prepare('SELECT banned FROM players WHERE id = ?1').bind(byMail.player).first('banned');
+        if (ban) return json({ error: 'banned' }, 403);
+        await db.prepare('UPDATE accounts SET google = ?2 WHERE player = ?1').bind(byMail.player, g.sub).run();
+        return json({ ok: true, id: byMail.player, token: await session(db, byMail.player), username: byMail.uname, login: true });
+      }
+    }
     if (me) {
       const acc = await db.prepare('SELECT player, uname, google FROM accounts WHERE player = ?1').bind(me.id).first();
       if (acc && acc.google) return json({ error: 'other_google' }, 409);

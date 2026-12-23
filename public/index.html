@@ -1139,6 +1139,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .atd{max-width:480px}.atg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:6px 0 10px}.atg .alc.sel{outline:2px solid #f5c451;outline-offset:1px;background:#f5c45122}
 .atg .alc[disabled]{opacity:.3}.atfl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .bank{isolation:isolate}.bkwm{position:absolute;z-index:-1;inset-inline-end:-40px;top:60px;width:210px;height:216px;opacity:.05;filter:grayscale(1) brightness(1.8);pointer-events:none}
+#gBtn{display:flex;justify-content:center;min-height:44px;margin:12px 0 4px}#gBtn[hidden]{display:none}#gBtn[hidden]+.orl{display:none}#gBtn+.orl{margin:6px 0 2px}.orl::before{content:"";flex:1;height:1px;background:var(--line2)}
 </style>
 </head>
 <body class="onhome">
@@ -1167,6 +1168,8 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
     <h2 id="auT" data-ac="authT"></h2>
     <p class="ps" data-ac="authS"></p>
     <div class="subt" id="auTabs"><button data-am="signup" data-ac="signup"></button><button data-am="login" data-ac="login"></button></div>
+    <div id="gBtn" hidden></div>
+    <div class="orl" data-ac="or"></div>
     <form id="auForm">
       <div id="auNmW"><label for="auName" data-nm="lbl"></label><input id="auName" maxlength="20" autocomplete="nickname" dir="auto" data-nmp="ph"></div>
       <label for="auUser" data-ac="user"></label><input id="auUser" autocomplete="username" maxlength="20" data-acp="userPh">
@@ -1177,8 +1180,6 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
       <button class="pri" id="auGo"></button>
     </form>
     <p class="aulk" id="auLk"><a href="/guide/" target="_blank" rel="noopener" data-sf="g">📘 دليل اللعبة</a> · <a href="/guide/about" target="_blank" rel="noopener" data-sf="a">ℹ️ مين احنا</a> · <a href="/privacy" target="_blank" rel="noopener" data-sf="pv">الخصوصية</a></p>
-    <div class="orl" data-ac="or"></div>
-    <div id="gBtn" hidden></div>
     <div class="alinks"><a href="/privacy.html" target="_blank" rel="noopener" data-ac="pvL">Privacy · الخصوصية</a><a href="/terms.html" target="_blank" rel="noopener" data-ac="tmL">Terms · الشروط</a><a href="/guide/" target="_blank" rel="noopener">Guide · الدليل</a></div>
   </div>
 </div>

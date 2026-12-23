@@ -557,3 +557,11 @@
 - In the game: loading screen (`.bt-l`), sign-up box, header `.brand` (hidden in the compact layout), a faint watermark on the wealth card
   (`.bkwm`, z-index −1 inside `.bank{isolation:isolate}`), story intro (#lg / #lg2), guide page headers. The promo videos (story*.mp4,
   public/creators/*.mp4) were recorded again with the new logo on 2026-12-23 (scratchpad scripts render2*.js, prender.js, ad/endrec.js + build.py).
+
+## Google sign-in (gg1)
+- Client ID in settings 'google_client_id' (panel «الإعدادات» → «🔐 دخول جوجل», or the GOOGLE_CLIENT_ID env); it is public (sent to browsers),
+  the client secret is not used. Live since 2026-12-23. `auth/google` (src/account.js): known Google id → log in; else a Google-verified e-mail that
+  an account without Google already uses → log in to that account and link Google (only when the device has no account of its own); else link to
+  the device's player or make a new account (the game then asks for the game name, `nmSet` false).
+- The button `#gBtn` sits under the sign-up/login tabs with the «أو» line after it (hidden together when there is no client id).
+- Local tests: `.dev.vars` GOOGLE_CLIENT_ID=test….apps.googleusercontent.com + GOOGLE_CERTS=<local JWKS url>, tokens signed with a local RSA key.
