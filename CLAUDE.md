@@ -851,3 +851,9 @@
   traitor, keep). Server `hold/decide` (src/ai.js HOLD_DEC_SYS, JSON pick of ids, fallback decPlain by score; counts in the same ai_hold quota).
   `hdDo` runs each id after checking it again (invest = run that sector's manager at L3 once). Log `S.hd.log`, auto every 6 h (`S.hd.auto`).
 - `TRDMX` / `trdMax()`: trading manager stock slots by VIP ('' 3, bronze 3, silver 4, gold 5, royal 7, diamond 10); listed in the VIP hub perks.
+
+## Weather projects manager, on/off for all (wx2)
+- `mgWx(sell)` (called inside the golden mgrBiz override): buy value × weather factor (today fx, half of tomorrow's). From L3/golden, once a day,
+  sells one whole project kind slowed today and tomorrow when its half-price refund beats 7 days of its net income (never a kind the next slot needs).
+  The status line shows weather, temperature and the focused kind.
+- The offline manager has a toggle too (`offOn` false → mgrOffH 0). Company general manager can be hired with gems (`HRGM_GEMS` 25, gem/buy kind 'hrgm').

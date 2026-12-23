@@ -766,6 +766,7 @@ export async function extraRoute({ db, path, method, url, body, json, player, en
     else if (body.kind === 'perk' && PERKS[body.key]) { cost = dealCost(body.key, PERKS[body.key], now); skin = body.key; key = 'perk:' + skin; }
     else if (body.kind === 'decor' && DECOR[body.key]) { cost = dealCost(body.key, DECOR[body.key], now); skin = body.key; key = 'decor:' + skin; }
     else if (body.kind === 'coname') { cost = CONAME_GEMS; key = 'coname:' + now; }
+    else if (body.kind === 'hrgm') { cost = 25; key = 'hrgm:' + now; }
     else if (body.kind === 'mgr' && typeof body.key === 'string' && /^[a-z]+:[123]$/.test(body.key) && Object.hasOwn(MGR_GEMS, body.key.split(':')[0])) {
       const [k, l] = body.key.split(':'); cost = MGR_GEMS[k][+l - 1]; key = 'mgr:' + k + ':' + l;
     }
