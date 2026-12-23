@@ -1196,9 +1196,9 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
   <div class="sbox"><img src="/logo.svg" alt="" width="46" height="47" decoding="async">
     <h2 id="auT" data-ac="authT"></h2>
     <p class="ps" data-ac="authS"></p>
-    <div class="subt" id="auTabs"><button data-am="signup" data-ac="signup"></button><button data-am="login" data-ac="login"></button></div>
     <div id="gBtn" hidden></div>
     <div class="orl" data-ac="or"></div>
+    <div class="subt" id="auTabs"><button data-am="signup" data-ac="signup"></button><button data-am="login" data-ac="login"></button></div>
     <form id="auForm">
       <div id="auNmW"><label for="auName" data-nm="lbl"></label><input id="auName" maxlength="20" autocomplete="nickname" dir="auto" data-nmp="ph"></div>
       <label for="auUser" data-ac="user"></label><input id="auUser" autocomplete="username" maxlength="20" data-acp="userPh">
@@ -3127,10 +3127,10 @@ setInterval(()=>{if(!document.hidden){inbox();if(!$('#t-pm').hidden)pmLoad()}},6
 /* ---------- accounts, cloud save, daily reward / missions / wheel ---------- */
 const AC_={ar:{pvL:'سياسة الخصوصية',tmL:'شروط الاستخدام',
   authT:'أهلاً بيك في الإمبراطورية 👑',authS:'اعمل حساب علشان تقدّمك يتحفظ وتلعب من أي جهاز.',signup:'حساب جديد',login:'تسجيل الدخول',
-  user:'اسم المستخدم',userPh:'3–20 حرف أو رقم',pass:'كلمة السر',passPh:'8 أحرف على الأقل',go1:'أنشئ الحساب',go2:'ادخل',or:'أو',
+  user:'اسم المستخدم',userPh:'3–20 حرف أو رقم',pass:'كلمة السر',passPh:'6 أحرف على الأقل',go1:'أنشئ الحساب',go2:'ادخل',or:'أو',
   acct:'حسابك',linkG:'اربط حسابك بـ Gmail',gOn:'مربوط بـ Gmail ✓',logout:'تسجيل الخروج',noAcct:'لسه معملتش حساب',makeAcct:'اعمل حساب',
   welcome:'أهلاً {n}! حسابك جاهز 🎉',linked:'تم ربط Gmail بحسابك ✓',loading:'جارِ تحميل حسابك…',
-  e:{bad_username:'اسم المستخدم من 3 لـ 20 حرف أو رقم بدون مسافات',short_password:'كلمة السر لازم 8 أحرف على الأقل',taken:'الاسم ده محجوز، جرّب اسم تاني',
+  e:{bad_username:'اسم المستخدم من 3 لـ 20 حرف أو رقم بدون مسافات',short_password:'كلمة السر لازم 6 أحرف على الأقل',taken:'الاسم ده محجوز، جرّب اسم تاني',
      wrong_login:'اسم المستخدم أو كلمة السر غلط',temp_expired:'كلمة السر المؤقتة خلصت مدتها، اطلب واحدة جديدة من الدعم الفني',locked:'محاولات كتير، استنى {w} دقايق',has_account:'الجهاز ده عليه حساب بالفعل، سجّل خروج الأول',
      bad_google:'تسجيل Gmail مش شغال، جرّب تاني',google_down:'جوجل مش بترد دلوقتي',other_google:'حسابك مربوط بـ Gmail تاني',banned:'الحساب ده موقوف',off:'السيرفر مش بيرد، جرّب بعد شوية'},
   tab:'المكافآت اليومية',streakH:'مكافأة الدخول اليومي',day:'يوم {n}',claim:'استلم مكافأة اليوم',claimed:'استلمت مكافأة النهارده ✓',streakNow:'دخلت {n} يوم ورا بعض 🔥',streakNote:'لو فوّت يوم ترجع من الأول — إلا لو أنقذت سلسلتك بالجواهر.',stBest:'أطول سلسلة ليك: {n} يوم 🏆',stMsH:'🏅 مكافآت السلسلة الكبيرة',stMsNext:'فاضل {n} يوم على مكافأة يوم {d}: {r}',stMsAll:'وصلت لكل المكافآت الكبيرة! 👑',stMsGot:'🏅 مكافأة {d} يوم: {r}!',
@@ -3142,10 +3142,10 @@ const AC_={ar:{pvL:'سياسة الخصوصية',tmL:'شروط الاستخدا�
   won:'كسبت {r}!',ready:'🎁 مكافأتك اليومية جاهزة!',needAcct:'اعمل حساب الأول علشان المكافآت اليومية',gid:'Google Client ID (لتسجيل Gmail)',gSave:'احفظ',cfb:'📈 Cloudflare Web Analytics',cfbNote:'الصق الـ token من Cloudflare ← Web Analytics ← Add a site ← كود JS (قيمة "token"). سيبه فاضي واحفظ علشان تقفله.',stH:'📊 إحصائيات اللعبة',stRef:'تحديث',stL:{online:'أونلاين دلوقتي',players:'كل اللاعبين',new1:'جداد النهارده',act1:'نشطين 24 ساعة',ret:'رجعوا تاني يوم',paid:'إجمالي الإيرادات',new7:'جداد · 7 أيام',act7:'نشطين · 7 أيام',accounts:'الحسابات',chat1:'رسائل الشات · 24 ساعة',refs:'الدعوات',pend:'مدفوعات محتاجة مراجعة',vsY:'امبارح {n}',p1:'النهارده {v}',ofP:'{p}% من اللاعبين',cNew:'لاعبين جداد كل يوم',cRev:'الإيرادات كل يوم ($)',reg:'اللاعبين حسب المنطقة',top:'أغنى اللاعبين',rec:'آخر اللاعبين',at:'آخر تحديث {t}',none:'لسه مفيش بيانات',rg:{gulf:'الخليج',egypt:'مصر',west:'الغرب'},srcH:'🎯 اللاعبين جايين منين',srcC:['المصدر','اللاعبين','جداد 7 أيام','نشطين 7 أيام','رجعوا تاني يوم','دفعوا','الإيرادات'],srcN:{facebook:'فيسبوك',instagram:'إنستجرام',tiktok:'تيك توك',google:'جوجل',youtube:'يوتيوب',whatsapp:'واتساب',snapchat:'سناب شات',x:'إكس',invite:'دعوة صاحب',card:'📸 صورة الإمبراطورية',chal:'⚔️ لينك تحدي',direct:'مباشر',other:'مواقع تانية'}},bcH:'📢 رسالة لكل اللاعبين',bcMinL:'دقيقة',bcGo:'ابعت',bcOk:'اتبعتت ✓',pxH:'🎯 بيكسلات الإعلانات (Meta و TikTok)',pxNote:'الصق رقم الـ Pixel ID بس (أرقام لـ Meta، وحروف وأرقام لـ TikTok). الأحداث اللي بتتبعت: فتح الصفحة، أول لعب (Lead / SubmitForm)، عمل حساب (CompleteRegistration)، بداية الدفع (InitiateCheckout). سيبهم فاضيين واحفظ علشان تقفلهم.',lnkH:'🔗 روابط الإعلانات',lnkNote:'استخدم الروابط دي في الإعلانات والبوستات علشان الداشبورد يعرف كل لاعب جه منين.',copied:'اتنسخ ✓'},
  en:{pvL:'Privacy policy',tmL:'Terms of use',
   authT:'Welcome to the Empire 👑',authS:'Create an account so your progress is saved and you can play on any device.',signup:'New account',login:'Log in',
-  user:'Username',userPh:'3–20 letters or numbers',pass:'Password',passPh:'At least 8 characters',go1:'Create account',go2:'Log in',or:'or',
+  user:'Username',userPh:'3–20 letters or numbers',pass:'Password',passPh:'At least 6 characters',go1:'Create account',go2:'Log in',or:'or',
   acct:'Your account',linkG:'Link your account to Gmail',gOn:'Linked to Gmail ✓',logout:'Log out',noAcct:'No account yet',makeAcct:'Create account',
   welcome:'Welcome {n}! Your account is ready 🎉',linked:'Gmail linked to your account ✓',loading:'Loading your account…',
-  e:{bad_username:'Username must be 3–20 letters or numbers, no spaces',short_password:'Password needs at least 8 characters',taken:'That name is taken, try another',
+  e:{bad_username:'Username must be 3–20 letters or numbers, no spaces',short_password:'Password needs at least 6 characters',taken:'That name is taken, try another',
      wrong_login:'Wrong username or password',temp_expired:'That temporary password has expired; ask Support for a new one',locked:'Too many tries, wait {w} minutes',has_account:'This device already has an account, log out first',
      bad_google:'Gmail sign-in failed, try again',google_down:'Google is not answering right now',other_google:'Your account is linked to another Gmail',banned:'This account is suspended',off:'The server is not answering, try again shortly'},
   tab:'Daily rewards',streakH:'Daily login reward',day:'Day {n}',claim:'Claim today\'s reward',claimed:'Today\'s reward claimed ✓',streakNow:'{n} days in a row 🔥',streakNote:'Miss a day and it starts over, unless you save your streak with gems.',stBest:'Your longest streak: {n} days 🏆',stMsH:'🏅 Big streak rewards',stMsNext:'{n} more days to the day {d} reward: {r}',stMsAll:'You reached every big reward! 👑',stMsGot:'🏅 {d}-day reward: {r}!',
@@ -3196,7 +3196,8 @@ function joined(d){ACCT={username:d.username,google:!!d.google};$('#auth').hidde
 $('#auTabs').addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;authMode=b.dataset.am;$('#auErr').textContent='';acText()});
 $('#auForm').addEventListener('submit',async e=>{e.preventDefault();const username=$('#auUser').value.trim(),password=$('#auPass').value,btn=$('#auGo');
   $('#auErr').textContent='';btn.disabled=true;
-  try{if(authMode=='signup'){const d=await post('auth/register',{id:me.id,token:me.token,username,password,name:($('#auName').value||'').trim(),contact:($('#auCt').value||'').trim(),cur:S.cur,wealth:S.best,src:srcGet()});pxEv('reg');nOnce('n_acct');evFlush();credSave(username,password,d.name);joined(d)}
+  try{if(authMode=='signup'){const rb={id:me.id,token:me.token,username,password,name:($('#auName').value||'').trim(),contact:($('#auCt').value||'').trim(),cur:S.cur,wealth:S.best,src:srcGet()};let d;
+    try{d=await post('auth/register',rb)}catch(er){if(!/^name_/.test(er.message)||!rb.name)throw er;rb.name='';d=await post('auth/register',rb)}pxEv('reg');nOnce('n_acct');evFlush();credSave(username,password,d.name);joined(d)}
       else{const d=await post('auth/login',{username,password});credSave(username,password);$('#auErr').textContent=AL_().loading;if(d.tmp)try{localStorage.setItem('empire-pw-new','1')}catch(er){}await adopt(d)}}
   catch(err){$('#auErr').textContent=aErr(err);sfx('err');evLog('auth_err')}btn.disabled=false});
 $('#auForm').addEventListener('input',()=>nOnce('n_autyp'),{once:true});
@@ -6479,11 +6480,11 @@ setInterval(cbPop,20000);setTimeout(()=>{cbPop();lvDraw()},9000);
 
 /* ---- passwords: "forgot it" goes to Support; a temporary password from Support must be replaced; change it any time ---- */
 const PWX={ar:{forgot:'نسيت كلمة السر؟',sup:'اكتبلنا اسم المستخدم بتاعك، وهنبعتلك كلمة سر مؤقتة هنا. ابعت من الجهاز اللي بتلعب عليه لو تقدر، وقولنا أي تفاصيل تثبت إن الحساب بتاعك (اسمك في اللعبة، عملتك، تقريبًا ثروتك).',
-  hT:'اختار كلمة سر جديدة',hB:'دخلت بكلمة سر مؤقتة من الدعم الفني. اختار كلمة سر جديدة دلوقتي علشان تفضل تقدر تدخل على حسابك.',hC:'غيّر كلمة السر',old:'كلمة السر الحالية',nw:'كلمة السر الجديدة (8 أحرف على الأقل)',nw2:'اكتبها تاني',
-  save:'احفظ',later:'بعدين',done:'✅ كلمة السر اتغيرت، وأي جهاز تاني داخل على حسابك اتعمله خروج',e:{short_password:'كلمة السر لازم 8 أحرف على الأقل',same:'الكلمتين مش زي بعض',wrong_login:'كلمة السر الحالية غلط',off:'مفيش اتصال، جرّب تاني'},btn:'🔑 غيّر كلمة السر'},
+  hT:'اختار كلمة سر جديدة',hB:'دخلت بكلمة سر مؤقتة من الدعم الفني. اختار كلمة سر جديدة دلوقتي علشان تفضل تقدر تدخل على حسابك.',hC:'غيّر كلمة السر',old:'كلمة السر الحالية',nw:'كلمة السر الجديدة (6 أحرف على الأقل)',nw2:'اكتبها تاني',
+  save:'احفظ',later:'بعدين',done:'✅ كلمة السر اتغيرت، وأي جهاز تاني داخل على حسابك اتعمله خروج',e:{short_password:'كلمة السر لازم 6 أحرف على الأقل',same:'الكلمتين مش زي بعض',wrong_login:'كلمة السر الحالية غلط',off:'مفيش اتصال، جرّب تاني'},btn:'🔑 غيّر كلمة السر'},
  en:{forgot:'Forgot your password?',sup:'Tell us your username and we will send you a temporary password here. If you can, write from the device you play on, and add details that show the account is yours (your game name, currency, rough wealth).',
-  hT:'Choose a new password',hB:'You signed in with a temporary password from Support. Choose a new password now so you can keep signing in.',hC:'Change password',old:'Current password',nw:'New password (at least 8 characters)',nw2:'Type it again',
-  save:'Save',later:'Later',done:'✅ Password changed; any other device signed in to your account was signed out',e:{short_password:'The password needs at least 8 characters',same:'The two passwords do not match',wrong_login:'The current password is wrong',off:'No connection, try again'},btn:'🔑 Change password'}};
+  hT:'Choose a new password',hB:'You signed in with a temporary password from Support. Choose a new password now so you can keep signing in.',hC:'Change password',old:'Current password',nw:'New password (at least 6 characters)',nw2:'Type it again',
+  save:'Save',later:'Later',done:'✅ Password changed; any other device signed in to your account was signed out',e:{short_password:'The password needs at least 6 characters',same:'The two passwords do not match',wrong_login:'The current password is wrong',off:'No connection, try again'},btn:'🔑 Change password'}};
 function pwT(){return PWX[S.lang=='en'?'en':'ar']}
 function pwForgotDraw(){const b=$('#auForgot');if(!b)return;b.textContent=pwT().forgot;b.hidden=authMode!='login'}
 function pwSupport(){$('#auth').hidden=true;supOpen().then(()=>{SUPV='new';SUPC='acc';supDraw();const t=$('#supTx');if(t)t.placeholder=pwT().sup})}
@@ -6499,7 +6500,7 @@ function pwDlg(must){const A=pwT();let m=$('#pwDlg');
   $('#pwSave').textContent=A.save;$('#pwLater').textContent=A.later;
   $('#pwLater').addEventListener('click',()=>{m.hidden=true});
   $('#pwSave').addEventListener('click',async()=>{const e=m.querySelector('.pwerr'),p1=$('#pwN1').value,p2=$('#pwN2').value;e.textContent='';
-    if(p1.length<8){e.textContent=A.e.short_password;return}if(p1!==p2){e.textContent=A.e.same;return}
+    if(p1.length<6){e.textContent=A.e.short_password;return}if(p1!==p2){e.textContent=A.e.same;return}
     $('#pwSave').disabled=true;const {ok,d}=await xApi('auth/passwd',{password:p1,old:must?'':($('#pwOld')||{}).value||''});$('#pwSave').disabled=false;
     if(!ok){e.textContent=A.e[d&&d.error]||A.e.off;return}
     try{localStorage.removeItem('empire-pw-new')}catch(er){}m.hidden=true;toast(A.done,6000);evLog(must?'pw_new':'pw_change')});
@@ -7204,13 +7205,13 @@ function fwShow(ms){if(calm.matches||$('#fwC'))return;const c=document.createEle
 /* ================= names (name1): an account is needed to play; the name is chosen at sign-up, changed once for free,
    then with a «name card» bought with gems (src/names.js) ================= */
 var AUTH_MUST=false;
-const NMX={ar:{uLog:'اسم المستخدم أو الإيميل أو الموبايل',ct:'الإيميل أو رقم الموبايل',ctPh:'name@mail.com أو ‎+9715xxxxxxx',lbl:'اسمك في اللعبة',ph:'الاسم اللي هيظهر للاعيبة (3–20 حرف)',h:'✏️ اسمك في اللعبة',now:'اسمك دلوقتي: {n}',first:'اختار الاسم اللي هيظهر لكل اللاعيبة في الترتيب والشات.',
+const NMX={ar:{uLog:'اسم المستخدم أو الإيميل أو الموبايل',ct:'الإيميل أو الموبايل (اختياري، لو نسيت كلمة السر)',ctPh:'name@mail.com أو ‎+9715xxxxxxx',lbl:'اسمك في اللعبة',ph:'الاسم اللي هيظهر للاعيبة (3–20 حرف)',h:'✏️ اسمك في اللعبة',now:'اسمك دلوقتي: {n}',first:'اختار الاسم اللي هيظهر لكل اللاعيبة في الترتيب والشات.',
   free:'عندك تغيير واحد مجاني للاسم.',cards:'معاك {c} كارت تغيير اسم.',need:'استخدمت التغيير المجاني. علشان تغيّر تاني محتاج كارت تغيير اسم ({g} 💎).',save:'احفظ الاسم',
   buy:'🪪 اشتري كارت ({g} 💎)',ok:'✅ اسمك بقى {n}',bought:'🪪 اشتريت كارت تغيير اسم',later:'بعدين',cardT:'🪪 كارت تغيير الاسم',
   cardB:'غيّر اسمك في اللعبة. أول تغيير بعد الحساب مجاني، وبعده بالكارت.',cardHave:'معاك: {c} · التغيير المجاني: {f}',use:'✏️ غيّر اسمي',yes:'متبقي',no:'اتستخدم',tip:'اضغط لتغيير الاسم',
   e:{name_short:'الاسم لازم 3 حروف على الأقل',name_long:'الاسم أقصى حاجة 20 حرف',name_bad:'الاسم ده مش مسموح، اختار اسم تاني',name_taken:'الاسم ده مستخدم، اختار اسم تاني',
    name_same:'ده نفس اسمك الحالي',contact_need:'اكتب إيميلك أو رقم موبايلك',contact_bad:'الإيميل أو رقم الموبايل مش صحيح',contact_taken:'الإيميل أو الرقم ده مسجل بحساب تاني، ادخل بيه',need_card:'محتاج كارت تغيير اسم',no_gems:'جواهرك مش كفاية',no_account:'اعمل حساب الأول'}},
- en:{uLog:'Username, email or phone',ct:'Email or phone number',ctPh:'name@mail.com or +15551234567',lbl:'Your name in the game',ph:'The name other players see (3–20 letters)',h:'✏️ Your name in the game',now:'Your name now: {n}',first:'Pick the name every player sees on the boards and in chat.',
+ en:{uLog:'Username, email or phone',ct:'Email or phone (optional, for a lost password)',ctPh:'name@mail.com or +15551234567',lbl:'Your name in the game',ph:'The name other players see (3–20 letters)',h:'✏️ Your name in the game',now:'Your name now: {n}',first:'Pick the name every player sees on the boards and in chat.',
   free:'You have one free name change.',cards:'You have {c} name change card(s).',need:'You used your free change. To change it again you need a name change card ({g} 💎).',save:'Save name',
   buy:'🪪 Buy a card ({g} 💎)',ok:'✅ Your name is now {n}',bought:'🪪 Name change card bought',later:'Later',cardT:'🪪 Name change card',
   cardB:'Change your name in the game. The first change after making an account is free, then it takes a card.',cardHave:'You have: {c} · Free change: {f}',use:'✏️ Change my name',yes:'left',no:'used',tip:'Tap to change your name',
@@ -7220,7 +7221,7 @@ const NM=()=>NMX[S.lang=='en'?'en':'ar'];
 Object.assign(AC_.ar.e,NMX.ar.e);Object.assign(AC_.en.e,NMX.en.e);
 const nmAuto=n=>!n||/^(player|لاعب)\s*\d+$/i.test(String(n).trim());
 function nmText(){document.querySelectorAll('[data-nm]').forEach(el=>el.textContent=NM()[el.dataset.nm]);document.querySelectorAll('[data-nmp]').forEach(el=>el.placeholder=NM()[el.dataset.nmp]);
-  const w=$('#auNmW');if(w)w.hidden=authMode!='signup';const cw=$('#auCtW');if(cw)cw.hidden=authMode!='signup';const ul=document.querySelector('label[for="auUser"]');if(ul&&authMode!='signup')ul.textContent=NM().uLog;const pw=$('#auPass');if(pw)pw.autocomplete=authMode=='signup'?'new-password':'current-password';const i=$('#auName');if(i&&!i.value&&!nmAuto(S.name))i.value=S.name}
+  const w=$('#auNmW');if(w)w.hidden=true;const cw=$('#auCtW');if(cw)cw.hidden=authMode!='signup';const ul=document.querySelector('label[for="auUser"]');if(ul&&authMode!='signup')ul.textContent=NM().uLog;const pw=$('#auPass');if(pw)pw.autocomplete=authMode=='signup'?'new-password':'current-password';const i=$('#auName');if(i&&!i.value&&!nmAuto(S.name))i.value=S.name}
 {const at=acText;acText=function(){at();nmText()}}
 // the name boxes on the share and leaderboard tabs show the name; tapping them opens the name window
 function nmSync(){['#nm','#lbName'].forEach(q=>{const el=$(q);if(!el)return;el.readOnly=true;el.title=NM().tip;el.classList.add('nmro');if(document.activeElement!==el)el.value=S.name||''});try{shareText()}catch(e){}}
@@ -7450,13 +7451,13 @@ setTimeout(()=>{try{loCheck()}catch(e){}},2500);
 
 /* ---- forgot password by an email code (pwmail1) ---- */
 const PWM={ar:{t:'نسيت كلمة السر',s1:'اكتب اسم المستخدم أو الإيميل اللي سجلت بيه، وهنبعتلك كود على الإيميل.',login:'اسم المستخدم أو الإيميل',send:'ابعتلي الكود',
-  s2:'لو الحساب ده عليه إيميل، هيوصلك كود من 6 أرقام خلال دقيقة (بص في الـ Spam كمان).',code:'الكود',nw:'كلمة السر الجديدة (8 أحرف على الأقل)',save:'غيّر وادخل',again:'ابعت كود تاني',
+  s2:'لو الحساب ده عليه إيميل، هيوصلك كود من 6 أرقام خلال دقيقة (بص في الـ Spam كمان).',code:'الكود',nw:'كلمة السر الجديدة (6 أحرف على الأقل)',save:'غيّر وادخل',again:'ابعت كود تاني',
   sup:'مسجلتش بإيميل؟ كلّم الدعم',back:'رجوع',done:'✅ كلمة السر اتغيرت ودخلت على حسابك',
-  e:{bad_code:'الكود غلط أو انتهى، اطلب كود جديد',too_many:'طلبت أكواد كتير، استنى ساعة وجرّب تاني',short_password:'كلمة السر لازم 8 أحرف على الأقل',mail_fail:'الإيميل مااتبعتش دلوقتي، جرّب كمان شوية أو كلّم الدعم',no_mail:'الخدمة مش متاحة دلوقتي، كلّم الدعم',banned:'الحساب ده موقوف',off:'مفيش اتصال، جرّب تاني'}},
+  e:{bad_code:'الكود غلط أو انتهى، اطلب كود جديد',too_many:'طلبت أكواد كتير، استنى ساعة وجرّب تاني',short_password:'كلمة السر لازم 6 أحرف على الأقل',mail_fail:'الإيميل مااتبعتش دلوقتي، جرّب كمان شوية أو كلّم الدعم',no_mail:'الخدمة مش متاحة دلوقتي، كلّم الدعم',banned:'الحساب ده موقوف',off:'مفيش اتصال، جرّب تاني'}},
  en:{t:'Forgot password',s1:'Type the username or email you signed up with and we will email you a code.',login:'Username or email',send:'Send me the code',
-  s2:'If this account has an email, a 6-digit code arrives within a minute (check Spam too).',code:'Code',nw:'New password (at least 8 characters)',save:'Change and sign in',again:'Send another code',
+  s2:'If this account has an email, a 6-digit code arrives within a minute (check Spam too).',code:'Code',nw:'New password (at least 6 characters)',save:'Change and sign in',again:'Send another code',
   sup:'No email on the account? Contact support',back:'Back',done:'✅ Password changed and you are signed in',
-  e:{bad_code:'Wrong or expired code, ask for a new one',too_many:'Too many codes asked, wait an hour and try again',short_password:'The password needs at least 8 characters',mail_fail:'The email could not be sent now, try later or contact support',no_mail:'Not available right now, contact support',banned:'This account is suspended',off:'No connection, try again'}}};
+  e:{bad_code:'Wrong or expired code, ask for a new one',too_many:'Too many codes asked, wait an hour and try again',short_password:'The password needs at least 6 characters',mail_fail:'The email could not be sent now, try later or contact support',no_mail:'Not available right now, contact support',banned:'This account is suspended',off:'No connection, try again'}}};
 function pwmDlg(){const A=PWM[S.lang=='en'?'en':'ar'];let m=$('#pwmDlg');
   if(!m){m=document.createElement('div');m.id='pwmDlg';m.className='modal';m.setAttribute('role','dialog');document.body.appendChild(m)}
   $('#auth').hidden=true;m.hidden=false;let login=($('#auUser')&&$('#auUser').value.trim())||'';
@@ -7473,7 +7474,7 @@ function pwmDlg(){const A=PWM[S.lang=='en'?'en':'ar'];let m=$('#pwmDlg');
     <label for="pmP">${A.nw}</label><input id="pmP" type="password" autocomplete="new-password" maxlength="200"><p class="pwerr" role="alert" style="color:#f87171;min-height:1.2em;margin:6px 0"></p>
     <div class="row"><button class="pri" id="pmSave">${A.save}</button><button class="sec" id="pmAg">${A.again}</button></div><button type="button" class="pwlnk" id="pmX" style="margin-top:10px">${A.back}</button></div>`;
     if(dev)$('#pmC').value=dev;$('#pmX').onclick=close;$('#pmAg').onclick=step1;
-    $('#pmSave').onclick=async()=>{const code=$('#pmC').value.replace(/\D/g,''),password=$('#pmP').value;if(password.length<8){err('short_password');return}const b=$('#pmSave');b.disabled=true;
+    $('#pmSave').onclick=async()=>{const code=$('#pmC').value.replace(/\D/g,''),password=$('#pmP').value;if(password.length<6){err('short_password');return}const b=$('#pmSave');b.disabled=true;
       try{const d=await post('auth/reset',{login,code,password});evLog('pw_reset');credSave(d.username,password);m.hidden=true;toast(A.done);await adopt(d)}catch(x){err(x.message);b.disabled=false}}};
   step1()}
 

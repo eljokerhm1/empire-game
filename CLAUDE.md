@@ -634,3 +634,9 @@
   today/week boards, duels, New Year). Don't add growth contests without the same adjustment.
 - Client (end of index.html): pill `#gxBtn` under the cash on the wealth card, dialog `#gxDlg` (`gxOpen`, `gxBuy`, `GXT`). A "not enough
   cash" toast right after a button press (calmBtn < 2 s) opens it (max once per 45 s). Events gx_open / gx_buy_<h>, FUSE row 'gx'.
+
+## Easy sign-up (su2)
+- Data from the first week: 25 players saw the sign-up box, 1 typed in it. The account stays required (owner's choice), but the box asks only
+  username + password (6+ characters everywhere now); email/phone is optional (only for a lost password); the game-name box is hidden: auth/register
+  uses the username (or username + digits when taken, else «لاعب NNNN»), and the free rename stays for later. The Google button sits on top,
+  above the sign-up/login tabs. A name error from an old saved name retries with no name. No UPD_CODE row (only new players see it).

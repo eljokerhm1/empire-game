@@ -305,14 +305,23 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     const username = typeof body.username === 'string' ? body.username.normalize('NFKC').trim() : '';
     const password = typeof body.password === 'string' ? body.password : '';
     if (!UNAME_RE.test(username)) return json({ error: 'bad_username' }, 400);
-    if (password.length < 8 || password.length > 200) return json({ error: 'short_password' }, 400);
+    if (password.length < 6 || password.length > 200) return json({ error: 'short_password' }, 400);
     const ukey = ukeyOf(username);
     if (await db.prepare('SELECT 1 AS t FROM accounts WHERE ukey = ?1').bind(ukey).first('t')) return json({ error: 'taken' }, 409);
-    const ct = contactClean(body.contact);
+    // easy sign-up (su2): the email/phone is optional (it is only for a forgotten password), and with no game name the
+    // username is used (or a free variant of it); the player keeps the one free rename for later
+    const ct = String(body.contact || '').trim() ? contactClean(body.contact) : {};
     if (ct.error) return json({ error: ct.error }, 400);
-    if (await contactTaken(db, ct)) return json({ error: 'contact_taken' }, 409);
-    const nm = nameClean(body.name), nbad = await nameProblem(db, nm, typeof body.id === 'string' ? body.id : '');
-    if (nbad) return json({ error: nbad }, 400);
+    if ((ct.email || ct.phone) && await contactTaken(db, ct)) return json({ error: 'contact_taken' }, 409);
+    const selfId = typeof body.id === 'string' ? body.id : '';
+    let nm = nameClean(body.name), nbad = '';
+    if (nm) { nbad = await nameProblem(db, nm, selfId); if (nbad) return json({ error: nbad }, 400); }
+    else {
+      const base = nameClean(username).slice(0, 14);
+      const tries = [base, ...Array.from({ length: 6 }, () => base + (10 + Math.floor(Math.random() * 990)))];
+      for (const t of tries) { if (!(await nameProblem(db, t, selfId))) { nm = t; break; } }
+      if (!nm) nm = (body.cur === 'usd' || body.cur === 'eur' || body.cur === 'gbp' ? 'Player ' : 'لاعب ') + (1000 + Math.floor(Math.random() * 9000));
+    }
     const p = await ensurePlayer(db, body, nm);
     if (p.error) return json({ error: p.error }, 403);
     const has = await db.prepare('SELECT ukey FROM accounts WHERE player = ?1').bind(p.id).first();
@@ -342,7 +351,7 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
       return json(r);
     }
     const password = typeof body.password === 'string' ? body.password : '';
-    if (password.length < 8 || password.length > 200) return json({ error: 'short_password' }, 400);
+    if (password.length < 6 || password.length > 200) return json({ error: 'short_password' }, 400);
     if (!acc || !(await pwmCheck(db, acc.player, body.code))) return json({ error: 'bad_code' }, 403);
     const ban = await db.prepare('SELECT banned FROM players WHERE id = ?1').bind(acc.player).first('banned');
     if (ban) return json({ error: 'banned' }, 403);
@@ -441,7 +450,7 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
     const acc = await db.prepare('SELECT pass, tmp_until FROM accounts WHERE player = ?1').bind(me.id).first();
     if (!acc) return json({ error: 'no_account' }, 403);
     const password = typeof body.password === 'string' ? body.password : '';
-    if (password.length < 8 || password.length > 200) return json({ error: 'short_password' }, 400);
+    if (password.length < 6 || password.length > 200) return json({ error: 'short_password' }, 400);
     if (!acc.tmp_until && acc.pass && !(await checkPass(String(body.old || ''), acc.pass))) return json({ error: 'wrong_login' }, 403);
     await db.prepare('UPDATE accounts SET pass = ?2, tmp_until = 0, fails = 0, lock_until = 0 WHERE player = ?1').bind(me.id, await hashPass(password)).run();
     // other devices signed in to this account are signed out; this one stays
