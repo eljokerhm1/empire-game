@@ -1169,7 +1169,8 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .fblg{display:flex;gap:6px;overflow-x:auto;margin:4px 0 8px;padding-bottom:2px}.fblg button{flex:none;padding:6px 10px;border-radius:999px;border:1px solid #ffffff22;background:#ffffff0d;color:inherit;font:inherit;font-size:.85em;white-space:nowrap}.fblg button.on{background:#f5c45133;border-color:#f5c451;color:#fde68a}.fblg button.lk{opacity:.55}
 .bank .gxb{display:block;margin:2px auto 4px;width:auto;height:24px;min-height:0;padding:0 12px;border-radius:12px;font-size:12px;font-weight:700;line-height:22px;background:#1e293b;border:1px solid #f5c45188;color:#f5c451;box-shadow:none}.gxl{display:grid;gap:8px;margin:10px 0}.gxo{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;text-align:start;gap:2px 10px;padding:10px 12px}
 .gxo b{font-size:16px}.gxo span{grid-row:2;font-size:12px;opacity:.8}.gxo i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800}.gxn{color:#fbbf24;font-weight:700}.gxnote{font-size:12px;opacity:.7}
-#gxBtn[hidden]{display:none!important}.cidx .effgo{margin-top:6px;align-self:flex-start;min-height:36px;padding:0 14px;font-size:13px}.effbox h2{margin:0 0 4px}.efftot{color:var(--good,#34d399);font-weight:700;margin:6px 0}.effr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;display:flex;flex-direction:column;gap:6px;background:var(--glass)}.efft{display:flex;align-items:center;gap:10px}.efft>div{flex:1;display:flex;flex-direction:column}.efft small{color:var(--mute)}.effi{font-size:26px}.effl{font-size:12px;color:var(--mute);white-space:nowrap}.effd{display:flex;gap:4px}.effd i{flex:1;height:6px;border-radius:4px;background:var(--line2)}.effd i.on{background:var(--gold,#f5c451)}.effnow{color:#34d399;font-weight:700}.effnx{color:var(--mute)}.effmax{color:#34d399}.effr .pri{min-height:40px}</style>
+#gxBtn[hidden]{display:none!important}
+.acsy{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;color:var(--mute);font-size:13px}.acsy .sec{padding:4px 10px;font-size:12px}.cidx .effgo{margin-top:6px;align-self:flex-start;min-height:36px;padding:0 14px;font-size:13px}.effbox h2{margin:0 0 4px}.efftot{color:var(--good,#34d399);font-weight:700;margin:6px 0}.effr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;display:flex;flex-direction:column;gap:6px;background:var(--glass)}.efft{display:flex;align-items:center;gap:10px}.efft>div{flex:1;display:flex;flex-direction:column}.efft small{color:var(--mute)}.effi{font-size:26px}.effl{font-size:12px;color:var(--mute);white-space:nowrap}.effd{display:flex;gap:4px}.effd i{flex:1;height:6px;border-radius:4px;background:var(--line2)}.effd i.on{background:var(--gold,#f5c451)}.effnow{color:#34d399;font-weight:700}.effnx{color:var(--mute)}.effmax{color:#34d399}.effr .pri{min-height:40px}</style>
 </head>
 <body class="onhome">
 <div id="boot" aria-hidden="true"><div class="bt-c"><img class="bt-l" src="/logo.svg" alt=""><b id="btN">إمبراطورية الثروة</b><i class="bt-b"><i></i></i><small id="btT">بنجهّز إمبراطوريتك…</small></div></div>
@@ -1187,7 +1188,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
     <div><b data-au="snd"></b><div class="aud" style="margin-top:6px"><button class="sec" id="auMus" data-au="music"></button><button class="sec" id="auSfx" data-au="sfx"></button><button class="sec" id="auHap" data-au="hap" hidden></button><label class="aud" style="flex:1 1 200px"><span data-au="vol"></span><input type="range" id="auVol" min="0" max="100"></label></div>
       <div class="aud" id="auSty" style="margin-top:8px" hidden><span data-au="sty" style="flex:1 1 100%;color:var(--mute);font-size:13px"></span><button class="sec" data-sty="calm" data-au="calm"></button><button class="sec" data-sty="arabic" data-au="arabic"></button><button class="sec" data-sty="up" data-au="up"></button></div></div>
     <div id="ntBox"><b id="ntH"></b><div class="aud" style="margin-top:6px;align-items:center"><span id="ntS" style="flex:1 1 100%;color:var(--mute);font-size:13px"></span><button class="sec" id="ntOn"></button><button class="sec" id="ntTest"></button></div></div>
-    <div><b data-ac="acct"></b><div id="acBox" style="margin-top:6px"><div><b id="acName"></b> <span id="acG"></span></div><div class="row"><div id="gLink" hidden></div><button class="sec" id="acMake" data-ac="makeAcct" hidden></button><button class="sellb" id="acOut" data-ac="logout" hidden></button></div></div></div>
+    <div><b data-ac="acct"></b><div id="acBox" style="margin-top:6px"><div><b id="acName"></b> <span id="acG"></span></div><div id="acSync" class="acsy" hidden><span id="acSyT"></span> <button class="sec" id="acSyB" type="button"></button></div><div class="row"><div id="gLink" hidden></div><button class="sec" id="acMake" data-ac="makeAcct" hidden></button><button class="sellb" id="acOut" data-ac="logout" hidden></button></div></div></div>
     <p class="note" data-k="setupNote"></p>
     <button class="pri" id="sGo" data-k="start"></button>
   </div>
@@ -3100,7 +3101,7 @@ function acText(){try{pwForgotDraw()}catch(e){}document.querySelectorAll('[data-
   acctBox();if(!$('#t-daily').hidden)dRender()}
 function acctBox(){const box=$('#acBox');if(!box)return;
   $('#acName').textContent=ACCT?ACCT.username:AL_().noAcct;$('#acG').textContent=ACCT&&ACCT.google?AL_().gOn:'';
-  $('#acOut').hidden=!ACCT;$('#acMake').hidden=!!ACCT;$('#gLink').hidden=!ACCT||ACCT.google||!GCID;if(ACCT&&!ACCT.google&&GCID)gButton('#gLink')}
+  $('#acOut').hidden=!ACCT;try{sySh()}catch(e){}$('#acMake').hidden=!!ACCT;$('#gLink').hidden=!ACCT||ACCT.google||!GCID;if(ACCT&&!ACCT.google&&GCID)gButton('#gLink')}
 /* A/B tests (src/ab.js): new players get side A or B from their id; the server hears it once */
 var ABC={};
 function abV(k){const c=ABC[k]||{};if(c.win)return c.win;let v='';try{v=localStorage.getItem('empire-ab-'+k)||''}catch(e){}
@@ -3171,7 +3172,15 @@ try{if(sessionStorage.getItem('empire-rs')){sessionStorage.removeItem('empire-rs
    cloudSync() compares progress (S.life = everything ever earned, kept through influence resets) and keeps the bigger game:
    the cloud one is loaded (reload + toast) or this one is pushed over it. Nothing is overwritten without that check. */
 const CAK='empire-cloud-at';let cloudAt=0;try{cloudAt=+localStorage.getItem(CAK)||0}catch(e){}
-function caSet(u){cloudAt=+u||0;try{localStorage.setItem(CAK,String(cloudAt))}catch(e){}}
+function caSet(u){cloudAt=+u||0;try{localStorage.setItem(CAK,String(cloudAt))}catch(e){}try{sySh()}catch(e){}}
+/* sync2: account box line «☁️ اتحفظت على السيرفر من …» + «احفظ دلوقتي» */
+const SYNT=()=>S.lang=='en'?{at:'☁️ Saved online {t}',no:'☁️ Not saved online yet',now:'just now',ago:'{t} ago',b:'Save now',ok:'☁️ Saved. Your other devices will load it',er:'Couldn\'t save now, check the internet'}
+  :{at:'☁️ لعبتك اتحفظت على السيرفر {t}',no:'☁️ لسه ماتحفظتش على السيرفر',now:'دلوقتي',ago:'من {t}',b:'احفظ دلوقتي',ok:'☁️ اتحفظت. أي جهاز تاني هيفتح بيها',er:'ماعرفناش نحفظ دلوقتي، اتأكد من النت'};
+function sySh(){const w=$('#acSync');if(!w)return;w.hidden=!ACCT||adminOn;if(w.hidden)return;const T=SYNT(),g=Date.now()-cloudAt;
+  $('#acSyT').textContent=cloudAt?fill(T.at,{t:g<60000?T.now:fill(T.ago,{t:dur(g/1000)})}):T.no;$('#acSyB').textContent=T.b}
+setInterval(()=>{if(!document.hidden&&$('#acSync')&&!$('#acSync').hidden)sySh()},20000);
+document.addEventListener('click',async e=>{const b=e.target.closest('#acSyB');if(!b||b.disabled)return;b.disabled=true;const was=cloudAt;
+  try{save();await cloudPush(true)}catch(x){}b.disabled=false;evLog('sync_btn');toast(cloudAt&&cloudAt!==was?SYNT().ok:SYNT().er)});
 const svProg=s=>Math.max(+(s&&s.life)||0,+(s&&s.best)||0);
 const pushBody=data=>Object.assign({id:me.id,token:me.token,data},cloudAt?{base:cloudAt}:{});
 async function cloudPush(force){if(!ACCT||adminOn)return;const data=JSON.stringify(S);if(!force&&data==lastPush)return;

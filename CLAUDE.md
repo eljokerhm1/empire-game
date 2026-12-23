@@ -703,3 +703,4 @@
   only grow) — loads the cloud one (reload + toast «☁️ اتحمّلت آخر نسخة…», event sync_pull) or pushes this one over it (sync_keep).
 - Logout clears 'empire-cloud-at'; login (`adopt`) sets it. Tests: editing localStorage must happen off the game page
   (e.g. on /robots.txt), because the game's pagehide save() overwrites it.
+- sync2: account box line #acSync (`sySh`, texts `SYNT()`; SYT was taken) = time since `cloudAt` + «احفظ دلوقتي» (#acSyB → save + cloudPush(true), event sync_btn). UPD row sync1.
