@@ -3611,7 +3611,16 @@ function offShow(gone){
   try{const sv=effTotal()*offPend.g;if(sv>0){const t=$('#offTip').textContent;$('#offTip').textContent=fill(EFT().away,{v:money(sv)})+(t?' · '+t:'')}}catch(e){}
   try{retDraw(gone)}catch(e){}
   sfx('cash');setTimeout(()=>$('#offGo').focus(),50)}
-function offCollect(x){if(!offPend)return;retAfter();const v=(offPend.biz+offPend.co)*x;offPend=null;$('#offDlg').hidden=true;earn(v);update();save();burst(innerWidth/2,innerHeight/2);sfx('buy');toast('+'+money(v))}
+function offCollect(x){if(!offPend)return;retAfter();const v=(offPend.biz+offPend.co)*x,g=offPend.g;offPend=null;$('#offDlg').hidden=true;earn(v);update();save();burst(innerWidth/2,innerHeight/2);sfx('buy');toast('+'+money(v));
+  setTimeout(()=>{try{mgCatch(g)}catch(e){}},2500)}
+// mgr9: managers catch up after an absence. They only run while the game is open, so after collecting the offline money the investing
+// managers (MG_INV, each with its own level, toggle and budget) get one round per 15 minutes away, at most 10, toasts muted; one summary toast.
+function mgCatch(g){if(adminOn||!S.mgr)return;const r=Math.min(10,Math.floor(g/900));if(r<1)return;const fns={biz:()=>mgrBiz(),ups:mgrUps,lux:mgrLux,com:mgrCom,rem:mgrRem,wcm:mgrWcm,mgm:mgrMgm};
+  const ks=MG_INV.filter(k=>(S.mgr[k]>0||(k=='biz'&&perkOn('perk_mgr')))&&S.mgr[k+'On']!==false);if(!ks.length)return;
+  const sum=()=>{const R=S.mgRep&&S.mgRep.k||{};let n=0,sp=0;ks.forEach(k=>{const x=R[k];if(x){n+=x[0];sp+=x[1]}});return [n,sp]},[n0,s0]=sum(),t0=toast;
+  toast=()=>{};try{for(let i=0;i<r;i++)ks.forEach(k=>{try{fns[k]()}catch(e){}})}finally{toast=t0}
+  const [n1,s1]=sum(),n=n1-n0,sp=s1-s0;if(n<=0)return;evLog('mg_catch');update();save();
+  toast(S.lang=='en'?`🤖 While you were away your managers made ${n} moves and invested ${money(sp)}`:`🤖 وانت غايب، المديرين عملوا ${n} حاجة واستثمروا ${money(sp)}`,6000)}
 $('#offGo').addEventListener('click',()=>offCollect(1));$('#offClose').addEventListener('click',()=>offCollect(1));
 $('#offX2').addEventListener('click',async()=>{const b=$('#offX2');b.disabled=true;try{setShop(await api('shop/double',{}));offCollect(2);celebrate()}catch(e){toast(ve(e))}b.disabled=false});
 /* stages */

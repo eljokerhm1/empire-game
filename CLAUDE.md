@@ -887,3 +887,9 @@
 ## Holding GM hires managers (hold4)
 - hdOpts adds `hire` when idle cash is over 35% and mgAllPlan has steps (sc = 2 + share×4). hdDo('hire') → mgAllDo() (at most half the cash).
 - The server needs no change: decOpts accepts the id `hire`.
+
+## Managers catch up after an absence (mgr9)
+- `offCollect` → 2.5 s later `mgCatch(g)` (g = counted offline seconds): the investing managers (MG_INV, hired and on) run one round per 900 s, at most 10.
+  Each uses its own level and budget (the idle boost included). Toasts are muted while it runs (toast swapped to a no-op, then restored).
+- One summary toast «🤖 وانت غايب، المديرين عملوا N حاجة واستثمروا X» (from the mgRep difference). Nothing happens if no investing manager is hired.
+- Toasts are queued by the interruption budget (~line 9750): tests must wait about 20 s to see it.
