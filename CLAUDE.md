@@ -893,3 +893,18 @@
   Each uses its own level and budget (the idle boost included). Toasts are muted while it runs (toast swapped to a no-op, then restored).
 - One summary toast «🤖 وانت غايب، المديرين عملوا N حاجة واستثمروا X» (from the mgRep difference). Nothing happens if no investing manager is hired.
 - Toasts are queued by the interruption budget (~line 9750): tests must wait about 20 s to see it.
+
+## Beginner mode and an easier start (nb1)
+- Real-player walkthrough found three problems:
+  1. 10 taps didn't pay for the first kiosk, but the tutorial still moved the player to projects.
+  2. When the player went back home to tap, the tutorial went silent.
+  3. The first screen had ~15 extra boxes, side buttons, a news bar, VIP and license cards.
+- `clickVal` wraps `clickVal0`: while !S.unlAll and S.life < 500, a tap is worth at least cost(0,1)/8.
+- Tutorial:
+  - Step 0 ends at 10 taps AND cash ≥ the kiosk (or 30 taps). The 5-kiosk step is now 3.
+  - In steps 1-2, if the player is on the home screen the bubble points at the coin («فاضلك X») until the kiosk is affordable, then at the projects tab.
+- `nbOn()`: !S.unlAll and (tutorial not done, or best < NB_AT=1e3 and play time `empire-pt` < 300 s). body.nb hides via CSS:
+  feedBar, dcBtn, wxB, bkBack, fin, isrc, nw, fside, tpwB, ttB, chests, hmis, onB, yrC, tdB, calC, hgo, news, lgC, dvC, exC, appBar, home .paperc, gxBtn.
+  When it ends there's one toast «✨ اتفتحلك حاجات جديدة». New boxes for new players go in that list.
+- The daily reward ready toast waits until the tutorial is done.
+- Walkthrough (scratchpad nb.t.js): tutorial done in 18 s, beginner mode off at about 2.5 min of play.

@@ -108,6 +108,7 @@ h1{font-size:clamp(22px,4.4vw,32px);background:var(--gg);-webkit-background-clip
 .big{font-size:clamp(34px,6.4vw,50px);background:var(--gg);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
 .ps{color:var(--mute);font-weight:500;font-size:14px}
 #rate{color:var(--g2);font-weight:600;background:#10b98114;border:1px solid #10b98133;border-radius:999px;padding:2px 12px}
+body.nb :is(#feedBar,#dcBtn,#wxB,#bkBack,#fin,#isrc,#nw,#fside,#tpwB,#ttB,#chests,#hmis,#onB,#yrC,#tdB,#calC,#hgo,#news,#lgC,#dvC,#exC,#appBar,#t-home .paperc,#gxBtn){display:none!important}
 #nw{font-weight:700;color:var(--gold2,#f7bd2b);font-size:15px;cursor:pointer;text-decoration:underline dotted 1px;text-underline-offset:4px}
 .nwd .nwtot{font-size:26px;font-weight:800;color:var(--gold2,#f7bd2b)}.nwd .nwup{color:#22c55e;font-weight:700}.nwd .nwdn{color:#ef4444;font-weight:700}
 .nwd .nwsp{width:100%;height:60px;margin:6px 0}.nwd .nwbest{display:block;opacity:.8;margin-bottom:8px}.nwd .nwl{display:flex;flex-direction:column;gap:6px;margin:6px 0}
@@ -1775,7 +1776,8 @@ const exemptCash=()=>{let l=0;try{l=luxValue()}catch(e){}return Math.max(5e5,raw
 // cash above the tax-free amount is taxed at the bracket rate every 10 minutes, never more than 30% of income
 function idleTax(){if(adminOn)return 0;const p=BRK[brOf()][1];if(!p)return 0;const ex=S.cash-exemptCash();if(ex<=0)return 0;return Math.min(ex*p*pol().tax*(1-luxPerk().tax)*acTaxF()/100/600,.2*rate())}
 // a tap is always worth about a second and a half of income (more with tap upgrades), so it stays useful at every stage
-const clickVal=()=>{const up=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1);let v=up*(1+S.rep*.015)+rate()*1.5*(1+Math.log10(up))*(has(5)?2:1);return v*pol().tap*(1+luxPerk().tap)*incF(777)*mood()*xMod('tap')*TAP_K};
+const clickVal=()=>{const v0=clickVal0();try{if(!S.unlAll&&(S.life||0)<500)return Math.max(v0,cost(0,1)/8)}catch(e){}return v0};
+const clickVal0=()=>{const up=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1);let v=up*(1+S.rep*.015)+rate()*1.5*(1+Math.log10(up))*(has(5)?2:1);return v*pol().tap*(1+luxPerk().tap)*incF(777)*mood()*xMod('tap')*TAP_K};
 // project prices float with the market, every second
 function bizF(i,t){if(t==null)t=Date.now()/20000;const sd=i*7919+13;return (.5+.5*crashF(t))*Math.exp(.08*vnoise(sd,0,t/40)+.02*vnoise(sd,1,t/6))}
 const cost=(i,n)=>{const r=1.15;return SLOT[i][0]*bizF(i)*r**S.own[i]*(r**n-1)/(r-1)};
@@ -3464,7 +3466,7 @@ function dDot(){const b=document.querySelector('nav [data-t="daily"]');if(!b)ret
   if(DS)on=DS.canClaim||DS.spinFree||DS.missions.some(m=>!m.claimed&&mProg(m)>=m.n)||(!DS.bonusClaimed&&DS.missions.every(m=>m.claimed));
   b.classList.toggle('dot',on)}
 async function dLoad(){if(!ACCT)return;try{DS=await post('daily/state',{id:me.id,token:me.token});dDot();strkDraw();
-  if(DS.canClaim&&!readyShown){readyShown=true;const rt=()=>{if(!$('#setup').hidden){setTimeout(rt,3000);return}toast(AL_().ready)};setTimeout(rt,1200)}if(!$('#t-daily').hidden)dRender()}catch(e){}}
+  if(DS.canClaim&&!readyShown){readyShown=true;const rt=()=>{if(!$('#setup').hidden||!S.tut){setTimeout(rt,4000);return}toast(AL_().ready)};setTimeout(rt,1200)}if(!$('#t-daily').hidden)dRender()}catch(e){}}
 setInterval(()=>{if(!document.hidden&&ACCT)dLoad()},5*60000);
 const hrs=ms=>{const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
 function rText(r){const A=AL_();if(r.cash)return fill(A.inc,{h:r.cash});if(r.boost)return (r.gems?fill(A.gems,{g:r.gems})+' + ':'')+fill(A.boost,{x:r.boost,h:r.hours});return fill(A.gems,{g:r.gems})}
@@ -4952,7 +4954,7 @@ Object.assign(X.ar,{tWorld:'العالم',gCo:'الشركات والعالم',wH
  instIos:'على الآيفون: اضغط زر المشاركة ⬆️ في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».',instOther:'من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة للشاشة الرئيسية».',
  accH:'⚙️ حسابك وخصوصيتك',privL:'سياسة الخصوصية',guideL:'📘 دليل اللعبة',termsL:'شروط الاستخدام',delBtn:'امسح حسابي',delSure:'متأكد؟ اضغط تاني وهيتمسح كل حاجة نهائياً',delOk:'اتمسح حسابك. مع السلامة 👋',delNeed:'مفيش حساب على السيرفر لسه',
  tut1:'👆 اضغط على العملة عشان تكسب أول فلوسك ({n}/10)',tut2:'🛒 اشتري أول مشروع ليك. لو الفلوس مش كفاية، اضغط على العملة شوية كمان',
- tut3:'📈 مشروعك بيكسبلك فلوس لوحده كل ثانية! اشتري أكتر لحد ما يبقى عندك 5 مشاريع ({n}/5)',tut4:'🎉 برافو! خد هدية {v} تبدأ بيها. كل ما ثروتك تكبر هتتفتح أقسام جديدة 🔓',
+ tut3:'📈 مشروعك بيكسبلك فلوس لوحده كل ثانية! اشتري لحد ما يبقى عندك 3 مشاريع ({n}/3). لو الكاش خلص، ارجع للرئيسية واضغط على العملة',tut4:'🎉 برافو! خد هدية {v} تبدأ بيها. كل ما ثروتك تكبر هتتفتح أقسام جديدة 🔓',
  tutSkip:'تخطي',tutGo:'يلا بينا'});
 Object.assign(X.en,{tWorld:'World',gCo:'Companies & world',wH:'🌍 Going global',
  wP:'Open companies in other countries. Every market has its own license, costs, income and a moving exchange rate. Each market you enter adds 5% to all your income.',
@@ -4966,7 +4968,7 @@ Object.assign(X.en,{tWorld:'World',gCo:'Companies & world',wH:'🌍 Going global
  instIos:'On iPhone: tap Share ⬆️ in Safari, then «Add to Home Screen».',instOther:'From the browser menu (⋮) pick «Install app» or «Add to Home screen».',
  accH:'⚙️ Your account & privacy',privL:'Privacy policy',guideL:'📘 Game guide',termsL:'Terms of use',delBtn:'Delete my account',delSure:'Sure? Tap again and everything is deleted for good',delOk:'Your account was deleted. Bye 👋',delNeed:'No account on the server yet',
  tut1:'👆 Tap the coin to earn your first money ({n}/10)',tut2:'🛒 Buy your first business. Not enough money? Tap the coin a bit more',
- tut3:'📈 Your business earns money by itself every second! Buy more until you have 5 ({n}/5)',tut4:'🎉 Well done! Here is a {v} gift to get going. New sections open as your wealth grows 🔓',
+ tut3:'📈 Your business earns money by itself every second! Buy until you have 3 ({n}/3). Out of cash? Go back home and tap the coin',tut4:'🎉 Well done! Here is a {v} gift to get going. New sections open as your wealth grows 🔓',
  tutSkip:'Skip',tutGo:'Let\'s go'});
 var WT={ar:{mk:'الأسواق',home:'🏠 بلدك',lic:'🔒 ترخيص',licOk:'✓ مرخّص',spec:'تخصص',fx:'سعر الصرف',cos:'شركات',inc:'الدخل',val:'القيمة',
   buyLic:'اشتري ترخيص السوق · {c}',licTxt:'عشان تشتغل في {m} لازم ترخيص الأول. بعدها تقدر تفتح لحد 3 شركات هنا.',open:'افتح شركة جديدة',max:'وصلت للحد: 3 شركات في السوق ده',
@@ -5105,6 +5107,12 @@ function lockSync(){if(!S||$('#setup').hidden===false&&!S.total)return;
   const nw=Object.keys(ULK).filter(t=>tabOk(t)&&!S.unl.includes(t));
   if(nw.length){S.unl.push(...nw);save();if(!adminOn){toast('🔓 '+fill(XL().unlT,{t:nw.map(t=>gLabel(t)).join(S.lang=='en'?', ':'، ')}));sfx('level')}}}
 setInterval(()=>{if(!document.hidden)lockSync()},1500);
+/* nb1: beginner mode. A new player saw ~15 extra boxes, side buttons, a news bar and VIP cards on the first screen. Until the first
+   1,000 of best wealth or 5 minutes of play after the tutorial, only the essentials show: cash, income, stage, the coin and the projects. Then everything appears. */
+const NB_AT=1e3;function nbOn(){if(!S||S.unlAll||adminOn)return false;if(!S.tut)return true;let pt=0;try{pt=+(localStorage.getItem('empire-pt')||0)}catch(e){}return (S.best||0)<NB_AT&&pt<300}
+function nbSync(){const on=nbOn(),was=document.body.classList.contains('nb');if(on===was)return;document.body.classList.toggle('nb',on);
+  if(was&&!on&&S.tut){toast(S.lang=='en'?'✨ New things opened on your home screen: daily missions, chests and more':'✨ اتفتحلك حاجات جديدة في الرئيسية: المهام اليومية والخزنات وحاجات تانية',5000);try{sfx('level')}catch(e){}}}
+setInterval(()=>{try{nbSync()}catch(e){}},1000);setTimeout(()=>{try{nbSync()}catch(e){}},50);
 
 /* ================= first minutes: a short guided start ================= */
 var TUT=null;
@@ -5116,16 +5124,20 @@ function tutTick(){if(!S||S.tut){if(TUT)tutEnd();return}if(!S.cur||!$('#setup').
   if((S.best||0)>=1e3&&!TUT){S.tut=1;return}
   const A=XL(),t=tutEl();if(!TUT)TUT={k:0,c0:S.clicks||0,sc:-1};
   const own=S.own.reduce((a,b)=>a+b,0);
-  if(TUT.k==0&&(S.clicks||0)-TUT.c0>=10)TUT.k=1;
+  if(TUT.k==0&&((S.clicks||0)-TUT.c0>=10&&S.cash>=cost(0,1)||(S.clicks||0)-TUT.c0>=30))TUT.k=1;
   if(TUT.k==1&&S.own[0]>=1)TUT.k=2;
-  if(TUT.k==2&&own>=5){TUT.k=3;TUT.gift=Math.max(50,cost(1,1));S.cash+=TUT.gift;update();save();sfx('level')}
-  const tgt=TUT.k==0?$('#coin'):TUT.k<3?$('#bb0'):null;
+  if(TUT.k==2&&own>=3){TUT.k=3;TUT.gift=Math.max(50,cost(1,1));S.cash+=TUT.gift;update();save();sfx('level')}
+  const onB0=!$('#t-biz').hidden,away=TUT.k>0&&TUT.k<3&&!onB0&&!$('#t-home').hidden,rich=S.cash>=cost(0,1);
+  // nb1: steps 1-2 away from the projects: point at the coin until the next kiosk is affordable, then at the projects tab
+  const tgt=away?(rich?document.querySelector('#bbar [data-bb="biz"]'):$('#coin')):TUT.k==0?$('#coin'):TUT.k<3?$('#bb0'):null;
   document.querySelectorAll('.tutHi').forEach(x=>{if(x!=tgt)x.classList.remove('tutHi')});
   const onBiz=!$('#t-biz').hidden;
   if(TUT.k==0&&$('#t-home').hidden&&TUT.nv!=0){TUT.nv=0;navB('home').click();return}
   if(TUT.k>0&&TUT.k<3&&!onBiz&&TUT.nv!=TUT.k){TUT.nv=TUT.k;navB('biz').click();return}
-  if(TUT.k<3&&(!onBiz&&TUT.k>0||!tgt)){t.hidden=true;return}
-  $('#tutT').textContent=fill([A.tut1,A.tut2,A.tut3,A.tut4][TUT.k],{n:TUT.k==0?Math.min(10,(S.clicks||0)-TUT.c0):own,v:money(TUT.gift||0)});
+  if(TUT.k<3&&(!onBiz&&TUT.k>0&&!away||!tgt)){t.hidden=true;return}
+  const en=S.lang=='en';
+  $('#tutT').textContent=away?(rich?(en?'💰 You have enough! Go to Projects and buy':'💰 معاك فلوس كفاية! روح المشاريع واشتري'):(en?'👆 Tap the coin: '+money(cost(0,1)-S.cash)+' to go for the next kiosk':'👆 اضغط على العملة: فاضلك '+money(cost(0,1)-S.cash)+' على الكشك الجاي'))
+    :fill([A.tut1,A.tut2,A.tut3,A.tut4][TUT.k],{n:TUT.k==0?Math.min(10,(S.clicks||0)-TUT.c0):own,v:money(TUT.gift||0)});
   $('#tutSkip').textContent=A.tutSkip;$('#tutSkip').hidden=TUT.k==3;$('#tutGo').textContent=A.tutGo;$('#tutGo').hidden=TUT.k!=3;t.hidden=false;
   if(tgt){tgt.classList.add('tutHi');if(TUT.sc!=TUT.k){TUT.sc=TUT.k;tgt.scrollIntoView({block:'center',behavior:'smooth'})}}
   tutPos(tgt)}
