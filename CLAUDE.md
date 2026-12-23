@@ -565,3 +565,37 @@
   the device's player or make a new account (the game then asks for the game name, `nmSet` false).
 - The button `#gBtn` sits under the sign-up/login tabs with the «أو» line after it (hidden together when there is no client id).
 - Local tests: `.dev.vars` GOOGLE_CLIENT_ID=test….apps.googleusercontent.com + GOOGLE_CERTS=<local JWKS url>, tokens signed with a local RSA key.
+
+## Online now box (onl1, src/online.js)
+- Table onl (player PK, cc, at, since, hide). `onl/ping {hide}` every 60 s (cc = `request.cf.country`, `since` resets after 3 min away), `onl/list` =
+  count, top countries, up to 40 others (name, flag, active VIP, friend state, `new` = joined < 5 min). Banned and hidden players are left out of the list
+  (hidden still count). Client: strip `#onB` on Home (count + flags), dialog `#onDlg` (same-country count, «👋 صاحبه» → fr/add, hide box
+  'empire-onhide'). No pop-ups. Plain "X joined" feed bars were dropped for it (fdText 'hi' without a rank). FUSE row 'onl'.
+
+## Portfolio managers and accountants (fm1)
+- Client only (end of index.html). Managers `FMR` (odds p, leverage, fee % of net gain, hire cost in hours of income, unlock best wealth, VIP tier, markets).
+  `fmRun` trades each FM_W (20 min) window (up to FM_MAX_BACK 72 while away) from `priceAt` moves (×lev×FM_K, ±15% cap, rare bad calls); seeded with
+  `fmRnd`, so a window always gives the same result. Not always winning (sim: 7–22 losing days of 60). Stop-loss at −20% of the deposit. `S.fm.h`.
+  Places `fmSlots()` and fee cut `fmFeeCut()` and deposit cap `fmCapMax()` grow with the VIP rank (`VRK`). Card `#fmC` in markets, dialogs #fmDlg/#fmADlg.
+- Accountants `ACR` (cost cut, tax cut, salary % of income, mistake chance a day): `costSh`/`idleTax`/`opPct` wrapped; salary taken every second;
+  `acDaily` = mistake fine or the firm's weekly refund. Card `#acC` at the top of taxes, dialog #acDlg. `S.ac`. FUSE rows 'fm', 'ac'.
+
+## VIP levels (vip3)
+- Five tiers: bronze, silver, gold, royal, diamond (`VIP` in src/shop.js, `VIP_RANK`; admin.js VIPS; ai.js ADV_LIM; social.js VIP_GUARD). Diamond adds
+  comfort (managers, fees, guard, chests), not much more income. The shop shows each tier with its ≈ $ price; a lower tier than the current one can't be bought.
+  Tier lists/regexes in index.html must name all five.
+
+## Google Play payments (gplay1, src/play.js)
+- For the Android app (a TWA of wealth-empires.com on Google Play). Settings play_pkg, play_sha (assetlinks fingerprints), play_sa (service account JSON,
+  secret: left out of backups, never returned). Panel «pay» card «▶️ الدفع بجوجل بلاي» (`admin/x`… shop.js admin routes `play/get|set|test`).
+  `/.well-known/assetlinks.json` from the settings (src/worker.js). Play product ids = pack ids (p100 … p7000, starter).
+- Game: `inPlay()` (Digital Goods API present, or opened from an android-app referrer); a pack tap goes to `playBuy` (getDetails → PaymentRequest
+  'https://play.google.com/billing' → `shop/play {sku, pt}`; `pt` because `token` is the session token). Server checks the token with the Android
+  Publisher API, credits once (payments id 'gp_'+hash, provider 'gplay', `credit()`), then consumes. On start, unconsumed purchases are sent again.
+  Local tests: PLAY_BASE / PLAY_TOKEN_URL in .dev.vars point to a fake Google.
+
+## Calm play (calm1)
+- Windows the game opens by itself (a `.modal`/role=dialog shown more than CALM_USER 6 s after the player's last button press) wait in `calmQ`:
+  none in the first 45 s, none while another window is open or within 2.5 s of a tap, CALM_GAP 150 s between two; dropped after 10 min.
+  Exempt: CALM_EX ids (auth, setup, intro, name, call, court/decisions, tutorial…) and the crisis game. Toasts queue (max 3 waiting, repeats dropped).
+  The welcome toast shows once a day. The currency/language screen is skipped on a first visit when the phone's time zone gave the currency.

@@ -434,6 +434,14 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0d1428;border:1px soli
             <label class="f">PayPal secret<input id="aps" type="password" class="ltr"></label>
             <label class="ck"><input type="checkbox" id="atst"> وضع التجربة (sandbox)</label>
             <button class="btn p" id="autoGo" style="margin-top:10px">حفظ</button></div>
+          <div class="card"><h3>▶️ الدفع بجوجل بلاي (تطبيق أندرويد)</h3>
+            <div class="row small" id="gpSt" style="margin-bottom:8px"></div>
+            <p class="mut small">جوه تطبيق اللعبة اللي على جوجل بلاي، الشحن بيبقى بجوجل بلاي بس (شرط جوجل). أسماء المنتجات في Play Console لازم تبقى: p100, p550, p1200, p2600, p7000, starter.</p>
+            <label class="f">اسم الباكدج (Package name)<input id="gpPkg" class="ltr" placeholder="com.wealthempires.app"></label>
+            <label class="f">بصمة SHA-256 للتوقيع (من Play Console ← App integrity)<input id="gpSha" class="ltr" placeholder="AB:CD:…"></label>
+            <label class="f">مفتاح Service account (ملف JSON: الصق محتواه هنا)<textarea id="gpSa" class="ltr" rows="3" placeholder="سيبه فاضي عشان يفضل زي ما هو، أو - عشان تمسحه"></textarea></label>
+            <div class="row"><button class="btn p" id="gpGo">حفظ</button><button class="btn" id="gpTest">جرّب الاتصال بجوجل</button></div>
+            <div class="mut small" id="gpOut" style="margin-top:8px"></div></div>
           <div class="card"><h3>🎟️ أكواد جواهر</h3>
             <div class="row"><label class="f grow">جواهر لكل كود<input id="cdG" type="number" value="100"></label><label class="f grow">عدد مرات الاستخدام<input id="cdU" type="number" value="1"></label><label class="f grow">عدد الأكواد<input id="cdN" type="number" value="5"></label></div>
             <button class="btn p" id="cdGo" style="margin-top:10px">اعمل الأكواد</button><textarea id="cdOut" class="ltr" rows="4" readonly style="margin-top:8px"></textarea></div>
@@ -585,7 +593,7 @@ function ago(t){if(!t)return '—';const s=(Date.now()-t)/1000;if(s<0){const m=-
   if(s<60)return 'دلوقتي';if(s<3600)return 'من '+Math.floor(s/60)+' د';if(s<86400)return 'من '+Math.floor(s/3600)+' س';if(s<86400*30)return 'من '+Math.floor(s/86400)+' يوم';return new Date(t).toLocaleDateString('ar-EG')}
 const when=t=>t?new Date(t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—';
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)}
-const ERR={rs_nokey:'حط مفتاح Resend الأول واحفظ',rs_send:'الإيميل ماتبعتش: اتأكد من المفتاح وإن الدومين متأكَّد في Resend',no_mail:'ربط الإيميل مش موجود',no_address:'احفظ إيميل الأول',send:'الإيميل ماتبعتش (لازم يكون متأكَّد منه في Cloudflare)',forbidden:'المفتاح مش صحيح',bad_input:'البيانات مش مظبوطة',not_found:'مش موجود',gone:'الطلب اتقفل قبل كده',server_error:'مشكلة في السيرفر',net:'مفيش اتصال'};
+const ERR={bad_key:'ملف المفتاح مش مظبوط (لازم JSON فيه client_email و private_key)',rs_nokey:'حط مفتاح Resend الأول واحفظ',rs_send:'الإيميل ماتبعتش: اتأكد من المفتاح وإن الدومين متأكَّد في Resend',no_mail:'ربط الإيميل مش موجود',no_address:'احفظ إيميل الأول',send:'الإيميل ماتبعتش (لازم يكون متأكَّد منه في Cloudflare)',forbidden:'المفتاح مش صحيح',bad_input:'البيانات مش مظبوطة',not_found:'مش موجود',gone:'الطلب اتقفل قبل كده',server_error:'مشكلة في السيرفر',net:'مفيش اتصال'};
 async function api(path,body){let r;try{r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:KEY,host:location.host,...(body||{})})})}catch(e){throw new Error('net')}
   const d=await r.json().catch(()=>({}));if(r.status==403&&d.error=='forbidden'&&path!='admin/check'){logout();throw new Error('forbidden')}if(!r.ok)throw new Error(d.error||'server_error');return d}
 async function act(path,body,ok){try{const d=await api(path,body);if(ok!==false)toast(ok||'✅ تم');return d}catch(e){toast('⚠️ '+(ERR[e.message]||e.message));return null}}
@@ -712,7 +720,7 @@ function drawP(){const d=PD,p=d.p,now=Date.now(),c=p.cur,sv=d.save;
       <div class="row"><select id="aBx" class="grow"><option>1.5</option><option selected>2</option><option>3</option><option>5</option></select><input id="aBh" type="number" value="6" class="grow" title="ساعات"><span class="mut">ساعة</span></div>
       <div class="row"><button class="btn g" id="aBgo">فعّل</button><button class="btn r" id="aBoff">ألغي</button></div>
       <h3 style="margin-top:14px">👑 VIP</h3>
-      <div class="row"><select id="aVt" class="grow"><option value="silver">Silver</option><option value="gold">Gold</option><option value="royal">Royal</option></select><input id="aVd" type="number" value="30" class="grow"><span class="mut">يوم</span></div>
+      <div class="row"><select id="aVt" class="grow"><option value="bronze">Bronze</option><option value="silver">Silver</option><option value="gold">Gold</option><option value="royal">Royal</option><option value="diamond">Diamond</option></select><input id="aVd" type="number" value="30" class="grow"><span class="mut">يوم</span></div>
       <div class="row"><button class="btn g" id="aVgo">فعّل</button><button class="btn r" id="aVoff">ألغي</button></div></div>
     <div class="card"><h3>🔒 إدارة الحساب</h3>
       <div class="row">${p.banned?'<button class="btn g" data-a="unban">رفع الحظر</button>':'<button class="btn r" data-a="ban">⛔ حظر</button>'}
@@ -1132,7 +1140,7 @@ function tapDraw(d){let c=$('#tapCard');if(!c){c=document.createElement('div');c
     try{tapDraw(await api('admin/x/tap/set',{prices,days:+$('#ofD').value}));toast('اتحفظت الأسعار ✅')}catch(x){toast('في سعر غلط: لازم كل سعر من 1 لـ 5000')}}}
 
 /* VIP: subscribers, renewals, free trial, gems */
-const VIPN={silver:'🥈 فضي',gold:'🥇 ذهبي',royal:'👑 ملكي'};
+const VIPN={bronze:'🥉 برونزي',silver:'🥈 فضي',gold:'🥇 ذهبي',royal:'👑 ملكي',diamond:'💎 ماسي'};
 function vipDraw(d){let c=$('#vipCard');if(!c){c=document.createElement('div');c.className='card';c.id='vipCard';$('#ofG').appendChild(c)}
   const e=k=>d.ev[k]||0,tot=Object.keys(VIPN).reduce((a,k)=>a+((d.act[k]||{}).n||0),0),g=Object.values(d.sold).reduce((a,r)=>a+(+r.g||0),0);
   const rr=d.ren.all?Math.round(d.ren.r*100/d.ren.all):0;
@@ -1300,6 +1308,14 @@ async function prOpen(pid){let w=$('#prW');if(!w){w=document.createElement('div'
     ${sec('🗂️ أكتر حاجات بيستخدمها (30 يوم)',lst(d.feats,x=>row(esc(x.k),int(x.n))))}
   </div>`}
 document.addEventListener('click',e=>{const w=$('#prW');if(!w||w.hidden)return;if(e.target.id=='prX'||e.target===w)w.hidden=true;else if(e.target.id=='prP')window.print()});
+
+/* Google Play (gplay1) */
+function gpDraw(d){if(!d)return;$('#gpSt').innerHTML=`<span class="tag ${d.on?'grn':''}">${d.on?'شغال':'مقفول'}</span>${d.pkg?`<span class="tag">${esc(d.pkg)}</span>`:''}${d.sa?`<span class="tag">🔑 ${esc(d.sa)}</span>`:''}${d.sha&&d.sha.length?'<span class="tag grn">assetlinks ✓</span>':''}`;
+  if(d.pkg)$('#gpPkg').value=d.pkg;if(d.sha&&d.sha.length)$('#gpSha').value=d.sha.join(', ');
+  if(d.test){const t=d.test;$('#gpOut').innerHTML=t.ok?'✅ الاتصال تمام. المنتجات: '+(t.products.length?t.products.map(p=>esc(p.sku)+(p.status=='active'?'':' ('+esc(p.status)+')')).join('، '):'لسه مفيش منتجات'):'⚠️ '+esc(t.why)+(t.msg?' — '+esc(t.msg):'')}}
+{const o=LOAD.pay;LOAD.pay=async()=>{await o();try{gpDraw(await api('admin/play/get'))}catch(e){}}}
+$('#gpGo').addEventListener('click',async()=>{const d=await act('admin/play/set',{pkg:$('#gpPkg').value.trim(),sha:$('#gpSha').value.trim(),sa:$('#gpSa').value.trim()},'✅ اتحفظ');if(d){$('#gpSa').value='';gpDraw(d)}});
+$('#gpTest').addEventListener('click',async()=>{$('#gpOut').textContent='...';const d=await act('admin/play/test',{},false);gpDraw(d)});
 </script>
 </body>
 </html>

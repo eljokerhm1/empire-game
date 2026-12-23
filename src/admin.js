@@ -33,7 +33,7 @@ import { rmAdmin, rmCron, rmEidBonus, rmLive } from './ramadan.js';
 import { pushEvent, pushBroadcast, pushSegment, ownerAlert, ownerPrefs, ownerSub, ownerDevices, ownerFlush, ownerReport, pushAll } from './push.js';
 
 const D = 86400000;
-const VIPS = ['silver', 'gold', 'royal'];
+const VIPS = ['bronze', 'silver', 'gold', 'royal', 'diamond'];
 const LIVE0 = { ev: null, gb: null, maint: null, off: [], chatOff: false, notice: null, first: { on: true, pct: 100 }, back: { on: true, pct: 50, days: 10, hours: 24 },
   // income taper (eco1): full income up to `from` best wealth, then down to `min` × income over `span` powers of ten
   eco: { from: 1e8, min: 0.3, span: 4 } };

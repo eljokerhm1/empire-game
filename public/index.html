@@ -1140,6 +1140,31 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .atg .alc[disabled]{opacity:.3}.atfl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .bank{isolation:isolate}.bkwm{position:absolute;z-index:-1;inset-inline-end:-40px;top:60px;width:210px;height:216px;opacity:.05;filter:grayscale(1) brightness(1.8);pointer-events:none}
 #gBtn{display:flex;justify-content:center;min-height:44px;margin:12px 0 4px}#gBtn[hidden]{display:none}#gBtn[hidden]+.orl{display:none}#gBtn+.orl{margin:6px 0 2px}.orl::before{content:"";flex:1;height:1px;background:var(--line2)}
+#onB{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 2px;padding:8px 12px;border-radius:12px;border:1px solid var(--line2);background:#ffffff08;color:inherit;font:inherit;font-size:13px;cursor:pointer;text-align:start}#onB[hidden]{display:none}
+#onB #onN{flex:1}#onF{letter-spacing:2px;font-size:15px}.onar{color:var(--mute)}
+.ondt{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e88;animation:ondp 2s infinite;flex:none}
+@keyframes ondp{70%{box-shadow:0 0 0 7px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}@media (prefers-reduced-motion:reduce){.ondt{animation:none}}
+.onhd{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:6px}.oncs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.oncs span{padding:4px 9px;border-radius:99px;background:#ffffff0d;border:1px solid var(--line2);font-size:13px}
+.onl{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;margin-top:6px}
+.onr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#ffffff07;border:1px solid var(--line2)}
+.onr .onfl{font-size:20px;width:26px;text-align:center}.onr .onnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer;padding:0}
+.onr .onnw{font-size:11px;padding:2px 7px;border-radius:99px;background:#22c55e22;color:#4ade80}.onr .onad{padding:5px 10px;font-size:12px}
+.onme{color:var(--mute);font-size:12px;margin-top:8px}.onhid{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:12.5px;margin-top:10px}
+.fmh{display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow:auto;margin:8px 0}
+.fmr{padding:12px;border-radius:14px;border:1px solid var(--line2);background:#ffffff07}.fmr.lk{opacity:.6}
+.fmt{display:flex;align-items:center;gap:10px}.fmt .fme{font-size:28px}.fmt .fmn{flex:1;min-width:0}.fmt .fmn small{display:block;color:var(--mute);font-size:12px}
+.fms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;font-size:12px;text-align:center}.fms div{background:#00000025;border-radius:10px;padding:6px 4px}.fms b{display:block;font-size:13.5px}
+.fmg{color:#4ade80}.fml{color:#f87171}.fmlog{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 8px}.fmlog span{font-size:11px;padding:2px 6px;border-radius:7px;background:#ffffff0d;direction:ltr}
+.fmlog span.g{background:#22c55e22;color:#4ade80}.fmlog span.l{background:#ef444422;color:#f87171}
+.fmb{display:flex;gap:6px;flex-wrap:wrap}.fmb button{flex:1 1 30%;padding:7px 6px;font-size:12.5px}.fmsl{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px;margin-top:8px}
+.fmsec{font-weight:700;margin:14px 0 4px;font-size:14px}.fmnote{color:var(--mute);font-size:12px;line-height:1.6}
+.vcard.diamond h3{background:linear-gradient(90deg,#a5f3fc,#e0f2fe,#93c5fd);-webkit-background-clip:text;background-clip:text;color:transparent}.vcard.diamond{border-color:#7dd3fc66}
+.vusd{display:block;font-size:11.5px;color:var(--mute);font-weight:400;margin-top:2px}
+.vn-bronze{color:#e09a62}.vn-diamond{background:linear-gradient(90deg,#a5f3fc,#f0f9ff,#93c5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vb.bronze{background:linear-gradient(90deg,#b45309,#e09a62)}.vb.diamond{background:linear-gradient(90deg,#38bdf8,#e0f2fe,#818cf8);color:#0b1020}
+.vr-bronze{box-shadow:0 0 0 2px #e09a62,0 0 10px -2px #e09a62aa!important}.vr-diamond{box-shadow:0 0 0 2px #7dd3fc,0 0 0 4px #e0f2fe55,0 0 16px -2px #38bdf8cc!important}
+.vk-bronze{border-color:#e09a6288}.vk-diamond{border-color:#7dd3fcaa;box-shadow:0 30px 60px -30px #000,inset 0 1px 0 #e0f2fe55,0 0 30px -8px #38bdf8aa}
 </style>
 </head>
 <body class="onhome">
@@ -1292,6 +1317,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
     <div id="adr" class="adr" hidden></div>
     <div id="appBar" class="appbar" hidden><div class="abi">📲</div><div class="abt"><b id="abT"></b><small id="abS"></small></div><div class="abb"><button class="pri" id="abInst"></button><button class="sec" id="abNot"></button></div><button class="abx" id="abX" aria-label="Close">✕</button></div>
     <button type="button" id="paperC" class="paperc" hidden><span class="ppi">📰</span><span class="ppt"><small id="ppK"></small><b id="ppH" dir="auto"></b></span><i class="ppd" id="ppDot" hidden></i></button>
+    <button type="button" id="onB" hidden><i class="ondt"></i><span id="onN"></span><span id="onF" dir="ltr"></span><b class="onar">›</b></button>
     <button type="button" id="advC" class="paperc" hidden><span class="ppi">💡</span><span class="ppt"><small id="advK"></small><b id="advH" dir="auto"></b></span></button>
     <div class="hgo" id="hgo"></div>
   </section>
@@ -1309,6 +1335,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
     <div class="idxs" id="idxs"></div>
     <div class="mix" id="mIdx"><div class="mixh"><div class="mixn"><span class="lvd" id="ixL"></span><b id="ixN"></b><small id="ixS"></small></div><div class="ixv"><b id="ixV" dir="ltr"></b><span id="ixC" dir="ltr"></span></div></div><div class="rngb" id="ixRg"></div><svg id="ixG" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"></svg><div class="ixf"><span id="ixHi"></span><span id="ixLo"></span><span id="ixT"></span></div></div>
     <div class="rad" id="radar"></div>
+    <button type="button" id="fmC" class="paperc"><span class="ppi">👔</span><span class="ppt"><small id="fmK"></small><b id="fmH" dir="auto"></b></span><i class="ppd" id="fmDot" hidden></i></button>
     <div class="panel ern" id="ernBox" style="max-width:none" hidden></div>
     <div class="sum"><div><span data-e="pv"></span><b id="pv">0</b></div><div><span data-e="pl"></span><b id="pl">0</b></div></div>
     <div class="bar"><span data-k="buyLbl"></span><div class="seg row" id="sq"></div></div>
@@ -1375,7 +1402,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
     <p class="ps" id="vState"></p>
     <div id="vBody"></div>
   </section>
-  <section id="t-tax" hidden><div id="txBody"></div></section>
+  <section id="t-tax" hidden><button type="button" id="acC" class="paperc"><span class="ppi">🧮</span><span class="ppt"><small id="acK"></small><b id="acH" dir="auto"></b></span></button><div id="txBody"></div></section>
   <section id="t-ups" hidden><p class="note tabnote" data-so="upsNote"></p><div class="seg row" id="upF" style="margin-bottom:12px;flex-wrap:wrap"></div><div class="grid" id="upList"></div></section>
   <section id="t-cards" hidden><p class="note tabnote" data-so="cardsNote"></p><div class="cards" id="cardList"></div></section>
   <section id="t-pres" hidden>
@@ -1641,9 +1668,9 @@ function money(x,cur){
 
 let qty=1;
 const has=i=>S.ups.includes(i);
-const VIPB={silver:15,gold:25,royal:40};
+const VIPB={bronze:8,silver:15,gold:25,royal:40,diamond:40};
 // monthly VIP perks (the server has the same numbers in shop.js)
-const VIPX={silver:{off:8,en:.2,ch:0,sk:2,fee:0},gold:{off:12,en:.35,ch:.25,sk:4,fee:0},royal:{off:24,en:.5,ch:.5,sk:6,fee:.25}};
+const VIPX={bronze:{off:6,en:.1,ch:0,sk:1,fee:0},silver:{off:8,en:.2,ch:0,sk:2,fee:0},gold:{off:12,en:.35,ch:.25,sk:4,fee:0},royal:{off:24,en:.5,ch:.5,sk:6,fee:.25},diamond:{off:36,en:.6,ch:.6,sk:8,fee:.35}};
 const vipX=()=>VIPX[vipOn()]||{off:8,en:0,ch:0,sk:0,fee:0};
 function FEE(){return .005*(1-vipX().fee)}
 const vipOn=()=>{const v=S.vipc||{};return v.vip&&v.until>Date.now()?v.vip:''};
@@ -1711,12 +1738,12 @@ const pol=()=>POL[S.pol]||POL.bal;
 // tax brackets by net worth: [from, tax %]; operating costs are half the bracket rate, as a share of income
 const BRK=[[0,0],[1e6,2],[1e7,4],[2e7,6],[5e7,8],[1e8,11],[2e8,14],[5e8,17],[1e9,21],[1e10,25]];
 function brOf(){let w=S.cash;try{w=netWorth()-bizValue()}catch(e){}let k=0;BRK.forEach((b,i)=>{if(w>=b[0])k=i});return k}
-const opPct=()=>adminOn?0:BRK[brOf()][1]*.3*pol().tax*(1-luxPerk().tax);
+const opPct=()=>adminOn?0:BRK[brOf()][1]*.3*pol().tax*(1-luxPerk().tax)*acTaxF();
 const rawRate=()=>SLOT.reduce((s,b,i)=>s+bizRate(i),0)+coRate();
 const rate=()=>(rawRate()*pol().inc*(1-opPct()/100)*xMod('inc')+reRate())*wSpread()+wRate()*pol().inc;
 const exemptCash=()=>{let l=0;try{l=luxValue()}catch(e){}return Math.max(5e5,rawRate()*14400)+l*.5};
 // cash above the tax-free amount is taxed at the bracket rate every 10 minutes, never more than 30% of income
-function idleTax(){if(adminOn)return 0;const p=BRK[brOf()][1];if(!p)return 0;const ex=S.cash-exemptCash();if(ex<=0)return 0;return Math.min(ex*p*pol().tax*(1-luxPerk().tax)/100/600,.2*rate())}
+function idleTax(){if(adminOn)return 0;const p=BRK[brOf()][1];if(!p)return 0;const ex=S.cash-exemptCash();if(ex<=0)return 0;return Math.min(ex*p*pol().tax*(1-luxPerk().tax)*acTaxF()/100/600,.2*rate())}
 // a tap is always worth about a second and a half of income (more with tap upgrades), so it stays useful at every stage
 const clickVal=()=>{const up=UPS.reduce((m,u,i)=>u[1]=='click'&&has(i)?m*u[2]:m,1);let v=up*(1+S.rep*.015)+rate()*1.5*(1+Math.log10(up))*(has(5)?2:1);return v*pol().tap*(1+luxPerk().tap)*incF(777)*mood()*xMod('tap')*TAP_K};
 // project prices float with the market, every second
@@ -2663,7 +2690,8 @@ renderBiz();applyLang();
 // stops updating while admin mode is on, so its age is not time away (every refresh looked like a return)
 {let adm=false;try{adm=localStorage.getItem(KEY+'-mode')=='1'&&!!localStorage.getItem(KEY+'-akey')}catch(e){}
  const gone=(Date.now()-S.t)/1000;if(!firstRun&&!adm&&gone>30)setTimeout(()=>{if(!adminOn)offShow(gone)},900)}
-if(firstRun)openSetup();
+// calm1: when the phone's time zone already gave the currency, skip the extra screen (changeable later in settings)
+if(firstRun&&!(()=>{try{return /^(Africa\/Cairo|Asia\/(Riyadh|Dubai|Kuwait|Qatar|Bahrain|Muscat))$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'')}catch(e){return false}})())openSetup();
 {let seen='';try{seen=localStorage.getItem('empire-intro')||''}catch(e){}if(firstRun&&!seen&&!/[?&]nointro/.test(location.search)&&!adVisit())introShow()}
 /* a visitor from an ad already watched the story in the ad: straight to the game (setup is one tap), event n_ad */
 function adVisit(){try{const q=new URLSearchParams(location.search),v=(q.get('src')||q.get('utm_source')||'').toLowerCase();
@@ -2752,8 +2780,8 @@ function renderLb(){
     const li=document.createElement('li');if(p.id==me.id)li.className='me';
     const rk=document.createElement('span');rk.className='rk';rk.textContent=i+1;
     const nm=document.createElement('span');nm.className='nm';const nmT=document.createElement('span');nmT.textContent=String(p.name);
-    if(/^(fire|neon|diamond|royal|hilal|ny)$/.test(p.frame||''))nmT.className='fr-'+p.frame;else if(/^(silver|gold|royal)$/.test(p.vip||''))nmT.className='vn-'+p.vip;if(p.frame=='ny')nmT.textContent+=' 🎆';nm.appendChild(nmT);
-    if(/^(silver|gold|royal)$/.test(p.vip||'')){const vb=document.createElement('span');vb.className='vb '+p.vip;vb.textContent='VIP';nm.appendChild(vb)}
+    if(/^(fire|neon|diamond|royal|hilal|ny)$/.test(p.frame||''))nmT.className='fr-'+p.frame;else if(/^(bronze|silver|gold|royal|diamond)$/.test(p.vip||''))nmT.className='vn-'+p.vip;if(p.frame=='ny')nmT.textContent+=' 🎆';nm.appendChild(nmT);
+    if(/^(bronze|silver|gold|royal|diamond)$/.test(p.vip||'')){const vb=document.createElement('span');vb.className='vb '+p.vip;vb.textContent='VIP';nm.appendChild(vb)}
     if(p.lvl>0){const lb=document.createElement('span');lb.className='lvb'+(p.lvl>=5?' hi':'');lb.textContent='★'+p.lvl;nm.appendChild(lb)}
     try{exLbDecor(nm,p)}catch(e){}
     const sm=document.createElement('small');sm.textContent=(p.id==me.id?BL().you+' · ':'')+TN[S.lang][tierOf(+p.wealth)];nm.appendChild(sm);
@@ -2769,8 +2797,8 @@ function ctlLbRender(d){const A=BL(),en=S.lang=='en';lbEndT();
   const ol=$('#lbList');ol.textContent='';
   d.players.forEach((p,i)=>{const li=document.createElement('li');if(p.id==me.id)li.className='me';
     const rk=H('span','rk',String(i+1)),nm=H('span','nm'),nmT=H('span','',String(p.name));
-    if(/^(fire|neon|diamond|royal|hilal|ny)$/.test(p.frame||''))nmT.className='fr-'+p.frame;else if(/^(silver|gold|royal)$/.test(p.vip||''))nmT.className='vn-'+p.vip;if(p.frame=='ny')nmT.textContent+=' 🎆';nm.appendChild(nmT);
-    if(/^(silver|gold|royal)$/.test(p.vip||'')){const vb=H('span','vb '+p.vip,'VIP');nm.appendChild(vb)}
+    if(/^(fire|neon|diamond|royal|hilal|ny)$/.test(p.frame||''))nmT.className='fr-'+p.frame;else if(/^(bronze|silver|gold|royal|diamond)$/.test(p.vip||''))nmT.className='vn-'+p.vip;if(p.frame=='ny')nmT.textContent+=' 🎆';nm.appendChild(nmT);
+    if(/^(bronze|silver|gold|royal|diamond)$/.test(p.vip||'')){const vb=H('span','vb '+p.vip,'VIP');nm.appendChild(vb)}
     const am=(p.am||[]).map(id=>{const x=amDef(id);return x?(AMFL[x[1]]?AMFL[x[1]]+' ':'')+(en?x[4]:x[3]):id}),co=(p.co||[]).map(String),sp=en?', ':'، ';
     const sm=H('small','',(p.id==me.id?A.you+' · ':'')+[am.length?'🏗️ '+am.join(sp):'',co.length?'🏢 '+co.join(sp):''].filter(Boolean).join(' · '));nm.appendChild(sm);
     const w=H('span','w gold','👑 '+p.n);w.title=(p.am||[]).length+' '+A.cAm+' · '+(p.co||[]).length+' '+A.cCo;
@@ -2932,7 +2960,7 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   approx:'السعر بعملتك تقريبي حسب سعر الصرف.',buyPack:'اشترِ',payH:'ادفع {p} لتحصل على {g} جوهرة',payPick:'اختر طريقة الدفع',payRef:'رقم العملية أو اسم المحوِّل',payRefPh:'مثلاً: رقم التحويل أو اسمك كما يظهر في التحويل',paySend:'أرسل الطلب',payBack:'رجوع',
   payDone:'تم إرسال طلبك. ستصلك الجواهر بعد مراجعة الدفع.',noMethods:'الدفع غير متاح حالياً. تواصل مع إدارة اللعبة.',copy:'نسخ',copied:'تم النسخ',
   myReq:'طلباتك',st:{pending:'قيد المراجعة',approved:'تمت ✓',rejected:'مرفوض',open:'بانتظار الدفع',expired:'انتهت',failed:'لم يتم الدفع'},autoH:'ادفع بالكارت الآن والجواهر توصلك فوراً',payZiina:'ادفع بالكارت أو Apple Pay ({p})',payPaypal:'ادفع بـ PayPal أو الكارت ({p})',manualH:'أو حوّل يدوياً',going:'جارِ تحويلك لصفحة الدفع…',paidOk:'تم الدفع! وصلتك {g} جوهرة 💎',paidWait:'لم يتأكد الدفع بعد. لو دفعت، الجواهر هتوصلك خلال دقائق.',payCancel:'تم إلغاء الدفع.',testMode:'وضع تجربة: لن يتم سحب فلوس حقيقية.',codeH:'لديك كود جواهر؟',codePh:'EMP-XXXX-XXXX',codeGo:'استخدم الكود',codeOk:'وصلتك {g} جوهرة!',
-  vipT:{silver:'VIP فضي',gold:'VIP ذهبي',royal:'VIP ملكي'},days:'{n} يوماً',perm:'دائم',vipB:{silver:['+15% على كل الدخل','🎁 هدية يومية: 3 💎','📡 رادار السوق: الحدث الجاي','🎬 مكافأتين إعلانات في اليوم من غير ما تتفرج','⚡ طاقة الضغط +20%','أرباح الغياب 8 ساعات','شارة VIP في الترتيب والشات'],gold:['+25% على كل الدخل','🎁 هدية يومية: 8 💎 + صندوق برونزي','📡 الرادار: 3 أحداث وحجم كل واحد','🎬 4 مكافآت إعلانات في اليوم من غير فرجة','🧰 الخزنات بتفتح أسرع 25%','⚡ طاقة الضغط +35%','🛡️ اللي بيتسرق منك أقل 25%','أرباح الغياب 12 ساعة','💬 غرفة شات VIP'],royal:['+40% على كل الدخل','🎁 هدية يومية: 20 💎 + صندوق فضي','📡 رادار كامل + حماية تلقائية قبل الانهيار','🎬 6 مكافآت إعلانات في اليوم من غير فرجة','🧰 الخزنات بتفتح أسرع 50%','⚡ طاقة الضغط +50%','🛡️ اللي بيتسرق منك أقل 50%','💹 رسوم البورصة أقل 25%','أرباح الغياب 24 ساعة','💬 غرفة شات VIP']},
+  vipT:{bronze:'VIP برونزي',silver:'VIP فضي',gold:'VIP ذهبي',royal:'VIP ملكي',diamond:'VIP ماسي'},days:'{n} يوماً',perm:'دائم',vipB:{bronze:['+8% على كل الدخل','🎁 هدية يومية: 1 💎','👔 مكان زيادة لمدير محافظ','🎬 مكافأة إعلان في اليوم من غير فرجة','⚡ طاقة الضغط +10%','أرباح الغياب 6 ساعات','🥉 شارة VIP برونزية'],silver:['+15% على كل الدخل','🎁 هدية يومية: 3 💎','📡 رادار السوق: الحدث الجاي','🎬 مكافأتين إعلانات في اليوم من غير ما تتفرج','⚡ طاقة الضغط +20%','أرباح الغياب 8 ساعات','شارة VIP في الترتيب والشات','👔 مكان زيادة لمدير محافظ'],gold:['+25% على كل الدخل','🎁 هدية يومية: 8 💎 + صندوق برونزي','📡 الرادار: 3 أحداث وحجم كل واحد','🎬 4 مكافآت إعلانات في اليوم من غير فرجة','🧰 الخزنات بتفتح أسرع 25%','⚡ طاقة الضغط +35%','🛡️ اللي بيتسرق منك أقل 25%','أرباح الغياب 12 ساعة','💬 غرفة شات VIP','👔 3 مديرين محافظ + هدى للسلع · عمولة أقل 25%','🏛️ مكتب «الميزان» للمحاسبة'],royal:['+40% على كل الدخل','🎁 هدية يومية: 20 💎 + صندوق فضي','📡 رادار كامل + حماية تلقائية قبل الانهيار','🎬 6 مكافآت إعلانات في اليوم من غير فرجة','🧰 الخزنات بتفتح أسرع 50%','⚡ طاقة الضغط +50%','🛡️ اللي بيتسرق منك أقل 50%','💹 رسوم البورصة أقل 25%','أرباح الغياب 24 ساعة','💬 غرفة شات VIP','👔 4 مديرين + الثعلب · عمولة أقل 50% · رأس مال أكبر'],diamond:['+40% على كل الدخل','🎁 هدية يومية: 40 💎 + خزنة ذهبية','👔 5 مديرين محافظ من غير عمولة · رأس مال ×2.5','🧮 مرتب المحاسب بالنص','📡 رادار كامل + حماية تلقائية قبل الانهيار','🎬 8 مكافآت إعلانات في اليوم من غير فرجة','🧰 الخزنات بتفتح أسرع 60%','⚡ طاقة الضغط +60%','🛡️ اللي بيتسرق منك أقل 60%','💹 رسوم البورصة أقل 35%','أرباح الغياب 36 ساعة','💬 غرفة شات VIP','💎 اسم وكارت بلون الماس']},
   getFor:'اشترك بـ {g} 💎',extend:'مدّد بـ {g} 💎',active:'مفعّل',vipOk:'مبروك! أنت الآن {t}',vBack:'رجعنالك {g} 💎 من الأيام اللي فاضلة في اشتراكك القديم',vLvl:'⭐ مستوى VIP الدايم: {l}',vLvlN:'اشحن {g} 💎 كمان وتوصل للمستوى {n}',vLvlMax:'وصلت لأعلى مستوى 👑',vLvlNote:'المستوى ده بيفضل معاك للأبد: شارة جنب اسمك في الترتيب والشات، ولون مميز من المستوى 5.',vDay:'🎁 هدية VIP اليومية جاهزة',vDayGo:'افتحها',vDayGot:'🎁 هدية VIP: {r}',vEnd:'👑 اشتراك الـ VIP بتاعك هيخلص خلال {t}. جدّده من صفحة VIP عشان متخسرش مميزاتك',
   chestT:{bronze:'خزنة برونزية',silver:'خزنة فضية',gold:'خزنة ذهبية'},open:'افتح بـ {g} 💎',odds:'الاحتمالات:',
   rw:{cash:'فلوس = دخل {h} ساعة',boost:'مضاعف دخل ×{x} لمدة {h} ساعة',lux:'قطعة فاخرة من المتجر',gems:'{g} جوهرة'},
@@ -2947,7 +2975,7 @@ const V={ar:{tab:'VIP والجواهر',bal:'جواهرك',status:'حالتك',t
   approx:'The price in your currency is approximate, based on exchange rates.',buyPack:'Buy',payH:'Pay {p} to get {g} gems',payPick:'Choose a payment method',payRef:'Transaction number or sender name',payRefPh:'e.g. the transfer reference or your name as it appears',paySend:'Send request',payBack:'Back',
   payDone:'Request sent. Your gems arrive once the payment is checked.',noMethods:'Payment is not available right now. Contact the game team.',copy:'Copy',copied:'Copied',
   myReq:'Your requests',st:{pending:'Being checked',approved:'Done ✓',rejected:'Rejected',open:'Awaiting payment',expired:'Expired',failed:'Not paid'},autoH:'Pay by card now and get your gems instantly',payZiina:'Pay by card or Apple Pay ({p})',payPaypal:'Pay with PayPal or card ({p})',manualH:'Or transfer manually',going:'Taking you to the payment page…',paidOk:'Payment done! You received {g} gems 💎',paidWait:'Payment not confirmed yet. If you paid, your gems arrive within minutes.',payCancel:'Payment cancelled.',testMode:'Test mode: no real money is taken.',codeH:'Have a gem code?',codePh:'EMP-XXXX-XXXX',codeGo:'Redeem',codeOk:'You received {g} gems!',
-  vipT:{silver:'Silver VIP',gold:'Gold VIP',royal:'Royal VIP'},days:'{n} days',perm:'Permanent',vipB:{silver:['+15% to all income','🎁 Daily gift: 3 💎','📡 Market radar: the next event','🎬 2 ad rewards a day without watching','⚡ Tap energy +20%','Offline earnings 8 h','VIP badge on the leaderboard and in chat'],gold:['+25% to all income','🎁 Daily gift: 8 💎 + a bronze chest','📡 Radar: next 3 events and their size','🎬 4 ad rewards a day without watching','🧰 Waiting chests open 25% faster','⚡ Tap energy +35%','🛡️ Thieves take 25% less','Offline earnings 12 h','💬 VIP chat room'],royal:['+40% to all income','🎁 Daily gift: 20 💎 + a silver chest','📡 Full radar + auto-protect before a crash','🎬 6 ad rewards a day without watching','🧰 Waiting chests open 50% faster','⚡ Tap energy +50%','🛡️ Thieves take 50% less','💹 Market fees 25% lower','Offline earnings 24 h','💬 VIP chat room']},
+  vipT:{bronze:'Bronze VIP',silver:'Silver VIP',gold:'Gold VIP',royal:'Royal VIP',diamond:'Diamond VIP'},days:'{n} days',perm:'Permanent',vipB:{bronze:['+8% to all income','🎁 Daily gift: 1 💎','👔 One more portfolio manager place','🎬 1 ad reward a day without watching','⚡ Tap energy +10%','6 hours of away earnings','🥉 Bronze VIP badge'],silver:['+15% to all income','🎁 Daily gift: 3 💎','📡 Market radar: the next event','🎬 2 ad rewards a day without watching','⚡ Tap energy +20%','Offline earnings 8 h','VIP badge on the leaderboard and in chat','👔 One more portfolio manager place'],gold:['+25% to all income','🎁 Daily gift: 8 💎 + a bronze chest','📡 Radar: next 3 events and their size','🎬 4 ad rewards a day without watching','🧰 Waiting chests open 25% faster','⚡ Tap energy +35%','🛡️ Thieves take 25% less','Offline earnings 12 h','💬 VIP chat room','👔 3 portfolio managers + Huda · 25% lower fee','🏛️ «Mizan» accounting firm'],royal:['+40% to all income','🎁 Daily gift: 20 💎 + a silver chest','📡 Full radar + auto-protect before a crash','🎬 6 ad rewards a day without watching','🧰 Waiting chests open 50% faster','⚡ Tap energy +50%','🛡️ Thieves take 50% less','💹 Market fees 25% lower','Offline earnings 24 h','💬 VIP chat room','👔 4 managers + The Fox · 50% lower fee · bigger capital'],diamond:['+40% to all income','🎁 Daily gift: 40 💎 + gold chest','👔 5 portfolio managers, no fee · capital ×2.5','🧮 Accountant salary halved','📡 Full radar + auto-protect before crashes','🎬 8 ad rewards a day without watching','🧰 Chests open 60% faster','⚡ Tap energy +60%','🛡️ 60% less stolen from you','💹 35% lower stock fees','36 hours of away earnings','💬 VIP chat room','💎 Diamond-coloured name and card']},
   getFor:'Get it for {g} 💎',extend:'Extend for {g} 💎',active:'Active',vipOk:'Congratulations! You are now {t}',vBack:'{g} 💎 back for the days left on your old plan',vLvl:'⭐ Lifetime VIP level: {l}',vLvlN:'Get {g} 💎 more to reach level {n}',vLvlMax:'You reached the top level 👑',vLvlNote:'This level stays with you forever: a badge next to your name on the leaderboard and in chat, and a special colour from level 5.',vDay:'🎁 Your daily VIP gift is ready',vDayGo:'Open',vDayGot:'🎁 VIP gift: {r}',vEnd:'👑 Your VIP ends in {t}. Renew it on the VIP page to keep your perks',
   chestT:{bronze:'Bronze chest',silver:'Silver chest',gold:'Gold chest'},open:'Open for {g} 💎',odds:'Odds:',
   rw:{cash:'Money = {h} h of income',boost:'Income ×{x} for {h} h',lux:'A luxury item from the shop',gems:'{g} gems'},
@@ -2986,6 +3014,7 @@ async function vRender(){
   st.textContent='';const g=SH.gems;
   if(vt=='gems'){
     if(secOff('pay'))payPack=null;
+    if(payPack&&cfg.play&&inPlay()){const id=payPack;payPack=null;playBuy(id);return vRender()}
     if(payPack){const pk=[...cfg.packs,...(cfg.starter?[cfg.starter]:[])].find(x=>x.id==payPack);if(!pk){payPack=null;return vRender()}
       const au=cfg.auto||{},anyAuto=au.ziina||au.paypal;
       body.innerHTML=`<div class="panel"><h2></h2><div id="pauto"></div><b></b><div id="pmeth" class="subt"></div><div class="pbox" id="pdet"></div><button class="sec" id="pcopy"></button><label for="pref"></label><input id="pref" maxlength="120"><div class="row"><button class="pri" id="psend"></button><button class="sec" id="pback"></button></div></div>`;
@@ -3032,7 +3061,7 @@ async function vRender(){
       c.querySelector('h3').textContent=VL().vipT[k];c.querySelector('span').textContent=v.days?fill(VL().days,{n:v.days}):VL().perm;
       VL().vipB[k].forEach(t=>{const li=document.createElement('li');li.textContent=t;c.querySelector('ul').appendChild(li)});
       c.querySelector('.gp').textContent=pr.toLocaleString('en')+' 💎';if(off){const o=H('s','',v.gems.toLocaleString('en'));o.style.cssText='opacity:.55;margin-inline-end:6px';c.querySelector('.gp').prepend(o)}const b=c.querySelector('button');
-      b.textContent=cur==k?(k=='royal'?VL().active:fill(VL().extend,{g:pr})):fill(VL().getFor,{g:pr});b.disabled=(cur=='royal')||g<pr;
+      const low=(VRK[k]||0)<(VRK[cur]||0);b.textContent=cur==k?fill(VL().extend,{g:pr}):low?(S.lang==='en'?'You have a higher plan':'معاك باقة أعلى'):fill(VL().getFor,{g:pr});b.disabled=low||g<pr;{const ap=vipUsd(pr);if(ap){const u=H('small','vusd','≈ $'+ap);c.querySelector('.gp').appendChild(u)}}
       b.addEventListener('click',async()=>{if(shopBusy)return;shopBusy=true;try{const d=await api('shop/vip',{tier:k});setShop(d);if(d.early)evLog('vip_early');if(d.off)evLog('vtr_buy');toast(fill(VL().vipOk,{t:VL().vipT[k]})+(d.back?' · '+fill(VL().vBack,{g:d.back}):'')+(d.early?' · '+fill(VH().earlyOk,{d:d.early}):''),6000)}catch(e){toast(ve(e))}shopBusy=false});
       $('#vips').appendChild(c)});
   }
@@ -3499,7 +3528,7 @@ function profDraw(){const A=SL(),d=pfData;if(!d)return;const mine=d.id==me.id,cu
   $('#pfG').textContent=(d.stats?.gifts||0).toLocaleString('en');$('#pfS').textContent=(d.stats?.stolen||0).toLocaleString('en');
   $('#pfIni').textContent=([...String(mine?lbName():d.name).trim()][0]||'?').toUpperCase();
   if(d.pic)$('#pfImg').src='/api/avatar?id='+d.id+'&v='+(mine?Date.now():Math.floor(Date.now()/300000));
-  $('#pfAv').classList.toggle('mine',mine);{const pv=mine?vipOn():(d.vip||'');['silver','gold','royal'].forEach(t=>$('#pfAv').classList.toggle('vr-'+t,pv==t));
+  $('#pfAv').classList.toggle('mine',mine);{const pv=mine?vipOn():(d.vip||'');['bronze','silver','gold','royal','diamond'].forEach(t=>$('#pfAv').classList.toggle('vr-'+t,pv==t));
    const mo=mine?(vipOn()&&!vTrOn()?+(SH&&SH.vip_mo)||0:0):+d.vip_mo||0;if(mo>=2)$('#pfTier').textContent+=' · '+fill(VH().streak,{n:mo})}
   const g=$('#pfGal');g.textContent='';if(!lux.length){const p=document.createElement('p');p.className='note';p.textContent=A.noLux;g.appendChild(p)}
   lux.filter(i=>LUX[i]).forEach(i=>{const x=document.createElement('div');x.innerHTML=luxArt(i);x.title=S.lang=='ar'?LUX[i][1]:LUX[i][2];g.appendChild(x)});
@@ -3604,7 +3633,7 @@ $('#race').addEventListener('click',e=>{if(e.target.closest('#rcX'))return;docum
 function bankDraw(){const A=SL(),dg=[...(me?me.id:'0').replace(/-/g,'')].map(c=>parseInt(c,16)%10).join('');
   $('#bkNo').textContent=dg.slice(0,4)+' •••• •••• '+dg.slice(-4);
   const v=vipOn(),b=$('#bkVip');b.className='bkVip '+v;b.textContent=v?'VIP '+v.toUpperCase():A.classic;
-  {const bk=document.querySelector('.wrap.hero .bank');if(bk)['silver','gold','royal'].forEach(t=>bk.classList.toggle('vk-'+t,v==t));const av=$('#meAv');if(av)['silver','gold','royal'].forEach(t=>av.classList.toggle('vr-'+t,v==t))}
+  {const bk=document.querySelector('.wrap.hero .bank');if(bk)['bronze','silver','gold','royal','diamond'].forEach(t=>bk.classList.toggle('vk-'+t,v==t));const av=$('#meAv');if(av)['bronze','silver','gold','royal','diamond'].forEach(t=>av.classList.toggle('vr-'+t,v==t))}
   $('#bkName').textContent=lbName();$('#bkBack').textContent=fill(A.back,{v:Math.round(luxBonus()+vipBonus())})}
 $('#bkName').addEventListener('click',()=>{if(me)openProf(me.id)});
 
@@ -4830,14 +4859,14 @@ try{chMute=JSON.parse(localStorage.getItem('empire-mute')||'[]')}catch(e){}
 try{chSeenClan=+localStorage.getItem('empire-chseen')||0}catch(e){}
 const chOpen=()=>!$('#t-chat').hidden&&!document.hidden;
 function chRooms(){const A=XL(),c=CONTN[CHCUR[S.cur]||'asia'][S.lang=='en'?1:0];
-  const vr=['gold','royal'].includes(vipOn());if(!vr&&chRoom=='vip')chRoom='g';
+  const vr=['gold','royal','diamond'].includes(vipOn());if(!vr&&chRoom=='vip')chRoom='g';
   $('#chRooms').innerHTML=[['g',A.chG],['cont',c],['clan',A.chClan]].concat(vr?[['vip','👑 VIP']]:[]).map(([k,t])=>`<button data-ch="${k}" class="${k==chRoom?'on':''}">${t}</button>`).join('')}
 function chTime(t){const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function chDraw(){const A=XL(),box=$('#chList');if(!box)return;chRooms();
   const near=box.scrollHeight-box.scrollTop-box.clientHeight<80,list=chMsgs[chRoom].filter(m=>!chMute.includes(m.player));
   let h='';if(chErr[chRoom]=='no_clan')h=`<p class="note">${A.chNoClan}</p>`;else if(!list.length)h=`<p class="note">${A.chEmpty}</p>`;
   else h=list.map(m=>{const mine=me&&m.player==me.id,tt=m.title&&A.T&&A.T[m.title]?A.T[m.title][1]:'';
-    return `<div class="chm${mine?' me':''}"><div class="chh"><button class="chn${m.lvl>=5?' lv5':''}${/^(silver|gold|royal)$/.test(m.vip||'')?' vn-'+m.vip:''}" data-pf="${m.player}" dir="auto">${m.vip?'👑 ':''}${wEsc(m.name)}</button>${m.lvl?`<span class="lvb${m.lvl>=5?' hi':''}">★${m.lvl}</span>`:''}${ctlBadge(m.player)}${m.tag?`<span class="chtag">[${wEsc(m.tag)}]</span>`:''}${tt?`<span class="chtt">${wEsc(tt)}</span>`:''}<small>${chTime(m.created)}</small>${mine?'':`<button class="chx" data-mute="${m.player}" data-mn="${wEsc(m.name)}" title="🔇">🔇</button>`}${OWNER&&adminOn?`<button class="chx" data-chdel="${m.id}">🗑</button>`:''}</div>${chTrBody(m,A)}</div>`}).join('');
+    return `<div class="chm${mine?' me':''}"><div class="chh"><button class="chn${m.lvl>=5?' lv5':''}${/^(bronze|silver|gold|royal|diamond)$/.test(m.vip||'')?' vn-'+m.vip:''}" data-pf="${m.player}" dir="auto">${m.vip?'👑 ':''}${wEsc(m.name)}</button>${m.lvl?`<span class="lvb${m.lvl>=5?' hi':''}">★${m.lvl}</span>`:''}${ctlBadge(m.player)}${m.tag?`<span class="chtag">[${wEsc(m.tag)}]</span>`:''}${tt?`<span class="chtt">${wEsc(tt)}</span>`:''}<small>${chTime(m.created)}</small>${mine?'':`<button class="chx" data-mute="${m.player}" data-mn="${wEsc(m.name)}" title="🔇">🔇</button>`}${OWNER&&adminOn?`<button class="chx" data-chdel="${m.id}">🗑</button>`:''}</div>${chTrBody(m,A)}</div>`}).join('');
   if(box.innerHTML!=h){box.innerHTML=h;if(near||box.dataset.r!=chRoom){box.scrollTop=box.scrollHeight;box.dataset.r=chRoom}}
   const can=!!(me&&ACCT),noClan=chRoom=='clan'&&chErr.clan=='no_clan';$('#chIn').disabled=!can||noClan;$('#chGo').disabled=!can||noClan;
   $('#chIn').placeholder=can?A.chPh:A.chNeed;$('#chGo').textContent=A.chSend;$('#chNote').textContent=A.chRules;$('#chUnm').hidden=!chMute.length;$('#chUnm').textContent=A.chUnmute;$('#chTrB').textContent=chTrOn()?A.chTrOn:A.chTrOff;chTrFetch()}
@@ -5200,7 +5229,7 @@ const FDL={ar:{hi:'👋 {n} دخل اللعبة دلوقتي، رحّبوا بي
 const FD=()=>FDL[S.lang=='en'?'en':'ar'];
 let fdLast=0,fdQ=[],fdBusy=false,fdStarted=false;
 function fdText(e){const A=FD(),n='\u2068'+String(e.name||'').slice(0,24)+'\u2069';
-  if(e.k=='hi')return e.r>=1&&e.r<=10?fill(A.hiR,{n,r:e.r}):fill(A.hi,{n});
+  if(e.k=='hi')return e.r>=1&&e.r<=10?fill(A.hiR,{n,r:e.r}):''; // plain joins now show in the «online now» box, not as a bar (calm1)
   if(e.k=='stage')return fill(A.stage,{n,s:e.a,r:e.r});
   if(e.k=='lux'){const L=typeof LUX!='undefined'&&LUX[e.a];return L?fill(A.lux,{n,i:S.lang=='en'?L[2]:L[1]}):''}
   if(e.k=='co'){const c=typeof SEC!='undefined'&&SEC[e.a];return c?fill(A.co,{n,i:S.lang=='en'?c[1]:c[0]}):''}
@@ -5217,7 +5246,7 @@ async function fdPoll(){if(document.hidden)return;let d;try{d=await (await fetch
     if(me&&e.player==me.id){if(e.k=='top'&&!first){toast(fill(FD().meTop,{r:e.a}));try{celebrate()}catch(x){}}if(e.k=='hi')return}
     fdPush(e)})}
 function fdBuy(k,i){if(!me||adminOn)return;fetch('/api/feed/buy',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token,k,i})}).catch(()=>{})}
-async function fdHi(){if(!me||adminOn)return;const n=(S.name||'').trim();if(n)toast(fill(FD().me,{n}));
+async function fdHi(){if(!me||adminOn)return;const n=(S.name||'').trim(),dk=new Date().toDateString();if(n&&localStorage.getItem('empire-hi')!==dk){localStorage.setItem('empire-hi',dk);toast(fill(FD().me,{n}))}
   try{await fetch('/api/feed/hi',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token})})}catch(e){}fdPoll()}
 let fdStage=-1;
 function fdMotive(){try{const s=stageOf(S.best);if(fdStage>=0&&s>fdStage&&Date.now()-stT0>4000){const P=FD().push;setTimeout(()=>toast(P[Math.floor(Math.random()*P.length)]),2600)}fdStage=s}catch(e){}}
@@ -5354,7 +5383,7 @@ const RDL={ar:{t:'📡 رادار السوق',crash:'انهيار في {m}',rall
   warn:'📡 Radar: crash on {m} in {t} and you hold {v}. Open Markets to protect it',
   dip:'📡 {m} is at the bottom now, prices are cheap if you want to buy back',tease:'📉 The market dropped! VIP radar would have told you first 😉',pick:'📈 Pick a stock and buy before the rally'}};
 const RD=()=>RDL[S.lang]||RDL.ar;
-const radN=()=>({silver:1,gold:3,royal:5})[vipOn()]||0;
+const radN=()=>({bronze:1,silver:1,gold:3,royal:5,diamond:5})[vipOn()]||0;
 const radMk=mk=>S.lang=='ar'?MKT[mk].ar:MKT[mk].en;
 function radEvents(n){const W=60,t=tickNow(),out=[];let w=Math.floor(t/W);
   for(let k=0;k<16&&out.length<n;k++,w++){if(hsh(w*7+3)>=.6)continue;const st=w*W+5+Math.floor(hsh(w*11+1)*40),e=flashAt(st);if(!e||st+e.len<=t)continue;e.now=t>=st;out.push(e)}
@@ -5368,13 +5397,13 @@ let radSig='';
 function radDraw(){const box=$('#radar');if(!box||$('#t-mkt').hidden)return;const A=RD(),n=radN();
   if(!n){if(radSig!='lock'){radSig='lock';box.className='rad lock';box.innerHTML='<span style="font-size:22px">📡</span><div class="tx"><b></b><small></small></div><span class="bl">📉 ██████ · 4:12</span>';
     box.querySelector('b').textContent=A.lockT;box.querySelector('small').textContent=A.lockD}return}
-  const ev=radEvents(n),v=vipOn(),big=v=='gold'||v=='royal',sig=v+S.lang+ev.map(e=>e.start+(e.now?'n':'')+(radHeld(e.mk)>0?'h':'')).join();
+  const ev=radEvents(n),v=vipOn(),big=v=='gold'||v=='royal'||v=='diamond',sig=v+S.lang+ev.map(e=>e.start+(e.now?'n':'')+(radHeld(e.mk)>0?'h':'')).join();
   if(sig!=radSig){radSig=sig;box.className='rad';
     let h=`<div class="rh"><span></span><span class="vb">VIP</span><small></small></div>`;
     h+=ev.length?ev.map((e,i)=>{const held=radHeld(e.mk),cr=e.dir<0;let btn='';
       if(held>0&&cr&&!e.now)btn=`<button class="s" data-rp="${e.mk}">${A.prot}</button>`;else if(held>0&&!cr&&e.now)btn=`<button data-rp="${e.mk}">${A.top}</button>`;else if(!cr&&!e.now)btn=`<button data-rg="${e.mk}">${A.buy}</button>`;
       return `<div class="ev ${cr?'rdn':'rup'}${e.now?' now':''}"><span class="ic">${cr?'📉':'🚀'}</span><div class="tx"><b></b><small id="rs${i}"></small></div><span class="cd" id="rc${i}"></span>${btn}</div>`}).join(''):'<div class="ev"><small class="note" id="rn"></small></div>';
-    if(v=='royal')h+=`<div class="ft"><label><input type="checkbox" id="rAuto"${S.radAuto?' checked':''}><span></span></label></div>`;
+    if(v=='royal'||v=='diamond')h+=`<div class="ft"><label><input type="checkbox" id="rAuto"${S.radAuto?' checked':''}><span></span></label></div>`;
     else h+=`<div class="ft"><a href="#" id="rUp"></a></div>`;
     box.innerHTML=h;box.querySelector('.rh span').textContent=A.t;box.querySelector('.rh small').textContent=VL().vipT[v];
     ev.forEach((e,i)=>{const r=box.querySelectorAll('.ev')[i];r.querySelector('b').textContent=fill(e.dir<0?A.crash:A.rally,{m:radMk(e.mk)});
@@ -5392,7 +5421,7 @@ $('#radar').addEventListener('click',e=>{const A=$('#radar');
 /* alerts: VIP gets one warning per crash that hits what they hold; royal auto-protect; non-VIP a gentle teaser at most once a day */
 setInterval(()=>{try{radDraw();if(document.hidden)return;const v=vipOn(),t=Date.now(),tk=tickNow();
   if(v){const ev=radEvents(5);for(const e of ev){if(e.dir>0||e.now)continue;const left=(e.start*20000-t)/1000,held=radHeld(e.mk);if(held<=0)continue;
-      if(v=='royal'&&S.radAuto){if(left<=15){radSell(e.mk,true);radSig=''}continue}
+      if((v=='royal'||v=='diamond')&&S.radAuto){if(left<=15){radSell(e.mk,true);radSig=''}continue}
       if(left<=120&&S.radW!=e.start){S.radW=e.start;toast(fill(RD().warn,{m:radMk(e.mk),t:radCd(left),v:money(held)}),7000);sfx('tap')}}
     const r=S.radS,f=flashAt(tk);if(r&&f&&f.dir<0&&f.mk==r.mk&&f.p>.35&&f.p<.7&&t-r.at<12*60000){S.radS=null;toast(fill(RD().dip,{m:radMk(f.mk)}),6000)}}
   else{const f=flashAt(tk),d=new Date().toDateString();if(f&&f.dir<0&&f.p<.3&&radHeld(f.mk)>0&&S.radT!=d&&!adminOn){S.radT=d;setTimeout(()=>toast(RD().tease,5000),2500)}}
@@ -6068,9 +6097,9 @@ function updSeen(){return +localStorage.getItem(UPK)||0}
 function updMax(){return (UPD||[]).reduce((m,u)=>Math.max(m,u.id),0)}
 function updDot(){const d=$('#updDot');if(d)d.hidden=!(UPD||[]).some(u=>u.id>updSeen())}
 async function updLoad(){try{UPD=(await (await fetch('/api/updates',{cache:'no-store'})).json()).list||[]}catch(e){return}
-  if(localStorage.getItem(UPK)==null){const old=UPD.filter(u=>Date.now()-u.created>14*864e5);localStorage.setItem(UPK,String(old.reduce((m,u)=>Math.max(m,u.id),0)))}
+  if(localStorage.getItem(UPK)==null){localStorage.setItem(UPK,String(UPD.reduce((m,u)=>Math.max(m,u.id),0)))} // a first visit: everything is new to them, nothing to announce
   updDot();if(!UPD.some(u=>u.id>updSeen()))return;
-  let n=0;const tryShow=()=>{if(++n>20)return;const busy=!S.tut||[...document.querySelectorAll('.modal,#auth,#setup,#intro')].some(m=>!m.hidden&&m.offsetParent!==null);if(busy){setTimeout(tryShow,6000);return}updShow(true)};setTimeout(tryShow,4000)}
+  let n=0;const tryShow=()=>{if(++n>20)return;const busy=!S.tut||!me||!me.token||[...document.querySelectorAll('.modal,#auth,#setup,#intro')].some(m=>!m.hidden&&m.getClientRects().length>0);if(busy){setTimeout(tryShow,6000);return}updShow(true)};setTimeout(tryShow,4000)}
 function updShow(onlyNew){if($('#updM')||!UPD)return;evLog(onlyNew?'upd_auto':'upd_open');const A=UL(),en=S.lang=='en',seen=updSeen();let list=UPD.filter(u=>!onlyNew||u.id>seen);if(!list.length)list=UPD.slice(0,10);
   const d=H('div','modal');d.id='updM';d.style.zIndex='10030';const bx=H('div','sbox resbox');bx.style.maxHeight='80vh';bx.style.overflow='auto';bx.appendChild(H('h2','',A.h));
   const close=()=>{localStorage.setItem(UPK,String(Math.max(seen,updMax())));updDot();d.remove()};
@@ -6782,7 +6811,7 @@ const VHT={ar:{left:'باقي {t}',renew:'👑 جدّد أو كبّر الباق
   ads:'🎬 Rewards without ads',adsN:'{n} left today',adsGo:'Get a reward',adsDone:'✓ All used today',radar:'📡 Market radar',radarGo:'Open the market',chat:'💬 VIP chat room',chatGo:'Enter',
   always:'Always on while your VIP is active:',inc:'💰 +{p}% on all your income',off:'😴 Offline earnings up to {h} hours',en:'⚡ Tap energy +{p}%',ch:'🧰 Waiting chests open {p}% faster',guard:'🛡️ Thieves take {p}% less',fee:'💹 Market fees {p}% lower',badge:'🏅 VIP badge on the leaderboard and in chat',close:'Close'}};
 const VH=()=>VHT[S.lang=='en'?'en':'ar'];
-const VHP={silver:{inc:15,off:8},gold:{inc:25,off:12},royal:{inc:40,off:24}};
+const VHP={bronze:{inc:8,off:6},silver:{inc:15,off:8},gold:{inc:25,off:12},royal:{inc:40,off:24},diamond:{inc:40,off:36}};
 const navGo=t=>{const b=document.querySelector(`.shell>nav [data-t="${t}"]`)||document.querySelector(`nav [data-t="${t}"]`);if(b)b.click()};
 function vipShop(){navGo('vip');setTimeout(()=>{const b=document.querySelector('#vTabs [data-vt="vip"]');if(b)b.click()},150)}
 function vipHub(){const A=VH(),v=vipOn();evLog('vip_hub');
@@ -6808,11 +6837,11 @@ function vipHub(){const A=VH(),v=vipOn();evLog('vip_hub');
   item(A.tap,'',tapUsed?A.tapDone:tapOn?A.tapOn:A.tapGo,()=>{close();tpBuy('vip')},tapUsed||tapOn);
   const sk=adSkipLeft();item(A.ads,fill(A.adsN,{n:sk}),sk?A.adsGo:A.adsDone,()=>{close();navGo('home');setTimeout(()=>{adOpenCard=true;advDraw();const c=$('#adr');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},250)},!sk);
   item(A.radar,((VL().vipB[v]||[]).find(t=>t.startsWith('📡'))||'').replace(/^📡\s*[^:：]*[:：]\s*/,''),A.radarGo,()=>{close();navGo('mkt')});
-  {const L=(SH&&SH.advL)||{silver:5,gold:10,royal:30};item(AV().t,fill(AV().perDay,{n:L[v]||5}),AV().ask,()=>{close();advOpen()})}
-  if(v=='gold'||v=='royal')item(A.chat,'',A.chatGo,()=>{close();navGo('chat');setTimeout(()=>{const b=document.querySelector('#chRooms [data-ch="vip"]');if(b)b.click()},300)});
+  {const L=(SH&&SH.advL)||{bronze:3,silver:5,gold:10,royal:30,diamond:50};item(AV().t,fill(AV().perDay,{n:L[v]||5}),AV().ask,()=>{close();advOpen()})}
+  if(v=='gold'||v=='royal'||v=='diamond')item(A.chat,'',A.chatGo,()=>{close();navGo('chat');setTimeout(()=>{const b=document.querySelector('#chRooms [data-ch="vip"]');if(b)b.click()},300)});
   bx.appendChild(list);
   bx.appendChild(H('p','vhs',A.always));const ul=H('ul','vhl');const p=VHP[v]||VHP.silver;
-  [fill(A.inc,{p:p.inc}),fill(A.off,{h:p.off}),fill(A.en,{p:Math.round(x.en*100)}),x.ch?fill(A.ch,{p:Math.round(x.ch*100)}):'',v!='silver'?fill(A.guard,{p:v=='royal'?50:25}):'',x.fee?fill(A.fee,{p:Math.round(x.fee*100)}):'',S.lang=='en'?'🤖 Official papers renew themselves':'🤖 الأوراق الرسمية بتتجدد لوحدها',A.badge]
+  [fill(A.inc,{p:p.inc}),fill(A.off,{h:p.off}),fill(A.en,{p:Math.round(x.en*100)}),x.ch?fill(A.ch,{p:Math.round(x.ch*100)}):'',v!='silver'&&v!='bronze'?fill(A.guard,{p:v=='diamond'?60:v=='royal'?50:25}):'',x.fee?fill(A.fee,{p:Math.round(x.fee*100)}):'',S.lang=='en'?'🤖 Official papers renew themselves':'🤖 الأوراق الرسمية بتتجدد لوحدها',A.badge]
     .filter(Boolean).forEach(t=>ul.appendChild(H('li','',t)));bx.appendChild(ul);
   const row=H('div','row');const rn=H('button','sec',A.renew);rn.addEventListener('click',()=>{close();vipShop()});const c=H('button','pri',A.close);c.addEventListener('click',close);row.appendChild(rn);row.appendChild(c);bx.appendChild(row);
   m.appendChild(bx);m.hidden=false}
@@ -6911,9 +6940,9 @@ async function advOpen(){const A=AV();evLog('adv_open');if(!me){toast(A.err);ret
     d.addEventListener('click',e=>{if(e.target==d||e.target.closest('[data-close]'))d.hidden=true;if(e.target.id=='advGo')advAsk();if(e.target.id=='advVip'){d.hidden=true;evLog('adv_vip');vipShop()}})}
   d.querySelector('h2').textContent=A.t;d.querySelector('.advs').textContent=A.sub;d.querySelector('.advl span').textContent=A.q;$('#advQ').placeholder=A.ph;$('#advGo').textContent=A.go;$('#advVip').textContent=A.vip;d.querySelector('[data-close]').textContent=A.close;
   d.hidden=false;const {ok,d:r}=await xApi('adv/state');if(ok)advNote(r)}
-function advNote(r){const A=AV(),n=document.querySelector('#advDlg .advn');if(!n)return;const L=r.lims||{'':2,silver:5,gold:10,royal:30};
+function advNote(r){const A=AV(),n=document.querySelector('#advDlg .advn');if(!n)return;const L=r.lims||{'':2,bronze:3,silver:5,gold:10,royal:30,diamond:50};
   n.textContent=(r.left>0?fill(A.left,{n:r.left}):fill(A.lim,{n:r.lim,r:L.royal}))+' · '+fill(A.lims,{a:L[''],b:L.silver,c:L.gold,d:L.royal});
-  $('#advGo').disabled=!(r.left>0);$('#advVip').hidden=!!(r.left>0)||r.tier=='royal'}
+  $('#advGo').disabled=!(r.left>0);$('#advVip').hidden=!!(r.left>0)||(r.tier=='royal'||r.tier=='diamond')}
 async function advAsk(){const A=AV(),o=document.querySelector('#advDlg .advo'),b=$('#advGo');b.disabled=true;o.textContent=A.wait;o.classList.add('busy');evLog('adv_ask');
   let r=null;try{r=(await xApi('adv/ask',{s:advSum(),q:$('#advQ').value.trim(),lang:S.lang=='en'?'en':'ar'})).d}catch(e){}
   o.classList.remove('busy');
@@ -8777,6 +8806,219 @@ async function atOpen(fid,name){const L=ATT(),a=alS(),x=lrnDlg('atDlg','atd');ev
 {const o=profExDraw;profExDraw=function(){o.apply(this,arguments);try{const d=PX,box=$('#pfEx');if(!d||!box||d.id==me.id||!isFriend(d.id)||adminOn||!ACCT||$('#pfAlb'))return;
   const b=H('button','sec gsk',ATT().pf);b.id='pfAlb';b.addEventListener('click',()=>atOpen(d.id,d.name||''));const a=$('#pfDu')||$('#pfFrn')||$('#pfDecG')||$('#pfCity');if(a)a.after(b);else box.appendChild(b)}catch(e){}}}
 setTimeout(()=>{atSync();atLoad()},4500);setInterval(()=>{if(!document.hidden&&me&&ACCT)atLoad()},5*60000);
+
+/* who is online now (onl1): a strip on Home + list with country flags; never pops up by itself */
+const ONT=()=>S.lang==='en'?{n:'{n} players online now',one:'You are the only one online now',h:'🟢 Online now',me:'From your country: {n}',nw:'just joined',add:'👋 Add',sent:'Request sent ✓',fr:'Friend',hide:'Hide me from this list',none:'No one else is online right now. Invite a friend!',inv:'📨 Invite a friend',more:'and {n} more…'}
+ :{n:'{n} لاعب أونلاين دلوقتي',one:'إنت لوحدك أونلاين دلوقتي',h:'🟢 الأونلاين دلوقتي',me:'من بلدك: {n}',nw:'لسه داخل',add:'👋 صاحبه',sent:'اتبعت الطلب ✓',fr:'صاحبك',hide:'خبّيني من القايمة دي',none:'مافيش حد تاني أونلاين دلوقتي. ادعي صاحبك!',inv:'📨 ادعي صاحبك',more:'و{n} كمان…'};
+const flagOf=c=>/^[A-Z]{2}$/.test(c||'')?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'🌍';
+let ON_={n:0,list:[],cc:[]},onAt=0;
+function onHide(){return localStorage.getItem('empire-onhide')==='1'}
+async function onPing(){if(!me||!me.id||!me.token||document.hidden)return;await xApi('onl/ping',{hide:onHide()?1:0})}
+async function onLoad(){if(!me||!me.id||!me.token)return;const r=await xApi('onl/list');if(!r.ok)return;ON_=r.d;onAt=Date.now();onDraw();const od=$('#onDlg');if(od&&!od.hidden)onDlgDraw()}
+function onDraw(){const b=$('#onB');if(!b)return;const T=ONT(),n=+ON_.n||0;if(!n){b.hidden=true;return}b.hidden=false;
+  $('#onN').textContent=n<=1?T.one:fill(T.n,{n:n.toLocaleString(S.lang==='en'?'en':'ar-EG')});$('#onF').textContent=(ON_.cc||[]).slice(0,4).map(x=>flagOf(x[0])).join('')}
+function onDlgDraw(){const T=ONT(),bx=lrnDlg('onDlg','ondlg'),n=+ON_.n||0;
+  const mine=(ON_.cc||[]).find(x=>x[0]===ON_.me_cc);
+  let h='<div class="onhd"><i class="ondt"></i><b>'+H_(fill(T.n,{n:n.toLocaleString(S.lang==='en'?'en':'ar-EG')}))+'</b></div>';
+  if(ON_.cc&&ON_.cc.length)h+='<div class="oncs">'+ON_.cc.map(x=>'<span>'+flagOf(x[0])+' '+x[1]+'</span>').join('')+'</div>';
+  if(mine)h+='<div class="onme">'+flagOf(mine[0])+' '+H_(fill(T.me,{n:mine[1]}))+'</div>';
+  const L=ON_.list||[];
+  if(!L.length)h+='<p class="note">'+H_(T.none)+'</p><button class="pri" data-oninv>'+H_(T.inv)+'</button>';
+  else{h+='<div class="onl">'+L.map(p=>'<div class="onr"><span class="onfl">'+flagOf(p.cc)+'</span><button class="onnm'+(/^(silver|gold|royal|bronze|diamond)$/.test(p.vip||'')?' vn-'+p.vip:'')+'" data-onp="'+H_(p.id)+'" dir="auto">'+H_(p.name)+'</button>'+(p.new?'<span class="onnw">'+H_(T.nw)+'</span>':'')
+    +(p.fr==='f'?'<small class="note">'+H_(T.fr)+'</small>':p.fr==='p'?'<small class="note">'+H_(T.sent)+'</small>':'<button class="sec onad" data-onadd="'+H_(p.id)+'">'+H_(T.add)+'</button>')+'</div>').join('')+'</div>';
+    if(n-1>L.length)h+='<div class="onme">'+H_(fill(T.more,{n:n-1-L.length}))+'</div>'}
+  h+='<label class="onhid"><input type="checkbox" id="onHd"'+(onHide()?' checked':'')+'> '+H_(T.hide)+'</label><button class="sec" data-close style="margin-top:10px;width:100%">'+(S.lang==='en'?'Close':'إغلاق')+'</button>';
+  bx.innerHTML=h}
+function onOpen(){onDlgDraw();try{evLog('onl_open')}catch(e){}if(Date.now()-onAt>20000)onLoad()}
+document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)return;
+  if(t.closest('#onB')){onOpen();return}
+  const d=t.closest('#onDlg');if(!d)return;
+  if(t.closest('[data-close]')){d.hidden=true;return}
+  const pp=t.closest('[data-onp]');if(pp){d.hidden=true;openProf(pp.dataset.onp);return}
+  if(t.closest('[data-oninv]')){d.hidden=true;try{const b=document.querySelector('nav [data-t="share"],[data-t="share"]');b&&b.click()}catch(x){}return}
+  const a=t.closest('[data-onadd]');if(a){a.disabled=true;const r=await xApi('fr/add',{to:a.dataset.onadd});
+    if(r.ok){const p=(ON_.list||[]).find(x=>x.id===a.dataset.onadd);if(p)p.fr='p';try{evLog('onl_add')}catch(x){}onDlgDraw()}else{a.disabled=false;toast((r.d&&r.d.error)==='need_acct'?(S.lang==='en'?'Make an account first':'اعمل حساب الأول'):(S.lang==='en'?'Could not send':'ماتبعتش، جرّب تاني'))}}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='onHd'){localStorage.setItem('empire-onhide',e.target.checked?'1':'0');onPing()}});
+setTimeout(()=>{onPing().then(onLoad)},3500);
+setInterval(onPing,60000);
+setInterval(()=>{const od=$('#onDlg');if(!document.hidden&&(!$('#t-home').hidden||od&&!od.hidden))onLoad()},90000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)onPing().then(onLoad)});
+
+/* portfolio managers and accountants (fm1) — client side, deterministic per 20-min window so reloads never re-roll */
+const FM_W=20*60000,FM_K=.2,FM_MAX_BACK=72,FM_LOG=8;
+// key, emoji, ar name, en name, ar style, en style, p (chance to read the move right), lev, fee % of profit, hire (hours of income), unlock best wealth, vip tier needed, markets
+const FMR=[['salem','🧓','سالم الحذر','Salem the Careful','بيتحرك بهدوء: مكسب صغير وخسارة صغيرة','Slow and steady: small wins, small losses',.57,.5,10,.5,1e5,'',['gulf','egypt','world']],
+ ['laila','👩‍💼','ليلى المتوازنة','Laila the Balanced','نص مخاطرة ونص أمان','Half risk, half safety',.56,1,15,1,1e6,'',['gulf','egypt','west','world']],
+ ['karim','🧑‍✈️','كريم المغامر','Karim the Bold','بيكسب كتير وبيخسر كتير','Wins big, loses big',.55,2,20,2,1e7,'',['west','world','gulf']],
+ ['nader','🪙','نادر الكريبتو','Nader the Crypto Guy','عملات رقمية وأصول خيالية: نار','Crypto and fantasy assets: wild',.545,2.2,20,3,1e8,'',['live','fant']],
+ ['huda','🥇','هدى للسلع','Huda Commodities','ذهب وفضة ونفط بس، وعينها صايبة','Gold, silver and oil only; sharp eye',.565,1,15,3,1e6,'gold',['live']],
+ ['fox','🦊','الثعلب','The Fox','أشطر مدير في السوق، بس غالي','The sharpest in the market, but pricey',.575,1.3,25,6,1e7,'royal',['gulf','egypt','west','world','live']]];
+// key, emoji, ar, en, cost cut, tax cut, salary (% of gross income), mistake chance a day, hire (hours of income), unlock, vip
+const ACR=[['jr','🧮','محاسب مبتدئ','Junior accountant',.08,.05,.01,.06,1,1e5,''],
+ ['sr','📊','محاسب خبير','Senior accountant',.15,.10,.025,.02,3,1e8,''],
+ ['firm','🏛️','مكتب «الميزان» للمحاسبة','«Mizan» accounting firm',.22,.18,.04,0,6,1e9,'gold']];
+const VRK={'':0,bronze:1,silver:2,gold:3,royal:4,diamond:5};
+const FMT=()=>S.lang==='en'?{card:'👔 Portfolio managers',cardS:'Hand them money, they trade for you',none:'No manager yet: hire one',run:'{n} managers · {c} with them',
+  today:'Today {v}',h:'👔 Portfolio managers',note:'They trade real game stocks every 20 minutes. Not always right: some days they lose. They take a share of the profit only, when you withdraw.',
+  mine:'Your managers',hire:'Hire a manager',hireB:'Hire for {v}',fee:'Takes {f}% of the profit when you withdraw',feeT:'Done. Manager\'s share of the profit: {v}',lock:'Opens at {v} wealth',vip:'For VIP {t}+',slots:'Places: {a}/{b}',slotsF:'All places taken. VIP opens more.',
+  cap:'Capital',pl:'Profit/loss',wr:'Right calls',add:'➕ Add',wd:'💵 Withdraw all',fire:'Dismiss',sl:'🛑 Pull out if it loses 20%',
+  addH:'How much to hand over?',max:'Max {v} (VIP raises it)',noCash:'Not enough cash',done:'Done',paused:'⏸️ Stopped: lost 20%. Withdraw or add to restart.',vipP:'⏸️ Paused: needs VIP {t}',
+  bought:'{n} bought {s}',hired:'👔 {n} is working for you now',fired:'{n} left. {v} back to your cash',close:'Close',more:'More managers with VIP',
+  acCard:'🧮 Accountant',acNone:'Hire an accountant to cut costs and tax',acOn:'{n}: costs −{c}% · tax −{t}%',acH:'🧮 Accountants',
+  acNote:'An accountant cuts running costs and taxes, but takes a salary from your income. Worth it when your costs are big.',acSave:'Saves about {v}/s · salary {s}/s',
+  acHire:'Hire for {v}',acFire:'Let go',acMis:'🧮 Your accountant made a mistake: fine {v}',acRef:'🧮 Your accounting firm found a tax refund: +{v}',sal:'Salary {p}% of income',mis:'Mistakes: {p}% a day',noMis:'No mistakes',cut:'Costs −{c}% · tax −{t}%'}
+ :{card:'👔 مديرين المحافظ',cardS:'سلّمهم فلوس ويتاجروا بيها بدالك',none:'مفيش مدير لسه: عيّن واحد',run:'{n} مدير · معاهم {c}',
+  today:'النهارده {v}',h:'👔 مديرين المحافظ',note:'بيتاجروا في أسهم اللعبة الحقيقية كل 20 دقيقة. مش دايماً صح: فيه أيام بيخسروا. بياخدوا نسبة من المكسب بس، وقت السحب.',
+  mine:'مديرينك',hire:'عيّن مدير',hireB:'عيّنه بـ {v}',fee:'بياخد {f}% من المكسب وقت السحب',feeT:'تم. نصيب المدير من المكسب: {v}',lock:'يفتح عند ثروة {v}',vip:'لـ VIP {t} وأعلى',slots:'الأماكن: {a}/{b}',slotsF:'كل الأماكن مليانة. الـ VIP بيفتح أماكن أكتر.',
+  cap:'رأس المال',pl:'مكسب/خسارة',wr:'صفقات صح',add:'➕ زوّد',wd:'💵 اسحب الكل',fire:'استغنى عنه',sl:'🛑 اسحب لو خسر 20%',
+  addH:'هتسلّمه كام؟',max:'الحد {v} (الـ VIP بيزوده)',noCash:'الكاش مش كفاية',done:'تم',paused:'⏸️ وقف: خسر 20%. اسحب أو زوّد عشان يرجع يشتغل.',vipP:'⏸️ واقف: محتاج VIP {t}',
+  bought:'{n} اشترى {s}',hired:'👔 {n} بيشتغل معاك دلوقتي',fired:'{n} مشي. رجعلك {v}',close:'إغلاق',more:'مديرين أكتر مع الـ VIP',
+  acCard:'🧮 المحاسب',acNone:'عيّن محاسب يقلل المصاريف والضرايب',acOn:'{n}: مصاريف −{c}% · ضرايب −{t}%',acH:'🧮 المحاسبين',
+  acNote:'المحاسب بيقلل مصاريف التشغيل والضرايب، بس بياخد مرتب من دخلك. بيكسبك لما مصاريفك تكون كبيرة.',acSave:'بيوفرلك حوالي {v}/ث · مرتبه {s}/ث',
+  acHire:'عيّنه بـ {v}',acFire:'استغنى عنه',acMis:'🧮 المحاسب غلط في الحسابات: غرامة {v}',acRef:'🧮 مكتب المحاسبة لقى استرداد ضرايب: +{v}',sal:'مرتبه {p}% من الدخل',mis:'بيغلط: {p}% في اليوم',noMis:'مابيغلطش',cut:'مصاريف −{c}% · ضرايب −{t}%'};
+const VTN=()=>S.lang==='en'?{bronze:'Bronze',silver:'Silver',gold:'Gold',royal:'Royal',diamond:'Diamond'}:{bronze:'برونزي',silver:'فضي',gold:'ذهبي',royal:'ملكي',diamond:'ماسي'};
+function vRank(){return VRK[vipOn()]||0}
+function fmSlots(){return [1,2,2,3,4,5][vRank()]}
+function fmFeeCut(){return [0,0,0,.25,.5,1][vRank()]}
+function fmState(){if(!S.fm||typeof S.fm!=='object'||!Array.isArray(S.fm.h))S.fm={h:[]};return S.fm}
+function fmDef(k){return FMR.find(x=>x[0]===k)}
+function fmCapMax(){return rMoney(24*[1,1,1.25,1.5,2,2.5][vRank()])}
+function fmFee(x){const g=(x.c||0)-(x.d||0);return g>0?g*fmDef(x.k)[8]/100*(1-fmFeeCut()):0}
+function fmCap(){let c=0;for(const h of fmState().h)c+=h.c||0;return c}
+function fmRnd(k,w,j){let x=[...k].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619),2166136261);for(const v of [w|0,Math.floor(w/4294967296),j]){x=Math.imul(x^v,2654435761);x^=x>>>15;x=Math.imul(x,2246822507);x^=x>>>13;x=Math.imul(x,3266489909);x^=x>>>16}return (x>>>0)/4294967296}
+function fmActive(h,i){const d=fmDef(h.k);if(!d)return false;if(h.off)return false;if(d[11]&&vRank()<VRK[d[11]])return false;return i<fmSlots()}
+function fmTrade(h,w){const d=fmDef(h.k),mk=d[12][Math.floor(fmRnd(h.k,w,1)*d[12].length)],L=MKT[mk].list,st=L[Math.floor(fmRnd(h.k,w,2)*L.length)][0];
+  const t0=w*FM_W/20000,t1=(w+1)*FM_W/20000,p0=priceAt(st,t0),p1=priceAt(st,t1);if(!(p0>0&&p1>0))return null;
+  const mv=Math.min(.06,Math.abs(p1/p0-1));let r=(fmRnd(h.k,w,3)<d[6]?1:-1)*mv*d[7]*FM_K;if(fmRnd(h.k,w,4)<.015)r=-Math.abs(r)*2; // a bad call now and then
+  r=Math.max(-.15,Math.min(.15,r));return {st,r,up:p1>=p0}}
+function fmRun(){const F=fmState(),cur=Math.floor(Date.now()/FM_W);let tot=0;
+  F.h.forEach((h,i)=>{if(!(h.at>0))h.at=cur;if(cur-h.at>FM_MAX_BACK)h.at=cur-FM_MAX_BACK;
+    while(h.at<cur){const w=h.at++;if(!fmActive(h,i)||!(h.c>0))continue;const t=fmTrade(h,w);if(!t)continue;
+      let pl=h.c*t.r;h.c=Math.max(0,h.c+pl);h.pl=(h.pl||0)+pl;h.n=(h.n||0)+1;if(t.r>0)h.ok=(h.ok||0)+1;
+      const dk=Math.floor((w*FM_W+4*36e5)/864e5);if(h.dk!==dk){h.dk=dk;h.dp=0}h.dp=(h.dp||0)+pl;tot+=pl;
+      h.log=(h.log||[]).concat([[t.st,Math.round(t.r*1e4)/100]]).slice(-FM_LOG);
+      if(h.sl&&h.pl<-.2*(h.d||1)){h.off=1}}});
+  return tot}
+function fmToday(){const dk=Math.floor((Date.now()+4*36e5)/864e5);let s=0;for(const h of fmState().h)if(h.dk===dk)s+=h.dp||0;return s}
+function fmDraw(){const c=$('#fmC');if(!c)return;const T=FMT(),F=fmState();c.hidden=(S.best||0)<FMR[0][10]&&!F.h.length;if(c.hidden)return;
+  $('#fmK').textContent=T.card;if(!F.h.length){$('#fmH').textContent=T.none;return}
+  const td=fmToday();$('#fmH').innerHTML=H_(fill(T.run,{n:F.h.length,c:pmoney(fmCap())}))+' · <span class="'+(td>=0?'fmg':'fml')+'">'+H_(fill(T.today,{v:(td>=0?'+':'−')+pmoney(Math.abs(td))}))+'</span>';
+  $('#fmDot').hidden=!F.h.some(h=>h.off)}
+function fmName(d){return S.lang==='en'?d[3]:d[2]}
+function fmDlgDraw(){const T=FMT(),F=fmState(),bx=lrnDlg('fmDlg','fmdlg'),V=VTN();let h='<h3>'+H_(T.h)+'</h3><p class="fmnote">'+H_(T.note)+'</p><div class="fmh">';
+  if(F.h.length){h+='<div class="fmsec">'+H_(T.mine)+' · '+H_(fill(T.slots,{a:Math.min(F.h.length,fmSlots()),b:fmSlots()}))+'</div>';
+    F.h.forEach((x,i)=>{const d=fmDef(x.k);if(!d)return;const act=fmActive(x,i),wr=x.n?Math.round(100*(x.ok||0)/x.n):0;
+      h+='<div class="fmr"><div class="fmt"><span class="fme">'+d[1]+'</span><div class="fmn"><b>'+H_(fmName(d))+'</b><small>'+H_(S.lang==='en'?d[5]:d[4])+'</small></div></div>'
+      +'<div class="fms"><div>'+H_(T.cap)+'<b>'+pmoney(x.c||0)+'</b></div><div>'+H_(T.pl)+'<b class="'+((x.pl||0)>=0?'fmg':'fml')+'">'+((x.pl||0)>=0?'+':'−')+pmoney(Math.abs(x.pl||0))+'</b></div><div>'+H_(T.wr)+'<b>'+(x.n?wr+'%':'—')+'</b></div></div>'
+      +(x.log&&x.log.length?'<div class="fmlog">'+x.log.slice().reverse().map(l=>'<span class="'+(l[1]>=0?'g':'l')+'">'+H_(l[0])+' '+(l[1]>=0?'+':'')+l[1]+'%</span>').join('')+'</div>':'')
+      +(x.off?'<p class="fmnote">'+H_(T.paused)+'</p>':!act&&d[11]&&vRank()<VRK[d[11]]?'<p class="fmnote">'+H_(fill(T.vipP,{t:V[d[11]]}))+'</p>':'')
+      +'<div class="fmb"><button class="sec" data-fmadd="'+i+'">'+H_(T.add)+'</button><button class="sec" data-fmwd="'+i+'">'+H_(T.wd)+'</button><button class="sec" data-fmfire="'+i+'">'+H_(T.fire)+'</button></div>'
+      +'<label class="fmsl"><input type="checkbox" data-fmsl="'+i+'"'+(x.sl?' checked':'')+'> '+H_(T.sl)+'</label></div>'})}
+  const free=F.h.length<fmSlots();h+='<div class="fmsec">'+H_(T.hire)+'</div>'+(free?'':'<p class="fmnote">'+H_(T.slotsF)+'</p>');
+  FMR.filter(d=>!F.h.some(x=>x.k===d[0])).forEach(d=>{const lockW=(S.best||0)<d[10],lockV=d[11]&&vRank()<VRK[d[11]],cost=rMoney(d[9]);
+    h+='<div class="fmr'+(lockW||lockV?' lk':'')+'"><div class="fmt"><span class="fme">'+d[1]+'</span><div class="fmn"><b>'+H_(fmName(d))+'</b><small>'+H_(S.lang==='en'?d[5]:d[4])+' · '+H_(fill(T.fee,{f:Math.round(d[8]*(1-fmFeeCut()))}))+'</small></div></div>'
+    +'<div class="fmb" style="margin-top:8px">'+(lockW?'<button class="sec" disabled>'+H_(fill(T.lock,{v:pmoney(d[10])}))+'</button>':lockV?'<button class="sec" data-fmvip>👑 '+H_(fill(T.vip,{t:V[d[11]]}))+'</button>'
+      :'<button class="pri" data-fmhire="'+d[0]+'"'+(free?'':' disabled')+'>'+H_(fill(T.hireB,{v:pmoney(cost)}))+'</button>')+'</div></div>'});
+  if(vRank()<5)h+='<button class="sec" data-fmvip style="width:100%;margin-top:6px">👑 '+H_(T.more)+'</button>';
+  h+='</div><button class="sec" data-close style="width:100%">'+H_(T.close)+'</button>';bx.innerHTML=h}
+function fmAsk(i){const T=FMT(),x=fmState().h[i];if(!x)return;const room=Math.max(0,fmCapMax()-(x.c||0)),opts=[.25,.5,1].map(f=>Math.min(room,S.cash*f)).filter((v,j,a)=>v>0&&a.indexOf(v)===j);
+  const bx=lrnDlg('fmADlg','fmadlg');bx.innerHTML='<h3>'+H_(T.addH)+'</h3><p class="fmnote">'+H_(fill(T.max,{v:pmoney(fmCapMax())}))+'</p><div class="fmb">'
+   +(opts.length?opts.map(v=>'<button class="pri" data-fmput="'+i+':'+v+'">'+pmoney(v)+'</button>').join(''):'<p class="fmnote">'+H_(T.noCash)+'</p>')+'</div><button class="sec" data-close style="width:100%;margin-top:10px">'+H_(T.close)+'</button>'}
+function fmOpen(){fmRun();fmDlgDraw();try{evLog('fm_open')}catch(e){}}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const T=FMT(),F=fmState();
+  if(t.closest('#fmC')){fmOpen();return}
+  if(t.closest('[data-fmvip]')){$('#fmDlg').hidden=true;try{vipShop()}catch(x){}return}
+  let b=t.closest('[data-fmhire]');if(b){const d=fmDef(b.dataset.fmhire),c=rMoney(d[9]);if(F.h.length>=fmSlots())return;if(S.cash<c){toast(T.noCash);return}
+    S.cash-=c;F.h.push({k:d[0],c:0,d:0,pl:0,n:0,ok:0,at:Math.floor(Date.now()/FM_W),log:[],sl:1});toast(fill(T.hired,{n:fmName(d)}));try{evLog('fm_hire_'+d[0])}catch(x){}fmDlgDraw();fmAsk(F.h.length-1);fmDraw();return}
+  b=t.closest('[data-fmput]');if(b){const [i,v]=b.dataset.fmput.split(':'),x=F.h[+i],a=Math.min(+v,S.cash,Math.max(0,fmCapMax()-(x.c||0)));if(!x||!(a>0)){toast(T.noCash);return}
+    fmRun();S.cash-=a;x.c=(x.c||0)+a;x.d=(x.d||0)+a;x.off=0;if(x.pl<-.2*x.d)x.pl=0;$('#fmADlg').hidden=true;toast(T.done);try{evLog('fm_put')}catch(y){}fmDlgDraw();fmDraw();return}
+  b=t.closest('[data-fmadd]');if(b){fmAsk(+b.dataset.fmadd);return}
+  b=t.closest('[data-fmwd]');if(b){fmRun();const x=F.h[+b.dataset.fmwd];if(x&&x.c>0){const f=fmFee(x);S.cash+=x.c-f;x.c=0;x.d=0;x.pl=0;x.off=0;toast(f>0?fill(T.feeT,{v:pmoney(f)}):T.done)}fmDlgDraw();fmDraw();return}
+  b=t.closest('[data-fmfire]');if(b){fmRun();const i=+b.dataset.fmfire,x=F.h[i];if(!x)return;const back=(x.c||0)-fmFee(x);S.cash+=back;F.h.splice(i,1);toast(fill(T.fired,{n:fmName(fmDef(x.k)),v:pmoney(back)}));fmDlgDraw();fmDraw();return}
+  if(t.closest('#fmADlg [data-close]')){$('#fmADlg').hidden=true}});
+document.addEventListener('change',e=>{const c=e.target;if(c&&c.dataset&&c.dataset.fmsl!=null){const x=fmState().h[+c.dataset.fmsl];if(x)x.sl=c.checked?1:0}});
+{const o=netWorth;netWorth=function(){return o.apply(this,arguments)+fmCap()}}
+
+/* accountants */
+function acDef(){const a=S.ac;return a&&a.k?ACR.find(x=>x[0]===a.k):null}
+function acTaxF(){const d=acDef();return d?1-d[5]:1}
+function acSal(){const d=acDef();if(!d||adminOn)return 0;try{return rawRate()*pol().inc*d[6]*(vipOn()==='diamond'?.5:1)}catch(e){return 0}}
+{const o=costSh;costSh=function(){const d=acDef();return o.apply(this,arguments)*(d?1-d[4]:1)}}
+{const o=opCostRate;opCostRate=function(){return o.apply(this,arguments)+acSal()}}
+function acSaving(){const d=acDef(),k=d||ACR[0];try{const biz=rawRate()*pol().inc;const tax=biz*opPct()/100+idleTax(),op=opCostRate()-acSal();
+  if(d)return op/(1-k[4])*k[4]+tax/(1-k[5])*k[5];return op*k[4]+tax*k[5]}catch(e){return 0}}
+let acLast=Date.now();
+setInterval(()=>{const now=Date.now(),dt=Math.min((now-acLast)/1000,2);acLast=now;const s=acSal();if(s>0)S.cash=Math.max(0,S.cash-s*dt)},1000);
+function acDaily(){const d=acDef();if(!d)return;const a=S.ac,day=Math.floor((Date.now()+4*36e5)/864e5);if(!(a.md>0)){a.md=day;return}
+  const T=FMT();while(a.md<day){a.md++;if(d[7]&&fmRnd(d[0],a.md,9)<d[7]){const f=Math.min(rMoney(.5),S.cash*.1);S.cash-=f;toast(fill(T.acMis,{v:pmoney(f)}),5000)}
+    if(d[0]==='firm'&&a.md%7===0){const g=rMoney(1);earn(g);toast(fill(T.acRef,{v:pmoney(g)}),5000)}}}
+function acDraw(){const c=$('#acC');if(!c)return;const T=FMT(),d=acDef();$('#acK').textContent=T.acCard;
+  $('#acH').textContent=d?fill(T.acOn,{n:S.lang==='en'?d[3]:d[2],c:Math.round(d[4]*100),t:Math.round(d[5]*100)}):T.acNone}
+function acDlgDraw(){const T=FMT(),bx=lrnDlg('acDlg','acdlg'),cur=acDef(),V=VTN();let h='<h3>'+H_(T.acH)+'</h3><p class="fmnote">'+H_(T.acNote)+'</p><div class="fmh">';
+  ACR.forEach(d=>{const on=cur&&cur[0]===d[0],lockW=(S.best||0)<d[9],lockV=d[10]&&vRank()<VRK[d[10]];
+    let sv=0;try{const biz=rawRate()*pol().inc,tax=biz*opPct()/100+idleTax(),op=opCostRate()-acSal(),f=cur?[1-cur[4],1-cur[5]]:[1,1];sv=op/f[0]*d[4]+tax/f[1]*d[5]}catch(e){}
+    const sal=(function(){try{return rawRate()*pol().inc*d[6]}catch(e){return 0}})();
+    h+='<div class="fmr'+(lockW||lockV?' lk':'')+'"><div class="fmt"><span class="fme">'+d[1]+'</span><div class="fmn"><b>'+H_(S.lang==='en'?d[3]:d[2])+(on?' ✓':'')+'</b><small>'
+     +H_(fill(T.cut,{c:Math.round(d[4]*100),t:Math.round(d[5]*100)}))+' · '+H_(fill(T.sal,{p:+(d[6]*100).toFixed(1)}))+' · '+H_(d[7]?fill(T.mis,{p:Math.round(d[7]*100)}):T.noMis)+'</small></div></div>'
+     +'<p class="fmnote" style="margin:6px 0"><span class="'+(sv>=sal?'fmg':'fml')+'">'+H_(fill(T.acSave,{v:pmoney(sv),s:pmoney(sal)}))+'</span></p><div class="fmb">'
+     +(on?'<button class="sec" data-acfire>'+H_(T.acFire)+'</button>':lockW?'<button class="sec" disabled>'+H_(fill(T.lock,{v:pmoney(d[9])}))+'</button>':lockV?'<button class="sec" data-fmvip>👑 '+H_(fill(T.vip,{t:V[d[10]]}))+'</button>'
+       :'<button class="pri" data-achire="'+d[0]+'">'+H_(fill(T.acHire,{v:pmoney(rMoney(d[8]))}))+'</button>')+'</div></div>'});
+  h+='</div><button class="sec" data-close style="width:100%">'+H_(T.close)+'</button>';bx.innerHTML=h}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const T=FMT();
+  if(t.closest('#acC')){acDlgDraw();try{evLog('ac_open')}catch(x){}return}
+  if(t.closest('#acDlg [data-fmvip]')){$('#acDlg').hidden=true;try{vipShop()}catch(x){}return}
+  let b=t.closest('[data-achire]');if(b){const d=ACR.find(x=>x[0]===b.dataset.achire),c=rMoney(d[8]);if(S.cash<c){toast(T.noCash);return}S.cash-=c;S.ac={k:d[0],at:Date.now(),md:Math.floor((Date.now()+4*36e5)/864e5)};
+    toast(fill(T.hired,{n:S.lang==='en'?d[3]:d[2]}));try{evLog('ac_hire_'+d[0])}catch(x){}acDlgDraw();acDraw();return}
+  if(t.closest('[data-acfire]')){S.ac=null;acDlgDraw();acDraw()}});
+setTimeout(()=>{fmRun();fmDraw();acDaily();acDraw()},1500);
+setInterval(()=>{if(document.hidden)return;fmRun();fmDraw();acDraw();const d=$('#fmDlg');if(d&&!d.hidden&&!document.querySelector('#fmADlg:not([hidden])'))fmDlgDraw()},30000);
+setInterval(acDaily,60000);
+
+/* VIP levels (vip3): approximate money price of a plan from the gem packs; looks for bronze and diamond */
+function vipUsd(g){try{const P=(typeof CFG!=='undefined'&&CFG&&CFG.packs||[]).filter(p=>p.usd>0&&p.gems>0).sort((a,b)=>a.gems-b.gems);if(!P.length)return '';const p=P.find(x=>x.gems>=g)||P[P.length-1];return (g*p.usd/p.gems).toFixed(2)}catch(e){return ''}}
+
+/* Google Play Billing (gplay1): inside the Android app from Google Play, gem packs are bought through Play only */
+try{if(/^android-app:\/\//.test(document.referrer||''))localStorage.setItem('empire-twa','1')}catch(e){}
+function inPlay(){return 'getDigitalGoodsService' in window||localStorage.getItem('empire-twa')==='1'}
+const GPT=()=>S.lang==='en'?{no:'Google Play payments are not ready yet. Try again later.',ok:'+{g} 💎 added. Thank you!',pend:'Your payment is pending at Google Play. The gems come once it is done.',err:'The purchase did not go through.'}
+ :{no:'الدفع بجوجل بلاي لسه مش جاهز. جرّب بعد شوية.',ok:'اتضافلك {g} 💎. شكراً!',pend:'الدفع لسه مستني في جوجل بلاي. الجواهر هتوصل أول ما يتم.',err:'عملية الشراء ماتمتش.'};
+let gpSvc=null;
+async function gpService(){if(gpSvc)return gpSvc;if(!('getDigitalGoodsService' in window))return null;try{gpSvc=await window.getDigitalGoodsService('https://play.google.com/billing')}catch(e){gpSvc=null}return gpSvc}
+async function gpSend(sku,token){try{const d=await api('shop/play',{sku,pt:token});setShop(d);if(d.added)toast(fill(GPT().ok,{g:d.added}),5000);return true}catch(e){if(e==='pending'){toast(GPT().pend,6000);return false}toast(ve(e));return false}}
+async function playBuy(sku){const svc=await gpService();if(!svc){toast(GPT().no);return}
+  try{const det=await svc.getDetails([sku]);if(!det||!det.length){toast(GPT().no);return}
+    const it=det[0],pr=new PaymentRequest([{supportedMethods:'https://play.google.com/billing',data:{sku}}],{total:{label:'Total',amount:{currency:it.price?it.price.currency:'USD',value:it.price?it.price.value:'0'}}});
+    try{evLog('gp_buy')}catch(x){}
+    const res=await pr.show(),tok=res.details&&res.details.purchaseToken;if(!tok){await res.complete('fail');toast(GPT().err);return}
+    const ok=await gpSend(sku,tok);await res.complete(ok?'success':'fail')}
+  catch(e){if(e&&e.name==='AbortError')return;toast(GPT().err)}}
+// purchases paid but not credited yet (app closed mid-way): send them again once
+setTimeout(async()=>{if(!inPlay()||!me||!me.token)return;const svc=await gpService();if(!svc||!svc.listPurchases)return;try{for(const p of await svc.listPurchases())await gpSend(p.itemId,p.purchaseToken)}catch(e){}},6000);
+
+/* calm mode (calm1): windows the game opens by itself wait their turn: none in the first 45 s of a visit, none while another
+   window is open or while the player is tapping, and at least CALM_GAP between two of them. A window opened within a few seconds
+   of the player pressing a button counts as theirs and opens at once. Timed or required windows are never held (CALM_EX, crisis). */
+const CALM_GAP=150000,CALM_START=45000,CALM_TAP=2500,CALM_USER=6000,CALM_EX=/^(auth|setup|intro|nmDlg|call|dec|tut|maint|gsDlg|pwDlg|pwmDlg|offDlg|rgM|acPw)$/;
+let calmBtn=/[?&](go|paid|mig|pn|code|ref)=/.test(location.search)?Date.now()+9000:0,calmTap=0,calmLast=0;const calmT0=Date.now(),calmQ=[];
+document.addEventListener('pointerdown',e=>{const t=e.target;calmTap=Date.now();if(t&&t.closest&&t.closest('button,a,[role=button],.paperc,label,select,input,[data-t]')&&!t.closest('#coin'))calmBtn=Date.now()},true);
+document.addEventListener('keydown',()=>{calmBtn=Date.now()},true);
+function calmVis(m){return !m.hidden&&m.getClientRects().length>0}
+function calmBusy(x){return [...document.querySelectorAll('.modal,[role=dialog]')].some(m=>m!==x&&!m.contains(x)&&!x.contains(m)&&calmVis(m))}
+function calmFree(x){const n=Date.now();return n-calmT0>=CALM_START&&n-calmLast>=CALM_GAP&&n-calmTap>=CALM_TAP&&!document.hidden&&!calmBusy(x)}
+function calmSeen(m){if(!m||m.nodeType!==1||m._calmOk||!(m.classList.contains('modal')||m.getAttribute('role')==='dialog'))return;if(!calmVis(m))return;
+  if(Date.now()-calmBtn<CALM_USER||CALM_EX.test(m.id||'')||m.querySelector('.crx')||adminOn){m._calmOk=1;return}
+  if(calmFree(m)){m._calmOk=1;calmLast=Date.now();return}
+  m.hidden=true;m._calmAt=Date.now();if(!calmQ.includes(m))calmQ.push(m);try{evLog('calm_wait')}catch(e){}}
+new MutationObserver(ms=>{for(const r of ms){if(r.type==='attributes'){const m=r.target;if(!m.hidden)calmSeen(m);else if(m._calmOk&&!calmQ.includes(m))m._calmOk=0}
+  else for(const n of r.addedNodes)calmSeen(n)}}).observe(document.body,{childList:true,attributes:true,attributeFilter:['hidden'],subtree:true});
+setInterval(()=>{for(let i=0;i<calmQ.length;i++){const m=calmQ[i];if(!document.body.contains(m)||m._calmOk||Date.now()-m._calmAt>600000){calmQ.splice(i--,1);continue}}
+  const m=calmQ[0];if(m&&calmFree(m)){calmQ.shift();m._calmOk=1;calmLast=Date.now();m.hidden=false}},3000);
+
+/* toasts one after another (calm1): a burst (e.g. at start) used to overwrite itself in the same second; now each one gets
+   its moment, at most 3 wait, repeats are dropped */
+{const o=toast;let q=[],until=0,tm=0;const dur=d=>Math.min(Math.max(1800,(+d||2600)*.75),5000);
+  const run=()=>{tm=0;const x=q.shift();if(!x)return;until=Date.now()+dur(x[1]);o(x[0],x[1]);if(q.length)tm=setTimeout(run,until-Date.now())};
+  toast=function(m,d){const n=Date.now();if(n>=until&&!q.length){until=n+dur(d);return o(m,d)}if(q.some(x=>x[0]===m))return;q.push([m,d]);if(q.length>3)q.shift();if(!tm)tm=setTimeout(run,Math.max(0,until-n))}}
 
 /* loading screen (boot1): the main script reached its end */
 try{const b=document.getElementById('boot');if(b){clearInterval(window.__btI);b.classList.add('off');setTimeout(()=>b.remove(),380)}}catch(e){}

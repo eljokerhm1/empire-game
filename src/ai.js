@@ -280,7 +280,7 @@ const FAQ = `- Manual top-ups (transfer) are checked by hand, usually within hou
 - Lost progress: signing in with the account brings it back; without an account and with cleared browser data, the team needs the game name and currency.
 - Money going down: running costs, crises and fines are part of the game.
 - Notifications: allow them when asked or in browser settings; on iPhone add the game to the home screen first.
-- VIP: monthly plans (silver, gold, royal) bought with gems from the shop; perks include more income, a daily gift and the market radar.
+- VIP: monthly plans (bronze, silver, gold, royal, diamond) bought with gems from the shop; perks include more income, a daily gift and the market radar.
 - Ideas are all read; built ones appear in «What's new». Reports need the exact player name, what happened and when.`;
 const SUP_SYS = `You draft replies for the owner of the game «Wealth Empire» to a player's support ticket. The owner reads and edits your draft before sending it.
 Write a short, warm reply (2 to 5 sentences) in the player's language: Egyptian Arabic when the player writes Arabic, otherwise English.
@@ -377,7 +377,7 @@ export async function aiAdmin(env, db, op, body, json, audit) {
 
 /* ---------------- money advisor (adv1): tips from the player's own numbers, a VIP perk ---------------- */
 // asks a day by VIP tier; the game sends a short summary it already shows (cash, income, best buys with payback, ideas)
-export const ADV_LIM = { '': 2, silver: 5, gold: 10, royal: 30 };
+export const ADV_LIM = { '': 2, bronze: 3, silver: 5, gold: 10, royal: 30, diamond: 50 };
 const ADV_SYS = `You are «the advisor», a friendly money coach inside the idle business game «Wealth Empire».
 You get a JSON summary of ONE player's game: cash, income per second, wealth, possible buys with their payback time (pb), and ideas the game already found.
 Give 3 short, concrete tips (numbered 1-3) about what to do next IN THE GAME, using the names and numbers from the summary. Prefer the buys with the shortest payback,

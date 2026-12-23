@@ -1,4 +1,5 @@
 // Entry point: /api/* goes to the leaderboard API, everything else is the game (public/).
+import { assetLinks } from './play.js';
 import { glbCron } from './events.js';
 import { yrCron } from './city.js';
 import { wkCron } from './wkmail.js';
@@ -40,6 +41,8 @@ export default {
     if ((url.pathname === '/' || url.pathname === '/index.html') && request.method === 'GET') {
       try { return await ogPage(request, env, url); } catch { return env.ASSETS.fetch(request); }
     }
+    // Android app (Google Play) link to this site, from the panel's Google Play settings
+    if (url.pathname === '/.well-known/assetlinks.json') return assetLinks(env);
     // ads.txt names the AdSense account allowed to sell ads here (set from the admin panel)
     if (url.pathname === '/ads.txt') {
       let client = '';

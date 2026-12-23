@@ -26,6 +26,7 @@ import { gemBonus, liveGet } from './admin.js';
 import { pushBroadcast, pushUpdate, ownerAlert } from './push.js';
 import { pppCfg, pppPct, priced, STARTER, starterCan, starterVip } from './price.js';
 import { autoKeys, autoOn, saveAutoKeys, createCheckout, checkPaid, PayError } from './autopay.js';
+import { playCfg, playOn, playCheck, playConsume, playTest, tokenId } from './play.js';
 
 // Real-money packs (USD; shown converted for each currency).
 export const PACKS = [
@@ -39,11 +40,14 @@ const DAY = 86400000;
 // Monthly tiers. VIP saves time and gives comfort and status; it must not buy first place.
 // day = gems for the daily VIP gift (well under the price over a month), chest = the free daily chest.
 export const VIP = {
+  bronze: { gems: 120, days: 30, bonus: 8, offlineH: 6, day: 1, chest: '', adSkip: 1, energy: 10, chestFast: 0, guard: 0 },
   silver: { gems: 300, days: 30, bonus: 15, offlineH: 8, day: 3, chest: '', adSkip: 2, energy: 20, chestFast: 0, guard: 0 },
   gold: { gems: 800, days: 30, bonus: 25, offlineH: 12, day: 8, chest: 'bronze', adSkip: 4, energy: 35, chestFast: 25, guard: 25 },
   royal: { gems: 2000, days: 30, bonus: 40, offlineH: 24, day: 20, chest: 'silver', adSkip: 6, energy: 50, chestFast: 50, guard: 50 },
+  // diamond: comfort and status on top of royal (managers, accountant, looks), not more income
+  diamond: { gems: 4000, days: 30, bonus: 40, offlineH: 36, day: 40, chest: 'gold', adSkip: 8, energy: 60, chestFast: 60, guard: 60 },
 };
-const VIP_RANK = { '': 0, silver: 1, gold: 2, royal: 3 };
+const VIP_RANK = { '': 0, bronze: 1, silver: 2, gold: 3, royal: 4, diamond: 5 };
 // Renewing while VIP still has <= VIP_EARLY_WIN days left adds VIP_EARLY_DAYS free days.
 // vip_mo = months in a row (a buy within VIP_GRACE of the end keeps the streak; an upgrade does not count twice).
 // Free trial: gold for TRIAL_H hours, once, for players seen on 2+ days who never had paid VIP;
@@ -160,6 +164,10 @@ const UPD_CODE = [
   ['at1', 'alb', '🔁 بدّل كروت الألبوم مع أصحابك', 'عندك كارت مكرر؟ بدّله مع صاحبك بكارت ناقصك من نفس الندرة. افتح الألبوم من لوحة النهارده ← «بدّل مع صاحب»، أو من بروفايل صاحبك.', '🔁 Swap album cards with friends', 'Got a spare card? Swap it with a friend for a card you are missing, same rarity. Open the album from Today → «Swap with a friend», or from a friend\'s profile.'],
   ['logo1', 'home', '👑 شعار جديد للإمبراطورية', 'شكل جديد للعبة: شعار ذهبي جديد للأيقونة والموقع. على أندرويد الأيقونة بتتحدث لوحدها، وعلى آيفون امسحها من الشاشة وضيفها تاني عشان يظهر الجديد.', '👑 A new look for the empire', 'New golden logo for the app icon and the site. On Android the icon updates by itself; on iPhone remove it from the Home Screen and add it again to see the new one.'],
   ['gg1', 'home', '🔐 ادخل بجيميل بضغطة', 'مش لازم تفتكر باسورد: ادخل بحساب جوجل من شاشة الدخول. لو حسابك متسجل بنفس الجيميل، هيدخلك عليه هو ويتربط بجوجل.', '🔐 Sign in with Google', 'No password to remember: sign in with your Google account. If your account uses the same Gmail, it signs you in to it and links Google.'],
+  ['onl1', 'home', '🟢 مين أونلاين دلوقتي', 'في الرئيسية هتلاقي عدد اللاعيبة الفاتحين وأعلام بلادهم. دوس عليها تشوف أساميهم ومين من بلدك، وتضيف أي حد صاحبك بضغطة.', '🟢 Who is online now', 'Home shows how many players are on and their flags. Tap it to see names, who is from your country, and add anyone as a friend.'],
+  ['fm1', 'mkt', '👔 مديرين محافظ ومحاسبين', 'في البورصة عيّن مدير يتاجر بفلوسك كل 20 دقيقة (مش دايماً بيكسب!). وفي الضرايب عيّن محاسب يقلل المصاريف والضرايب مقابل مرتب.', '👔 Portfolio managers and accountants', 'In Markets, hire a manager who trades your money every 20 min (not always right!). In Taxes, an accountant cuts costs and tax for a salary.'],
+  ['vip3', 'vipp', '👑 VIP بقى 5 مستويات', 'برونزي وفضي وذهبي وملكي وماسي، وكل مستوى بسعره ومميزاته: أماكن مديرين أكتر وعمولة أقل ومكتب محاسبة وشكل الماس.', '👑 VIP now has 5 levels', 'Bronze, Silver, Gold, Royal and Diamond, each with its price and perks: more manager places, lower fees, an accounting firm, diamond looks.'],
+  ['calm1', 'home', '🧘 لعب أهدى', 'الشبابيك اللي بتطلع لوحدها بقت بتستنى دورها ومابتقطعش ضغطك، والرسايل بتظهر ورا بعض بدل ما تتزحم.', '🧘 Calmer play', 'Windows that pop up by themselves now wait their turn and never cut into your tapping, and messages show one after another.'],
   ['dv1', 'biz', '💼 صفقات استثمار', 'في «المشاريع»: صفقات آمنة وطموحة وجريئة، كل واحدة بفرصة نجاح وعائد ومدة. زوّد فرصتك بدراسة جدوى أو شريك، أو أمّن نفسك ضد الخسارة.', '💼 Investment deals', 'In Projects: safe, bold and daring deals, each with its odds, return and time. Raise your odds with a study or a partner, or insure against a loss.'],
   ['gfb1', 'soc', '💛 رد الجميل', 'لما حد يبعتلك هدية، هيظهرلك كارت في الرئيسية فيه اسمه ورسالته، وزرار «رد الجميل» يوديك لبروفايله على طول.', '💛 Pay it back', 'When someone sends you a gift, a card on Home shows their name and message, with «Pay it back» that takes you straight to their profile.'],
   ['pwm1', 'home', '🔑 نسيت كلمة السر؟ رجّعها لوحدك', 'من شاشة الدخول اضغط «نسيت كلمة السر؟» واكتب اسم المستخدم أو الإيميل، هيوصلك كود على إيميلك تختار بيه كلمة سر جديدة في دقيقة.', '🔑 Forgot your password? Fix it yourself', 'On the login screen tap «Forgot your password?» and type your username or email: a code arrives by email and you choose a new password in a minute.'],
@@ -402,7 +410,7 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
   const pct = async () => { try { return pppPct(await pppCfg(db), country); } catch { return 0; } };
   if (method === 'GET' && path === 'shop/config') {
     const k = await autoKeys(env, db), off = await pct();
-    return json({ packs: PACKS.map(x => priced(x, off)), ppp: off, starter: priced(STARTER, off), vip: VIP, chests: CHESTS, frames: FRAMES, announce: ANNOUNCE_GEMS, methods: await methods(db), auto: autoOn(k), test: k.test });
+    return json({ packs: PACKS.map(x => priced(x, off)), ppp: off, starter: priced(STARTER, off), vip: VIP, chests: CHESTS, frames: FRAMES, announce: ANNOUNCE_GEMS, methods: await methods(db), auto: autoOn(k), test: k.test, play: playOn(await playCfg(env, db)) });
   }
   if (method === 'GET' && path === 'updates') {
     await updSetup(db);
@@ -420,13 +428,13 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
   /* ---------- admin ---------- */
   if (path.startsWith('admin/')) {
     const which = path.slice(6);
-    if (!['pay/list', 'pay/decide', 'methods/set', 'codes/create', 'announce/remove', 'announce/post', 'autopay/set', 'upd/post', 'upd/remove'].includes(which)) return null;
+    if (!['pay/list', 'pay/decide', 'methods/set', 'codes/create', 'announce/remove', 'announce/post', 'autopay/set', 'upd/post', 'upd/remove', 'play/get', 'play/set', 'play/test'].includes(which)) return null;
     if (!(await isAdmin(body.key))) return json({ error: 'forbidden' }, 403);
     if (which === 'pay/list') {
       const { results } = await db.prepare(`SELECT id, player, player_name, pack, gems, usd, cur, method, ref, status, created, decided FROM payments
         ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END, created DESC LIMIT 100`).all();
       const k = await autoKeys(env, db);
-      return json({ list: results, methods: await methods(db), auto: autoOn(k), test: k.test });
+      return json({ list: results, methods: await methods(db), auto: autoOn(k), test: k.test, play: playOn(await playCfg(env, db)) });
     }
     if (which === 'pay/decide') {
       const pay = await db.prepare("SELECT * FROM payments WHERE id = ?1 AND status = 'pending'").bind(String(body.id || '')).first();
@@ -457,6 +465,27 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
       const codes = Array.from({ length: count }, newCode), now = Date.now();
       await db.batch(codes.map(c => db.prepare('INSERT INTO codes (code, gems, uses_left, created) VALUES (?1, ?2, ?3, ?4)').bind(c, gems, uses, now)));
       return json({ ok: true, codes });
+    }
+    // Google Play Billing (gplay1): package, fingerprints, service account key (the key is never sent back)
+    if (which === 'play/get' || which === 'play/set' || which === 'play/test') {
+      if (which === 'play/set') {
+        const st = [];
+        const pkg = String(body.pkg || '').trim();
+        if (pkg === '-' || /^[a-zA-Z][\w]*(\.[a-zA-Z][\w]*)+$/.test(pkg)) st.push(pkg === '-' ? db.prepare("DELETE FROM settings WHERE name = 'play_pkg'") : db.prepare("INSERT OR REPLACE INTO settings (name, value) VALUES ('play_pkg', ?1)").bind(pkg));
+        if (typeof body.sha === 'string' && body.sha.trim()) st.push(db.prepare("INSERT OR REPLACE INTO settings (name, value) VALUES ('play_sha', ?1)").bind(body.sha.trim().slice(0, 600)));
+        const sa = typeof body.sa === 'string' ? body.sa.trim() : '';
+        if (sa === '-') st.push(db.prepare("DELETE FROM settings WHERE name = 'play_sa'"));
+        else if (sa) {
+          let j = null; try { j = JSON.parse(sa); } catch { j = null; }
+          if (!j || !j.client_email || !j.private_key) return json({ error: 'bad_key' }, 400);
+          st.push(db.prepare("INSERT OR REPLACE INTO settings (name, value) VALUES ('play_sa', ?1)").bind(JSON.stringify({ client_email: j.client_email, private_key: j.private_key })));
+        }
+        if (st.length) await db.batch(st);
+      }
+      const c = await playCfg(env, db);
+      const out = { ok: true, pkg: c.pkg, sha: c.sha, sa: c.sa ? c.sa.client_email : '', on: playOn(c) };
+      if (which === 'play/test') out.test = await playTest(c);
+      return json(out);
     }
     if (which === 'autopay/set') {
       await saveAutoKeys(db, body);
@@ -559,6 +588,30 @@ export async function shopRoute({ db, env = {}, path, method, url, body, player,
       if (st === 'paid') added += await credit(db, pay, p.name);
       else if (st === 'failed') await db.prepare("UPDATE payments SET status = 'failed', decided = ?2 WHERE id = ?1 AND status = 'open'").bind(pay.id, Date.now()).run();
     }
+    return json({ ok: true, added, ...(await me(db, p)) });
+  }
+
+  // Google Play purchase from the Android app: check the token with Google, credit once, consume (gplay1)
+  if (what === 'play') {
+    const sku = String(body.sku || ''), token = String(body.pt || ''); // 'pt': 'token' is the player's session token
+    if (!/^[a-z0-9_.]{2,40}$/.test(sku) || token.length < 10 || token.length > 2000) return json({ error: 'bad_input' }, 400);
+    const c = await playCfg(env, db);
+    if (!playOn(c)) return json({ error: 'maint' }, 503);
+    const pack = sku === STARTER.id ? STARTER : PACKS.find(x => x.id === sku);
+    if (!pack) return json({ error: 'bad_input' }, 400);
+    const pid = await tokenId(token);
+    const old = await db.prepare('SELECT player, status FROM payments WHERE id = ?1').bind(pid).first();
+    if (old && old.player !== p.id) return json({ error: 'not_yours' }, 403);
+    if (old && old.status === 'approved') { try { await playConsume(c, sku, token); } catch { /* next time */ } return json({ ok: true, added: 0, ...(await me(db, p)) }); }
+    let r;
+    try { r = await playCheck(c, sku, token); } catch { return json({ error: 'provider_error' }, 502); }
+    if (r.state === 'pending') return json({ error: 'pending' }, 409);
+    if (r.state !== 'paid') return json({ error: 'bad_purchase' }, 400);
+    const now = Date.now();
+    await db.prepare(`INSERT OR IGNORE INTO payments (id, player, player_name, pack, gems, usd, cur, method, ref, status, created, ext, provider)
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'usd', 'Google Play', ?7, 'open', ?8, ?9, 'gplay')`).bind(pid, p.id, p.name, pack.id, pack.gems, pack.usd, (r.orderId || '').slice(0, 120), now, token.slice(0, 600)).run();
+    const added = await credit(db, { id: pid, player: p.id, player_name: p.name, pack: pack.id, gems: pack.gems, usd: pack.usd, created: now }, p.name);
+    try { await playConsume(c, sku, token); } catch { /* the token stays credited; consumed on the next try */ }
     return json({ ok: true, added, ...(await me(db, p)) });
   }
 

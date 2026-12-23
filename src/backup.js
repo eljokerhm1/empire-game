@@ -9,7 +9,7 @@
 //   admin/x/bk {done: true}        -> {ok}                          remembers when the last full copy was taken
 
 const SKIP_TABLES = new Set(['sessions', 'sqlite_sequence', '_cf_KV', '_cf_METADATA', 'd1_migrations']);
-const SECRET_SETTINGS = /^(ziina_key|paypal_client_id|paypal_secret|pay_test|mail_api)$/;
+const SECRET_SETTINGS = /^(ziina_key|paypal_client_id|paypal_secret|pay_test|mail_api|play_sa)$/;
 const PAGE = 1000;
 
 async function tables(db) {

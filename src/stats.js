@@ -62,6 +62,9 @@ export const FUSE = [
   ['cal', '📅 تقويم الأحداث', ['cal_open'], ['cal_on']],
   ['cb', '🐋 وحش التحالف', ['cb_open'], ['cb_hit']],
   ['at', '🔁 تبادل كروت الألبوم', ['albt_open'], ['albt_ask', 'albt_ok']],
+  ['fm', '👔 مديرين المحافظ', ['fm_open'], ['fm_hire_', 'fm_put']],
+  ['ac', '🧮 المحاسبين', ['ac_open'], ['ac_hire_']],
+  ['onl', '🟢 الأونلاين دلوقتي', ['onl_open'], ['onl_add']],
   ['nj', '🧭 مشوار أول 7 أيام', ['nj_open'], ['nj_1', 'nj_2', 'nj_3', 'nj_4', 'nj_5', 'nj_6', 'nj_7']],
   ['mnt', '🎓 المرشدين', ['mnt_open'], ['mnt_pick', 'mnt_claim']], ['adv', '💡 المستشار المالي', ['adv_open'], ['adv_ask']],
 ];
