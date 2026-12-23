@@ -805,3 +805,9 @@
   half of what he stole) or, for a spy, double agent (`H.dbl`, +3% for 6 h). Toast «🚨 …» once (H.cg).
 - General manager auto (`H.ga`, on by default, checkbox): fires caught traitors, managers with pf < 35 after 3 reviews, and hires the most
   experienced candidate for one empty branch a review when cash > 5× its cost. Decisions in `H.ev` (🤖 = automatic). Events hr_*. UPD row hr2.
+
+## Managers' daily report (mgr3)
+- `mgRec(k, n, spent, back)` records today's work per manager in `S.mgRep` {d day (UTC+4), k:{key:[n, spent, back]}, y yesterday}:
+  biz/ups/lux (spent), trd (buys, sells), dvm (stake c.all as `ca` on bot deals; back on settle), exm (cost; pay on collect, bot cargo `bot:1`).
+- Card `#mgRep` on top of the managers tab (`mgRepHtml`, redrawn in `uMgr` only when it changes): actions, spent, back, still running
+  (open bot deals/cargo/trades, so running money is not shown as a loss), profit or loss, and a total. UPD row mgr3.
