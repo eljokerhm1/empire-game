@@ -908,3 +908,5 @@
   When it ends there's one toast «✨ اتفتحلك حاجات جديدة». New boxes for new players go in that list.
 - The daily reward ready toast waits until the tutorial is done.
 - Walkthrough (scratchpad nb.t.js): tutorial done in 18 s, beginner mode off at about 2.5 min of play.
+- Daily missions (src/account.js `missionsOf`): a player made today (UAE day) gets no 'stock' / 'lux' missions (LATE_KINDS), because
+  those sections open later. No UPD row (only new players see it).

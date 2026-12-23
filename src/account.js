@@ -191,9 +191,16 @@ async function freeName(db, base) {
 
 /* ---------- daily ---------- */
 function hashNum(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
-function missionsFor(player, day) {
+// A player's first day (made today, UAE day) gets no missions for sections that open later (stocks, luxury).
+const LATE_KINDS = ['stock', 'lux'];
+async function missionsOf(db, player, day) {
+  let fresh = false;
+  try { const c = await db.prepare('SELECT created FROM players WHERE id = ?1').bind(player).first('created'); fresh = c >= day * DAY - DAY_SHIFT; } catch { /* old row */ }
+  return missionsFor(player, day, fresh);
+}
+function missionsFor(player, day, fresh) {
   let h = hashNum(player + ':' + day);
-  const pool = MISSIONS.map((m, i) => i), out = [], kinds = new Set();
+  const pool = MISSIONS.map((m, i) => i).filter(i => !fresh || !LATE_KINDS.includes(MISSIONS[i][0])), out = [], kinds = new Set();
   while (out.length < 3 && pool.length) {
     const j = h % pool.length; h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
     const i = pool.splice(j, 1)[0], [kind, n, gems] = MISSIONS[i];
@@ -221,7 +228,7 @@ async function serverDone(db, player, kind, row) {
 async function dailyState(db, player) {
   const row = await dailyRow(db, player), d = today(), done = JSON.parse(row.mdone || '[]');
   const missions = [];
-  for (const m of missionsFor(player, d)) missions.push({ ...m, claimed: done.includes(m.id), server: await serverDone(db, player, m.kind, row) });
+  for (const m of await missionsOf(db, player, d)) missions.push({ ...m, claimed: done.includes(m.id), server: await serverDone(db, player, m.kind, row) });
   const sh = row.claimed === d ? 0 : shieldNeed(row, d);
   const streakNext = row.claimed === d ? row.streak : row.claimed === d - 1 || sh ? row.streak + 1 : 1;
   return {
@@ -550,7 +557,7 @@ export async function accountRoute({ db, env, path, method, body, json, isAdmin 
   }
   if (path === 'daily/mission') {
     const row = await dailyRow(db, me.id), d = today(), done = JSON.parse(row.mdone || '[]');
-    const list = missionsFor(me.id, d), id = String(body.mission || '');
+    const list = await missionsOf(db, me.id, d), id = String(body.mission || '');
     let reward;
     if (id === 'all') {
       if (!list.every(m => done.includes(m.id))) return json({ error: 'not_done' }, 409);
