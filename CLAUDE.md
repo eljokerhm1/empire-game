@@ -601,3 +601,13 @@
   none in the first 45 s, none while another window is open or within 2.5 s of a tap, CALM_GAP 150 s between two; dropped after 10 min.
   Exempt: CALM_EX ids (auth, setup, intro, name, call, court/decisions, tutorial…) and the crisis game. Toasts queue (max 3 waiting, repeats dropped).
   The welcome toast shows once a day. The currency/language screen is skipped on a first visit when the phone's time zone gave the currency.
+
+## Debts and bankruptcy (bk1)
+- Client only (end of index.html). `bill(v)` replaces the old `S.cash=Math.max(0,S.cash-v)` for fines, court, paper grace, regulator,
+  decisions and accountant salary: what cash can't cover goes to `dbtAdd` → `S.dbt {v, t0, due (+DBT_H 24 h), why bill|loan, at, gr, ext, deal}`.
+  A loan seizure that can't recover everything also becomes debt (was forgiven before). Not for idle tax or voluntary buys.
+- `dbtTick` (1 s): interest DBT_I 1%/h, every coin of cash pays the debt. At `due`: one 2 h grace when it fell due while away, then
+  `bkLiquidate` (lux, stocks, real estate, companies, like `seize`), and anything left = `bkDo`: projects × BK_KEEP 0.5, debt/loan wiped,
+  credit ≤ −2, `S.bk {n, at, ban}` (no loans for BK_BAN 72 h), income ×1.5 for 2 h. Never touches gems, VIP, album, influence, achievements.
+- UI: red card `#dbC` on top of Home, dialog `#bkdDlg` (sell assets, settle 70% once, +12 h once for +10%, ask a friend, declare now),
+  result `#bkDlg` (both exempt from calm mode). netWorth is wrapped (− debt). Push kind 'dbt' 1 h before due. Events bk_* (FUSE row 'bk').

@@ -1165,6 +1165,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .vb.bronze{background:linear-gradient(90deg,#b45309,#e09a62)}.vb.diamond{background:linear-gradient(90deg,#38bdf8,#e0f2fe,#818cf8);color:#0b1020}
 .vr-bronze{box-shadow:0 0 0 2px #e09a62,0 0 10px -2px #e09a62aa!important}.vr-diamond{box-shadow:0 0 0 2px #7dd3fc,0 0 0 4px #e0f2fe55,0 0 16px -2px #38bdf8cc!important}
 .vk-bronze{border-color:#e09a6288}.vk-diamond{border-color:#7dd3fcaa;box-shadow:0 30px 60px -30px #000,inset 0 1px 0 #e0f2fe55,0 0 30px -8px #38bdf8aa}
+.dbc{display:flex;flex-direction:column;gap:2px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:14px;border:1px solid #ef444488;background:linear-gradient(135deg,#3b0d0d,#1f0a0a);color:#fecaca;text-align:start;font:inherit;cursor:pointer;animation:dbp 2s ease-in-out infinite}.dbc b{color:#fff}.dbc span{font-size:.88em}@keyframes dbp{50%{border-color:#ef4444}}@media (prefers-reduced-motion:reduce){.dbc{animation:none}}.bkdlg .bko{font-weight:700;color:#fca5a5}.bkbt{display:grid;gap:8px;margin-top:10px}.bkbt .bkx{color:#fca5a5}.bkdlg .bkl{color:#fca5a5;font-weight:700}.bkdlg .bkk{color:#86efac}.bkdlg .bkb{color:#fde68a;font-weight:700}
 </style>
 </head>
 <body class="onhome">
@@ -3566,7 +3567,7 @@ $('#pfSteal').addEventListener('click',async()=>{const A=SL();if(socBusy||!pfDat
   socBusy=true;const {ok,d}=await socApi('social/steal',{to:pfData.id});socBusy=false;
   if(!ok){toast(soErr(d));sfx('err');return}
   if(d.success){S.cash+=d.amount;earn(0);try{S.st.stole=(S.st.stole||0)+1}catch(e){}toast(fill(A.stOk,{v:money(d.amount),n:String(pfData.name)}));try{celebrate()}catch(e){}}
-  else{S.cash=Math.max(0,S.cash-d.fine);toast(fill(A.stFail,{v:money(d.fine)}));sfx('err')}
+  else{bill(d.fine);toast(fill(A.stFail,{v:money(d.fine)}));sfx('err')}
   update();save()});
 
 /* wealth card */
@@ -3897,7 +3898,7 @@ function seize(){const A=XL();let need=S.loan.d*1.15,got=0;const take=v=>{const 
   for(const id of Object.keys(S.stocks)){if(need<=0)break;const h=S.stocks[id];if(!STK[id])continue;const v=h.q*price(id)*(1-FEE());delete S.stocks[id];S.cash+=v-take(v)}
   while(need>0&&S.re.length){const p=S.re.pop();const v=reVal(p)*.9;S.cash+=v-take(v)}
   while(need>0&&S.cos.length){const co=S.cos.pop();const v=coVal(co);S.cash+=v-take(v)}
-  S.loan=null;S.credit=(S.credit||0)-3;toast(xf(A.seized,{v:money(got)}));sfx('err');try{renderCo();renderLux()}catch(e){}update();save()}
+  S.loan=null;S.credit=(S.credit||0)-3;toast(xf(A.seized,{v:money(got)}));if(need>0)dbtAdd(need,'loan');sfx('err');try{renderCo();renderLux()}catch(e){}update();save()}
 
 /* ---- real estate ---- */
 const RED=[['الحي الذهبي','Golden Quarter',2e5],['مرسى اللؤلؤ','Pearl Marina',1.5e6],['وادي التقنية','Tech Valley',1.2e7],['المدينة القديمة','Old Town',8e7],['جزيرة النخيل','Palm Isle',6e8],['مدينة السحاب','Sky City',5e9]];
@@ -4283,7 +4284,7 @@ $('#b3-evt').addEventListener('click',async e=>{const A=XL(),t=e.target.closest(
   if(t.dataset.skb){t.disabled=true;const {ok,d}=await xApi('gem/buy',{kind:'skin',key:t.dataset.skb});if(!ok){toast(xErr(d));t.disabled=false;return}const kind=t.dataset.skb.split('_')[0];await xApi('gem/wear',{...S.skin,[kind]:t.dataset.skb});await exMe();shopMe();try{celebrate()}catch(e){}rSkin($('#b3-evt'));return}
   if(t.dataset.wear){const [kind,k]=t.dataset.wear.split('|');const sk={card:S.skin.card||'',coin:S.skin.coin||''};sk[kind]=k.endsWith('_')?'':k;S.skin=sk;skinApply();save();rSkin($('#b3-evt'));xApi('gem/wear',sk)}});
 $('#b3-bank').addEventListener('click',e=>{const A=XL(),t=e.target.closest('button');if(!t)return;
-  if(t.dataset.ln){if(S.loan)return;const [j,f]=t.dataset.ln.split('|'),[h,r]=LOANS[+j],p=Math.floor(loanLimit()*+f);S.loan={p,d:p*(1+r),t0:Date.now(),due:Date.now()+h*36e5,h};S.cash+=p;toast(xf(A.loanOk,{v:money(p),d:money(p*(1+r)),h}));uLoan(null,true);update();save();return}
+  if(t.dataset.ln){if(S.loan)return;if(S.dbt||bkBan()){toast(BKT().noLoan);return}const [j,f]=t.dataset.ln.split('|'),[h,r]=LOANS[+j],p=Math.floor(loanLimit()*+f);S.loan={p,d:p*(1+r),t0:Date.now(),due:Date.now()+h*36e5,h};S.cash+=p;toast(xf(A.loanOk,{v:money(p),d:money(p*(1+r)),h}));uLoan(null,true);update();save();return}
   if(t.id=='lnPay'||t.id=='lnPay25'){const l=S.loan;if(!l)return;const v=t.id=='lnPay'?l.d:l.d*.25;if(S.cash<v){toast(A.noCash);return}S.cash-=v;l.d-=v;
     if(l.d<1e-6*l.p+.01){S.loan=null;S.credit=(S.credit||0)+1;S.st.loans=(S.st.loans||0)+1;if(l.p>=1e9)S.st.loanBig=1;xp(30);toast(xf(A.loanPaid,{c:S.credit}));try{celebrate()}catch(e){}}uLoan(null,true);update();save();return}
   if(t.dataset.lf!=null){const d=+t.dataset.lf;let bud=S.cash*(+t.dataset.f),n=0;while(reCount(d)<RE_MAX){const c=pay(landPrice(d));if(c>bud||S.cash<c)break;bud-=c;S.cash-=c;S.re.push({d,b:0,t:Date.now()});n++}
@@ -5663,11 +5664,11 @@ function insPick(j,closed){const c=decCur,A=IL();if(!c)return;
   if(c.kind=='insR'){$('#dec').hidden=true;decCur=null;return}
   const k=c.k,T=A.I[k],o=INS[k].o[j],out=[];let story='',d=o.cmp||0,bad=false;X0();
   if(closed){story=A.ignored;d=-8;bad=true}
-  else{const cost=o.cost?rMoney(o.cost()):0;if(cost>0){S.cash=Math.max(0,S.cash-cost);out.push(fill(A.paid,{v:money(cost)}))}
+  else{const cost=o.cost?rMoney(o.cost()):0;if(cost>0){bill(cost);out.push(fill(A.paid,{v:money(cost)}))}
     if(o.p&&!o.soft){const caught=Math.random()*100<insRisk(o);
-      if(caught){const f=rMoney(o.fine);S.cash=Math.max(0,S.cash-f);out.push(fill(A.fine,{v:money(f)}));insMod(o.bad[0],o.bad[1],out);story=T[4][3];d=o.cmp*2;bad=true;S.insAt=Date.now()+(20+Math.random()*15)*60000}
+      if(caught){const f=rMoney(o.fine);bill(f);out.push(fill(A.fine,{v:money(f)}));insMod(o.bad[0],o.bad[1],out);story=T[4][3];d=o.cmp*2;bad=true;S.insAt=Date.now()+(20+Math.random()*15)*60000}
       else{if(o.gain){const g=rMoney(o.gain);earn(g);out.push(fill(A.got,{v:money(g)}))}story=T[4][2]}}
-    else if(o.soft){if(Math.random()<o.p){const f=rMoney(o.fine);S.cash=Math.max(0,S.cash-f);out.push(fill(A.fine,{v:money(f)}));story=T[5][1];d=-2;bad=true}else story=T[4][1]}
+    else if(o.soft){if(Math.random()<o.p){const f=rMoney(o.fine);bill(f);out.push(fill(A.fine,{v:money(f)}));story=T[5][1];d=-2;bad=true}else story=T[4][1]}
     else{if(o.mod)insMod(o.mod[0],o.mod[1],out);story=T[4][j]}}
   const v0=cmpV();S.cmp=Math.max(0,Math.min(100,v0+d));
   if(S.cmp!=v0)out.push(fill(S.cmp>v0?A.recUp:A.recDn,{v:(S.cmp>v0?'+':'')+(S.cmp-v0)}));if(S.cmp<25&&v0>=25)out.push(A.watch);
@@ -5982,7 +5983,7 @@ function ipoBtns(r,i){const A=XL();if(i.owner==me.id){r.querySelectorAll('[data-
 $('#ipoList').addEventListener('click',async e=>{const A=XL(),t=e.target.closest('[data-rum],[data-agm]');if(!t||!ipoData)return;const id=t.dataset.rum||t.dataset.agm,i=ipoData.list.find(x=>x.id==id);if(!i)return;
   if(t.dataset.agm){const h=S.ipoH[id];if(!h)return;const wk=Math.floor(Date.now()/(7*864e5));h.agm=wk;if(t.dataset.k=='d'){const v=agmPay(h,i);earn(v);toast('+'+money(v));sfx('cash')}else{h.re=wk;toast(A.agmDone)}update();save();ipoRender();return}
   if(!ACCT){showAuth();return}const c=i.base*300000*.03;if(S.cash<c){toast(A.noCash||'…');return}t.disabled=true;const {ok,d}=await xApi('ipo/rumor',{ipo:id});if(!ok){toast(xErr(d));t.disabled=false;return}
-  rgNote(!!d.caught);if(d.caught){const f=d.cost+d.fine;S.cash=Math.max(0,S.cash-f);toast(fill(A.rumCaught,{v:money(f)}),7000);sfx('err')}else{S.cash=Math.max(0,S.cash-d.cost);IPORUM[id]=d.until;i.rum=d.until;toast(fill(A.rumOk,{n:i.name}),6000);sfx('buy')}
+  rgNote(!!d.caught);if(d.caught){const f=d.cost+d.fine;bill(f);toast(fill(A.rumCaught,{v:money(f)}),7000);sfx('err')}else{bill(d.cost);IPORUM[id]=d.until;i.rum=d.until;toast(fill(A.rumOk,{n:i.name}),6000);sfx('buy')}
   update();save();ipoRender()});
 
 /* the listing offer: shown once when a company reaches "Major company", and from its list button */
@@ -6074,12 +6075,12 @@ function rgNote(caught){const n=Date.now();S.rumLog=[...(S.rumLog||[]).filter(x=
 function rgShow(){const A=XL(),nw=Math.max(netWorth(),0);if($('#rgM'))return;const d=H('div','modal');d.id='rgM';d.style.zIndex='10030';const bx=H('div','sbox resbox');
   bx.appendChild(H('h2','',A.rgH));bx.appendChild(H('p','',A.rgP));
   const end=()=>{S.rgCase=null;S.rumLog=[];d.remove();update();save()};
-  const fine=f=>{S.cash=Math.max(0,S.cash-f);S.secBan=Date.now()+48*36e5;toast(fill(A.rgFine,{v:money(f)}),8000);sfx('err')};
+  const fine=f=>{bill(f);S.secBan=Date.now()+48*36e5;toast(fill(A.rgFine,{v:money(f)}),8000);sfx('err')};
   const clear=()=>{toast(A.rgClear,6000);sfx('cash')};
   const btn=(cls,txt,fn)=>{const b=H('button',cls,txt);b.style.width='100%';b.addEventListener('click',()=>{fn();end()});bx.appendChild(b)};
   const law=nw*.02,set=nw*.04;
-  btn('pri',fill(A.rgLaw,{v:money(law)}),()=>{S.cash=Math.max(0,S.cash-law);if(Math.random()<.7)clear();else fine(nw*.03)});
-  btn('sec',fill(A.rgSet,{v:money(set)}),()=>{S.cash=Math.max(0,S.cash-set);toast(fill(A.rgPaid,{v:money(set)}),6000)});
+  btn('pri',fill(A.rgLaw,{v:money(law)}),()=>{bill(law);if(Math.random()<.7)clear();else fine(nw*.03)});
+  btn('sec',fill(A.rgSet,{v:money(set)}),()=>{bill(set);toast(fill(A.rgPaid,{v:money(set)}),6000)});
   btn('sec',A.rgFight,()=>{if(Math.random()<.5)clear();else fine(nw*.06)});
   d.appendChild(bx);document.body.appendChild(d)}
 setInterval(()=>{try{if(S&&S.rgCase&&Date.now()>=S.rgCase.at&&!document.hidden&&![...document.querySelectorAll('.modal')].some(m=>!m.hidden))rgShow()}catch(e){}},5000);
@@ -7336,7 +7337,7 @@ function lgFine(){return rMoney(4)*(cmpV()<45?1.5:1)}
 const lgAppP=()=>Math.min(.7,Math.max(.15,.4+(cmpV()-50)/200));
 const lgLawP=()=>Math.min(.6,Math.max(.2,.45+(cmpV()-25)/200));
 function lgPick(j,closed){const c=decCur,A=LGT();if(!c)return;if(c.kind=='lgR'){$('#dec').hidden=true;decCur=null;lgDraw();return}
-  const nm=A.n[c.k],out=[];let story='',d=0,bad=false;const take=v=>{S.cash=Math.max(0,S.cash-v)};X0();
+  const nm=A.n[c.k],out=[];let story='',d=0,bad=false;const take=v=>{bill(v)};X0();
   if(c.pass){story=fill(A.vOkS,{n:nm});d=5;insMod(1.03,20,out)}
   else if(c.court){
     if(closed){const f=rMoney(10);take(f);addMod('inc',.6,60);story=fill(A.rAbs,{v:money(f)});d=-6;bad=true}
@@ -7368,7 +7369,7 @@ $('#decX').addEventListener('click',e=>{if(decCur&&decCur.kind=='lg'){e.stopImme
 // papers running out, and the grace period
 setInterval(()=>{try{if(!S||!S.lic||S.best<1e5)return;const n=Date.now(),A=LGT();S.lexp=S.lexp||{};
   lgNeed().forEach(d=>{if(!lgOk(d.k)&&!S.lexp[d.k]){S.lexp[d.k]=1;toast(fill(A.expT,{n:A.n[d.k]}),6000)}});
-  if(S.lgGr&&S.lgGr.u<=n){const g=S.lgGr;S.lgGr=null;if(!lgOk(g.k)){S.cash=Math.max(0,S.cash-g.f);S.cmp=Math.max(0,cmpV()-8);toast(fill(A.grBad,{v:money(g.f)}),7000);try{sfx('err')}catch(e){}save()}}
+  if(S.lgGr&&S.lgGr.u<=n){const g=S.lgGr;S.lgGr=null;if(!lgOk(g.k)){bill(g.f);S.cmp=Math.max(0,cmpV()-8);toast(fill(A.grBad,{v:money(g.f)}),7000);try{sfx('err')}catch(e){}save()}}
   lgDraw()}catch(e){}},5000);
 setTimeout(()=>{try{lgDraw()}catch(e){}},1500);
 document.querySelectorAll('nav [data-t="biz"],#bbar [data-bb="biz"]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{try{lgDraw()}catch(e){}},50)));
@@ -8948,7 +8949,7 @@ function acSal(){const d=acDef();if(!d||adminOn)return 0;try{return rawRate()*po
 function acSaving(){const d=acDef(),k=d||ACR[0];try{const biz=rawRate()*pol().inc;const tax=biz*opPct()/100+idleTax(),op=opCostRate()-acSal();
   if(d)return op/(1-k[4])*k[4]+tax/(1-k[5])*k[5];return op*k[4]+tax*k[5]}catch(e){return 0}}
 let acLast=Date.now();
-setInterval(()=>{const now=Date.now(),dt=Math.min((now-acLast)/1000,2);acLast=now;const s=acSal();if(s>0)S.cash=Math.max(0,S.cash-s*dt)},1000);
+setInterval(()=>{const now=Date.now(),dt=Math.min((now-acLast)/1000,2);acLast=now;const s=acSal();if(s>0)bill(s*dt)},1000);
 function acDaily(){const d=acDef();if(!d)return;const a=S.ac,day=Math.floor((Date.now()+4*36e5)/864e5);if(!(a.md>0)){a.md=day;return}
   const T=FMT();while(a.md<day){a.md++;if(d[7]&&fmRnd(d[0],a.md,9)<d[7]){const f=Math.min(rMoney(.5),S.cash*.1);S.cash-=f;toast(fill(T.acMis,{v:pmoney(f)}),5000)}
     if(d[0]==='firm'&&a.md%7===0){const g=rMoney(1);earn(g);toast(fill(T.acRef,{v:pmoney(g)}),5000)}}}
@@ -9002,7 +9003,7 @@ setTimeout(async()=>{if(!inPlay()||!me||!me.token)return;const svc=await gpServi
 /* calm mode (calm1): windows the game opens by itself wait their turn: none in the first 45 s of a visit, none while another
    window is open or while the player is tapping, and at least CALM_GAP between two of them. A window opened within a few seconds
    of the player pressing a button counts as theirs and opens at once. Timed or required windows are never held (CALM_EX, crisis). */
-const CALM_GAP=150000,CALM_START=45000,CALM_TAP=2500,CALM_USER=6000,CALM_EX=/^(auth|setup|intro|nmDlg|call|dec|tut|maint|gsDlg|pwDlg|pwmDlg|offDlg|rgM|acPw)$/;
+const CALM_GAP=150000,CALM_START=45000,CALM_TAP=2500,CALM_USER=6000,CALM_EX=/^(auth|setup|intro|nmDlg|call|dec|tut|maint|gsDlg|pwDlg|pwmDlg|offDlg|rgM|acPw|bkDlg|bkdDlg)$/;
 let calmBtn=/[?&](go|paid|mig|pn|code|ref)=/.test(location.search)?Date.now()+9000:0,calmTap=0,calmLast=0;const calmT0=Date.now(),calmQ=[];
 document.addEventListener('pointerdown',e=>{const t=e.target;calmTap=Date.now();if(t&&t.closest&&t.closest('button,a,[role=button],.paperc,label,select,input,[data-t]')&&!t.closest('#coin'))calmBtn=Date.now()},true);
 document.addEventListener('keydown',()=>{calmBtn=Date.now()},true);
@@ -9023,6 +9024,81 @@ setInterval(()=>{for(let i=0;i<calmQ.length;i++){const m=calmQ[i];if(!document.b
 {const o=toast;let q=[],until=0,tm=0;const dur=d=>Math.min(Math.max(1800,(+d||2600)*.75),5000);
   const run=()=>{tm=0;const x=q.shift();if(!x)return;until=Date.now()+dur(x[1]);o(x[0],x[1]);if(q.length)tm=setTimeout(run,until-Date.now())};
   toast=function(m,d){const n=Date.now();if(n>=until&&!q.length){until=n+dur(d);return o(m,d)}if(q.some(x=>x[0]===m))return;q.push([m,d]);if(q.length>3)q.shift();if(!tm)tm=setTimeout(run,Math.max(0,until-n))}}
+
+/* debts and bankruptcy (bk1): a bill (fine, salary, court, loan shortfall) that cash can't cover becomes debt. While in debt every coin
+   of cash goes to the creditors, the debt grows DBT_I an hour, and it is due DBT_H after it started. At the due time the bank sells
+   liquid assets (like a loan seizure); anything still owed = bankruptcy: half of every project goes, debts are wiped, no loans for
+   BK_BAN hours, and a fresh-start boost. Gems, VIP, album, influence, achievements and friends are never touched. */
+const DBT_H=24,DBT_I=.01,BK_BAN=72,BK_KEEP=.5;
+const BKT=()=>S.lang==='en'?{card:'🧾 Overdue debts',due:'Due in {t}',owe:'You owe {v}',auto:'Every coin of cash goes to your creditors until it is paid. Sell stocks or other things to pay faster.',
+  h:'🧾 Your debts',why:{loan:'loan the bank could not recover',bill:'bills you could not pay'},grow:'Grows 1% an hour.',
+  sell:'📈 Sell assets (markets)',deal:'🤝 Settle: pay 70% now from your assets, the rest is forgiven',dealNo:'Your assets are not enough for a 70% settlement',
+  ext:'⏳ 12 more hours (debt +10%)',fr:'🙏 Ask a friend for help',bk:'📜 Declare bankruptcy now',bkSure:'Sure? Half of each project goes and you start again. Tap again.',
+  warn:'⚠️ You have overdue debts: {v}. Pay within {t} or go bankrupt!',paid:'✅ Your debts are paid off! Well done.',dealOk:'🤝 Settlement done: {v} forgiven.',
+  bkH:'📜 Bankrupt',bkP:'Your creditors took your cash, stocks and items, and half of each of your projects. Everything else stays with you.',
+  lost:'Lost',kept:'You keep: gems, VIP, album, influence, achievements, friends',boost:'🔥 Fresh start: income ×1.5 for 2 hours',ban:'No loans for 3 days.',ok:'Start again 💪',
+  noLoan:'No loans while you have debts or right after bankruptcy',grace:'Your debt fell due while you were away: you get 2 more hours.',proj:'{n} projects'}
+ :{card:'🧾 ديون متأخرة',due:'مستحقة خلال {t}',owe:'عليك {v}',auto:'كل كاش بيدخلك بيروح للدائنين لحد ما تخلص. بيع أسهم أو حاجات تانية علشان تسدد أسرع.',
+  h:'🧾 ديونك',why:{loan:'قرض البنك ماقدرش يسترده',bill:'فواتير ماقدرتش تدفعها'},grow:'بتزيد 1% كل ساعة.',
+  sell:'📈 بيع أصول (الأسواق)',deal:'🤝 تسوية: ادفع 70% دلوقتي من أصولك والباقي يتشال',dealNo:'أصولك مش مكفية تسوية 70%',
+  ext:'⏳ مهلة 12 ساعة (الدين +10%)',fr:'🙏 اطلب مساعدة صاحب',bk:'📜 أعلن إفلاسك دلوقتي',bkSure:'متأكد؟ نص كل مشروع هيروح وهتبدأ من تاني. دوس تاني.',
+  warn:'⚠️ عليك ديون متأخرة: {v}. سددها خلال {t} وإلا هتفلس!',paid:'✅ خلصت ديونك! برافو عليك.',dealOk:'🤝 التسوية تمت: اتشال {v}.',
+  bkH:'📜 أفلست',bkP:'الدائنين أخدوا الكاش والأسهم والمقتنيات ونص كل مشروع من مشاريعك. أي حاجة تانية فاضلة معاك.',
+  lost:'راح',kept:'فاضل معاك: الجواهر، الـ VIP، الألبوم، النفوذ، الإنجازات، أصحابك',boost:'🔥 بداية جديدة: الدخل ×1.5 لمدة ساعتين',ban:'مفيش قروض لمدة 3 أيام.',ok:'يلا نبدأ من تاني 💪',
+  noLoan:'مفيش قروض وانت عليك ديون أو بعد الإفلاس علطول',grace:'دينك جه ميعاده وانت غايب: ادّيناك ساعتين كمان.',proj:'{n} مشروع'};
+function bkBan(){return (S.bk&&S.bk.ban||0)>Date.now()}
+function dbtAdd(v,why){v=+v||0;if(!(v>0)||adminOn)return;const n=Date.now();
+  if(!S.dbt){S.dbt={v:0,t0:n,due:n+DBT_H*36e5,why:why||'bill',at:n};try{evLog('bk_debt')}catch(e){}}
+  const big=v>=S.dbt.v*.1;S.dbt.v+=v;if(why==='loan')S.dbt.why='loan';if(big){toast(fill(BKT().warn,{v:money(S.dbt.v),t:dur((S.dbt.due-n)/1000)}),6000);try{sfx('err')}catch(e){}dbtDraw();save()}}
+function bill(v){v=+v||0;if(!(v>0))return;const p=Math.min(Math.max(0,S.cash),v);S.cash-=p;if(v-p>1e-9*v)dbtAdd(v-p,'bill')}
+{const o=netWorth;netWorth=function(){return o.apply(this,arguments)-(S.dbt?S.dbt.v:0)}}
+// sell liquid assets for the creditors (same order and prices as a loan seizure); returns what is still owed
+function bkLiquidate(need){const take=v=>{const t=Math.min(v,need);need-=t;return t};
+  while(need>0&&(S.lux||[]).length){const i=S.lux.reduce((b,x)=>luxPrice(x)>luxPrice(b)?x:b,S.lux[0]);const v=luxPrice(i)*LUX_SELL;S.lux.splice(S.lux.indexOf(i),1);S.cash+=v-take(v)}
+  for(const id of Object.keys(S.stocks||{})){if(need<=0)break;const h=S.stocks[id];if(!STK[id])continue;const v=h.q*price(id)*(1-FEE());delete S.stocks[id];S.cash+=v-take(v)}
+  while(need>0&&(S.re||[]).length){const p=S.re.pop();const v=reVal(p)*.9;S.cash+=v-take(v)}
+  while(need>0&&(S.cos||[]).length){const co=S.cos.pop();const v=coVal(co);S.cash+=v-take(v)}
+  try{renderCo();renderLux()}catch(e){}return need}
+function liqValue(){let v=0;try{v=(S.lux||[]).reduce((a,x)=>a+luxPrice(x)*LUX_SELL,0)+Object.keys(S.stocks||{}).reduce((a,id)=>a+(STK[id]?S.stocks[id].q*price(id)*(1-FEE()):0),0)+(S.re||[]).reduce((a,p)=>a+reVal(p)*.9,0)+(S.cos||[]).reduce((a,co)=>a+coVal(co),0)}catch(e){}return v}
+function dbtTick(){const d=S.dbt;if(!d||adminOn)return;const n=Date.now(),dt=Math.min(Math.max(0,(n-(d.at||n))/1000),48*3600);d.at=n;
+  d.v*=1+DBT_I*dt/3600;
+  const p=Math.min(Math.max(0,S.cash),d.v);if(p>0){S.cash-=p;d.v-=p}
+  if(d.v<=Math.max(1,1e-9*(d.v+p))){S.dbt=null;toast(BKT().paid,5000);try{evLog('bk_paid');celebrate()}catch(e){}dbtDraw();save();return}
+  if(n>=d.due){if(!d.gr&&dt>120){d.gr=1;d.due=n+2*36e5;toast(BKT().grace,6000);dbtDraw();return}
+    d.v=bkLiquidate(d.v);if(d.v<=1){S.dbt=null;toast(BKT().paid,5000);dbtDraw();save();return}bkDo();return}
+  const left=d.due-n;for(const [k,ms] of [['w6',6*36e5],['w1',36e5]])if(left<ms&&!d[k]){d[k]=1;toast(fill(BKT().warn,{v:money(d.v),t:dur(left/1000)}),7000);try{sfx('err')}catch(e){}}}
+function bkDo(){const T=BKT(),n=Date.now();let pr=0;
+  bkLiquidate(Infinity);S.cash=0;
+  S.own=S.own.map(q=>{const k=Math.floor(q*BK_KEEP);pr+=q-k;return k});
+  S.dbt=null;S.loan=null;S.credit=Math.min(S.credit||0,0)-2;S.bk={n:((S.bk&&S.bk.n)||0)+1,at:n,ban:n+BK_BAN*36e5};
+  try{addMod('inc',1.5,120)}catch(e){}try{evLog('bk_bk')}catch(e){}
+  try{renderBiz()}catch(e){}update();save();dbtDraw();
+  const bx=lrnDlg('bkDlg','bkdlg');bx.innerHTML='<h3>'+H_(T.bkH)+'</h3><p>'+H_(T.bkP)+'</p><p class="bkl">'+H_(T.lost)+': '+H_(fill(T.proj,{n:pr.toLocaleString('en')}))+'</p><p class="bkk">'+H_(T.kept)+'</p><p class="bkb">'+H_(T.boost)+'</p><p class="fmnote">'+H_(T.ban)+'</p><button class="pri" data-close style="width:100%">'+H_(T.ok)+'</button>';
+  try{sfx('err')}catch(e){}}
+function dbtDraw(){let c=$('#dbC');const d=S.dbt;
+  if(!d){if(c)c.hidden=true;return}
+  if(!c){c=H('button','dbc');c.id='dbC';c.type='button';const h=$('#t-home');if(!h)return;h.prepend(c);c.addEventListener('click',dbtDlg)}
+  const T=BKT();c.hidden=false;c.innerHTML='<b>'+H_(T.card)+'</b><span>'+H_(fill(T.owe,{v:money(d.v)}))+' · '+H_(fill(T.due,{t:dur(Math.max(0,d.due-Date.now())/1000)}))+'</span>';
+  const dl=$('#bkdDlg');if(dl&&!dl.hidden){const o=dl.querySelector('.bko');if(o)o.textContent=fill(T.owe,{v:money(d.v)})+' · '+fill(T.due,{t:dur(Math.max(0,d.due-Date.now())/1000)})}}
+function dbtDlg(){const d=S.dbt;if(!d)return;const T=BKT();try{evLog('bk_open')}catch(e){}
+  const bx=lrnDlg('bkdDlg','bkdlg'),lv=liqValue();
+  bx.innerHTML='<h3>'+H_(T.h)+'</h3><p class="bko"></p><p class="fmnote">'+H_(T.why[d.why]||T.why.bill)+' · '+H_(T.grow)+'</p><p>'+H_(T.auto)+'</p><div class="bkbt">'+
+   '<button class="sec" data-bk="sell">'+H_(T.sell)+'</button>'+
+   (d.deal?'':'<button class="sec" data-bk="deal"'+(lv>=d.v*.7?'':' disabled title="'+H_(T.dealNo)+'"')+'>'+H_(T.deal)+'</button>')+
+   (d.ext?'':'<button class="sec" data-bk="ext">'+H_(T.ext)+'</button>')+
+   '<button class="sec" data-bk="fr">'+H_(T.fr)+'</button>'+
+   '<button class="sec bkx" data-bk="bk">'+H_(T.bk)+'</button></div>';
+  dbtDraw();
+  bx.onclick=e=>{const b=e.target.closest('[data-bk]');if(!b||!S.dbt)return;const k=b.dataset.bk,D=S.dbt,close=()=>{const m=$('#bkdDlg');if(m)m.hidden=true};
+    if(k==='sell'){close();const nb=document.querySelector('nav [data-t="mkt"]');if(nb)nb.click();return}
+    if(k==='fr'){close();const nb=document.querySelector('nav [data-t="soc"]');if(nb)nb.click();return}
+    if(k==='ext'){D.ext=1;D.v*=1.1;D.due+=12*36e5;D.w6=D.w1=0;try{evLog('bk_ext')}catch(x){}save();dbtDlg();return}
+    if(k==='deal'){const pay=D.v*.7;if(liqValue()+Math.max(0,S.cash)<pay){toast(T.dealNo);return}const left=bkLiquidate(pay);const forg=D.v-(pay-left);
+      S.dbt=null;S.credit=(S.credit||0)-1;try{evLog('bk_deal')}catch(x){}toast(fill(T.dealOk,{v:money(forg)}),5000);close();dbtDraw();update();save();return}
+    if(k==='bk'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent=T.bkSure;return}close();bkDo()}};}
+setInterval(()=>{try{dbtTick();dbtDraw()}catch(e){}},1000);
+setTimeout(()=>{try{dbtTick();dbtDraw()}catch(e){}},2500);
+{const o=ntNext;ntNext=function(){let e=o.apply(this,arguments);try{const d=S.dbt;if(d){const n=Date.now();const t=Math.max(d.due-36e5,n+61000);if(d.due>n+90000&&(!e||t<e[0]))e=[t,'dbt']}}catch(x){}return e}}
 
 /* loading screen (boot1): the main script reached its end */
 try{const b=document.getElementById('boot');if(b){clearInterval(window.__btI);b.classList.add('off');setTimeout(()=>b.remove(),380)}}catch(e){}

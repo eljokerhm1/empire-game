@@ -14,7 +14,7 @@ import { ttWarn } from './tap.js';
 import { calCron } from './cal.js';
 
 const H = 3600000;
-const EV = ['chest', 'con', 'en', 'lim', 'lic', 'dl', 'ex'];
+const EV = ['chest', 'con', 'en', 'lim', 'lic', 'dl', 'ex', 'dbt'];
 // reminder series for players who are away: [time away, message]
 // 'nv' = a part of the game the player has not opened for a while (sent by the game), else the ads note
 const STEPS = [[45 * 60000, 'earn'], [3 * H, 'nv'], [8 * H, 'off'], [22 * H, 'day'], [3 * 24 * H, 'back'], [7 * 24 * H, 'back2']];
@@ -60,6 +60,7 @@ const TXT = {
     chest: '🎁 صندوقك جاهز للفتح! ادخل افتحه وخد الجايزة.',
     con: '📦 عقد شركتك خلص! ادخل استلم النتيجة.',
     lim: '🎯 السهم وصل للسعر اللي حددته في أمر البورصة! ادخل شوف أمرك.',
+    dbt: '🧾 ديونك مستحقة كمان ساعة! ادخل سددها أو اعمل تسوية قبل ما تفلس.',
     lic: '🗂️ ورقة من أوراقك الرسمية هتخلص كمان نص ساعة! جدّدها قبل ما تيجي زيارة تفتيش وتاخد مخالفة.',
     dl: '💼 صفقة الاستثمار بتاعتك خلصت! ادخل شوف نجحت ولا لأ.',
     ex: '🚢 شحنتك وصلت! ادخل استلم فلوسها.',
@@ -136,6 +137,7 @@ const TXT = {
     chest: '🎁 Your chest is ready to open! Come and claim the prize.',
     con: '📦 Your company contract has ended! Come and collect the result.',
     lim: '🎯 A stock reached the price you set in your order! Come and see your order.',
+    dbt: '🧾 Your debts fall due in an hour! Come in and pay or settle before you go bankrupt.',
     lic: '🗂️ One of your official papers runs out in 30 minutes! Renew it before an inspector visits and fines you.',
     dl: '💼 Your investment deal has finished! Come and see if it worked.',
     ex: '🚢 Your shipment has arrived! Come and collect the money.',
