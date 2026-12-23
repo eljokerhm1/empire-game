@@ -878,6 +878,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .mgr button,.mgk button{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:700;font-size:13px;background:var(--gg);color:#2a1a00;cursor:pointer;white-space:nowrap}
 .mgr button:disabled,.mgk button:disabled{opacity:.4;cursor:default}
 .mgok{color:#34d399;font-weight:700;font-size:13px;white-space:nowrap}
+.hrtop{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-bottom:6px}.hrtop .prog{margin-top:4px}.hrpol{display:flex;gap:6px;margin:4px 0}.hrpol button{flex:1;padding:8px 4px}.hrpol button.on{background:var(--gold,#e5b54a);color:#111;border-color:transparent}.hrb.bad{border-color:#ef4444;background:rgba(239,68,68,.08)}.hrsum{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0}.hrsum div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px;display:flex;flex-direction:column}.hrlg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
 .mgk{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:6px}.mgk.on{border-color:#60a5fa;background:rgba(37,99,235,.1)}
 .mgrow{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;opacity:.9}
 .mgk .mgc{background:linear-gradient(135deg,#10b981,#059669);color:#04140d}
@@ -2449,14 +2450,14 @@ $('#stkList').addEventListener('click',e=>{
 const CMX=[['cfo',.15,15],['cto',.10,25],['cmo',.05,20]];
 const CMK=[['mkt',2,.30,10],['prd',5,.25,30],['exp',10,.20,60]];
 const CKN=[['عقد توريد محلي','Local supply deal'],['مشروع حكومي','Government project'],['شراكة إقليمية','Regional partnership'],['مناقصة كبرى','Major tender'],['عقد تصدير','Export contract'],['صفقة استحواذ صغيرة','Small acquisition'],['تجهيز مؤتمر دولي','International expo'],['عقد صيانة سنوي','Annual service deal']];
-const CML={ar:{mg:'⚙️ إدارة',tabs:['مجلس الإدارة','العقود','الحملات'],
+const CML={ar:{mg:'⚙️ إدارة',tabs:['مجلس الإدارة','العقود','الحملات','🏢 الإدارة'],
  x:{cfo:['المدير المالي (CFO)','+15% على دخل الشركة'],cto:['المدير التقني (CTO)','+10% دخل و+10% فرصة نجاح العقود'],cmo:['مدير التسويق (CMO)','+5% دخل والحملات أقوى 50%']},
  hire:'تعيين · {c}',hired:'✓ معيّن',xH:'عيّنت {n} في {c}',board:'مجلس الإدارة {n}/3',
  kOf:'عروض العقود (بتتجدد كل نص ساعة)',kRef:'عروض جديدة بعد {t}',fund:'تمويل',win:'العائد لو نجح',ch:'فرصة النجاح',dur:'المدة',take:'تمويل العقد',kOne:'عندك عقد شغال، استنى لما يخلص',
  kAct:'عقد شغال: {n}',kLeft:'باقي {t}',kClaim:'📦 استلم نتيجة العقد',kWin:'🎉 العقد نجح! كسبت {v}',kLose:'💥 العقد فشل وخسرت التمويل ({v})',kDone:'العروض خلصت، استنى التجديد',noK:'مفيش عقد شغال',
  c:{mkt:['حملة تسويق فيروسية','📣'],prd:['أبحاث وتطوير منتج','🧪'],exp:['توسع إقليمي','🌍']},cGo:'إطلاق · {c}',cOn:'شغالة · باقي {t}',cOne:'فيه حملة شغالة بالفعل',cBoost:'+{p}% دخل لمدة {m} دقيقة',cH:'أطلقت {n} لـ {c}',
  inc:'الدخل الحالي',bonus:'المكافآت الحالية',none:'—'},
- en:{mg:'⚙️ Manage',tabs:['Board','Contracts','Campaigns'],
+ en:{mg:'⚙️ Manage',tabs:['Board','Contracts','Campaigns','🏢 Staff'],
  x:{cfo:['Chief Financial Officer','+15% company income'],cto:['Chief Technology Officer','+10% income and +10% contract success'],cmo:['Chief Marketing Officer','+5% income, campaigns 50% stronger']},
  hire:'Hire · {c}',hired:'✓ Hired',xH:'{n} joined {c}',board:'Board {n}/3',
  kOf:'Contract offers (refresh every 30 min)',kRef:'New offers in {t}',fund:'Funding',win:'Payout if it succeeds',ch:'Success chance',dur:'Duration',take:'Fund contract',kOne:'A contract is already running',
@@ -5257,9 +5258,78 @@ $('#adQk').addEventListener('click',e=>{const b=e.target.closest('[data-ax]');if
 $('#adSl').addEventListener('click',()=>{const b=adId&&document.querySelector(`#stkList [data-ss="${adId}"]`);if(b)b.click();adDraw()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#adet').hidden)adClose()});
 setInterval(adDraw,1000);
+setTimeout(()=>{try{hrRun()}catch(e){}},8000);setInterval(()=>{try{hrRun()}catch(e){}},30000);
+
+/* ---- company staff hierarchy (hr1): general manager → branch managers → workers, a review every 30 min ----
+   Each company has its main office + co.B branches. co.H = {gm, bm (locations with a manager, in order), pol 0 lenient / 1 fair / 2 strict,
+   mo morale 30..100, sl last reviewed slot, f income factor from the last review, r last review, lg last reviews}. No managers and fair
+   policy at morale 70 gives f ≈ 1, so a player who ignores it loses nothing; good management gives up to +20%, a harsh one can cost money. */
+function hrSlot(t){return Math.floor((t||Date.now())/18e5)}
+function hrOf(co){if(!co.H)co.H={gm:0,bm:0,pol:1,mo:70,sl:hrSlot()-1,f:1,lg:[]};const H=co.H;if(!H.lg)H.lg=[];return H}
+function coHRf(co){const f=co&&co.H&&co.H.f;return f>0?f:1}
+function hrSeed(co){return [...String(co.n)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,co.s*7+1)}
+function hrGmCost(co){return SEC[co.s][2]*30}
+function hrBmCost(co){const H=hrOf(co);return SEC[co.s][2]*6*1.35**H.bm}
+// one review: per location attendance, shortfall, net; deductions go down the chain by policy
+function hrReview(co,slot){const H=hrOf(co),L=(co.B||0)+1,E=co.E||0,base=coInc(co)*incF(50+co.s)*allMult()*mood()*1800,sd=hrSeed(co);
+  const pol=H.pol,mo=H.mo,rows=[];let tR=0,tD=0,tA=0,tW=0,dW=0,dB=0,dG=0,loss=0;
+  for(let j=0;j<L;j++){const h=k=>hsh(sd*131+slot*977+j*53+k),m=j<H.bm;
+    const w=Math.floor(E/L)+(j<E%L?1:0),R=base/L*(j==0?1.2:.95+h(1)*.1);
+    let a=(m?.07:.14)+(70-mo)/400+(h(2)-.5)*.06-(H.gm?.02:0);a=Math.min(.6,Math.max(0,a));
+    let d=(m?.015:.03)*(pol==2?.7:pol==0?1.7:1)*(H.gm?.85:1)*(.6+h(3)*.8);
+    const bad=h(4)<(m?.05:.12)*(pol==0?1.6:1);if(bad)d+=.06+h(5)*.06;
+    const ab=Math.round(w*a),D=R*d,net=R*(1-a*.5)-D;
+    // deductions: lenient none; fair half the shortfall + one day for each absent worker; strict all of it and a fine for the branch manager
+    const share=pol==0?0:pol==1?.5:1,pool=D*share,abDed=pol==0?0:ab*(R/Math.max(1,w))*.04*(pol==2?2:1);
+    const toW=pool*(m?.5:.8)+abDed,toB=m?pool*(H.gm?.35:.5)+(pol==2&&bad?R*.01:0):0,toG=H.gm&&m?pool*.15:0;
+    dW+=toW;dB+=toB;dG+=toG;tR+=R;tD+=D;tA+=ab;tW+=w;if(net<0||bad)loss++;
+    rows.push({j,m,w,ab,D,net:net+Math.min(D,toW+toB+toG),bad,dw:toW,db:toB,dg:toG})}
+  const rec=Math.min(tD,dW+dB+dG),lf=tR?(tA/Math.max(1,tW))*.5+(tD-rec)/tR:0,lf0=.14*.5+.03;
+  // general manager: reviews the branches; with many weak branches he is fined himself (strict) and morale drops
+  if(H.gm&&pol==2&&loss>=Math.max(2,L/3))dG+=tR*.005;
+  return {slot,rows,tR,tD,tA,tW,dW,dB,dG,rec,loss,f:Math.min(1.2,Math.max(.85,1+lf0-lf))}}
+function hrStep(co,now){const H=hrOf(co),cur=hrSlot(now);if(H.sl>=cur)return 0;let n=0;
+  for(let s=Math.max(H.sl+1,cur-48);s<=cur;s++){const r=hrReview(co,s);H.r=r;H.f=r.f;n++;
+    const ded=r.dW+r.dB+r.dG;H.mo=Math.min(100,Math.max(30,H.mo+(H.pol==0?3:H.pol==2?(H.mo>40?-4:0):(H.mo>72?-1:H.mo<70?1:0))+(H.gm&&H.mo<85?1:0)));
+    H.lg.unshift({s,ded,rec:r.rec,f:r.f,loss:r.loss});H.lg.length=Math.min(H.lg.length,6)}
+  H.sl=cur;H.nv=1;return n}
+function hrRun(){if(!S.cos||!S.cos.length||adminOn)return;const now=Date.now();let ch=0;S.cos.forEach(co=>{if(hrStep(co,now))ch=1});
+  if(ch){save();try{mgDraw()}catch(e){}}
+  S.cos.forEach((co,i)=>{const b=document.querySelector(`[data-mg="${i}"]`);if(b&&co.H&&co.H.nv&&co.H.r&&co.H.r.loss)b.classList.add('dot')})}
+const HRN={ar:['سامح','نادر','هالة','رامي','منى','كريم','ليلى','طارق','دينا','وليد','ريم','مازن','سلمى','عادل','نور','حسام'],
+  en:['Sam','Nadia','Leo','Maya','Owen','Rita','Karl','Ines','Theo','Lina','Marc','Zoe','Ravi','Ella','Hugo','Dana']};
+const HRL={ar:{tab:'الإدارة',mo:'الروح المعنوية',pol:'سياسة المحاسبة',pols:['متساهل','عادل','صارم'],polD:['مفيش خصومات، والروح المعنوية بتعلى، بس العجز بيزيد','نص العجز بيتخصم من المسؤولين، وكل غايب بيتخصم منه يوم','العجز كله بيتخصم ومدير الفرع بيتغرّم، بس الروح المعنوية بتقع والغياب بيزيد'],
+  gm:'المدير العام',gmD:'بيراجع مديرين الفروع ويحاسبهم على المكسب والخسارة',hire:'عيّن بـ {c}',none:'من غير مدير',
+  main:'المقر الرئيسي',br:'فرع {n}',bmH:'مدير الفرع',att:'حضور {p}/{w}',def:'عجز {v}',net:'الصافي {v}',bad:'⚠️ خسارة',ded:'خصومات',
+  dW:'العمال',dB:'مديرين الفروع',dG:'المدير العام',rec:'اتسدّ من العجز',eff:'أثر الإدارة على الدخل',next:'المراجعة الجاية بعد {t}',more:'و {n} فروع تانية',
+  rev:'آخر مراجعة',noRev:'أول مراجعة هتطلع خلال دقايق',hired:'✅ {n} اتعيّن {r}',lg:'آخر المراجعات'},
+ en:{tab:'Staff',mo:'Morale',pol:'Accountability policy',pols:['Lenient','Fair','Strict'],polD:['No deductions and morale goes up, but shortfalls grow','Half of each shortfall is deducted from those in charge, and each absent worker loses a day','The whole shortfall is deducted and branch managers are fined, but morale falls and absence rises'],
+  gm:'General manager',gmD:'Reviews the branch managers and holds them to profit and loss',hire:'Appoint for {c}',none:'No manager',
+  main:'Main office',br:'Branch {n}',bmH:'Branch manager',att:'Present {p}/{w}',def:'Shortfall {v}',net:'Net {v}',bad:'⚠️ Loss',ded:'Deductions',
+  dW:'Workers',dB:'Branch managers',dG:'General manager',rec:'Shortfall recovered',eff:'Effect on income',next:'Next review in {t}',more:'and {n} more branches',
+  rev:'Last review',noRev:'The first review comes in a few minutes',hired:'✅ {n} appointed {r}',lg:'Recent reviews'}};
+function HRT(){return HRL[S.lang]||HRL.ar}
+function hrName(co,k){const N=HRN[S.lang]||HRN.ar;return N[Math.floor(hsh(hrSeed(co)*17+k*101)*N.length)]}
+function hrHtml(co){const A=HRT(),H=hrOf(co),r=H.r,L=(co.B||0)+1,now=Date.now(),E=x=>String(x).replace(/[<>&"]/g,'');
+  const pct=v=>'<bdi dir="ltr">'+(v>=1?'+':'')+Math.round((v-1)*100)+'%</bdi>';let h='';
+  h+=`<div class="hrtop"><div><small>${A.mo}</small><div class="prog"><div style="width:${H.mo}%;background:${H.mo>=60?'#10b981':H.mo>=45?'#f59e0b':'#ef4444'}"></div></div></div><div><small>${A.eff}</small><b class="${coHRf(co)>=1?'up1':'dn1'}">${pct(coHRf(co))}</b></div></div>`;
+  h+=`<h4>${A.pol}</h4><div class="hrpol">${A.pols.map((n,k)=>`<button data-hp="${k}" class="${H.pol==k?'on':''}">${n}</button>`).join('')}</div><small class="mgn">${A.polD[H.pol]}</small>`;
+  h+=`<div class="mgr"><div><b>👔 ${A.gm}${H.gm?' · '+E(hrName(co,0)):''}</b><small>${A.gmD}${H.gm&&r&&r.dG?' · '+A.ded+': '+money(r.dG):''}</small></div>${H.gm?`<span class="mgok">✅</span>`:`<button data-hgm="1" ${S.cash<pay(hrGmCost(co))?'disabled':''}>${fill(A.hire,{c:money(hrGmCost(co))})}</button>`}</div>`;
+  h+=`<h4>${r?A.rev:''}</h4>`;if(!r)h+=`<p class="mgn">${A.noRev}</p>`;
+  const show=Math.min(L,8);
+  for(let j=0;j<show;j++){const x=r&&r.rows[j],m=j<H.bm,nm=j==0?A.main:fill(A.br,{n:j});
+    const who=m?'🧑‍💼 '+A.bmH+': '+E(hrName(co,j+1)):A.none;
+    const btn=!m&&j==H.bm?`<button data-hbm="1" ${S.cash<pay(hrBmCost(co))?'disabled':''}>${fill(A.hire,{c:money(hrBmCost(co))})}</button>`:'';
+    h+=`<div class="mgk hrb${x&&x.bad?' bad':''}"><div class="mgrow"><b>🏢 ${nm}</b><span>${who}</span>${x&&x.bad?`<span class="dn1">${A.bad}</span>`:''}</div>`+
+      (x?`<div class="mgrow"><span>${fill(A.att,{p:x.w-x.ab,w:x.w})}</span><span class="${x.D>0?'dn1':''}">${fill(A.def,{v:money(x.D)})}</span><span class="${x.net>=0?'up1':'dn1'}">${fill(A.net,{v:money(x.net)})}</span></div>`+
+      ((x.dw+x.db)>0?`<small class="mgn">${A.ded}: ${x.m?A.bmH+' '+money(x.db)+' · ':''}${A.dW} ${money(x.dw)}</small>`:''):'')+btn+`</div>`}
+  if(L>show)h+=`<p class="mgn">${fill(A.more,{n:L-show})}${H.bm>show?'':' · '+A.none}</p>`;
+  if(r)h+=`<div class="hrsum"><div><small>${A.dG}</small><b>${money(r.dG)}</b></div><div><small>${A.dB}</small><b>${money(r.dB)}</b></div><div><small>${A.dW}</small><b>${money(r.dW)}</b></div><div><small>${A.rec}</small><b class="up1">${money(r.rec)}</b></div></div>`;
+  if(H.lg.length>1)h+=`<h4>${A.lg}</h4><div class="hrlg">${H.lg.map(g=>`<span class="${g.f>=1?'up1':'dn1'}">${pct(g.f)}${g.loss?' ⚠️'+g.loss:''}</span>`).join('')}</div>`;
+  h+=`<small class="mgn">${fill(A.next,{t:mgTime((hrSlot(now)+1)*18e5-now)})}</small>`;return h}
 
 /* ---- company management: executives, contracts, campaigns ---- */
-function coMgM(co){const X=co.X||{};let m=1+(X.cfo?.15:0)+(X.cto?.1:0)+(X.cmo?.05:0);const c=co.C;if(c&&c.e>Date.now())m+=c.m;return m}
+function coMgM(co){const X=co.X||{};let m=1+(X.cfo?.15:0)+(X.cto?.1:0)+(X.cmo?.05:0);const c=co.C;if(c&&c.e>Date.now())m+=c.m;return m*coHRf(co)}
 const coPS=co=>coInc(co)*incF(50+co.s)*allMult()*mood();
 const coSlot=()=>Math.floor(Date.now()/18e5);
 function coOffers(co,i){const sl=coSlot(),sd=[...String(co.n)].reduce((a,c)=>a*31+c.charCodeAt(0),i+3)%99991;
@@ -5287,6 +5357,7 @@ function mgDraw(){if(mgI<0||$('#cmg').hidden)return;const co=S.cos[mgI];if(!co){
     if(!of.length)h+=`<p class="mgn">${A.kDone}</p>`;
     of.forEach(o=>{const f=coKFund(co,o),p=Math.min(.95,o.p+(X.cto?.1:0));
       h+=`<div class="mgk"><b>${CKN[o.ni][S.lang=='ar'?0:1]}</b><div class="mgrow"><span>${A.fund}: <b>${money(f)}</b></span><span>${A.dur}: ${o.dm} ${S.lang=='ar'?'دقيقة':'min'}</span><span>${A.ch}: <b class="${p>=.7?'up1':p<.6?'dn1':''}">${Math.round(p*100)}%</b></span><span>${A.win}: <b class="up1">${money(f*o.r)}</b> (×${o.r.toFixed(1)})</span></div><button data-k="${o.k}" ${K||S.cash<pay(f)?'disabled':''}>${A.take}</button></div>`})}
+  else if(mgTab==3){co.H&&(co.H.nv=0);h=hrHtml(co)}
   else{const C=co.C&&co.C.e>now?co.C:null;
     h=CMK.map(([k,cm,b,mn])=>{const boost=b*(X.cmo?1.5:1),c=coPS(co)/coMgM(co)*60*cm,[nm,ic]=A.c[k],on=C&&C.k==k;
       return `<div class="mgr${on?' on':''}"><div><b>${ic} ${nm}</b><small>${fill(A.cBoost,{p:Math.round(boost*100),m:mn})}</small></div>${on?`<span class="mgok">${fill(A.cOn,{t:mgTime(C.e-now)})}</span>`:`<button data-c="${k}" ${C||S.cash<pay(c)?'disabled':''}>${fill(A.cGo,{c:money(c)})}</button>`}</div>`}).join('')}
@@ -5296,6 +5367,10 @@ $('#cmgT').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(
 $('#cmgX').addEventListener('click',mgClose);
 $('#cmg').addEventListener('click',e=>{if(e.target.id=='cmg')mgClose()});
 $('#cmgB').addEventListener('click',e=>{const co=S.cos[mgI];if(!co)return;const A=CMT(),now=Date.now();
+  {const T=HRT(),H=hrOf(co),hp=e.target.closest('[data-hp]');
+    if(hp){H.pol=+hp.dataset.hp;evLog('hr_pol'+H.pol);save();mgDraw();return}
+    if(e.target.closest('[data-hgm]')){const c=pay(hrGmCost(co));if(H.gm||S.cash<c)return;S.cash-=c;H.gm=1;evLog('hr_gm');toast(fill(T.hired,{n:hrName(co,0),r:T.gm}));try{celebrate()}catch(x){}update();save();mgDraw();return}
+    if(e.target.closest('[data-hbm]')){const c=pay(hrBmCost(co));if(H.bm>=(co.B||0)+1||S.cash<c)return;S.cash-=c;H.bm++;evLog('hr_bm');toast(fill(T.hired,{n:hrName(co,H.bm),r:T.bmH}));update();save();mgDraw();return}}
   const x=e.target.closest('[data-x]');
   if(x){const k=x.dataset.x,d=CMX.find(z=>z[0]==k),c=pay(SEC[co.s][2]*d[2]);co.X=co.X||{};if(co.X[k]||S.cash<c)return;
     S.cash-=c;co.inv+=SEC[co.s][2]*d[2];co.X[k]=1;toast(fill(A.xH,{n:A.x[k][0],c:co.n}));try{sfx('buy')}catch(e){}}

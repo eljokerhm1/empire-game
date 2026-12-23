@@ -750,3 +750,14 @@
   and `lux` (luxury manager, `mgrLux` every 11 ticks: cheapest luxury items not owned, within 5/10/20% of cash, 2 a tick, socSync).
   Cash price = `mgrCost` like the others. On/off is `S.mgr[k+'On']` (old saves get ups/lux 0 and On true in X0).
 - The card text shows the level-1 numbers before hiring. UPD row mgr2 with go 'mgr' (updGo sets sub3.bank='mgr' and opens the bank tab).
+
+## Company staff: general manager, branch managers, accountability (hr1)
+- 4th tab «🏢 الإدارة» in the company window #cmg (mgTab 3, `hrHtml`). `co.H` = {gm, bm (locations with a manager, main office first),
+  pol 0 lenient / 1 fair / 2 strict, mo morale 30..100, sl last slot, f, r last review, lg last 6, nv}. Created lazily by `hrOf`.
+- `hrRun` (8 s after load, then every 30 s) steps every company through each missed 30-min slot (max 48) with `hrReview`: per location
+  (main office + co.B branches, workers co.E split evenly) attendance, shortfall, net and a chance of a loss; deductions go down the chain
+  by policy (workers, branch manager, general manager). Seeded by company name + slot (`hsh`), so a review is the same on every device.
+- Income: `coMgM` × `coHRf(co)` (= co.H.f, clamped 0.85..1.2). Tuned so ignoring it ≈ ×1.01 (fair policy keeps morale at 70); all managers
+  + fair ≈ +9%; strict ≈ +3% over a day (morale falls to 40); lenient raises morale but shortfalls grow. Simulate with the hrReview code
+  before changing numbers. Costs: general manager SEC[s][2]×30, each branch manager SEC[s][2]×6×1.35^bm (cash).
+- A red dot on the company's «⚙️ إدارة» button when a new review has a loss (nv cleared when the tab opens). Events hr_pol<k>, hr_gm, hr_bm. UPD row hr1 (go 'co').
