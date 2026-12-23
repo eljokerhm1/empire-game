@@ -113,7 +113,8 @@ h1{font-size:clamp(22px,4.4vw,32px);background:var(--gg);-webkit-background-clip
 .nwd .nwsp{width:100%;height:60px;margin:6px 0}.nwd .nwbest{display:block;opacity:.8;margin-bottom:8px}.nwd .nwl{display:flex;flex-direction:column;gap:6px;margin:6px 0}
 .nwd .nwr{display:flex;align-items:center;gap:8px;width:100%;text-align:start;padding:8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:inherit;font:inherit}
 .nwd .nwi{font-size:20px}.nwd .nwt{flex:1;display:flex;flex-direction:column;gap:4px}.nwd .nwb{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.nwd .nwb i{display:block;height:100%;background:var(--gold2,#f7bd2b)}
-.nwd .nwv{display:flex;flex-direction:column;align-items:flex-end}.nwd .nwh{display:block;opacity:.7;margin:6px 0}.nwd .nwtip{padding:8px 10px;border-radius:10px;background:rgba(247,189,43,.12);border:1px solid rgba(247,189,43,.35);margin:6px 0;font-size:14px}
+.nwd .nwv{display:flex;flex-direction:column;align-items:flex-end}.nwd .nwh{display:block;opacity:.7;margin:6px 0}.mgidle{padding:8px 10px;border-radius:10px;background:rgba(247,189,43,.1);border:1px solid rgba(247,189,43,.3);margin-bottom:8px}.mgidle .mgih{display:flex;justify-content:space-between;align-items:center;gap:8px}.mgidle small{display:block;margin-top:4px}.mgidle .mgit.on{background:#16a34a;color:#fff}.mgidle .mgim{opacity:.85}.mgidle .mgia{width:100%;margin-top:8px}
+.nwd .nwtip{padding:8px 10px;border-radius:10px;background:rgba(247,189,43,.12);border:1px solid rgba(247,189,43,.35);margin:6px 0;font-size:14px}
 #coin{position:relative;width:156px;height:156px;margin:10px 0 4px;border-radius:50%;padding:0;
  background:radial-gradient(circle at 32% 28%,#fff3c4 0%,#ffd970 18%,#f5c451 42%,#d0921a 72%,#8a5a06 100%);
  color:#5b3a00;font:700 44px var(--disp);text-shadow:none;
@@ -2722,9 +2723,9 @@ function nwOpen(){nwSnap();evLog('nw_open');const en=S.lang=='en',x=lrnDlg('nwDl
     let o=`<h2>🏦 ${en?'Your total wealth':'ثروتك كلها'}</h2><div class="nwtot">${money(tot)}</div><div>${ch}</div>${nwSpark(h)}`;
     o+=`<small class="nwbest">🏆 ${en?'Record':'أعلى رقم وصلته'}: ${money(Math.max(S.best||0,tot))}</small><div class="nwl">`;
     P.sort((a,b)=>b[4]-a[4]).forEach(r=>{const pc=Math.max(0,r[4])/pos*100;o+=`<button type="button" class="nwr" data-nwg="${r[5]}"><span class="nwi">${r[1]}</span><span class="nwt"><b>${en?r[3]:r[2]}</b><i class="nwb"><i style="width:${pc.toFixed(1)}%"></i></i></span><span class="nwv"><b>${money(r[4])}</b><small dir="ltr">${r[4]<0?'−':pc>0&&pc<.1?'<0.1%':pc.toFixed(pc<10?1:0)+'%'}</small></span></button>`});
-    o+='</div>';const cp=Math.max(0,S.cash)/pos;if(cp>.4&&tot>1e6)o+=`<div class="nwtip">💡 ${en?Math.round(cp*100)+'% of your wealth is idle cash. Cash earns nothing: put it in projects, stocks or the world, or turn your managers on.':Math.round(cp*100)+'% من ثروتك كاش واقف ومبيكسبش حاجة. حطه في مشاريع أو أسهم أو العالم، أو شغّل المديرين.'}</div>`;o+=`<small class="nwh">${en?'Money in deals and shipments still counts: it comes back when they finish.':'الفلوس اللي في الصفقات والشحنات بتتحسب من ثروتك، وبترجعلك لما تخلص.'}</small><button type="button" class="sec" data-close>${en?'Close':'قفل'}</button>`;x.innerHTML=o};
+    o+='</div>';const cp=Math.max(0,S.cash)/pos;if(cp>.35&&tot>1e6){const miss=mgIdleMiss(),on=S.mgr&&S.mgr.idleOn!==false;o+=`<div class="nwtip">💡 ${en?Math.round(cp*100)+'% of your wealth is idle cash. ':Math.round(cp*100)+'% من ثروتك كاش واقف. '}${on?(en?'Your managers are investing it with a bigger budget.':'المديرين بيستثمروه بميزانية أكبر.'):(en?'Turn on «idle cash» in the managers so they invest it.':'شغّل «الكاش الواقف» في المديرين عشان يستثمروه.')}${miss.length?(en?' Hire: ':' عيّن: ')+miss.map(k=>MGI_N[k][en?1:0]).join(en?', ':'، '):''} <button type="button" class="sec" data-nwg="mgr">🧑‍💼 ${en?'Managers':'المديرين'}</button></div>`}o+=`<small class="nwh">${en?'Money in deals and shipments still counts: it comes back when they finish.':'الفلوس اللي في الصفقات والشحنات بتتحسب من ثروتك، وبترجعلك لما تخلص.'}</small><button type="button" class="sec" data-close>${en?'Close':'قفل'}</button>`;x.innerHTML=o};
   draw();if(!x.dataset.nw){x.dataset.nw=1;x.addEventListener('click',e=>{const b=e.target.closest('[data-nwg]');if(!b)return;const g=b.dataset.nwg;$('#nwDlg').hidden=true;
-    if(g=='re'){try{sub3.bank='re';navGo('bank');exRender('bank')}catch(er){navGo('bank')}}else if(g!='home')navGo(g)})}}
+    if(g=='re'){try{sub3.bank='re';navGo('bank');exRender('bank')}catch(er){navGo('bank')}}else if(g=='mgr'){try{updGo('mgr')}catch(er){}}else if(g!='home')navGo(g)})}}
 function heldOut(){let v=0;try{(S.dv||[]).forEach(d=>{v+=+d.a||0});(S.ex||[]).forEach(x=>{v+=+x.c||0})}catch(e){}return v}
 const vis=id=>!$('#t-'+id).hidden;
 function ecoLang(){
@@ -4146,8 +4147,19 @@ function mgFree(){const r=mgNeedK('dvm')/[1,.4,.6,.8][S.mgr.dvm||0]+mgNeedK('exm
 // mgr5: companies, real estate, world companies and mega projects managers. Each round takes the buys with the most income per money
 // (up to l·2 buys) within 10/20/30% of the free cash (mgFree). Companies: L1 expand, L2 + hire 5, L3 + branches. Real estate: L1 build,
 // L2 + land in the district with the best rent, L3 any district. World and mega: upgrades only.
-function mgGo(k,cands,l,after){let budget=mgFree()*[0,.1,.2,.3][l],n=0;const b0=budget;
-  for(let r=0;r<l*2;r++){let best=null,bv=0;for(const c of cands()){const cost=pay(c.c);if(cost>budget||S.cash<cost||!(c.g>0))continue;const v=c.g/cost;if(v>bv){bv=v;best=c}}
+// mgr8: idle cash. When cash is over 35% of total wealth it earns nothing, so the investing managers (projects, upgrades, luxury, companies,
+// real estate, world, mega) get a bigger budget (up to x4, never over 60% of free cash) and more moves a tick; in that extra spend they only
+// take what pays back within MG_IPB (7 days). Off with S.mgr.idleOn===false. Risky managers (stocks, deals, exports) are not boosted.
+const MG_IPB=7*86400,MG_INV=['biz','ups','lux','com','rem','wcm','mgm'];
+function mgIdle(){try{if(!S.mgr||S.mgr.idleOn===false)return 1;const w=netWorth();if(!(w>0))return 1;const sh=S.cash/w;return sh<=.35?1:Math.min(4,1+(sh-.35)/.65*6)}catch(e){return 1}}
+function mgBud(f){const fr=mgFree(),x=mgIdle();return Math.min(fr*f*x,x>1?fr*.6:fr*f)}
+function mgAllPlan(){const a=[];MG_INV.forEach(k=>{if(k=='biz'&&perkOn('perk_mgr'))return;for(let l=S.mgr[k]||0;l<3;l++)a.push([k,l,pay(mgrCost(k,l))])});a.sort((x,y)=>x[1]-y[1]||x[2]-y[2]);
+  const o=[],cap=Math.max(0,S.cash)*.5;let t=0;for(const r of a){if(t+r[2]>cap)break;o.push(r);t+=r[2]}return {o,t,all:a.length}}
+function mgAllDo(){const P=mgAllPlan();if(!P.o.length)return 0;let n=0;P.o.forEach(([k,l,c])=>{if(S.cash<c||(S.mgr[k]||0)!==l)return;S.cash-=c;S.mgr[k]=l+1;S.mgr[k+'On']=S.mgr[k+'On']!==false;n++});
+  if(n){evLog('mg_all');try{celebrate()}catch(e){}toast('🧑‍💼 '+(S.lang=='en'?n+' manager hires/upgrades done':'اتعمل '+n+' تعيين وتطوير للمديرين'),4000);update();save()}return n}
+function mgIdleMiss(){return MG_INV.filter(k=>!(S.mgr[k]>0)&&!(k=='biz'&&perkOn('perk_mgr')))}
+function mgGo(k,cands,l,after){const x=mgIdle();let budget=mgBud([0,.1,.2,.3][l]),n=0;const b0=budget,base=mgFree()*[0,.1,.2,.3][l];
+  for(let r=0;r<l*2*(x>1?3:1);r++){let best=null,bv=0;for(const c of cands()){const cost=pay(c.c);if(cost>budget||S.cash<cost||!(c.g>0))continue;if(x>1&&b0-budget+cost>base&&cost/c.g>MG_IPB)continue;const v=c.g/cost;if(v>bv){bv=v;best=c}}
     if(!best)break;const cost=pay(best.c);S.cash-=cost;budget-=cost;best.f();n++}
   if(n){mgRec(k,n,b0-budget);try{after&&after()}catch(e){}update();save()}return n}
 function mgrCom(){const g=S.mgr,l=g.com;if(!l||g.comOn===false||adminOn)return;if(!(S.cos||[]).length){mgSt('com','⏳ مفيش شركات لسه','⏳ No companies yet');return}
@@ -4184,10 +4196,18 @@ function mgrMgm(){const g=S.mgr,l=g.mgm;if(!l||g.mgmOn===false||adminOn)return;c
 // managers' report (mgr3): what each manager did today: actions, money put in, money back (S.mgRep {d, k:{key:[n, spent, back]}})
 function mgRec(k,n,sp,bk){const d=Math.floor((Date.now()+4*36e5)/864e5);if(!S.mgRep||S.mgRep.d!=d)S.mgRep={d,k:{},y:S.mgRep&&S.mgRep.d==d-1?S.mgRep.k:null};
   const r=S.mgRep.k[k]=S.mgRep.k[k]||[0,0,0];r[0]+=n||0;r[1]+=sp||0;r[2]+=bk||0}
+const MGI_N={biz:['المشاريع','Projects'],ups:['التحسينات','Upgrades'],lux:['الفخامة','Luxury'],com:['الشركات','Companies'],rem:['العقارات','Real estate'],wcm:['التوسع الدولي','Expansion'],mgm:['المشاريع الضخمة','Mega projects']};
+function mgIdleHtml(){const en=S.lang=='en';let w=0;try{w=netWorth()}catch(e){}if(!(w>0))return '';const sh=Math.max(0,S.cash)/w,on=S.mgr.idleOn!==false,x=mgIdle(),miss=mgIdleMiss();
+  let h=`<div class="mgidle"><div class="mgih"><b>💰 ${en?'Idle cash':'الكاش الواقف'}: <span dir="ltr">${Math.round(sh*100)}%</span> ${en?'of your wealth':'من ثروتك'}</b><button type="button" class="sec mgit${on?' on':''}" data-mgidle>${on?(en?'On':'شغّال'):(en?'Off':'واقف')}</button></div><small>`;
+  h+=!on?(en?'Managers keep their normal budgets.':'المديرين ماشيين بميزانيتهم العادية.'):x>1?(en?`Managers invest it: budget ×${x.toFixed(1)}, only in what pays back within 7 days.`:`المديرين بيستثمروه: الميزانية ×${x.toFixed(1)}، وفي حاجات بترجّع تمنها في 7 أيام بس.`):(en?'Under 35%: managers use their normal budgets.':'أقل من 35%: المديرين ماشيين بميزانيتهم العادية.');
+  h+='</small>';if(on&&sh>.35&&miss.length)h+=`<small class="mgim">👉 ${en?'Hire these to invest more of it':'عيّن دول عشان يستثمروا أكتر'}: ${miss.map(k=>MGI_N[k][en?1:0]).join(en?', ':'، ')}</small>`;
+  const P=mgAllPlan();if(P.o.length)h+=`<button type="button" class="pri mgia" data-mgia>⚡ ${en?(P.o.length<P.all?'Hire & upgrade investing managers ('+P.o.length+' steps, half your cash at most)':'Hire & upgrade all investing managers to level 3'):(P.o.length<P.all?'عيّن وطوّر المديرين المستثمرين ('+P.o.length+' خطوة، بحد أقصى نص الكاش)':'عيّن وطوّر كل المديرين المستثمرين لمستوى 3')} · ${money(P.t)}</button>`;return h+'</div>'}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-mgia]');if(a&&S&&S.mgr){if(mgAllDo()){const rp=$('#mgRep');if(rp){rp.dataset.h='';try{uMgr()}catch(x){}}}return}const b=e.target.closest('[data-mgidle]');if(!b||!S||!S.mgr)return;S.mgr.idleOn=S.mgr.idleOn===false;save();evLog('mg_idle_'+(S.mgr.idleOn?'on':'off'));
+  const rp=$('#mgRep');if(rp){rp.dataset.h='';try{uMgr()}catch(x){}}});
 function mgRepHtml(){const A=XL(),R=S.mgRep,d=Math.floor((Date.now()+4*36e5)/864e5),k=R&&R.d==d?R.k:{},ks=MGR.filter(x=>k[x]&&k[x][0]);
   const ar=S.lang!='en',t=ar?{h:'📋 تقرير المديرين النهارده',none:'لسه محدش من المديرين عمل حاجة النهارده',n:'{n}',run:'لسه شغال {v}',sp:'صرف {v}',bk:'رجّع {v}',pr:'المكسب {v}',ls:'الخسارة {v}',tot:'الإجمالي'}
     :{h:'📋 Managers today',none:'No manager has done anything yet today',n:'{n}',run:'Still running {v}',sp:'Spent {v}',bk:'Brought back {v}',pr:'Profit {v}',ls:'Loss {v}',tot:'Total'};
-  let h=`<h3>${t.h}</h3>`;if(!ks.length)return h+`<small class="note">${t.none}</small>`;let ts=0,tb=0;
+  let h=mgIdleHtml()+`<h3>${t.h}</h3>`;if(!ks.length)return h+`<small class="note">${t.none}</small>`;let ts=0,tb=0;
   const ret=x=>x=='dvm'||x=='exm'||x=='trd';
   const nn=n=>ar?(n==1?'عملية واحدة':n==2?'عمليتين':n<=10?n+' عمليات':n+' عملية'):n+(n==1?' action':' actions');
   const op={dvm:(S.dv||[]).filter(d=>d.bot).reduce((a,d)=>a+(d.ca||d.a),0),exm:(S.ex||[]).filter(x=>x.bot).reduce((a,x)=>a+x.c,0),trd:Object.values((S.mgr&&S.mgr.bot)||{}).reduce((a,b)=>a+b.c,0)};let to=0;
@@ -4202,16 +4222,16 @@ function mgrBiz(){const l=S.mgr.biz;if(!l||S.mgr.bizOn===false||adminOn)return;l
     if(best<0)break;const c=cost(best,1);budget-=c;S.cash-=c;S.own[best]++;n++}
   if(n){mgRec('biz',n,b0-budget);drawCity();update();mgSt('biz','✅ اشترى '+n+' مشروع دلوقتي','✅ Just bought '+n)}else mgSt('biz',S.cash>mgFree()?'⏳ سايب الكاش لمدير الصفقات والتصدير':'⏳ مستني الكاش يكفي المشروع الجاي',S.cash>mgFree()?'⏳ Leaving cash for the deals and export managers':'⏳ Waiting for cash for the next project')}
 // upgrades manager (mgr2): cheapest upgrades first, within 15/30/50% of cash, 3 a tick
-function mgrUps(){const g=S.mgr,l=g.ups;if(!l||g.upsOn===false||adminOn)return;let budget=mgFree()*[0,.15,.3,.5][l],n=0;const b0=budget;
+function mgrUps(){const g=S.mgr,l=g.ups;if(!l||g.upsOn===false||adminOn)return;let budget=mgBud([0,.15,.3,.5][l]),n=0;const b0=budget;
   const todo=UPS.map((u,i)=>[pay(u[0]),i]).filter(([c,i])=>!has(i)).sort((a,b)=>a[0]-b[0]);
   if(!todo.length)mgSt('ups','✅ اشترى كل التحسينات','✅ Bought every upgrade');else mgSt('ups','⏳ التحسين الجاي بـ '+money(todo[0][0])+' · بيصرف لحد '+money(budget),'⏳ Next upgrade '+money(todo[0][0])+' · spends up to '+money(budget));
   for(const [c,i] of todo){if(n>=3||c>budget)break;budget-=c;S.cash-=c;S.ups.push(i);n++}
   if(n){mgRec('ups',n,b0-budget);try{renderUps()}catch(e){}update();save();toast(fill(XL().mgUpsT,{n}))}}
 // luxury manager (mgr2): cheapest luxury items not owned, within 5/10/20% of cash, 2 a tick
-function mgrLux(){const g=S.mgr,l=g.lux;if(!l||g.luxOn===false||adminOn)return;let budget=mgFree()*[0,.05,.1,.2][l],n=0;const b0=budget;if(!S.luxc)S.luxc={};
+function mgrLux(){const g=S.mgr,l=g.lux;if(!l||g.luxOn===false||adminOn)return;let budget=mgBud([0,.05,.1,.2][l]),n=0;const b0=budget;if(!S.luxc)S.luxc={};
   const todo=LUX.map((x,i)=>[pay(luxPrice(i)),i]).filter(([c,i])=>c>0&&!S.lux.includes(i)).sort((a,b)=>a[0]-b[0]);const got=[];
   if(!todo.length)mgSt('lux','✅ اشترى كل الحاجات الفاخرة','✅ Owns every luxury item');else mgSt('lux','⏳ الحاجة الجاية بـ '+money(todo[0][0])+' · بيصرف لحد '+money(budget),'⏳ Next item '+money(todo[0][0])+' · spends up to '+money(budget));
-  for(const [c,i] of todo){if(n>=4||c>budget)break;budget-=c;S.cash-=c;S.lux.push(i);S.luxc[i]=c;got.push(S.lang=='ar'?LUX[i][1]:LUX[i][2]);n++}
+  for(const [c,i] of todo){if(n>=(mgIdle()>1?12:4)||c>budget)break;budget-=c;S.cash-=c;S.lux.push(i);S.luxc[i]=c;got.push(S.lang=='ar'?LUX[i][1]:LUX[i][2]);n++}
   if(n){mgRec('lux',n,b0-budget);try{updLux()}catch(e){}try{socSync(true)}catch(e){}update();save();toast(fill(XL().mgLuxT,{n:got.join('، ')}))}}
 function mgrTrd(){const g=S.mgr,l=g.trd;if(!l||g.trdOn===false||adminOn)return;mgSt('trd','📈 ماسك '+Object.keys(g.bot||{}).length+'/'+trdMax()+' أسهم · بيشتري لما السهم ينزل '+g.dip+'%','📈 Holding '+Object.keys(g.bot||{}).length+'/'+trdMax()+' · buys on a '+g.dip+'% dip');const A=XL(),t=tickNow(),mk=MKT[g.tm]?g.tm:'fant',ids=MKT[mk].list.map(x=>x[0]);
   for(const id of Object.keys(g.bot)){const b=g.bot[id],h=S.stocks[id];if(!h||!STK[id]){delete g.bot[id];continue}const p=price(id),q=Math.min(b.q,h.q),avg=b.c/b.q;
@@ -8159,7 +8179,7 @@ function mgWx(sell){const td=wxNow(),tm=wxOf(evDay()+1),ar=S.lang!='en',f=i=>(1+
   return {f,sold,ar:ar?w:'',en:ar?'':w}}
 mgrBiz=function(){const l=S.mgr.biz,gold=perkOn('perk_mgr');if(!(l||gold)||adminOn)return;
   if(gold&&!S.mgr.gI){S.mgr.gI=1;S.mgr.bizOn=true}if(S.mgr.bizOn===false)return;
-  let budget=mgFree()*(gold?.5:[0,.1,.2,.35][l]),n=0,u=[];const b0=budget,c0=S.cash;
+  let budget=mgBud(gold?.5:[0,.1,.2,.35][l]),n=0,u=[];const b0=budget,c0=S.cash;
   if(gold)UPS.forEach((x,i)=>{if(has(i))return;const c=pay(x[0]);if(c<=budget){budget-=c;S.cash-=c;S.ups.push(i);u.push(i)}});
   // eff1: the golden manager also buys one efficiency level per round, the cheapest one
   let ef=null;if(gold&&typeof effPrice=='function')try{let bp=Infinity;EFF.forEach(e=>{const k=e[0];if(effLv(k)>=EFF_MAX||effSave(k)<=0)return;const c=effPrice(k);if(c<bp){bp=c;ef=k}});

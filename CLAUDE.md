@@ -872,3 +872,14 @@
   They sum to netWorth(). go 're' → sub3.bank='re' + navGo('bank') + exRender('bank'); others → navGo.
 - `nwSnap()` keeps S.nwH ([t, value], 48 points, one per 30 min; every 60 s check). `nwSpark()` draws the SVG line, with the change since the first point.
 - Tip when idle cash is more than 40% of wealth.
+
+## Idle cash investing (mgr8)
+- `mgIdle()`: when cash / netWorth is over 35%, it returns ×1…×4 (×4 at about 46%). Off with `S.mgr.idleOn===false` (toggle `[data-mgidle]` in the card).
+- `mgBud(f)` = min(free×f×boost, free×60% when boosted). Used by mgGo (com, rem, wcm, mgm), mgrLux, mgrUps and mgrBiz.
+  - With a boost, mgGo does 3× the rounds, and spend over the normal budget only takes moves with cost/gain ≤ `MG_IPB` (7 days).
+  - Lux: up to 12 buys a tick. Biz keeps its own 2-day payback guard.
+  - Stocks, deals and exports are never boosted.
+- Card `mgIdleHtml()` sits at the top of the managers report (mgRepHtml): share, boost, missing investing managers (`mgIdleMiss`, MG_INV).
+  - `[data-mgia]` → `mgAllDo()`: the player taps it; it hires or upgrades the investing managers, level 1 for all first, then 2, then 3, up to half the cash (`mgAllPlan`). Never automatic.
+- nwOpen's tip links to the managers (data-nwg="mgr" → updGo('mgr')).
+- Test (owner save copy): one tap did 13 steps for 51Qi; income 210→424T/s in 2 min, idle 45%→30%.
