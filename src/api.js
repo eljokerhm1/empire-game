@@ -419,7 +419,7 @@ export async function handleApi(request, env, path) {
       if (evr) return evr;
       const cvr = await civicRoute({ db, path, body, json, player: b => player(db, b) });
       if (cvr) return cvr;
-      const ctr = await cityRoute({ db, path, body, json, player: b => player(db, b) });
+      const ctr = await cityRoute({ db, path, body, json, player: b => player(db, b), cc: env.PPP_TEST || request.cf?.country || '' });
       if (ctr) return ctr;
       const cal = await calRoute({ db, path, body, json, player: b => player(db, b) });
       if (cal) return cal;

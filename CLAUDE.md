@@ -611,3 +611,11 @@
   credit ≤ −2, `S.bk {n, at, ban}` (no loans for BK_BAN 72 h), income ×1.5 for 2 h. Never touches gems, VIP, album, influence, achievements.
 - UI: red card `#dbC` on top of Home, dialog `#bkdDlg` (sell assets, settle 70% once, +12 h once for +10%, ask a friend, declare now),
   result `#bkDlg` (both exempt from calm mode). netWorth is wrapped (− debt). Push kind 'dbt' 1 h before due. Events bk_* (FUSE row 'bk').
+
+## League by country (fbl1)
+- spn rows have `lg` (league). Server (src/city.js): local league = SPN_CC[IP country] or SPN_CUR[currency] or '' (the original made-up
+  league, old rows); SPN_ELITE eu (1e11 wealth) and wd (1e14). Seeds of league '' are unchanged; other leagues add the id to the seed.
+  spn/state|set take `lg`; one sponsored team a week in any league; answer adds lg, lgs, local, mineLg, mineT; prize uses last week's league.
+- Client: teams = real city names + made-up mascots (FBC cities, FBM mascots, `fbTeam(lg, t)`), never real club names, nicknames or
+  badges (trademarks). League names FBLN, tabs `.fblg` in #fbDlg (locked tabs show the wealth needed). New country: add it to SPN_CC,
+  FBC and FBLN. Events fb_lg_<k>.

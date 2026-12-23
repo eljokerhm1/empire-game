@@ -1166,6 +1166,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .vr-bronze{box-shadow:0 0 0 2px #e09a62,0 0 10px -2px #e09a62aa!important}.vr-diamond{box-shadow:0 0 0 2px #7dd3fc,0 0 0 4px #e0f2fe55,0 0 16px -2px #38bdf8cc!important}
 .vk-bronze{border-color:#e09a6288}.vk-diamond{border-color:#7dd3fcaa;box-shadow:0 30px 60px -30px #000,inset 0 1px 0 #e0f2fe55,0 0 30px -8px #38bdf8aa}
 .dbc{display:flex;flex-direction:column;gap:2px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:14px;border:1px solid #ef444488;background:linear-gradient(135deg,#3b0d0d,#1f0a0a);color:#fecaca;text-align:start;font:inherit;cursor:pointer;animation:dbp 2s ease-in-out infinite}.dbc b{color:#fff}.dbc span{font-size:.88em}@keyframes dbp{50%{border-color:#ef4444}}@media (prefers-reduced-motion:reduce){.dbc{animation:none}}.bkdlg .bko{font-weight:700;color:#fca5a5}.bkbt{display:grid;gap:8px;margin-top:10px}.bkbt .bkx{color:#fca5a5}.bkdlg .bkl{color:#fca5a5;font-weight:700}.bkdlg .bkk{color:#86efac}.bkdlg .bkb{color:#fde68a;font-weight:700}
+.fblg{display:flex;gap:6px;overflow-x:auto;margin:4px 0 8px;padding-bottom:2px}.fblg button{flex:none;padding:6px 10px;border-radius:999px;border:1px solid #ffffff22;background:#ffffff0d;color:inherit;font:inherit;font-size:.85em;white-space:nowrap}.fblg button.on{background:#f5c45133;border-color:#f5c451;color:#fde68a}.fblg button.lk{opacity:.55}
 </style>
 </head>
 <body class="onhome">
@@ -8444,7 +8445,37 @@ function ivOpen(){const L=IVT();evLog('iv_open');const v=ivState(),x=lrnDlg('ivD
 
 /* football league: results come from the server (spn/state) */
 const FBT=[['نسور الصحراء','Desert Eagles','#f5c451'],['موج الخليج','Gulf Waves','#60a5fa'],['أسود النيل','Nile Lions','#ff6b6b'],['نجوم المدينة','City Stars','#c084fc'],['صقور الجبل','Mountain Falcons','#3ddc84'],['برق الشمال','North Lightning','#facc15'],['فرسان الواحة','Oasis Knights','#f97316'],['قراصنة البحر','Sea Raiders','#22d3ee']];
-const fbN=t=>FBT[t]?FBT[t][S.lang=='en'?1:0]:'?';
+/* leagues (fbl1): real cities with made-up team names (no real club names or badges); '' = the original league */
+const FBM=[['صقور','Falcons'],['نمور','Tigers'],['شهب','Meteors'],['ذئاب','Wolves'],['فهود','Panthers'],['برق','Thunder'],['أمواج','Waves'],['نجوم','Stars']];
+const FBC={eg:'القاهرة|Cairo,الإسكندرية|Alexandria,الجيزة|Giza,المنصورة|Mansoura,أسوان|Aswan,بورسعيد|Port Said,طنطا|Tanta,الأقصر|Luxor',
+ sa:'الرياض|Riyadh,جدة|Jeddah,مكة|Makkah,الدمام|Dammam,المدينة|Madinah,أبها|Abha,تبوك|Tabuk,الطائف|Taif',
+ ae:'دبي|Dubai,أبوظبي|Abu Dhabi,الشارقة|Sharjah,العين|Al Ain,عجمان|Ajman,رأس الخيمة|Ras Al Khaimah,الفجيرة|Fujairah,أم القيوين|Umm Al Quwain',
+ kw:'الكويت|Kuwait City,الجهراء|Jahra,الأحمدي|Ahmadi,حولي|Hawalli,الفروانية|Farwaniya,السالمية|Salmiya,الفحيحيل|Fahaheel,مبارك الكبير|Mubarak Al-Kabeer',
+ qa:'الدوحة|Doha,الريان|Al Rayyan,الوكرة|Al Wakrah,الخور|Al Khor,لوسيل|Lusail,الشمال|Al Shamal,مسيعيد|Mesaieed,دخان|Dukhan',
+ bh:'المنامة|Manama,المحرق|Muharraq,الرفاع|Riffa,مدينة عيسى|Isa Town,سترة|Sitra,مدينة حمد|Hamad Town,البديع|Budaiya,الزلاق|Zallaq',
+ om:'مسقط|Muscat,صلالة|Salalah,صحار|Sohar,نزوى|Nizwa,صور|Sur,البريمي|Buraimi,عبري|Ibri,الرستاق|Rustaq',
+ ma:'الدار البيضاء|Casablanca,الرباط|Rabat,مراكش|Marrakesh,فاس|Fez,طنجة|Tangier,أكادير|Agadir,مكناس|Meknes,وجدة|Oujda',
+ dz:'الجزائر|Algiers,وهران|Oran,قسنطينة|Constantine,عنابة|Annaba,سطيف|Setif,تلمسان|Tlemcen,بجاية|Bejaia,باتنة|Batna',
+ tn:'تونس|Tunis,صفاقس|Sfax,سوسة|Sousse,بنزرت|Bizerte,القيروان|Kairouan,قابس|Gabes,المنستير|Monastir,نابل|Nabeul',
+ jo:'عمّان|Amman,إربد|Irbid,الزرقاء|Zarqa,العقبة|Aqaba,السلط|Salt,مادبا|Madaba,الكرك|Karak,جرش|Jerash',
+ iq:'بغداد|Baghdad,البصرة|Basra,الموصل|Mosul,أربيل|Erbil,النجف|Najaf,كربلاء|Karbala,السليمانية|Sulaymaniyah,الناصرية|Nasiriyah',
+ gb:'لندن|London,مانشستر|Manchester,ليفربول|Liverpool,برمنغهام|Birmingham,ليدز|Leeds,نيوكاسل|Newcastle,غلاسكو|Glasgow,بريستول|Bristol',
+ es:'مدريد|Madrid,برشلونة|Barcelona,فالنسيا|Valencia,إشبيلية|Seville,بلباو|Bilbao,مالقة|Malaga,سرقسطة|Zaragoza,غرناطة|Granada',
+ de:'برلين|Berlin,ميونخ|Munich,هامبورغ|Hamburg,دورتموند|Dortmund,كولونيا|Cologne,فرانكفورت|Frankfurt,شتوتغارت|Stuttgart,لايبزيغ|Leipzig',
+ it:'روما|Rome,ميلانو|Milan,تورينو|Turin,نابولي|Naples,فلورنسا|Florence,جنوة|Genoa,بولونيا|Bologna,البندقية|Venice',
+ fr:'باريس|Paris,مرسيليا|Marseille,ليون|Lyon,ليل|Lille,نيس|Nice,بوردو|Bordeaux,تولوز|Toulouse,نانت|Nantes',
+ us:'نيويورك|New York,لوس أنجلوس|Los Angeles,شيكاغو|Chicago,ميامي|Miami,هيوستن|Houston,سياتل|Seattle,بوسطن|Boston,دالاس|Dallas',
+ eu:'مدريد|Madrid,لندن|London,ميونخ|Munich,ميلانو|Milan,باريس|Paris,مانشستر|Manchester,برشلونة|Barcelona,أمستردام|Amsterdam',
+ wd:'القاهرة|Cairo,الرياض|Riyadh,دبي|Dubai,لندن|London,مدريد|Madrid,ريو دي جانيرو|Rio de Janeiro,بوينس آيرس|Buenos Aires,طوكيو|Tokyo'};
+const FBLN={'':['🏆 دوري البيزنس','🏆 Business league'],eg:['🇪🇬 دوري مصر','🇪🇬 Egypt league'],sa:['🇸🇦 دوري السعودية','🇸🇦 Saudi league'],ae:['🇦🇪 دوري الإمارات','🇦🇪 UAE league'],
+ kw:['🇰🇼 دوري الكويت','🇰🇼 Kuwait league'],qa:['🇶🇦 دوري قطر','🇶🇦 Qatar league'],bh:['🇧🇭 دوري البحرين','🇧🇭 Bahrain league'],om:['🇴🇲 دوري عُمان','🇴🇲 Oman league'],
+ ma:['🇲🇦 دوري المغرب','🇲🇦 Morocco league'],dz:['🇩🇿 دوري الجزائر','🇩🇿 Algeria league'],tn:['🇹🇳 دوري تونس','🇹🇳 Tunisia league'],jo:['🇯🇴 دوري الأردن','🇯🇴 Jordan league'],
+ iq:['🇮🇶 دوري العراق','🇮🇶 Iraq league'],gb:['🇬🇧 دوري بريطانيا','🇬🇧 British league'],es:['🇪🇸 دوري إسبانيا','🇪🇸 Spanish league'],de:['🇩🇪 دوري ألمانيا','🇩🇪 German league'],
+ it:['🇮🇹 دوري إيطاليا','🇮🇹 Italian league'],fr:['🇫🇷 دوري فرنسا','🇫🇷 French league'],us:['🇺🇸 دوري أمريكا','🇺🇸 US league'],eu:['🇪🇺 دوري أبطال أوروبا للبيزنس','🇪🇺 European business league'],wd:['🌍 دوري العالم للبيزنس','🌍 World business league']};
+const fbLgN=k=>(FBLN[k]||FBLN[''])[S.lang=='en'?1:0];
+// team t of league k: [ar, en, colour]; the mascot turns with the league so one city never always gets the same one
+function fbTeam(k,t){if(!k||!FBC[k])return FBT[t];const c=FBC[k].split(',')[t].split('|'),o=[...k].reduce((a,ch)=>a+ch.charCodeAt(0),0)%8,m=FBM[(t+o)%8];return [m[0]+' '+c[0],c[1]+' '+m[1],FBT[t][2]]}
+const fbN=t=>{const x=fbTeam(FB_?FB_.lg:'',t);return x?x[S.lang=='en'?1:0]:'?'};
 const FBX=()=>S.lang=='en'?{t:'⚽ Business league',card:'Sponsor a team this week',sub:'8 teams, one round every day at 8 PM (UAE time). Sponsor one team for the week: each win pays you, a draw pays a little. Sponsor by Wednesday and if your team wins the league you get {g} 💎.',
   pick:'Sponsor for {m}',my:'Your team: {n}',fans:'{n} sponsors',tbl:'Table',res:'Results',next:'Next round in {t}',get:'Collect {m}',won:'{w} wins · {d} draws',prize:'🏆 Your team won last week! Collect {g} 💎',
   noCash:'Not enough cash',home:'{n} · {p} pts, #{r}',sponsored:'⚽ You sponsor {n}!',P:'P',W:'W',D:'D',L:'L',Pts:'Pts',late:'Sponsored after Wednesday: no league prize this week'}
@@ -8452,30 +8483,34 @@ const FBX=()=>S.lang=='en'?{t:'⚽ Business league',card:'Sponsor a team this we
   pick:'ارعاه بـ {m}',my:'فريقك: {n}',fans:'{n} راعي',tbl:'الترتيب',res:'النتايج',next:'الجولة الجاية بعد {t}',get:'استلم {m}',won:'{w} فوز · {d} تعادل',prize:'🏆 فريقك كسب الدوري الأسبوع اللي فات! استلم {g} 💎',
   noCash:'الكاش مش كفاية',home:'{n} · {p} نقطة، المركز {r}',sponsored:'⚽ انت راعي {n}!',P:'لعب',W:'ف',D:'ت',L:'خ',Pts:'نقاط',late:'رعيت بعد الأربع: مفيش جايزة دوري الأسبوع ده'};
 let FB_=null;const fbCost=()=>Math.max(1,Math.round(rMoney(1)));
-async function fbLoad(){if(!me)return;const {ok,d}=await xApi('spn/state');if(ok){FB_=d;fbCard()}}
+let fbLg=null;async function fbLoad(lg){if(!me)return;if(lg!==undefined)fbLg=lg;const {ok,d}=await xApi('spn/state',fbLg!==null?{lg:fbLg}:{});if(ok){FB_=d;fbCard()}}
 function fbPay(){const d=FB_;if(!d||d.mine<0)return {v:0,r:[]};S.fb=S.fb&&S.fb.w==d.w?S.fb:{w:d.w,got:[]};let v=0,w=0,dr=0;const r=[];
   d.rounds.forEach((R,i)=>{if(i<d.mineD)return;R.m.forEach(m=>{if(m.length<4||(m[0]!=d.mine&&m[1]!=d.mine))return;const me_=m[0]==d.mine?m[2]:m[3],ot=m[0]==d.mine?m[3]:m[2];if(me_>ot)w++;else if(me_==ot)dr++;if(S.fb.got.includes(i))return;
     if(me_>ot){v+=rMoney(.5);r.push(i)}else if(me_==ot){v+=rMoney(.15);r.push(i)}else r.push(i)})});return {v:Math.round(v),r,w,dr}}
-function fbCard(){const c=$('#fbC');if(!c)return;const d=FB_;c.hidden=!(me&&d);if(c.hidden)return;const L=FBX();$('#fbK').textContent=L.t.replace(/^⚽\s*/,'');
+function fbCard(){const c=$('#fbC');if(!c)return;const d=FB_;c.hidden=!(me&&d);if(c.hidden)return;const L=FBX();$('#fbK').textContent=L.t.replace(/^⚽\s*/,'')+' · '+fbLgN(d.lg);
   const p=fbPay(),rk=d.table.findIndex(t=>t.t==d.mine);$('#fbH').textContent=d.last.prize?lrnJ(L.prize,{g:d.prizeGems}):p.v>0?lrnJ(L.get,{m:money(p.v)}):d.mine>=0?lrnJ(L.home,{n:fbN(d.mine),p:d.table[rk].pts,r:rk+1}):L.card;
   $('#fbDot').hidden=!(d.last.prize||p.v>0||d.mine<0)}
-function fbOpen(){const L=FBX();evLog('fb_open');if(!me||!FB_){toast(EVT().err);fbLoad();return}const x=lrnDlg('fbDlg','fbd');
-  const draw=()=>{const d=FB_,p=fbPay(),n=Date.now(),nx=d.rounds.find(r=>r.at>n);let b='<h2>'+H_(L.t)+'</h2><p class="note">'+H_(lrnJ(L.sub,{g:d.prizeGems}))+'</p>';
+function fbOpen(){const L=FBX();evLog('fb_open');if(fbLg!==null){fbLg=null;fbLoad()}if(!me||!FB_){toast(EVT().err);fbLoad();return}const x=lrnDlg('fbDlg','fbd');
+  const draw=()=>{const d=FB_,p=fbPay(),n=Date.now(),nx=d.rounds.find(r=>r.at>n);let b='<h2>'+H_(L.t)+'</h2>'+fbTabs(d)+'<p class="note">'+H_(lrnJ(L.sub,{g:d.prizeGems}))+'</p>';
+    if(d.mineLg!=null&&d.mineLg!==d.lg)b+='<p class="fmnote">'+H_(lrnJ(FBX2().other,{n:fbLgN(d.mineLg)}))+'</p>';
     if(d.last.prize)b+='<button type="button" class="pri" id="fbPz">'+H_(lrnJ(L.prize,{g:d.prizeGems}))+'</button>';
     if(d.mine>=0){b+='<div class="exsum"><span>'+H_(lrnJ(L.my,{n:fbN(d.mine)}))+'</span><small>'+H_(lrnJ(L.won,{w:p.w,d:p.dr}))+(d.mineD>d.late?' · '+H_(L.late):'')+'</small></div>';if(p.v>0)b+='<button type="button" class="pri" id="fbGet">'+H_(lrnJ(L.get,{m:money(p.v)}))+'</button>'}
     if(nx)b+='<p class="note">'+H_(lrnJ(L.next,{t:exLeft(nx.at-n)}))+'</p>';
-    if(d.mine<0)b+='<p class="fbpk">'+H_(lrnJ(L.pick,{m:money(fbCost())}))+' ← ⚽</p>';
+    if(d.mine<0&&d.mineLg==null)b+='<p class="fbpk">'+H_(lrnJ(L.pick,{m:money(fbCost())}))+' ← ⚽</p>';
     b+='<p class="exl">'+H_(L.tbl)+'</p><table class="fbt"><tr><th></th><th></th><th>'+L.P+'</th><th>'+L.W+'</th><th>'+L.D+'</th><th>'+L.L+'</th><th>'+L.Pts+'</th><th></th></tr>'
-      +d.table.map((t,i)=>'<tr class="'+(t.t==d.mine?'on':'')+'"><td>'+(i+1)+'</td><td><i style="background:'+FBT[t.t][2]+'"></i>'+H_(fbN(t.t))+'<small>'+H_(lrnJ(L.fans,{n:d.fans[t.t]||0}))+'</small></td><td>'+t.p+'</td><td>'+t.w+'</td><td>'+t.d+'</td><td>'+t.l+'</td><td><b>'+t.pts+'</b></td><td>'
-        +(d.mine<0?'<button type="button" class="sec sm" data-fb="'+t.t+'">⚽</button>':'')+'</td></tr>').join('')+'</table>';
+      +d.table.map((t,i)=>'<tr class="'+(t.t==d.mine?'on':'')+'"><td>'+(i+1)+'</td><td><i style="background:'+fbTeam(d.lg,t.t)[2]+'"></i>'+H_(fbN(t.t))+'<small>'+H_(lrnJ(L.fans,{n:d.fans[t.t]||0}))+'</small></td><td>'+t.p+'</td><td>'+t.w+'</td><td>'+t.d+'</td><td>'+t.l+'</td><td><b>'+t.pts+'</b></td><td>'
+        +(d.mine<0&&d.mineLg==null?'<button type="button" class="sec sm" data-fb="'+t.t+'">⚽</button>':'')+'</td></tr>').join('')+'</table>';
     const pl=d.rounds.map((r,i)=>[r,i]).filter(([r])=>r.m[0].length>3).reverse().slice(0,2);
     if(pl.length)b+='<p class="exl">'+H_(L.res)+'</p>'+pl.map(([r])=>'<div class="fbr">'+r.m.map(m=>'<span class="'+(m[0]==d.mine||m[1]==d.mine?'on':'')+'">'+H_(fbN(m[0]))+' <b dir="ltr">'+m[2]+' - '+m[3]+'</b> '+H_(fbN(m[1]))+'</span>').join('')+'</div>').join('');
     x.innerHTML=b+'<div class="row"><button class="sec" data-close>'+H_(EVT().close)+'</button></div>'};
-  draw();x.onclick=async e=>{const t=e.target;if(t.id=='fbGet'){const p=fbPay();S.fb.got.push(...p.r);earn(p.v);toast('+'+money(p.v));try{celebrate()}catch(x){}evLog('fb_get');update();save();draw();fbCard();return}
+  draw();x.onclick=async e=>{const t=e.target;const lt=t.closest('[data-fblg]');if(lt){if(lt.dataset.lock){toast(lt.dataset.lock);return}await fbLoad(lt.dataset.fblg);evLog('fb_lg_'+(lt.dataset.fblg||'x'));draw();return}
+    if(t.id=='fbGet'){const p=fbPay();S.fb.got.push(...p.r);earn(p.v);toast('+'+money(p.v));try{celebrate()}catch(x){}evLog('fb_get');update();save();draw();fbCard();return}
     if(t.id=='fbPz'){t.disabled=true;const {ok,d}=await xApi('spn/claim');if(ok){FB_=d;lrnGems(d.gems);try{celebrate()}catch(x){}toast('+'+d.prizeGems+' 💎');evLog('fb_prize')}else toast(EVT().err);draw();fbCard();return}
-    const k=t.closest('[data-fb]');if(!k)return;if(S.cash<fbCost()){toast(L.noCash);return}k.disabled=true;const c=fbCost();const {ok,d}=await xApi('spn/set',{t:+k.dataset.fb});
+    const k=t.closest('[data-fb]');if(!k)return;if(S.cash<fbCost()){toast(L.noCash);return}k.disabled=true;const c=fbCost();const {ok,d}=await xApi('spn/set',{t:+k.dataset.fb,lg:FB_.lg});
     if(ok){S.cash-=c;FB_=d;S.fb={w:d.w,got:d.rounds.map((r,i)=>i).filter(i=>i<d.mineD)};toast(lrnJ(L.sponsored,{n:fbN(d.mine)}));evLog('fb_pick');update();save()}else toast(EVT().err);draw();fbCard()}}
 
+const FBX2=()=>S.lang=='en'?{other:'You sponsor a team in {n} this week.',lock:'🔒 Opens at {m} wealth'}:{other:'انت راعي فريق في {n} الأسبوع ده.',lock:'🔒 بيفتح من ثروة {m}'};
+function fbTabs(d){if(!d.lgs)return '';return '<div class="fblg">'+d.lgs.map(x=>'<button type="button" class="'+(x.k===d.lg?'on':'')+(x.ok?'':' lk')+'" data-fblg="'+H_(x.k)+'"'+(x.ok?'':' data-lock="'+H_(lrnJ(FBX2().lock,{m:money(x.min)}))+'"')+'>'+H_(fbLgN(x.k))+(x.ok?'':' 🔒')+(x.k===d.mineLg?' ⚽':'')+'</button>').join('')+'</div>'}
 /* cards into the today board */
 {const L=$('#tdL'),a=$('#prC');if(L&&a){a.insertAdjacentHTML('afterend','<button type="button" id="fbC" class="paperc" hidden><span class="ppi">⚽</span><span class="ppt"><small id="fbK"></small><b id="fbH" dir="auto"></b></span><i class="ppd" id="fbDot" hidden></i></button>'
   +'<button type="button" id="ivC" class="paperc" hidden><span class="ppi">🎤</span><span class="ppt"><small id="ivK"></small><b id="ivH" dir="auto"></b></span><i class="ppd" id="ivDot" hidden></i></button>'

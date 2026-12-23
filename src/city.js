@@ -31,6 +31,7 @@ export async function citySetup(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS duel_a ON duel (a, st)'), db.prepare('CREATE INDEX IF NOT EXISTS duel_b ON duel (b, st)'),
     db.prepare('CREATE TABLE IF NOT EXISTS spn (w INTEGER NOT NULL, player TEXT NOT NULL, t INTEGER NOT NULL, d INTEGER NOT NULL, PRIMARY KEY (w, player))'),
   ]);
+  try { await db.prepare("ALTER TABLE spn ADD COLUMN lg TEXT NOT NULL DEFAULT ''").run(); } catch { /* already there */ }
   ready = true;
 }
 
@@ -72,7 +73,7 @@ export async function frnHosted(db, id) {
   } catch { return []; }
 }
 
-export async function cityRoute({ db, path, body, json, player }) {
+export async function cityRoute({ db, path, body, json, player, cc = '' }) {
   if (!/^(myr|frn|spn|duel|yr)\//.test(path)) return null;
   const me = await player(body);
   if (!me) return json({ error: 'auth' }, 401);
@@ -137,28 +138,38 @@ export async function cityRoute({ db, path, body, json, player }) {
   /* ---- football league ---- */
   if (path.startsWith('spn/')) {
     const dow = d - (7 * w - 3);
+    // leagues (fbl1): the local league comes from the country the game is opened from (else the currency); the European and world
+    // leagues open with wealth. Old rows have lg '' (the original league, kept for countries without their own).
+    const local = SPN_CC[String(cc || '').toUpperCase()] || SPN_CUR[me.cur] || '';
+    const lgs = [{ k: local, min: 0, ok: true }, ...SPN_ELITE.map(([k, min]) => ({ k, min, ok: (me.wealth || 0) >= min }))];
+    const okLg = k => lgs.some(x => x.k === k && x.ok);
+    const mine0 = await db.prepare('SELECT t, d, lg FROM spn WHERE w = ?1 AND player = ?2').bind(w, me.id).first();
+    const want = typeof body.lg === 'string' ? body.lg : null;
+    const lg = want !== null && okLg(want) ? want : mine0 ? mine0.lg : local;
     if (path === 'spn/set') {
       const t = Number(body.t);
-      if (!Number.isInteger(t) || t < 0 || t >= SPN_TEAMS) return json({ error: 'bad_input' }, 400);
+      if (!Number.isInteger(t) || t < 0 || t >= SPN_TEAMS || (want !== null && !okLg(want))) return json({ error: 'bad_input' }, 400);
       const first = now >= spnKick(w, dow) ? dow + 1 : dow; // a round already played today does not count
-      const r = await db.prepare('INSERT OR IGNORE INTO spn (w, player, t, d) VALUES (?1, ?2, ?3, ?4)').bind(w, me.id, t, first).run();
+      const r = await db.prepare('INSERT OR IGNORE INTO spn (w, player, t, d, lg) VALUES (?1, ?2, ?3, ?4, ?5)').bind(w, me.id, t, first, lg).run();
       if (!r.meta.changes) return json({ error: 'claimed' }, 409);
     }
     if (path === 'spn/claim') {
-      const last = await db.prepare('SELECT t, d FROM spn WHERE w = ?1 AND player = ?2').bind(w - 1, me.id).first();
-      if (!last || last.d > SPN_LATE || last.t !== spnTable(w - 1, Infinity)[0].t) return json({ error: 'no_prize' }, 409);
+      const last = await db.prepare('SELECT t, d, lg FROM spn WHERE w = ?1 AND player = ?2').bind(w - 1, me.id).first();
+      if (!last || last.d > SPN_LATE || last.t !== spnTable(w - 1, Infinity, last.lg)[0].t) return json({ error: 'no_prize' }, 409);
       const c = await db.prepare('INSERT OR IGNORE INTO claims (player, key, created) VALUES (?1, ?2, ?3)').bind(me.id, 'spn:' + (w - 1), now).run();
       if (!c.meta.changes) return json({ error: 'claimed' }, 409);
       await db.batch([db.prepare('UPDATE players SET gems = gems + ?2 WHERE id = ?1').bind(me.id, SPN_GEMS), gemLog(db, me.id, SPN_GEMS, 'league ' + (w - 1))]);
     }
     if (['spn/state', 'spn/set', 'spn/claim'].includes(path)) {
-      const mine = await db.prepare('SELECT t, d FROM spn WHERE w = ?1 AND player = ?2').bind(w, me.id).first();
-      const last = await db.prepare('SELECT t, d FROM spn WHERE w = ?1 AND player = ?2').bind(w - 1, me.id).first();
-      const { results: fans } = await db.prepare('SELECT t, COUNT(*) AS n FROM spn WHERE w = ?1 GROUP BY t').bind(w).all();
+      const m1 = await db.prepare('SELECT t, d, lg FROM spn WHERE w = ?1 AND player = ?2').bind(w, me.id).first();
+      const mine = m1 && m1.lg === lg ? m1 : null;
+      const last = await db.prepare('SELECT t, d, lg FROM spn WHERE w = ?1 AND player = ?2').bind(w - 1, me.id).first();
+      const { results: fans } = await db.prepare('SELECT t, COUNT(*) AS n FROM spn WHERE w = ?1 AND lg = ?2 GROUP BY t').bind(w, lg).all();
       const got = last ? await db.prepare('SELECT 1 AS x FROM claims WHERE player = ?1 AND key = ?2').bind(me.id, 'spn:' + (w - 1)).first('x') : null;
-      const champ = spnTable(w - 1, Infinity)[0].t;
+      const champ = spnTable(w - 1, Infinity, last ? last.lg : lg)[0].t;
       const g = await db.prepare('SELECT gems FROM players WHERE id = ?1').bind(me.id).first('gems');
-      return json({ ok: true, w, dow, start: spnKick(w, 0) - SPN_KICK, rounds: spnRounds(w, now), table: spnTable(w, now), mine: mine ? mine.t : -1, mineD: mine ? mine.d : -1,
+      return json({ ok: true, w, dow, start: spnKick(w, 0) - SPN_KICK, rounds: spnRounds(w, now, lg), table: spnTable(w, now, lg), mine: mine ? mine.t : -1, mineD: mine ? mine.d : -1,
+        lg, lgs, local, mineLg: m1 ? m1.lg : null, mineT: m1 ? m1.t : -1, lastLg: last ? last.lg : null,
         fans: Object.fromEntries(fans.map(f => [f.t, f.n])), last: { champ, mine: last ? last.t : -1, prize: !!(last && last.t === champ && last.d <= SPN_LATE && !got) },
         late: SPN_LATE, prizeGems: SPN_GEMS, gems: g });
     }
@@ -241,21 +252,27 @@ export async function cityRoute({ db, path, body, json, player }) {
 
 /* football league: SPN_TEAMS fictional teams, one round a day Mon..Sun at 20:00 UTC+4 (round robin, circle method), results seeded by week */
 export const SPN_TEAMS = 8, SPN_GEMS = 8, SPN_LATE = 2;
+// local leagues by IP country, then by currency; team names (real cities, made-up team names) live on the client (FBL)
+const SPN_CC = { EG: 'eg', SA: 'sa', AE: 'ae', KW: 'kw', QA: 'qa', BH: 'bh', OM: 'om', MA: 'ma', DZ: 'dz', TN: 'tn', JO: 'jo', IQ: 'iq',
+  GB: 'gb', ES: 'es', DE: 'de', IT: 'it', FR: 'fr', US: 'us' };
+const SPN_CUR = { egp: 'eg', sar: 'sa', aed: 'ae', kwd: 'kw', qar: 'qa', bhd: 'bh', omr: 'om', usd: 'us' };
+export const SPN_ELITE = [['eu', 1e11], ['wd', 1e14]];
 const SPN_KICK = 20 * 3600000;
 const spnKick = (w, r) => (7 * w - 3 + r) * DAY - UAE + SPN_KICK;
 function spnRnd(...k) { let h = 2166136261; for (const c of k.join(':')) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 2246822507); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
 function spnGoals(l, ...k) { const L = Math.exp(-l); let p = 1, n = -1; let i = 0; do { n++; p *= spnRnd(...k, i++); } while (p > L && n < 7); return n; }
 function spnPair(r) { const a = [0]; for (let i = 0; i < 7; i++) a.push(1 + (i + r) % 7); return [0, 1, 2, 3].map(i => [a[i], a[7 - i]]); }
-export function spnRounds(w, now) {
-  const str = [...Array(SPN_TEAMS)].map((_, t) => 0.7 + spnRnd('s', w, t) * 0.8);
+export function spnRounds(w, now, lg = '') {
+  const L = lg ? [lg] : []; // '' keeps the original seeds
+  const str = [...Array(SPN_TEAMS)].map((_, t) => 0.7 + spnRnd('s', ...L, w, t) * 0.8);
   return [...Array(7)].map((_, r) => ({ at: spnKick(w, r), m: spnPair(r).map(([a, b]) => {
     if (now < spnKick(w, r)) return [a, b];
-    return [a, b, spnGoals(1.35 * str[a] / str[b] ** 0.5, 'g', w, r, a), spnGoals(1.35 * str[b] / str[a] ** 0.5, 'g', w, r, b)];
+    return [a, b, spnGoals(1.35 * str[a] / str[b] ** 0.5, 'g', ...L, w, r, a), spnGoals(1.35 * str[b] / str[a] ** 0.5, 'g', ...L, w, r, b)];
   }) }));
 }
-export function spnTable(w, now) {
+export function spnTable(w, now, lg = '') {
   const t = [...Array(SPN_TEAMS)].map((_, i) => ({ t: i, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }));
-  for (const r of spnRounds(w, now)) for (const m of r.m) {
+  for (const r of spnRounds(w, now, lg)) for (const m of r.m) {
     if (m.length < 4) continue;
     const [a, b, ga, gb] = m, A = t[a], B = t[b];
     A.p++; B.p++; A.gf += ga; A.ga += gb; B.gf += gb; B.ga += ga;
