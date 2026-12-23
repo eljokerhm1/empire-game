@@ -2622,7 +2622,9 @@ document.querySelectorAll('nav [data-t]').forEach(b=>b.addEventListener('click',
 ecoLang();
 setInterval(()=>{if(document.hidden)return;if(vis('mkt'))updMkt();if(vis('co'))updCo();if(vis('lux'))updLux()},1000);
 
-renderBiz();applyLang();
+// boot guard: a first draw that throws (e.g. a const defined further down) must not stop the rest of the game from starting;
+// it is reported like any error and the next tick draws again, once everything exists
+try{renderBiz();applyLang()}catch(e){try{setTimeout(()=>{throw e},0)}catch(x){}}
 /* offline earnings, up to 8 hours */
 // an admin device in admin mode loads the player save first and switches a moment later: the player save
 // stops updating while admin mode is on, so its age is not time away (every refresh looked like a return)
@@ -6030,7 +6032,7 @@ function ipoSyncCtl(){if(!ipoData||!S)return;const ctl=ipoData.ctl||153000,A=XL(
     if(i.owner==me.id){const co=(S.cos||[]).find(c=>c.ipo==i.id);if(co){const by=i.top&&i.top!=me.id&&i.top_q>=ctl?i.top_name||'?':'';if(by&&!co.ctlBy)toast(fill(A.ipoOwnCtl,{n:by}),7000);co.ctlBy=by;
       const wq=!by&&i.top&&i.top!=me.id&&i.top_q>=105000?Math.floor(i.top_q/3000):0;co.tow=wq?{n:i.top_name||'?',p:wq}:0}}})}
 function ipoDivRaw(){let v=0;const wk=Math.floor(Date.now()/(7*864e5));for(const id in (S&&S.ipoH)||{}){const h=S.ipoH[id];if(!h||!h.q)continue;const own=(S.cos||[]).some(c=>c.ipo==id);if(own)continue;
-    v+=h.q*ipoDpsOf(h)*(h.ctl?IPO_CTLX:1)*(h.re==wk?1.5:1)}return v}
+    v+=h.q*ipoDpsOf(h)*(h.ctl?1.5:1)*(h.re==wk?1.5:1)}return v} // 1.5 = IPO_CTLX, written out: rate() runs at start before that const exists
 const IPO_CTLX=1.5;function agmPay(h,i){return h.q*ipoDpsOf(i.dps!=null?i:h)*(h.ctl?IPO_CTLX:1)*allMult()*xMod('inc')*2*86400}
 function ipoDpsOf(x){return x.dps!=null?x.dps:(x.base||0)/(72*3600)}
 function ipoExtra(d,i){const A=XL(),ctl=ipoData.ctl||153000,h=S.ipoH[i.id],sec=S.lang=='en'?'/s':'/ث',wk=Math.floor(Date.now()/(7*864e5));

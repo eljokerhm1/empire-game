@@ -725,3 +725,6 @@
 
 ## Text size (zm1)
 - Settings row #zmBox (buttons data-zm 0.9/1/1.12/1.25): CSS zoom on <html>, saved per device in localStorage 'empire-zoom', applied by a tiny <head> script before the page draws. Events zoom_09/zoom_1/zoom_112/zoom_125. Full button test passes at 1.25 (btnz.t.js = btn.t.own.js with empire-zoom 1.25). .bkNo shrinks with an ellipsis so the card number never runs into the chip.
+
+## Boot crash fix (Dec 23)
+- Owner's phone (holds a controlling stake in a listed company): 'Cannot access IPO_CTLX before initialization'. ipoDivRaw → wRate → rate → update ran from the first applyLang() before `const IPO_CTLX` (much further down) existed, which stopped the whole start script. ipoDivRaw now writes 1.5 out. The first renderBiz()/applyLang() is wrapped in a boot guard (error rethrown async so it is still reported, the game keeps starting). Test: ipo0.t.js (save with ipoH ctl). Rule: nothing reached from rate()/update() may use a const/let declared later in the script.
