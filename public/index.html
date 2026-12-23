@@ -1170,6 +1170,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .bank .gxb{display:block;margin:2px auto 4px;width:auto;height:24px;min-height:0;padding:0 12px;border-radius:12px;font-size:12px;font-weight:700;line-height:22px;background:#1e293b;border:1px solid #f5c45188;color:#f5c451;box-shadow:none}.gxl{display:grid;gap:8px;margin:10px 0}.gxo{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;text-align:start;gap:2px 10px;padding:10px 12px}
 .gxo b{font-size:16px}.gxo span{grid-row:2;font-size:12px;opacity:.8}.gxo i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800}.gxn{color:#fbbf24;font-weight:700}.gxnote{font-size:12px;opacity:.7}
 #gxBtn[hidden]{display:none!important}
+.wkb .wkr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;padding:10px 0;border-bottom:1px solid rgba(148,163,184,.15)}.wkb .wkr b{font-size:18px}.wkb .wkr small{flex:1 1 100%;font-size:12px}.wkU{color:#4ade80}.wkD{color:#f87171}.wkbest{text-align:center;font-weight:700;color:#fbbf24;margin:10px 0 0}.wkb .row{margin-top:14px}
 #qkW{margin:4px 0 10px}#qkW .pri{width:100%}.qkn{color:var(--mute);font-size:12px;margin:6px 0 0;text-align:center}#qkW[hidden]{display:none}
 .acqk{margin:6px 0;padding:8px 10px;border:1px dashed var(--line,#334);border-radius:10px;font-size:13px}.acqk code{direction:ltr;unicode-bidi:isolate;font-weight:700;user-select:all}.acqk .row{gap:6px;margin-top:6px}.acqk .sec{padding:4px 10px;font-size:12px}
 .acsy{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;color:var(--mute);font-size:13px}.acsy .sec{padding:4px 10px;font-size:12px}.cidx .effgo{margin-top:6px;align-self:flex-start;min-height:36px;padding:0 14px;font-size:13px}.effbox h2{margin:0 0 4px}.efftot{color:var(--good,#34d399);font-weight:700;margin:6px 0}.effr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;display:flex;flex-direction:column;gap:6px;background:var(--glass)}.efft{display:flex;align-items:center;gap:10px}.efft>div{flex:1;display:flex;flex-direction:column}.efft small{color:var(--mute)}.effi{font-size:26px}.effl{font-size:12px;color:var(--mute);white-space:nowrap}.effd{display:flex;gap:4px}.effd i{flex:1;height:6px;border-radius:4px;background:var(--line2)}.effd i.on{background:var(--gold,#f5c451)}.effnow{color:#34d399;font-weight:700}.effnx{color:var(--mute)}.effmax{color:#34d399}.effr .pri{min-height:40px}</style>
@@ -2295,7 +2296,7 @@ $('#prestige').addEventListener('click',()=>{
   const gain=repFor(S.life)-S.rep;if(gain<1)return;const btn=$('#prestige');
   if(!sure){sure=1;btn.textContent=L().presSure;setTimeout(()=>{sure=0;btn.textContent=L().presBtn},4000);return}
   sure=0;btn.textContent=L().presBtn;
-  S=Object.assign(fresh(),{go:S.go,radAuto:S.radAuto,radT:S.radT,use:S.use,useT:S.useT,adv:S.adv,remL:S.remL,remN:S.remN,rep:S.rep+gain,life:S.life,best:S.best,name:S.name,cur:S.cur,lang:S.lang,vipc:S.vipc,daily:S.daily,pol:S.pol,polT:S.polT,st:S.st,ach:S.ach,title:S.title,pass:S.pass,alb:S.alb,skin:S.skin,uniq:S.uniq,sitems:S.sitems,credit:S.credit,loan:S.loan,mgr:S.mgr,decAt:S.decAt,invAt:S.invAt,decLog:S.decLog,wk:S.wk,toSeen:S.toSeen,ipoH:S.ipoH,wlic:S.wlic,unl:S.unl,unlAll:S.unlAll,tut:S.tut,wT:S.wT});
+  S=Object.assign(fresh(),{go:S.go,radAuto:S.radAuto,radT:S.radT,use:S.use,useT:S.useT,adv:S.adv,remL:S.remL,remN:S.remN,rep:S.rep+gain,life:S.life,best:S.best,wkr:S.wkr,name:S.name,cur:S.cur,lang:S.lang,vipc:S.vipc,daily:S.daily,pol:S.pol,polT:S.polT,st:S.st,ach:S.ach,title:S.title,pass:S.pass,alb:S.alb,skin:S.skin,uniq:S.uniq,sitems:S.sitems,credit:S.credit,loan:S.loan,mgr:S.mgr,decAt:S.decAt,invAt:S.invAt,decLog:S.decLog,wk:S.wk,toSeen:S.toSeen,ipoH:S.ipoH,wlic:S.wlic,unl:S.unl,unlAll:S.unlAll,tut:S.tut,wT:S.wT});
   renderUps();drawCity();update();save();toast(fill(L().reborn,{n:S.rep}));
 });
 async function copyText(txt,box,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(e){box.select();toast(L().copyBox)}}
@@ -3211,6 +3212,37 @@ setInterval(()=>{try{if(document.hidden||!ACCT||ACCT.google||adminOn)return;cons
   if(+(localStorage.getItem('empire-pt')||0)<1200)return;if(document.querySelector('.modal:not([hidden]),#auth:not([hidden])'))return;
   const a=JSON.parse(localStorage.getItem('empire-qk2')||'{"n":0,"t":0}');if(a.n>=3||Date.now()-a.t<20*36e5)return;
   localStorage.setItem('empire-qk2',JSON.stringify({n:a.n+1,t:Date.now()}));qk2Open()}catch(e){}},60000);
+/* wkr1: weekly report. The first open of each week (Monday, UTC+4) keeps a snapshot in S.wkr {w, life, best, own};
+   when a later week starts, a window shows what the last recorded week earned, wealth growth, projects bought, against the week before. */
+const wkNo=t=>Math.floor((Math.floor((t+4*36e5)/864e5)+3)/7);
+const WKT=()=>S.lang=='en'?{t:'📊 Your week',s:'What your empire did last week',e:'Money earned',g:'Wealth growth',p:'Projects bought',vs:'vs the week before',
+  go:'💪 Let’s beat it this week',sh:'📤 Share',st:'My empire earned {v} last week in Wealth Empire 👑 Can you beat it?',best:'🏆 Your best week so far!'}
+  :{t:'📊 تقرير أسبوعك',s:'إمبراطوريتك عملت إيه الأسبوع اللي فات',e:'الفلوس اللي كسبتها',g:'ثروتك كبرت',p:'مشاريع اشتريتها',vs:'عن الأسبوع اللي قبله',
+  go:'💪 يلا نكسّر الرقم ده',sh:'📤 شارك',st:'إمبراطوريتي كسبت {v} الأسبوع اللي فات في «إمبراطورية الثروة» 👑 تقدر تكسّرها؟',best:'🏆 أحسن أسبوع ليك لحد دلوقتي!'};
+function wkOwn(){try{return (S.own||[]).reduce((a,b)=>a+(+b||0),0)}catch(e){return 0}}
+function wkCheck(){try{if(!S||!S.tut||adminOn)return;const w=wkNo(Date.now()),r=S.wkr;
+  const snap={w,life:+S.life||0,best:+S.best||0,own:wkOwn()};
+  if(!r||!r.w){S.wkr=snap;save();return}if(r.w>=w)return;
+  const rep={e:Math.max(0,snap.life-r.life),g:r.best>0?(snap.best-r.best)/r.best:0,p:Math.max(0,snap.own-r.own),gap:w-r.w};
+  const prev=r.rep||null,top=Math.max(+r.top||0,rep.e);
+  S.wkr=Object.assign(snap,{rep,top});save();
+  if(rep.gap>1||rep.e<=0)return; // away for weeks, or nothing earned: no report
+  wkShow(rep,prev,rep.e>=top&&prev)}catch(e){}}
+function wkShow(rep,prev,isBest){const T=WKT();let m=$('#wkDlg');
+  if(!m){m=document.createElement('div');m.id='wkDlg';m.className='modal';m.hidden=true;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m)}
+  const cmp=(a,b)=>{if(!prev||!(b>0))return '';const d=(a-b)/b;return `<small class="${d>=0?'wkU':'wkD'}">${d>=0?'▲':'▼'} ${Math.abs(Math.round(d*100))}% ${T.vs}</small>`};
+  m.innerHTML=`<div class="sbox wkb"><h2></h2><p class="ps"></p>
+   <div class="wkr"><span>💰 ${T.e}</span><b>${money(rep.e)}</b>${cmp(rep.e,prev&&prev.e)}</div>
+   <div class="wkr"><span>📈 ${T.g}</span><b>${rep.g>=9?'×'+(1+rep.g).toFixed(rep.g<99?1:0):(rep.g>0?'+':'')+(rep.g*100).toFixed(rep.g<1?1:0)+'%'}</b></div>
+   <div class="wkr"><span>🏪 ${T.p}</span><b>${rep.p}</b>${cmp(rep.p,prev&&prev.p)}</div>
+   ${isBest?`<p class="wkbest">${T.best}</p>`:''}
+   <div class="row"><button class="pri" id="wkGo"></button><button class="sec" id="wkSh"></button></div></div>`;
+  m.querySelector('h2').textContent=T.t;m.querySelector('.ps').textContent=T.s;$('#wkGo').textContent=T.go;$('#wkSh').textContent=T.sh;
+  $('#wkSh').hidden=!navigator.share;
+  $('#wkGo').onclick=()=>{m.hidden=true;evLog('wkr_go')};m.onclick=e=>{if(e.target===m)m.hidden=true};
+  $('#wkSh').onclick=async()=>{evLog('wkr_share');try{await navigator.share({title:gameName(),text:fill(T.st,{v:money(rep.e)}),url:(typeof refLink=='function'&&refLink())||location.origin})}catch(e){}};
+  m.hidden=false;sfx('level');evLog('wkr_show')}
+setTimeout(wkCheck,9000);setInterval(()=>{if(!document.hidden)wkCheck()},10*60000);
 /* sync1: one game on every device. A device remembers the cloud save's `updated` it last synced (empire-cloud-at) and sends it
    as `base`; the server refuses (409 newer) when another device saved since. Then, and on load / on coming back to the tab,
    cloudSync() compares progress (S.life = everything ever earned, kept through influence resets) and keeps the bigger game:

@@ -719,3 +719,6 @@
   New-player counts leave them out: growth cohort (+ `bots` count shown in the «nw» page), admin.js stats + mkt sources, api.js stats, push.js
   owner report. The table was created in production by hand before the deploy (queries reference it).
 - qk2: after 20 min of play (empire-pt) a quick-start player who hasn't linked Google gets #qk2Dlg «🔐 أمّن إمبراطوريتك» (Google button #qkG, or copy login when there is no client id), max 3 times 20 h apart (empire-qk2). Events qk2_show/qk2_later/qk2_linked. Tests: empire-pt is kept in memory and rewritten every 10 s, set it before load.
+
+## Weekly report (wkr1)
+- `wkCheck()` (9 s after load, then every 10 min): S.wkr {w (Monday-based week, UTC+4, `wkNo`), life, best, own} = snapshot at the first open of a week; at the next week's first open #wkDlg shows money earned (life diff), wealth growth (best diff, ×N above 900%), projects bought, ▲▼ against the week before (`rep`), best week (`top`). Not after 2+ weeks away or with nothing earned. Kept through influence resets. Events wkr_show/wkr_go/wkr_share, FUSE row 'wkr', UPD row wkr1.
