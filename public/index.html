@@ -878,6 +878,7 @@ nav button.gdot{position:relative}nav button.gdot::after{content:"";position:abs
 .mgr button,.mgk button{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:700;font-size:13px;background:var(--gg);color:#2a1a00;cursor:pointer;white-space:nowrap}
 .mgr button:disabled,.mgk button:disabled{opacity:.4;cursor:default}
 .mgok{color:#34d399;font-weight:700;font-size:13px;white-space:nowrap}
+.hrga{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px}.hrinv{width:100%;margin:8px 0}.hrdbl{margin:4px 0;font-size:13px}.hrev{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.hrc{display:flex;flex-direction:column;gap:5px;margin-top:6px}.hrc button{text-align:start;font-size:13px}.hrtr{border:1px solid #ef4444;border-radius:10px;padding:8px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(239,68,68,.08)}.hrtr b{flex:1 1 100%;color:#f87171}.hrtr .dng{background:#ef4444;color:#fff;border-color:transparent}.hrf{font-size:12px;padding:4px 10px;margin-top:4px}
 .exrg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.exrg button{flex:1 1 40%;padding:7px 4px;font-size:13px}.exrg button.on{background:var(--gold,#e5b54a);color:#111;border-color:transparent}.exrg button.hot:not(.on){border-color:#f97316}
 .cmpn{color:#fbbf24;font-size:12px;display:block}
 .hrtop{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-bottom:6px}.hrtop .prog{margin-top:4px}.hrpol{display:flex;gap:6px;margin:4px 0}.hrpol button{flex:1;padding:8px 4px}.hrpol button.on{background:var(--gold,#e5b54a);color:#111;border-color:transparent}.hrb.bad{border-color:#ef4444;background:rgba(239,68,68,.08)}.hrsum{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0}.hrsum div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px;display:flex;flex-direction:column}.hrlg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
@@ -5316,36 +5317,64 @@ setTimeout(()=>{try{hrRun()}catch(e){}},8000);setInterval(()=>{try{hrRun()}catch
    mo morale 30..100, sl last reviewed slot, f income factor from the last review, r last review, lg last reviews}. No managers and fair
    policy at morale 70 gives f ≈ 1, so a player who ignores it loses nothing; good management gives up to +20%, a harsh one can cost money. */
 function hrSlot(t){return Math.floor((t||Date.now())/18e5)}
-function hrOf(co){if(!co.H)co.H={gm:0,bm:0,pol:1,mo:70,sl:hrSlot()-1,f:1,lg:[]};const H=co.H;if(!H.lg)H.lg=[];return H}
+function hrOf(co){if(!co.H)co.H={gm:0,bm:0,pol:1,mo:70,sl:hrSlot()-1,f:1,lg:[]};const H=co.H;if(!H.lg)H.lg=[];
+  // hr2: managers are people with experience (x 1..10) and performance (pf 0..100); traitors per branch H.tr[j] {k 1 thief / 2 spy, w 1 = the manager, st stolen, kn caught}
+  if(!H.p){H.p=[];for(let j=0;j<H.bm;j++)H.p[j]={n:j+1,x:2+Math.floor(hsh(hrSeed(co)*3+j)*4),pf:60,rv:0}}
+  if(H.gm&&!H.g)H.g={n:0,x:3};if(!H.tr)H.tr={};if(!H.ev)H.ev=[];if(H.ga==null)H.ga=true;return H}
+const hrBmN=H=>(H.p||[]).filter(Boolean).length;
+function hrCand(co,j){const sd=hrSeed(co),sl=hrSlot(),o=[];for(let i=0;i<3;i++){const h=k=>hsh(sd*7+sl*13+j*31+i*7+k*101),x=1+Math.floor(h(1)*9);
+  o.push({i,n:100+Math.floor(h(2)*1000),x,t:h(3)<.14-.012*x?(h(4)<.5?1:2):0,c:hrBmCost(co)*(.5+x*.12)})}return o}
+function hrEv(H,e){H.ev.unshift(e);H.ev.length=Math.min(H.ev.length,6)}
+function hrHire(co,j,i,auto){const H=hrOf(co),c=hrCand(co,j)[i];if(!c||H.p[j]||j>(co.B||0))return false;const cost=pay(c.c);if(S.cash<cost)return false;
+  S.cash-=cost;H.p[j]={n:c.n,x:c.x,pf:60,rv:0};if(c.t&&!H.tr[j])H.tr[j]={k:c.t,w:1,st:0,kn:0};H.bm=hrBmN(H);hrEv(H,{t:'h',n:c.n,b:j,a:auto?1:0});evLog(auto?'hr_auto_hire':'hr_hire');return true}
+// how: 'f' fire (a caught traitor, or the branch manager), 'd' turn a caught spy into a double agent (+3% for 6 h)
+function hrFire(co,j,how,auto){const H=hrOf(co),tr=H.tr[j],T=HRT();let back=0;
+  if(tr&&tr.kn){if(how=='d'&&tr.k==2){H.dbl=Date.now()+216e5;evLog('hr_dbl')}else{if(tr.k==1&&tr.st>0){back=tr.st*.5;S.cash+=back}evLog('hr_fire_tr')}
+    if(tr.w==1)H.p[j]=null;delete H.tr[j];hrEv(H,{t:how=='d'?'d':'t',b:j,k:tr.k,a:auto?1:0,v:back})}
+  else if(H.p[j]){const nm=H.p[j].n;if(tr&&tr.w==1)delete H.tr[j];H.p[j]=null;H.mo=Math.max(30,H.mo-2);hrEv(H,{t:'f',n:nm,b:j,a:auto?1:0});evLog(auto?'hr_auto_fire':'hr_fire')}
+  H.bm=hrBmN(H);return back}
 function coHRf(co){const f=co&&co.H&&co.H.f;return f>0?f:1}
 function hrSeed(co){if(co.hk)return co.hk;return [...String(co.n)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,co.s*7+1)}
 function hrGmCost(co){return SEC[co.s][2]*30}
-function hrBmCost(co){const H=hrOf(co);return SEC[co.s][2]*6*1.35**H.bm}
+function hrBmCost(co){const H=hrOf(co);return SEC[co.s][2]*6*1.35**hrBmN(H)}
 // one review: per location attendance, shortfall, net; deductions go down the chain by policy
 function hrReview(co,slot){const H=hrOf(co),L=(co.B||0)+1,E=co.E||0,base=coInc(co)*incF(50+co.s)*allMult()*mood()*1800,sd=hrSeed(co);
   const pol=H.pol,mo=H.mo,rows=[];let tR=0,tD=0,tA=0,tW=0,dW=0,dB=0,dG=0,loss=0;
-  for(let j=0;j<L;j++){const h=k=>hsh(sd*131+slot*977+j*53+k),m=j<H.bm;
+  for(let j=0;j<L;j++){const h=k=>hsh(sd*131+slot*977+j*53+k),P=H.p[j],m=!!P,px=m?P.x:0,tr=H.tr[j];
     const w=Math.floor(E/L)+(j<E%L?1:0),R=base/L*(j==0?1.2:.95+h(1)*.1);
-    let a=(m?.07:.14)+(70-mo)/400+(h(2)-.5)*.06-(H.gm?.02:0);a=Math.min(.6,Math.max(0,a));
-    let d=(m?.015:.03)*(pol==2?.7:pol==0?1.7:1)*(H.gm?.85:1)*(.6+h(3)*.8);
-    const bad=h(4)<(m?.05:.12)*(pol==0?1.6:1);if(bad)d+=.06+h(5)*.06;
+    let a=(m?.07*(1-px*.04):.14)+(70-mo)/400+(h(2)-.5)*.06-(H.gm?.02:0);a=Math.min(.6,Math.max(0,a));
+    let d=(m?.015*(1-px*.04):.03)*(pol==2?.7:pol==0?1.7:1)*(H.gm?.85:1)*(.6+h(3)*.8);
+    const bad=h(4)<(m?.05:.12)*(pol==0?1.6:1);if(bad)d+=.06+h(5)*.06;const th=tr&&tr.k==1?.04+h(6)*.04:0;d+=th;
     const ab=Math.round(w*a),D=R*d,net=R*(1-a*.5)-D;
     // deductions: lenient none; fair half the shortfall + one day for each absent worker; strict all of it and a fine for the branch manager
     const share=pol==0?0:pol==1?.5:1,pool=D*share,abDed=pol==0?0:ab*(R/Math.max(1,w))*.04*(pol==2?2:1);
     const toW=pool*(m?.5:.8)+abDed,toB=m?pool*(H.gm?.35:.5)+(pol==2&&bad?R*.01:0):0,toG=H.gm&&m?pool*.15:0;
     dW+=toW;dB+=toB;dG+=toG;tR+=R;tD+=D;tA+=ab;tW+=w;if(net<0||bad)loss++;
-    rows.push({j,m,w,ab,D,net:net+Math.min(D,toW+toB+toG),bad,dw:toW,db:toB,dg:toG})}
+    rows.push({j,m,w,ab,D,net:net+Math.min(D,toW+toB+toG),bad,dw:toW,db:toB,dg:toG,a,dd:d,th:R*th})}
   const rec=Math.min(tD,dW+dB+dG),lf=tR?(tA/Math.max(1,tW))*.5+(tD-rec)/tR:0,lf0=.14*.5+.03;
   // general manager: reviews the branches; with many weak branches he is fined himself (strict) and morale drops
   if(H.gm&&pol==2&&loss>=Math.max(2,L/3))dG+=tR*.005;
-  return {slot,rows,tR,tD,tA,tW,dW,dB,dG,rec,loss,f:Math.min(1.2,Math.max(.85,1+lf0-lf))}}
+  const sp=Object.values(H.tr).filter(t=>t.k==2).length,dbl=H.dbl&&H.dbl>slot*18e5?.03:0;
+  return {slot,rows,tR,tD,tA,tW,dW,dB,dG,rec,loss,sp,f:Math.min(1.2,Math.max(.8,1+lf0-lf-sp*.04+dbl))}}
 function hrStep(co,now){const H=hrOf(co),cur=hrSlot(now);if(H.sl>=cur)return 0;let n=0;
   for(let s=Math.max(H.sl+1,cur-48);s<=cur;s++){const r=hrReview(co,s);H.r=r;H.f=r.f;n++;
     const ded=r.dW+r.dB+r.dG;H.mo=Math.min(100,Math.max(30,H.mo+(H.pol==0?3:H.pol==2?(H.mo>40?-4:0):(H.mo>72?-1:H.mo<70?1:0))+(H.gm&&H.mo<85?1:0)));
-    H.lg.unshift({s,ded,rec:r.rec,f:r.f,loss:r.loss});H.lg.length=Math.min(H.lg.length,6)}
+    H.lg.unshift({s,ded,rec:r.rec,f:r.f,loss:r.loss});H.lg.length=Math.min(H.lg.length,6);hrStaff(co,r)}
   H.sl=cur;H.nv=1;return n}
+// after each review: experience and performance, thieves steal, new traitors may slip in, some get caught; the general manager acts
+function hrStaff(co,r){const H=hrOf(co),L=(co.B||0)+1,gx=H.g?H.g.x:3;
+  r.rows.forEach(x=>{const P=H.p[x.j],tr=H.tr[x.j];if(tr&&x.th)tr.st=(tr.st||0)+x.th;
+    if(P){P.rv=(P.rv||0)+1;P.x=Math.min(10,Math.round((P.x+.1)*10)/10);const sc=x.bad?10:Math.max(0,Math.min(100,100*(1-x.a*2-x.dd*8)));P.pf=Math.round(P.pf*.7+sc*.3)}});
+  for(let j=0;j<L;j++)if(!H.tr[j]&&Math.random()<.005*(H.pol==0?1.5:1)*(H.mo<50?1.5:1))H.tr[j]={k:Math.random()<.5?1:2,w:0,st:0,kn:0};
+  for(const j in H.tr){const t=H.tr[j],P=H.p[j];if(t.kn||+j>=L)continue;
+    const pc=.08+(P&&t.w!=1?.04+.02*P.x:0)+(H.gm?.1+.02*gx:0)+(H.pol==2?.06:0);if(Math.random()<pc){t.kn=1;H.cg=1;H.nv=1;hrEv(H,{t:'c',b:+j,k:t.k,w:t.w});evLog('hr_caught_'+t.k)}}
+  if(!H.gm||!H.ga)return;
+  for(const j in H.tr)if(H.tr[j].kn)hrFire(co,+j,'f',1);
+  for(let j=0;j<L;j++){const P=H.p[j];if(P&&P.rv>=3&&P.pf<35)hrFire(co,j,'f',1)}
+  for(let j=0;j<L;j++)if(!H.p[j]){const c=hrCand(co,j).filter(c=>S.cash>pay(c.c)*5).sort((a,b)=>b.x-a.x)[0];if(c)hrHire(co,j,c.i,1);break}}
 function hrRun(){if(!S.cos||!S.cos.length||adminOn)return;const now=Date.now();let ch=0;S.cos.forEach(co=>{if(hrStep(co,now))ch=1});
   if(ch){save();try{mgDraw()}catch(e){}}
+  S.cos.forEach(co=>{if(co.H&&co.H.cg){co.H.cg=0;toast(fill(HRT().caught,{c:co.n}),5000);try{sfx('err')}catch(e){}}});
   S.cos.forEach((co,i)=>{const b=document.querySelector(`[data-mg="${i}"]`);if(b&&co.H&&co.H.nv&&co.H.r&&co.H.r.loss)b.classList.add('dot')})}
 const HRN={ar:['سامح','نادر','هالة','رامي','منى','كريم','ليلى','طارق','دينا','وليد','ريم','مازن','سلمى','عادل','نور','حسام'],
   en:['Sam','Nadia','Leo','Maya','Owen','Rita','Karl','Ines','Theo','Lina','Marc','Zoe','Ravi','Ella','Hugo','Dana']};
@@ -5353,28 +5382,47 @@ const HRL={ar:{tab:'الإدارة',mo:'الروح المعنوية',pol:'سيا
   gm:'المدير العام',gmD:'بيراجع مديرين الفروع ويحاسبهم على المكسب والخسارة',hire:'عيّن بـ {c}',none:'من غير مدير',
   main:'المقر الرئيسي',br:'فرع {n}',bmH:'مدير الفرع',att:'حضور {p}/{w}',def:'عجز {v}',net:'الصافي {v}',bad:'⚠️ خسارة',ded:'خصومات',
   dW:'العمال',dB:'مديرين الفروع',dG:'المدير العام',rec:'اتسدّ من العجز',eff:'أثر الإدارة على الدخل',next:'المراجعة الجاية بعد {t}',more:'و {n} فروع تانية',
-  rev:'آخر مراجعة',noRev:'أول مراجعة هتطلع خلال دقايق',hired:'✅ {n} اتعيّن {r}',lg:'آخر المراجعات'},
+  rev:'آخر مراجعة',noRev:'أول مراجعة هتطلع خلال دقايق',hired:'✅ {n} اتعيّن {r}',lg:'آخر المراجعات',
+  exp:'خبرة {x}/10',pf:'أداء {p}%',fire:'ارفد',pick:'اختار مدير للفرع',cand:'خبرة {x}/10',ga:'المدير العام يرفد ويعيّن لوحده',gaD:'بيرفد أي مدير أداءه أقل من 35% بعد 3 مراجعات، وبيرفد الخاينين أول ما يتكشفوا، وبيعيّن الأخبر في الفروع الفاضية',
+  inv:'🔎 تحقيق في الشركة · {c}',invD:'اتعمل تحقيق في المراجعة دي',invNone:'🔎 التحقيق خلص: مفيش حاجة مريبة',invOk:'🔎 التحقيق كشف {n}!',
+  tr:['','🦹 حرامي بيسرق من الفرع','🕵️ جاسوس بيسرّب أسرار الشركة للمنافسين'],trM:'المدير نفسه',stol:'سرق {v}',fireT:'ارفده',dbl:'حوّله عميل مزدوج',
+  dblOn:'🎭 عميل مزدوج بيضلّل المنافسين: +3% دخل لحد {t}',caught:'🚨 اتكشف خاين في {c}! ادخل «الإدارة» واتصرف',spyHit:'🕵️ في جاسوس بيسرّب أسرارك: الدخل أقل',
+  gmEv:'قرارات الإدارة',auto:'🤖 ',ev:{h:'عيّن {n} في {b}',f:'رفد {n} من {b}',t:'رفد الخاين في {b}',d:'حوّل جاسوس {b} لعميل مزدوج',c:'اتكشف خاين في {b}'},back:'رجعلك {v} من اللي اتسرق'},
  en:{tab:'Staff',mo:'Morale',pol:'Accountability policy',pols:['Lenient','Fair','Strict'],polD:['No deductions and morale goes up, but shortfalls grow','Half of each shortfall is deducted from those in charge, and each absent worker loses a day','The whole shortfall is deducted and branch managers are fined, but morale falls and absence rises'],
   gm:'General manager',gmD:'Reviews the branch managers and holds them to profit and loss',hire:'Appoint for {c}',none:'No manager',
   main:'Main office',br:'Branch {n}',bmH:'Branch manager',att:'Present {p}/{w}',def:'Shortfall {v}',net:'Net {v}',bad:'⚠️ Loss',ded:'Deductions',
   dW:'Workers',dB:'Branch managers',dG:'General manager',rec:'Shortfall recovered',eff:'Effect on income',next:'Next review in {t}',more:'and {n} more branches',
-  rev:'Last review',noRev:'The first review comes in a few minutes',hired:'✅ {n} appointed {r}',lg:'Recent reviews'}};
+  rev:'Last review',noRev:'The first review comes in a few minutes',hired:'✅ {n} appointed {r}',lg:'Recent reviews',
+  exp:'Experience {x}/10',pf:'Performance {p}%',fire:'Fire',pick:'Pick a branch manager',cand:'Experience {x}/10',ga:'The general manager hires and fires by himself',gaD:'Fires any manager under 35% after 3 reviews, fires traitors as soon as they are caught, and hires the most experienced for empty branches',
+  inv:'🔎 Investigate the company · {c}',invD:'Already investigated this review',invNone:'🔎 Investigation done: nothing suspicious',invOk:'🔎 The investigation caught {n}!',
+  tr:['','🦹 A thief stealing from the branch','🕵️ A spy leaking company secrets to rivals'],trM:'The manager himself',stol:'Stole {v}',fireT:'Fire him',dbl:'Make him a double agent',
+  dblOn:'🎭 A double agent is misleading rivals: +3% income until {t}',caught:'🚨 A traitor was caught in {c}! Open «Staff» and deal with it',spyHit:'🕵️ A spy is leaking your secrets: income is lower',
+  gmEv:'Management decisions',auto:'🤖 ',ev:{h:'Hired {n} for {b}',f:'Fired {n} from {b}',t:'Fired the traitor in {b}',d:'Made the spy in {b} a double agent',c:'Traitor caught in {b}'},back:'{v} of the stolen money came back'}};
 function HRT(){return HRL[S.lang]||HRL.ar}
 function hrName(co,k){const N=HRN[S.lang]||HRN.ar;return N[Math.floor(hsh(hrSeed(co)*17+k*101)*N.length)]}
+let hrPk='';
 function hrHtml(co){const A=HRT(),H=hrOf(co),r=H.r,L=(co.B||0)+1,now=Date.now(),E=x=>String(x).replace(/[<>&"]/g,'');
   const pct=v=>'<bdi dir="ltr">'+(v>=1?'+':'')+Math.round((v-1)*100)+'%</bdi>';let h='';
   h+=`<div class="hrtop"><div><small>${A.mo}</small><div class="prog"><div style="width:${H.mo}%;background:${H.mo>=60?'#10b981':H.mo>=45?'#f59e0b':'#ef4444'}"></div></div></div><div><small>${A.eff}</small><b class="${coHRf(co)>=1?'up1':'dn1'}">${pct(coHRf(co))}</b></div></div>`;
   h+=`<h4>${A.pol}</h4><div class="hrpol">${A.pols.map((n,k)=>`<button data-hp="${k}" class="${H.pol==k?'on':''}">${n}</button>`).join('')}</div><small class="mgn">${A.polD[H.pol]}</small>`;
-  h+=`<div class="mgr"><div><b>👔 ${A.gm}${H.gm?' · '+E(hrName(co,0)):''}</b><small>${A.gmD}${H.gm&&r&&r.dG?' · '+A.ded+': '+money(r.dG):''}</small></div>${H.gm?`<span class="mgok">✅</span>`:`<button data-hgm="1" ${S.cash<pay(hrGmCost(co))?'disabled':''}>${fill(A.hire,{c:money(hrGmCost(co))})}</button>`}</div>`;
+  h+=`<div class="mgr"><div><b>👔 ${A.gm}${H.gm?' · '+E(hrName(co,H.g?H.g.n:0))+' · '+fill(A.exp,{x:Math.floor(H.g?H.g.x:3)}):''}</b><small>${A.gmD}${H.gm&&r&&r.dG?' · '+A.ded+': '+money(r.dG):''}</small></div>${H.gm?`<span class="mgok">✅</span>`:`<button data-hgm="1" ${S.cash<pay(hrGmCost(co))?'disabled':''}>${fill(A.hire,{c:money(hrGmCost(co))})}</button>`}</div>`;
+  if(H.gm)h+=`<label class="hrga"><input type="checkbox" data-hga="1"${H.ga?' checked':''}> ${A.ga}</label><small class="mgn">${A.gaD}</small>`;
+  {const ic=pay(SEC[co.s][2]*3),done=H.iv==hrSlot(now);h+=`<button class="sec hrinv" data-hinv="1"${done||S.cash<ic?' disabled':''}>${done?A.invD:fill(A.inv,{c:money(ic)})}</button>`}
+  if(H.dbl>now)h+=`<p class="up1 hrdbl">${fill(A.dblOn,{t:mgTime(H.dbl-now)})}</p>`;
+  if(r&&r.sp&&Object.values(H.tr).some(t=>t.k==2&&!t.kn))h+=`<p class="dn1 hrdbl">${A.spyHit}</p>`;
+  if(H.ev.length){const bn=b=>b==0?A.main:fill(A.br,{n:b});h+=`<h4>${A.gmEv}</h4><div class="hrev">${H.ev.map(v=>`<small>${v.a?A.auto:''}${fill(A.ev[v.t],{n:E(hrName(co,v.n||0)),b:bn(v.b)})}${v.v?' · '+fill(A.back,{v:money(v.v)}):''}</small>`).join('')}</div>`}
   h+=`<h4>${r?A.rev:''}</h4>`;if(!r)h+=`<p class="mgn">${A.noRev}</p>`;
   const show=Math.min(L,8);
-  for(let j=0;j<show;j++){const x=r&&r.rows[j],m=j<H.bm,nm=j==0?A.main:fill(A.br,{n:j});
-    const who=m?'🧑‍💼 '+A.bmH+': '+E(hrName(co,j+1)):A.none;
-    const btn=!m&&j==H.bm?`<button data-hbm="1" ${S.cash<pay(hrBmCost(co))?'disabled':''}>${fill(A.hire,{c:money(hrBmCost(co))})}</button>`:'';
+  for(let j=0;j<show;j++){const x=r&&r.rows[j],P=H.p[j],m=!!P,nm=j==0?A.main:fill(A.br,{n:j}),tr=H.tr[j];
+    const who=m?'🧑‍💼 '+E(hrName(co,P.n))+' · '+fill(A.exp,{x:Math.floor(P.x)})+(P.rv?' · '+fill(A.pf,{p:P.pf}):''):A.none;
+    let btn=m?`<button class="sec hrf" data-hf="${j}">${A.fire}</button>`:(hrPk==co.n+':'+j?`<div class="hrc"><small>${A.pick}</small>${hrCand(co,j).map(c=>`<button data-hc="${j}:${c.i}"${S.cash<pay(c.c)?' disabled':''}>🧑‍💼 ${E(hrName(co,c.n))} · ${fill(A.cand,{x:c.x})} · ${money(c.c)}</button>`).join('')}</div>`:`<button data-hpk="${j}">${A.pick}</button>`);
+    if(tr&&tr.kn)btn=`<div class="hrtr"><b>${tr.w==1?A.trM+': ':''}${A.tr[tr.k]}</b>${tr.k==1&&tr.st?`<small>${fill(A.stol,{v:money(tr.st)})}</small>`:''}<button class="dng" data-ht="${j}:f">${A.fireT}</button>${tr.k==2?`<button class="sec" data-ht="${j}:d">${A.dbl}</button>`:''}</div>`+btn;
     h+=`<div class="mgk hrb${x&&x.bad?' bad':''}"><div class="mgrow"><b>🏢 ${nm}</b><span>${who}</span>${x&&x.bad?`<span class="dn1">${A.bad}</span>`:''}</div>`+
       (x?`<div class="mgrow"><span>${fill(A.att,{p:x.w-x.ab,w:x.w})}</span><span class="${x.D>0?'dn1':''}">${fill(A.def,{v:money(x.D)})}</span><span class="${x.net>=0?'up1':'dn1'}">${fill(A.net,{v:money(x.net)})}</span></div>`+
       ((x.dw+x.db)>0?`<small class="mgn">${A.ded}: ${x.m?A.bmH+' '+money(x.db)+' · ':''}${A.dW} ${money(x.dw)}</small>`:''):'')+btn+`</div>`}
-  if(L>show)h+=`<p class="mgn">${fill(A.more,{n:L-show})}${H.bm>show?'':' · '+A.none}</p>`;
+  if(L>show){let vj=-1;for(let j=show;j<L;j++)if(!H.p[j]){vj=j;break}h+=`<p class="mgn">${fill(A.more,{n:L-show})}</p>`;
+    if(vj>=0)h+=hrPk==co.n+':'+vj?`<div class="hrc"><small>${fill(A.br,{n:vj})} · ${A.pick}</small>${hrCand(co,vj).map(c=>`<button data-hc="${vj}:${c.i}"${S.cash<pay(c.c)?' disabled':''}>🧑‍💼 ${E(hrName(co,c.n))} · ${fill(A.cand,{x:c.x})} · ${money(c.c)}</button>`).join('')}</div>`:`<button data-hpk="${vj}">${fill(A.br,{n:vj})} · ${A.pick}</button>`;
+    for(let j=show;j<L;j++){const tr=H.tr[j];if(tr&&tr.kn)h+=`<div class="hrtr"><b>${fill(A.br,{n:j})} · ${tr.w==1?A.trM+': ':''}${A.tr[tr.k]}</b><button class="dng" data-ht="${j}:f">${A.fireT}</button>${tr.k==2?`<button class="sec" data-ht="${j}:d">${A.dbl}</button>`:''}</div>`}}
   if(r)h+=`<div class="hrsum"><div><small>${A.dG}</small><b>${money(r.dG)}</b></div><div><small>${A.dB}</small><b>${money(r.dB)}</b></div><div><small>${A.dW}</small><b>${money(r.dW)}</b></div><div><small>${A.rec}</small><b class="up1">${money(r.rec)}</b></div></div>`;
   if(H.lg.length>1)h+=`<h4>${A.lg}</h4><div class="hrlg">${H.lg.map(g=>`<span class="${g.f>=1?'up1':'dn1'}">${pct(g.f)}${g.loss?' ⚠️'+g.loss:''}</span>`).join('')}</div>`;
   h+=`<small class="mgn">${fill(A.next,{t:mgTime((hrSlot(now)+1)*18e5-now)})}</small>`;return h}
@@ -5426,8 +5474,16 @@ $('#cmg').addEventListener('click',e=>{if(e.target.id=='cmg')mgClose()});
 $('#cmgB').addEventListener('click',e=>{const co=S.cos[mgI];if(!co)return;const A=CMT(),now=Date.now();
   {const T=HRT(),H=hrOf(co),hp=e.target.closest('[data-hp]');
     if(hp){H.pol=+hp.dataset.hp;evLog('hr_pol'+H.pol);save();mgDraw();return}
-    if(e.target.closest('[data-hgm]')){const c=pay(hrGmCost(co));if(H.gm||S.cash<c)return;S.cash-=c;H.gm=1;evLog('hr_gm');toast(fill(T.hired,{n:hrName(co,0),r:T.gm}));try{celebrate()}catch(x){}update();save();mgDraw();return}
-    if(e.target.closest('[data-hbm]')){const c=pay(hrBmCost(co));if(H.bm>=(co.B||0)+1||S.cash<c)return;S.cash-=c;H.bm++;evLog('hr_bm');toast(fill(T.hired,{n:hrName(co,H.bm),r:T.bmH}));update();save();mgDraw();return}}
+    if(e.target.closest('[data-hgm]')){const c=pay(hrGmCost(co));if(H.gm||S.cash<c)return;S.cash-=c;H.gm=1;H.g={n:Math.floor(hsh(hrSeed(co)*5+hrSlot())*1000)+100,x:3+Math.floor(hsh(hrSeed(co)*9)*4)};evLog('hr_gm');toast(fill(T.hired,{n:hrName(co,H.g.n),r:T.gm}));try{celebrate()}catch(x){}update();save();mgDraw();return}
+    let q;
+    if(q=e.target.closest('[data-hga]')){H.ga=q.checked;evLog('hr_ga'+(H.ga?1:0));save();return}
+    if(q=e.target.closest('[data-hpk]')){hrPk=co.n+':'+q.dataset.hpk;mgDraw();return}
+    if(q=e.target.closest('[data-hc]')){const [j,i]=q.dataset.hc.split(':').map(Number);if(hrHire(co,j,i)){hrPk='';toast(fill(T.hired,{n:hrName(co,H.p[j].n),r:T.bmH}));try{sfx('buy')}catch(x){}update();save();mgDraw()}return}
+    if(q=e.target.closest('[data-hf]')){hrFire(co,+q.dataset.hf,'f');update();save();mgDraw();return}
+    if(q=e.target.closest('[data-ht]')){const [j,how]=q.dataset.ht.split(':'),b=hrFire(co,+j,how);if(b)toast(fill(T.back,{v:money(b)}));try{how=='d'?celebrate():sfx('buy')}catch(x){}update();save();mgDraw();return}
+    if(e.target.closest('[data-hinv]')){const c=pay(SEC[co.s][2]*3),now=hrSlot();if(H.iv==now||S.cash<c)return;S.cash-=c;H.iv=now;let n=0;
+      for(const j in H.tr){const t=H.tr[j];if(!t.kn&&Math.random()<.7){t.kn=1;n++;hrEv(H,{t:'c',b:+j,k:t.k,w:t.w})}}evLog('hr_inv_'+(n?1:0));
+      toast(n?fill(T.invOk,{n:n==1?(T.tr[Object.values(H.tr).find(t=>t.kn).k]||''):n}):T.invNone,5000);update();save();mgDraw();return}}
   const x=e.target.closest('[data-x]');
   if(x){const k=x.dataset.x,d=CMX.find(z=>z[0]==k),c=pay(SEC[co.s][2]*d[2]);co.X=co.X||{};if(co.X[k]||S.cash<c)return;
     S.cash-=c;co.inv+=SEC[co.s][2]*d[2];co.X[k]=1;toast(fill(A.xH,{n:A.x[k][0],c:co.n}));try{sfx('buy')}catch(e){}}

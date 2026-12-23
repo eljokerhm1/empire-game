@@ -793,3 +793,15 @@
 - 7th business manager `exm` (MGR_GEMS exm 35/80/160 on both sides). `mgrExm` every 17 ticks: collects arrived cargo (`exGet`), then fills
   free lines with the best (pay·(1−risk·0.3) − cost) per minute among markets not already used: L1 small by air, L2 sea or air and
   small/medium, L3 every size (large from EX_BIG) and +1 line in `exMax`. Cost within 10/20/30% of cash. Events exp_bot_<mode>. UPD row exw1.
+
+## Hiring, firing, spies and thieves (hr2)
+- Extends hr1. `H.p[j]` = branch manager of location j or null ({n name seed, x experience 1..10 (+0.1 a review), pf performance, rv reviews});
+  old saves migrate from `H.bm` (now a cached count, `hrBmN`). Experience cuts absence and shortfall by 4% a point. `H.g` = general manager.
+- Hiring: «اختار مدير للفرع» shows 3 candidates (`hrCand`, seeded per 30-min slot: experience, cost hrBmCost·(0.5+0.12x), hidden traitor
+  chance 14%−1.2%·x). Firing (`hrFire`) leaves the branch empty and costs 2 morale.
+- Traitors `H.tr[j]` {k 1 thief: +4..8% shortfall, stolen sum st; k 2 spy: −4% company factor each; w 1 = the manager himself}. New ones
+  slip in at 0.5% per branch per review (×1.5 lenient, ×1.5 morale < 50). Caught per review with 8% + branch manager (4%+2%·x) + general
+  manager (10%+2%·x) + strict 6%; `🔎` investigation (SEC×3, once a review) catches each with 70%. A caught one: fire (a thief gives back
+  half of what he stole) or, for a spy, double agent (`H.dbl`, +3% for 6 h). Toast «🚨 …» once (H.cg).
+- General manager auto (`H.ga`, on by default, checkbox): fires caught traitors, managers with pf < 35 after 3 reviews, and hires the most
+  experienced candidate for one empty branch a review when cash > 5× its cost. Decisions in `H.ev` (🤖 = automatic). Events hr_*. UPD row hr2.
