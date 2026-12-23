@@ -660,3 +660,10 @@
   work. beat() calls mfStop when musPlay leaves 'calm' (market moods, other styles) and resumes it where it paused on return.
   The first tap (`auFirst`) plays the element inside the gesture (iPhone). If it errors or play() is refused, `mfBad` and the synth
   playlist `beatPlay` takes over. sw.js does not cache .mp3 (range requests). Localhost `__mu.get()` shows mf / mfT / mfBad.
+
+## One recorded song only (mus4) — supersedes mus2/mus3 above
+- Owner's choice: /music/calm.mp3 is the game's only music, everywhere (markets included). The style picker (#auSty) is hidden, the
+  market-mood music and all synthesized songs/voices (pad, piano, keys, bass, beatLofi/Calm/Arabic/Up/Down) are deleted; `beat()` just
+  keeps the file playing. If the file can't play (mfBad) there is no music. Sound effects (sfx) are unchanged.
+- To change the music: replace public/music/calm.mp3 (keep it ~2–3 min, 128 kbps, ending on a fade so the loop restarts cleanly).
+- UPD 'mus2' was removed from UPD_CODE and from D1 (its text described styles that no longer exist); 'mus3' text was rewritten in both.
