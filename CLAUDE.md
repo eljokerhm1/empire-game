@@ -829,3 +829,11 @@
 - General manager: fixed read (strongest / weakest unit, `hdProbs`: traitors, morale, HR loss, stocks −10%) + AI report `hold/ask`
   (src/ai.js `holdRoute`, HOLD_SYS, limit HOLD_LIM by VIP 3..30 a day, table ai_hold, budget kind 'hold', plain fallback `holdPlain`,
   uses the ai_cfg `adv` switch; `hold` added to the `known` prefixes in src/extra.js). Events hd_*. UPD row hold1.
+
+## Companies, real estate, world and mega managers (mgr5)
+- MGR now has 11 managers; new `com`, `rem`, `wcm`, `mgm` (MGR_GEMS 35/80/160, rem 30/70/140, same table in src/extra.js). `mgGo(k, cands, l)`:
+  up to l·2 buys a round, best income gain per money first, within 10/20/30% of `mgFree()`, recorded with mgRec.
+  `mgrCom` (every 19 ticks): L1 expand (coCost), L2 + hire 5 (coHireCost), L3 + branches (coBrCost); gain from coIncG on a copy.
+  `mgrRem` (23): build (buildCost, reRent gain), L2 + land where you already own (or the first plot), L3 any district.
+  `mgrWcm` (29): wUpCost upgrades by wCoInc gain. `mgrMgm` (31): megaCost upgrades below MEGA_MAX by megaInc gain.
+- The holding board's sector lines use them (co → com + general managers, re → rem, wco → wcm, mega → mgm). UPD row mgr5.
