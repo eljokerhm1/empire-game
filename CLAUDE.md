@@ -645,3 +645,11 @@
 ## Small fixes from the device-error list
 - `ac.resume()` / `ac.suspend()` always carry `.catch` (iPhone 'Failed to start the audio device'); the VIP shop skips tiers the page
   has no texts for (an old cached page met the new 5-tier config).
+
+## Music without hum (mus2)
+- Players heard a constant buzz: the calm style held a low sine (`hum`) under detuned sustained pads, and Eastern had a sawtooth `drone`.
+  Now `hum` and `drone` are empty, and `pad()` is a rolled `piano()` chord (sine partials that fade by themselves, nothing held or detuned).
+  Never add a held oscillator to the music again; every voice must decay.
+- The calm style is a playlist (`beatPlay`, `PLAY`): «Golden Hour» (`beatLofi`, 78 BPM, lo-fi piano + soft drums, 7 phrases) then the
+  lounge song (`beatCalm`, 66 BPM), and round again. Hats go to musBus directly (musIn has a 2.6 kHz lowpass). Music bus level is .55.
+- To listen without the game: render the music block in an OfflineAudioContext (scratch test mus.t.js pattern) to WAV.

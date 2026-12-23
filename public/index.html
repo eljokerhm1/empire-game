@@ -2140,14 +2140,16 @@ function auInit(){
 }
 function env(g,t,a,peak,d,end=.0001){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(end,t+a+d)}
 function osc(type,f,t,dur,out,peak,a=.005,det=0){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;o.detune.value=det;env(g,t,a,peak,dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+a+dur+.05);return o}
-function pad(t,notes,dur){
-  const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(550,t);f.frequency.linearRampToValueAtTime(950,t+dur*.5);f.frequency.linearRampToValueAtTime(550,t+dur);f.Q.value=.3;
-  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.032,t+2.2);g.gain.setValueAtTime(.032,t+dur-.6);g.gain.linearRampToValueAtTime(.0001,t+dur+2.4);
+// soft piano voice (mus2): sine partials that fade on their own, nothing held, nothing detuned, so no hum or buzz
+function piano(t,n,v=.05,d=2.2){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(3000,t);f.frequency.exponentialRampToValueAtTime(800,t+d);
+  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(v*.3,t+.4);g.gain.exponentialRampToValueAtTime(.0001,t+d);
   f.connect(g);g.connect(musIn);
-  notes.forEach(n=>[-5,5].forEach(d=>{const o=ac.createOscillator();o.type=d<0?'sine':'triangle';o.frequency.value=mf(n);o.detune.value=d;o.connect(f);o.start(t);o.stop(t+dur+2.6)}));
-}
-function bass(t,n,dur){const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=320;o.type='sine';o.frequency.value=mf(n);
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.13,t+.08);g.gain.exponentialRampToValueAtTime(.06,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(f);f.connect(g);g.connect(musIn);o.start(t);o.stop(t+dur+.05)}
+  [[1,1],[2,.3],[3,.08]].forEach(([m,k])=>{const o=ac.createOscillator(),gg=ac.createGain();o.type='sine';o.frequency.value=mf(n)*m;gg.gain.setValueAtTime(k,t);gg.gain.exponentialRampToValueAtTime(k*.04+.0001,t+d/m);o.connect(gg);gg.connect(f);o.start(t);o.stop(t+d+.05)})}
+// chords: a gently rolled piano chord, struck again softly halfway through long chords
+function pad(t,notes,dur,v=.03){const d=Math.min(3.4,dur+.6);notes.forEach((n,j)=>piano(t+j*.022,n,v,d));
+  if(dur>4)notes.forEach((n,j)=>piano(t+dur/2+j*.022,n,v*.6,Math.min(3,dur/2+.6)))}
+function bass(t,n,dur,v=.13){const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=320;o.type='sine';o.frequency.value=mf(n);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.08);g.gain.exponentialRampToValueAtTime(v*.46,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(f);f.connect(g);g.connect(musIn);o.start(t);o.stop(t+dur+.05)}
 // soft electric-piano voice: gentle attack so nothing clicks or pierces
 function keys(t,n,len,v=.045){const d=Math.min(3,len*E8+.9),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;
   const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.025);g.gain.exponentialRampToValueAtTime(v*.35,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+d);
@@ -2163,12 +2165,12 @@ function moodNow(){try{if(document.hidden||$('#t-mkt').hidden)return 'base';cons
   else{const m=mktM(),f=tt=>m.list.reduce((a,x)=>a+priceAt(x[0],tt)/x[3],0);ch=f(t)/f(t-180)-1}
   return ch>.0025?'up':ch<-.0025?'down':'base'}catch(e){return 'base'}}
 setInterval(()=>{musMood=moodNow()},4000);
-function beat(i,t){if(i%16==0){const want=musMood=='base'?AU.sty||'calm':musMood;if(want!=musPlay){musPlay=want;E8=60/({calm:64,arabic:92,up:110,down:58}[want]||64)/2;if(dly)dly.delayTime.setValueAtTime(E8*3,ac.currentTime)}}
-  if(musPlay=='down')return beatDown(i,t);if(musPlay=='arabic')return beatArabic(i,t);if(musPlay=='up')return beatUp(i,t);return beatAmb(i,t)}
+function beat(i,t){if(i%16==0){const want=musMood=='base'?AU.sty||'calm':musMood;if(want!=musPlay){musPlay=want;if(want=='calm')plI=0;E8=60/({calm:64,arabic:92,up:110,down:58}[want]||64)/2;if(dly)dly.delayTime.setValueAtTime(E8*3,ac.currentTime)}}
+  if(musPlay=='down')return beatDown(i,t);if(musPlay=='arabic')return beatArabic(i,t);if(musPlay=='up')return beatUp(i,t);return beatPlay(t)}
 // calm ambient: slow open chords, a soft low hum, and a few bell-like notes falling here and there
 const AMB=[{b:36,p:[52,55,59,64]},{b:33,p:[52,57,60,64]},{b:29,p:[53,57,60,64]},{b:31,p:[50,55,59,62]}];
 const AMBN=[72,74,76,79,81,84];
-function hum(t,n,dur){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=mf(n);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.045,t+1.5);g.gain.setValueAtTime(.045,t+dur-1);g.gain.linearRampToValueAtTime(.0001,t+dur+1);o.connect(g);g.connect(musIn);o.start(t);o.stop(t+dur+1.1)}
+function hum(){}
 function bell(t,n,v=.022){const g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+2.6);
   f.connect(g);g.connect(musIn);g.connect(dly);[[1,1],[2,.12],[3.01,.04]].forEach(([m,k])=>{const o=ac.createOscillator(),gg=ac.createGain();o.type='sine';o.frequency.value=mf(n)*m;gg.gain.value=k;o.connect(gg);gg.connect(f);o.start(t);o.stop(t+2.7)})}
 function beatAmb(i,t){const ci=Math.floor(i/32)%4,c=AMB[ci],s=i%32;
@@ -2178,13 +2180,30 @@ function beatAmb(i,t){const ci=Math.floor(i/32)%4,c=AMB[ci],s=i%32;
 const DWN=[{b:33,p:[57,60,64]},{b:29,p:[57,60,65]},{b:26,p:[57,62,65]},{b:28,p:[56,59,64]}];
 const DWL=[[[0,72,6],[8,71,4],[12,69,4]],[[0,69,6],[8,67,4],[12,65,4]],[[0,65,6],[8,64,4],[12,62,4]],[[0,64,8],[8,59,8]]];
 function beatDown(i,t){const ci=Math.floor(i/16)%4,c=DWN[ci],s=i%16,loop=Math.floor(i/64);
-  if(s==0){pad(t,c.p,E8*16);hum(t,c.b+12,E8*16)}
-  if(s==0||s==8)softKick(t,.06);
-  if(loop%2==0)DWL[ci].forEach(([st,n,len])=>{if(st==s)keys(t,n-12,len,.032)})}
+  if(s==0){pad(t,c.p,E8*16,.045);bass(t,c.b+12,E8*3,.05)}
+  if(s==0||s==8)softKick(t,.05);
+  DWL[ci].forEach(([st,n,len])=>{if(st==s)loop%2?keys(t,n-12,len,.05):piano(t,n-12,.06,Math.min(3,len*E8+1))})}
+/* calm playlist (mus2): «Golden Hour», a lo-fi piano song (intro, verse, verse, chorus, verse), then the lounge song, and round again */
+const LF=[[{b:41,p:[53,57,60,64]},{b:40,p:[52,55,59,62]},{b:38,p:[53,57,60,62]},{b:36,p:[52,55,59,60]}],
+          [{b:45,p:[55,57,60,64]},{b:41,p:[53,57,60,64]},{b:36,p:[52,55,59,60]},{b:43,p:[50,55,59,62]}]];
+const LFM={a1:[[[0,76,3],[3,74,1],[4,72,2],[6,69,2]],[[0,71,3],[3,72,1],[4,74,4]],[[0,72,2],[2,69,2],[4,72,2],[6,74,2]],[[0,71,6]]],
+  a2:[[[0,76,3],[3,74,1],[4,72,2],[6,69,2]],[[0,71,3],[3,72,1],[4,74,4]],[[0,77,2],[2,76,2],[4,74,2],[6,72,2]],[[0,72,4],[4,67,4]]],
+  b:[[[0,72,2],[2,76,2],[4,79,4]],[[0,77,2],[2,76,2],[4,74,2],[6,72,2]],[[0,76,4],[4,74,2],[6,72,2]],[[0,74,6],[6,71,2]]]};
+const LFF=[['a1',0,0],['a1',0,1],['a2',0,1],['b',1,1],['a2',0,1],['b',1,1],['a2',0,2]];   // [melody, chords, drums 0 none · 1 on · 2 fading]
+function hat(t,v){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise();f.type='highpass';f.frequency.value=7000;env(g,t,.002,v,.045);s.connect(f);f.connect(g);g.connect(musBus);s.start(t);s.stop(t+.08)}
+function beatLofi(i,t){const ph=Math.floor(i/32),s32=i%32,ci=Math.floor(s32/8),s=i%8,[mel,cs,dr]=LFF[ph%LFF.length],c=LF[cs][ci],sw=s%2?E8*.16:0;
+  if(s==0){pad(t,c.p,E8*8,.05);bass(t,c.b+12,E8*4.5,.05)}
+  if(s==5)bass(t+sw,c.b+12,E8*1.6,.04);if(s==7)bass(t+sw,c.b+19,E8*.9,.03);
+  if(s==6&&ph%2)c.p.forEach((n,j)=>piano(t+j*.02,n,.016,1.2));
+  if(dr&&!(dr==2&&ci>=2)){if(s==0)softKick(t,.07);if(s==5)softKick(t+sw,.045);if(s==2||s==6)clap(t,.026);hat(t+sw,s%2?.012:.007)}
+  if(ph>0)LFM[mel][ci].forEach(([st,n,len])=>{if(st==s){const d=Math.min(2.6,len*E8+.8);ph>=4?keys(t,n,len,.08):piano(t,n,.1,d)}})}
+const PLAY=[{f:beatLofi,bpm:78,len:32*7},{f:(i,t)=>beatCalm(i,t),bpm:66,len:64*3}];let plS=0,plI=0;
+function plBpm(b){E8=60/b/2;if(dly)dly.delayTime.setValueAtTime(E8*3,ac.currentTime)}
+function beatPlay(t){if(plI>=PLAY[plS].len){plI=0;plS=(plS+1)%PLAY.length}if(plI==0)plBpm(PLAY[plS].bpm);PLAY[plS].f(plI++,t)}
 function beatCalm(i,t){
   const ci=Math.floor(i/16)%4,c=PROG[ci],s=i%16,loop=Math.floor(i/64);bar=loop;
-  if(s==0){pad(t,c.p,E8*16);bass(t,c.b,E8*8);if(ci==0)musV=loop%3==2?-1:Math.random()<.5?0:1}
-  if(s==8)bass(t,c.b,E8*7);
+  if(s==0){pad(t,c.p,E8*16);bass(t,c.b+12,E8*8,.06);if(ci==0)musV=loop%3==2?-1:Math.random()<.5?0:1}
+  if(s==8)bass(t,c.b+12,E8*7,.05);
   if(musV<0){if(s==4||s==12)keys(t,c.p[(s/4+ci)%4]+12,4,.022);return}   // every third loop: just a quiet arpeggio, room to breathe
   MOT[ci][musV].forEach(([st,n,len])=>{if(st==s)keys(t,n,len)});
 }
@@ -2206,8 +2225,7 @@ function nay(t,n,len,v=.05){const d=len*E8,f=ac.createBiquadFilter();f.type='low
   const o2=ac.createOscillator(),g2=ac.createGain();o2.type='triangle';o2.frequency.value=mf(n)*2;g2.gain.value=.08;o2.connect(g2);g2.connect(f);lg.connect(o2.frequency);
   const s=ac.createBufferSource(),bf=ac.createBiquadFilter(),bg=ac.createGain();s.buffer=noise();bf.type='bandpass';bf.frequency.value=mf(n)*2;bf.Q.value=3;bg.gain.setValueAtTime(.0001,t);bg.gain.linearRampToValueAtTime(v*.25,t+.05);bg.gain.exponentialRampToValueAtTime(.0001,t+.3);s.connect(bf);bf.connect(bg);bg.connect(musIn);
   o.connect(f);[o,o2,lfo].forEach(x=>{x.start(t);x.stop(t+d+.4)});s.start(t);s.stop(t+.35)}
-function drone(t,dur){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=500;const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.022,t+2);g.gain.setValueAtTime(.022,t+dur-.5);g.gain.linearRampToValueAtTime(.0001,t+dur+1.5);f.connect(g);g.connect(musIn);
-  [50,57].forEach(n=>[-4,4].forEach(dt=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=mf(n);o.detune.value=dt;o.connect(f);o.start(t);o.stop(t+dur+1.6)}))}
+function drone(){}
 // maqam Hijaz on D: D Eb F# G A Bb C D — four phrases of two bars each
 const HIJ=[[[0,69,2],[2,70,1],[3,69,1],[4,67,2],[6,66,2],[8,63,2],[10,62,6]],
  [[0,62,1],[1,63,1],[2,66,2],[4,67,2],[6,69,4],[10,70,2],[12,69,4]],
@@ -2230,11 +2248,11 @@ function beatUp(i,t){const ci=Math.floor(i/16)%4,c=UPP[ci],s=i%16,loop=Math.floo
   if(s==0)pad(t,c.p,E8*16);
   if(!brk&&s%2==0)softKick(t,s%4==0?.16:.09);
   if(!brk&&(s==4||s==12))clap(t,.04);
-  if(s%2==1)bass(t,c.b+(s==7||s==15?12:0),E8*.9);
+  if(s%2==1)bass(t,c.b+12+(s==7||s==15?12:0),E8*.9,.07);
   arp(t,c.p[[0,1,2,3,2,1,3,2][s%8]]+12,brk?.022:.016);
   if(!brk)HOOK[ci].forEach(([st,n,len])=>{if(st==s)keys(t,n,len,.042)})}
 function musicStart(){if(!auInit()||schedT)return;ac.resume().catch(()=>{});styApply();musPlay='';step=0;nextT=ac.currentTime+.15;
-  musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(.4,ac.currentTime+4);
+  musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(.55,ac.currentTime+4);
   schedT=setInterval(()=>{while(nextT<ac.currentTime+.25){beat(step,nextT);nextT+=E8;step++}},60)}
 function musicStop(){if(!ac||!schedT)return;clearInterval(schedT);schedT=null;musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(0,ac.currentTime+.8)}
 function sfx(k){
