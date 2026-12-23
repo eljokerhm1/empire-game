@@ -3322,6 +3322,8 @@ function offShow(gone){
   $('#offTotL').textContent=A.totalP;$('#offTot').textContent='+'+money(offPend.biz+offPend.co);
   $('#offGo').textContent=A.collect;$('#offX2').textContent=fill(A.x2,{g:20});$('#offX2').hidden=!ACCT||adminOn;
   $('#offTip').textContent=offPend.hit?A.capHit+(offH()<24?' · '+A.vipUp:''):offH()<24?A.vipUp:'';
+  // eff1: what the efficiency investments saved during the absence (already inside the totals above)
+  try{const sv=effTotal()*offPend.g;if(sv>0){const t=$('#offTip').textContent;$('#offTip').textContent=fill(EFT().away,{v:money(sv)})+(t?' · '+t:'')}}catch(e){}
   try{retDraw(gone)}catch(e){}
   sfx('cash');setTimeout(()=>$('#offGo').focus(),50)}
 function offCollect(x){if(!offPend)return;retAfter();const v=(offPend.biz+offPend.co)*x;offPend=null;$('#offDlg').hidden=true;earn(v);update();save();burst(innerWidth/2,innerHeight/2);sfx('buy');toast('+'+money(v))}
@@ -9129,12 +9131,12 @@ const EFT=()=>S.lang=='en'?{btn:'🌱 Cut your costs',saving:'🌱 Efficiency sa
   sub:'Permanent investments that cut your running costs in every project and company. Each pays for itself.',
   n:{s:'Solar panels',a:'Automation',m:'Supplier contracts',h:'Own your HQ'},d:{s:'Energy −10% per level',a:'Wages −8% per level',m:'Materials −8% per level',h:'Rent & insurance −10% per level'},
   lv:'Level {l}/{m}',now:'Now −{p}%',next:'Saves {v}/s · pays back in {h} h',buy:'Invest {v}',max:'✅ Maxed',none:'No running costs here yet',
-  ok:'{i} {n} level {l}: you now save {v}/s',shOn:'{i} Your {n} cut this by {p}%',shOff:'{i} {n} would soften this: tap 🌱 below',noCash:'Not enough cash',close:'Close',tot:'Saving now: {v}/s'}
+  ok:'{i} {n} level {l}: you now save {v}/s',shOn:'{i} Your {n} cut this by {p}%',away:'🌱 Efficiency saved you {v} while you were away',shOff:'{i} {n} would soften this: tap 🌱 below',noCash:'Not enough cash',close:'Close',tot:'Saving now: {v}/s'}
  :{btn:'🌱 قلّل تكاليفك',saving:'🌱 الكفاءة بتوفّرلك {v} / ث',h:'🌱 كفاءة التشغيل',
   sub:'استثمارات دايمة بتقلّل تكاليف التشغيل في كل مشاريعك وشركاتك. كل واحدة بترجّع تمنها.',
   n:{s:'ألواح طاقة شمسية',a:'أتمتة المصانع',m:'عقود توريد طويلة',h:'امتلك مقرك'},d:{s:'الطاقة أقل 10% كل مستوى',a:'الأجور أقل 8% كل مستوى',m:'الخامات أقل 8% كل مستوى',h:'الإيجارات والتأمينات أقل 10% كل مستوى'},
   lv:'مستوى {l}/{m}',now:'دلوقتي −{p}%',next:'هتوفّر {v} / ث · بترجّع تمنها في {h} ساعة',buy:'استثمر {v}',max:'✅ أعلى مستوى',none:'لسه مفيش تكاليف تشغيل',
-  ok:'{i} {n} مستوى {l}: بقيت بتوفّر {v} / ث',shOn:'{i} {n} بتاعتك مخففة الضربة دي {p}%',shOff:'{i} {n} كانت هتخفف الضربة دي: دوس 🌱 تحت',noCash:'الكاش مش كفاية',close:'إغلاق',tot:'بتوفّر دلوقتي: {v} / ث'};
+  ok:'{i} {n} مستوى {l}: بقيت بتوفّر {v} / ث',shOn:'{i} {n} بتاعتك مخففة الضربة دي {p}%',away:'🌱 الكفاءة وفّرتلك {v} وانت غايب',shOff:'{i} {n} كانت هتخفف الضربة دي: دوس 🌱 تحت',noCash:'الكاش مش كفاية',close:'إغلاق',tot:'بتوفّر دلوقتي: {v} / ث'};
 // a cost shock names the efficiency line that softens it (eff1): protected already, or where to go
 function effShock(ev){const k={strike:'a',minw:'a',fuel:'s',short:'m'}[ev];if(!k)return '';const e=EFF.find(x=>x[0]==k),lv=effLv(k),A=EFT();
   return '<br><small>'+(lv?fill(A.shOn,{i:e[1],n:A.n[k],p:Math.round(lv*e[3]*100)}):fill(A.shOff,{i:e[1],n:A.n[k]}))+'</small>'}
