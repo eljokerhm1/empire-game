@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#070b14">
 <link rel="manifest" href="/manifest.webmanifest">
 <script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});</script>
+<script>try{var z=+localStorage.getItem('empire-zoom');if(z>=.85&&z<=1.3&&z!=1)document.documentElement.style.zoom=z}catch(e){}</script>
 <script>
 /* moving to the game's own domain (src/mig.js): the old address hands this device's game to the new one */
 (function(){try{var q=new URLSearchParams(location.search),c=q.get('mig');
@@ -487,7 +488,7 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
 .bank{background:radial-gradient(120% 90% at 0% 0%,#2a2210ee,transparent 60%),linear-gradient(135deg,#1a2338f2,#0c1322f2 60%,#151022f2);border-color:#f5c45155;box-shadow:0 30px 60px -30px #000,0 0 0 1px #f5c45122 inset}
 .bkTop,.bkFoot{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .chip{width:42px;height:32px;flex:none;filter:drop-shadow(0 2px 6px #0008)}
-.bkNo{font:600 13px ui-monospace,Menlo,monospace;letter-spacing:.06em;white-space:nowrap;color:#d9dfeb;opacity:.85}
+.bkNo{font:600 13px ui-monospace,Menlo,monospace;letter-spacing:.06em;white-space:nowrap;color:#d9dfeb;opacity:.85;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .bkVip{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:#ffffff12;color:var(--mute);letter-spacing:.05em}
 .bkVip.silver{background:linear-gradient(135deg,#e5e7eb,#9ca3af);color:#111}.bkVip.gold{background:var(--gg);color:#2a1a00}.bkVip.royal{background:linear-gradient(135deg,#a78bfa,#f472b6);color:#fff}
 .bkFoot{font-size:12px;color:var(--mute);border-top:1px dashed #ffffff1a;padding-top:8px;margin-top:4px}
@@ -1190,6 +1191,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
     <div><b data-k="curLbl"></b><div class="curs" id="curs" style="margin-top:6px"></div></div>
     <div><b data-au="snd"></b><div class="aud" style="margin-top:6px"><button class="sec" id="auMus" data-au="music"></button><button class="sec" id="auSfx" data-au="sfx"></button><button class="sec" id="auHap" data-au="hap" hidden></button><label class="aud" style="flex:1 1 200px"><span data-au="vol"></span><input type="range" id="auVol" min="0" max="100"></label></div>
       <div class="aud" id="auSty" style="margin-top:8px" hidden><span data-au="sty" style="flex:1 1 100%;color:var(--mute);font-size:13px"></span><button class="sec" data-sty="calm" data-au="calm"></button><button class="sec" data-sty="arabic" data-au="arabic"></button><button class="sec" data-sty="up" data-au="up"></button></div></div>
+    <div id="zmBox"><b id="zmH"></b><div class="aud" id="zmB" style="margin-top:6px"><button class="sec" data-zm="0.9"></button><button class="sec" data-zm="1"></button><button class="sec" data-zm="1.12"></button><button class="sec" data-zm="1.25"></button></div></div>
     <div id="ntBox"><b id="ntH"></b><div class="aud" style="margin-top:6px;align-items:center"><span id="ntS" style="flex:1 1 100%;color:var(--mute);font-size:13px"></span><button class="sec" id="ntOn"></button><button class="sec" id="ntTest"></button></div></div>
     <div><b data-ac="acct"></b><div id="acBox" style="margin-top:6px"><div><b id="acName"></b> <span id="acG"></span></div><div id="acQk" class="acqk" hidden></div><div id="acSync" class="acsy" hidden><span id="acSyT"></span> <button class="sec" id="acSyB" type="button"></button></div><div class="row"><div id="gLink" hidden></div><button class="sec" id="acMake" data-ac="makeAcct" hidden></button><button class="sellb" id="acOut" data-ac="logout" hidden></button></div></div></div>
     <p class="note" data-k="setupNote"></p>
@@ -2184,7 +2186,7 @@ function auApply(){
   const mb=$('#musBtn');if(mb){mb.classList.toggle('off',!AU.music);mb.setAttribute('aria-pressed',AU.music);mb.title=mb.ariaLabel=AUD[S.lang][AU.music?'mOn':'mOff']}
   document.querySelectorAll('[data-sty]').forEach(x=>x.classList.toggle('on',x.dataset.sty==(AU.sty||'calm')));const a=$('#auMus'),b=$('#auSfx'),hb=$('#auHap');if(hb){hb.hidden=!navigator.vibrate;hb.classList.toggle('on',AU.hap!==false)}if(a){a.classList.toggle('on',AU.music);b.classList.toggle('on',AU.sfx);$('#auVol').value=Math.round(AU.vol*100)}
 }
-function audText(){let lg=S.lang;try{if(!$('#setup').hidden&&pick.lang)lg=pick.lang}catch(e){}const A=AUD[lg]||AUD.ar;document.querySelectorAll('[data-au]').forEach(el=>el.textContent=A[el.dataset.au]);auApply()}
+function audText(){try{zmDraw()}catch(e){}let lg=S.lang;try{if(!$('#setup').hidden&&pick.lang)lg=pick.lang}catch(e){}const A=AUD[lg]||AUD.ar;document.querySelectorAll('[data-au]').forEach(el=>el.textContent=A[el.dataset.au]);auApply()}
 // browsers only allow sound after the first tap or key press
 const auFirst=()=>{removeEventListener('pointerdown',auFirst,true);removeEventListener('keydown',auFirst,true);if(auInit()){ac.resume().catch(()=>{});if(AU.music&&mfGet())mfPlay();if(AU.music)musicStart()}};
 addEventListener('pointerdown',auFirst,true);addEventListener('keydown',auFirst,true);
@@ -3243,6 +3245,13 @@ function wkShow(rep,prev,isBest){const T=WKT();let m=$('#wkDlg');
   $('#wkSh').onclick=async()=>{evLog('wkr_share');try{await navigator.share({title:gameName(),text:fill(T.st,{v:money(rep.e)}),url:(typeof refLink=='function'&&refLink())||location.origin})}catch(e){}};
   m.hidden=false;sfx('level');evLog('wkr_show')}
 setTimeout(wkCheck,9000);setInterval(()=>{if(!document.hidden)wkCheck()},10*60000);
+/* zm1: text size (device setting, not synced): CSS zoom on <html>, applied in <head> before the page draws */
+const ZMT=()=>S.lang=='en'?{h:'🔠 Text size','0.9':'Small','1':'Normal','1.12':'Large','1.25':'Larger'}:{h:'🔠 حجم الكلام','0.9':'صغير','1':'عادي','1.12':'كبير','1.25':'أكبر'};
+function zmNow(){const z=+(localStorage.getItem('empire-zoom')||1);return z>=.85&&z<=1.3?z:1}
+function zmDraw(){const T=ZMT(),z=zmNow();const h=$('#zmH');if(!h)return;h.textContent=T.h;document.querySelectorAll('[data-zm]').forEach(b=>{b.textContent=T[b.dataset.zm];b.classList.toggle('on',+b.dataset.zm==z)})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-zm]');if(!b)return;const z=+b.dataset.zm;
+  try{localStorage.setItem('empire-zoom',String(z))}catch(x){}document.documentElement.style.zoom=z==1?'':z;zmDraw();evLog('zoom_'+String(z).replace('.',''))});
+setTimeout(zmDraw,0);
 /* sync1: one game on every device. A device remembers the cloud save's `updated` it last synced (empire-cloud-at) and sends it
    as `base`; the server refuses (409 newer) when another device saved since. Then, and on load / on coming back to the tab,
    cloudSync() compares progress (S.life = everything ever earned, kept through influence resets) and keeps the bigger game:

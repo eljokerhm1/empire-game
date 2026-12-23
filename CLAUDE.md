@@ -722,3 +722,6 @@
 
 ## Weekly report (wkr1)
 - `wkCheck()` (9 s after load, then every 10 min): S.wkr {w (Monday-based week, UTC+4, `wkNo`), life, best, own} = snapshot at the first open of a week; at the next week's first open #wkDlg shows money earned (life diff), wealth growth (best diff, ×N above 900%), projects bought, ▲▼ against the week before (`rep`), best week (`top`). Not after 2+ weeks away or with nothing earned. Kept through influence resets. Events wkr_show/wkr_go/wkr_share, FUSE row 'wkr', UPD row wkr1.
+
+## Text size (zm1)
+- Settings row #zmBox (buttons data-zm 0.9/1/1.12/1.25): CSS zoom on <html>, saved per device in localStorage 'empire-zoom', applied by a tiny <head> script before the page draws. Events zoom_09/zoom_1/zoom_112/zoom_125. Full button test passes at 1.25 (btnz.t.js = btn.t.own.js with empire-zoom 1.25). .bkNo shrinks with an ellipsis so the card number never runs into the chip.
