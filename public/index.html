@@ -8970,7 +8970,11 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
   let b=t.closest('[data-achire]');if(b){const d=ACR.find(x=>x[0]===b.dataset.achire),c=rMoney(d[8]);if(S.cash<c){toast(T.noCash);return}S.cash-=c;S.ac={k:d[0],at:Date.now(),md:Math.floor((Date.now()+4*36e5)/864e5)};
     toast(fill(T.hired,{n:S.lang==='en'?d[3]:d[2]}));try{evLog('ac_hire_'+d[0])}catch(x){}acDlgDraw();acDraw();return}
   if(t.closest('[data-acfire]')){S.ac=null;acDlgDraw();acDraw()}});
-setTimeout(()=>{fmRun();fmDraw();acDaily();acDraw()},1500);
+setTimeout(()=>{const n0=fmState().h.reduce((a,h)=>a+(h.n||0),0),v=fmRun(),n=fmState().h.reduce((a,h)=>a+(h.n||0),0)-n0;fmDraw();acDaily();acDraw();if(n>=3)fmAway(v,n)},1500);
+/* managers' result while away (fm2): a line in the away-earnings window, or one toast when that window is not shown */
+function fmAway(v,n){const en=S.lang==='en',t=(en?'👔 Your managers while away: ':'👔 مديرينك وانت غايب: ')+(v>=0?'+':'−')+pmoney(Math.abs(v))+(en?' ('+n+' trades)':' ('+n+' صفقة)');
+  const d=$('#offDlg');if(d&&!d.hidden){let r=$('#offFm');if(!r){r=H('p','');r.id='offFm';r.style.cssText='margin:6px 0 0;font-size:.9em;font-weight:700';$('#offTip').before(r)}
+    r.textContent=t;r.style.color=v>=0?'#4ade80':'#f87171'}else toast(t,4500)}
 setInterval(()=>{if(document.hidden)return;fmRun();fmDraw();acDraw();const d=$('#fmDlg');if(d&&!d.hidden&&!document.querySelector('#fmADlg:not([hidden])'))fmDlgDraw()},30000);
 setInterval(acDaily,60000);
 

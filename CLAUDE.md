@@ -579,6 +579,8 @@
   Places `fmSlots()` and fee cut `fmFeeCut()` and deposit cap `fmCapMax()` grow with the VIP rank (`VRK`). Card `#fmC` in markets, dialogs #fmDlg/#fmADlg.
 - Accountants `ACR` (cost cut, tax cut, salary % of income, mistake chance a day): `costSh`/`idleTax`/`opPct` wrapped; salary taken every second;
   `acDaily` = mistake fine or the firm's weekly refund. Card `#acC` at the top of taxes, dialog #acDlg. `S.ac`. FUSE rows 'fm', 'ac'.
+- fm2: the first `fmRun` after load (≥ 3 trades while away) shows the result as `#offFm` in the away-earnings window, or one toast (`fmAway`).
+- Guide pages markets (Portfolio managers) and gems-vip (5 tiers) describe these; keep them in step.
 
 ## VIP levels (vip3)
 - Five tiers: bronze, silver, gold, royal, diamond (`VIP` in src/shop.js, `VIP_RANK`; admin.js VIPS; ai.js ADV_LIM; social.js VIP_GUARD). Diamond adds
