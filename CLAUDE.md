@@ -653,3 +653,10 @@
 - The calm style is a playlist (`beatPlay`, `PLAY`): «Golden Hour» (`beatLofi`, 78 BPM, lo-fi piano + soft drums, 7 phrases) then the
   lounge song (`beatCalm`, 66 BPM), and round again. Hats go to musBus directly (musIn has a 2.6 kHz lowpass). Music bus level is .55.
 - To listen without the game: render the music block in an OfflineAudioContext (scratch test mus.t.js pattern) to WAV.
+
+## Recorded calm song (mus3)
+- public/music/calm.mp3 (vidIQ Lyria, royalty-free, 143 s, 128 kbps, ends on a fade so the loop restarts cleanly) is the calm style.
+  `mfGet/mfPlay/mfStop` (index.html, before `beat`) play it through a MediaElementSource into musBus (gain MF_V .36), so mute/volume
+  work. beat() calls mfStop when musPlay leaves 'calm' (market moods, other styles) and resumes it where it paused on return.
+  The first tap (`auFirst`) plays the element inside the gesture (iPhone). If it errors or play() is refused, `mfBad` and the synth
+  playlist `beatPlay` takes over. sw.js does not cache .mp3 (range requests). Localhost `__mu.get()` shows mf / mfT / mfBad.

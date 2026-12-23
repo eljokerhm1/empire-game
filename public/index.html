@@ -2165,8 +2165,20 @@ function moodNow(){try{if(document.hidden||$('#t-mkt').hidden)return 'base';cons
   else{const m=mktM(),f=tt=>m.list.reduce((a,x)=>a+priceAt(x[0],tt)/x[3],0);ch=f(t)/f(t-180)-1}
   return ch>.0025?'up':ch<-.0025?'down':'base'}catch(e){return 'base'}}
 setInterval(()=>{musMood=moodNow()},4000);
+/* calm style plays a recorded song (mus3, /music/calm.mp3, made with vidIQ, royalty-free) through the music bus, so mute and
+   volume work; the market moods and the other styles stay synthesized, and a file that fails to play falls back to beatPlay */
+let mfEl=null,mfG=null,mfBad=false,mfOn=false;const MF_V=.36;
+function mfGet(){if(mfEl||mfBad||!ac)return mfEl;try{mfEl=new Audio('/music/calm.mp3');mfEl.loop=true;mfEl.preload='auto';
+  const src=ac.createMediaElementSource(mfEl);mfG=ac.createGain();mfG.gain.value=0;src.connect(mfG);mfG.connect(musBus);
+  mfEl.addEventListener('error',()=>{mfBad=true;mfOn=false})}catch(e){mfBad=true;mfEl=null}return mfEl}
+function mfPlay(){const el=mfGet();if(!el)return false;if(mfOn)return true;mfOn=true;const n=ac.currentTime;
+  mfG.gain.cancelScheduledValues(n);mfG.gain.setValueAtTime(mfG.gain.value,n);mfG.gain.linearRampToValueAtTime(MF_V,n+2.5);
+  const p=el.play();if(p&&p.catch)p.catch(()=>{mfOn=false;mfBad=true});return true}
+function mfStop(){if(!mfEl||!mfOn)return;mfOn=false;const n=ac.currentTime;mfG.gain.cancelScheduledValues(n);mfG.gain.setValueAtTime(mfG.gain.value,n);mfG.gain.linearRampToValueAtTime(0,n+1.2);
+  setTimeout(()=>{if(!mfOn&&mfEl)mfEl.pause()},1300)}
+document.addEventListener('visibilitychange',()=>{if(!mfEl)return;if(document.hidden)mfEl.pause();else if(mfOn)mfEl.play().catch(()=>{})});
 function beat(i,t){if(i%16==0){const want=musMood=='base'?AU.sty||'calm':musMood;if(want!=musPlay){musPlay=want;if(want=='calm')plI=0;E8=60/({calm:64,arabic:92,up:110,down:58}[want]||64)/2;if(dly)dly.delayTime.setValueAtTime(E8*3,ac.currentTime)}}
-  if(musPlay=='down')return beatDown(i,t);if(musPlay=='arabic')return beatArabic(i,t);if(musPlay=='up')return beatUp(i,t);return beatPlay(t)}
+  if(musPlay!='calm')mfStop();if(musPlay=='down')return beatDown(i,t);if(musPlay=='arabic')return beatArabic(i,t);if(musPlay=='up')return beatUp(i,t);if(!mfBad&&mfPlay())return;return beatPlay(t)}
 // calm ambient: slow open chords, a soft low hum, and a few bell-like notes falling here and there
 const AMB=[{b:36,p:[52,55,59,64]},{b:33,p:[52,57,60,64]},{b:29,p:[53,57,60,64]},{b:31,p:[50,55,59,62]}];
 const AMBN=[72,74,76,79,81,84];
@@ -2254,7 +2266,7 @@ function beatUp(i,t){const ci=Math.floor(i/16)%4,c=UPP[ci],s=i%16,loop=Math.floo
 function musicStart(){if(!auInit()||schedT)return;ac.resume().catch(()=>{});styApply();musPlay='';step=0;nextT=ac.currentTime+.15;
   musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(.55,ac.currentTime+4);
   schedT=setInterval(()=>{while(nextT<ac.currentTime+.25){beat(step,nextT);nextT+=E8;step++}},60)}
-function musicStop(){if(!ac||!schedT)return;clearInterval(schedT);schedT=null;musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(0,ac.currentTime+.8)}
+function musicStop(){mfStop();if(!ac||!schedT)return;clearInterval(schedT);schedT=null;musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,ac.currentTime);musBus.gain.linearRampToValueAtTime(0,ac.currentTime+.8)}
 function sfx(k){
   if(!AU.sfx||!auInit())return;if(ac.state!='running')ac.resume().catch(()=>{});const t=ac.currentTime+.01,o=sfxBus;
   if(k=='tap'){const now=performance.now();tapN=now-tapAt<450?Math.min(tapN+1,7):0;tapAt=now;
@@ -2273,7 +2285,7 @@ function auApply(){
 }
 function audText(){let lg=S.lang;try{if(!$('#setup').hidden&&pick.lang)lg=pick.lang}catch(e){}const A=AUD[lg]||AUD.ar;document.querySelectorAll('[data-au]').forEach(el=>el.textContent=A[el.dataset.au]);auApply()}
 // browsers only allow sound after the first tap or key press
-const auFirst=()=>{removeEventListener('pointerdown',auFirst,true);removeEventListener('keydown',auFirst,true);if(auInit()){ac.resume().catch(()=>{});if(AU.music)musicStart()}};
+const auFirst=()=>{removeEventListener('pointerdown',auFirst,true);removeEventListener('keydown',auFirst,true);if(auInit()){ac.resume().catch(()=>{});if(AU.music){const el=mfGet();if(el){if((AU.sty||'calm')=='calm')mfPlay();else el.play().then(()=>{if(!mfOn)el.pause()}).catch(()=>{})}}if(AU.music)musicStart()}};
 addEventListener('pointerdown',auFirst,true);addEventListener('keydown',auFirst,true);
 // buying anything = a cash-register sound; getting money back = coins; other buttons = a soft click
 let cashBefore=0;
@@ -5932,7 +5944,7 @@ function spyTick(){if(!S||adminOn||resOpen||document.hidden||!$('#setup').hidden
   const now=Date.now();if(S.spyT&&now-S.spyT<2*36e5)return;
   for(let k=0;k<(S.wco||[]).length;k++){const c=S.wco[k];if(!c.t||now-c.t<2*36e5)continue;if(Math.random()<wcoRisk(c)/(60*20)){S.spyT=now;spyRun(k);return}}}
 setInterval(()=>{try{spyTick()}catch(e){}},60000);
-try{if(new URLSearchParams(location.search).has('nointro')&&location.hostname=='localhost'){window.__sr=spyRun;window.__mu={get:()=>({musPlay,musMood,E8,on:!!schedT,mood:moodNow()}),set:m=>{musMood=m},go:()=>{auInit();ac.resume().catch(()=>{});if(!schedT)musicStart();const an=ac.createAnalyser();an.fftSize=2048;musBus.connect(an);window.__rms=[];setInterval(()=>{const d=new Float32Array(2048);an.getFloatTimeDomainData(d);let s=0;for(const x of d)s+=x*x;window.__rms.push(Math.sqrt(s/d.length))},200)}}}}catch(e){}
+try{if(new URLSearchParams(location.search).has('nointro')&&location.hostname=='localhost'){window.__sr=spyRun;window.__mu={get:()=>({musPlay,musMood,E8,on:!!schedT,mood:moodNow(),mf:!!(mfEl&&!mfEl.paused),mfT:mfEl?+mfEl.currentTime.toFixed(1):0,mfBad}),set:m=>{musMood=m},go:()=>{auInit();ac.resume().catch(()=>{});if(!schedT)musicStart();const an=ac.createAnalyser();an.fftSize=2048;musBus.connect(an);window.__rms=[];setInterval(()=>{const d=new Float32Array(2048);an.getFloatTimeDomainData(d);let s=0;for(const x of d)s+=x*x;window.__rms.push(Math.sqrt(s/d.length))},200)}}}}catch(e){}
 
 /* ================= Arab mega projects (joint funding), listed-company control, dividends, AGM, rumours ================= */
 Object.assign(X.ar,{amH:'🏗️ مشاريع عربية عملاقة · تمويل جماعي',amP:'مشاريع كبيرة في مصر والوطن العربي بيموّلها كل اللاعبين مع بعض. كل واحد بياخد دخل على قد اللي حطه، واللي يوصل لـ51% من التمويل بيستحوذ على المشروع: دخله بيزيد 25% وبياخد 10% من أرباح باقي الشركا. كل مشروع ليه طاقة محدودة: كل ما حصتك تكبر، العائد على الفلوس الزيادة بيقل.',

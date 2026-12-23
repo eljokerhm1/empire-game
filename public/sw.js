@@ -9,7 +9,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 })()));
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/') || /\.(mp4|m4a)$/.test(url.pathname)) return;
+  if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/') || /\.(mp4|m4a|mp3)$/.test(url.pathname)) return;
   const net = fetch(req).then(res => {
     if (res.ok && (req.mode === 'navigate' || /\.(png|svg|webmanifest|html)$/.test(url.pathname))) {
       const copy = res.clone();
