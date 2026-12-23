@@ -1169,7 +1169,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .fblg{display:flex;gap:6px;overflow-x:auto;margin:4px 0 8px;padding-bottom:2px}.fblg button{flex:none;padding:6px 10px;border-radius:999px;border:1px solid #ffffff22;background:#ffffff0d;color:inherit;font:inherit;font-size:.85em;white-space:nowrap}.fblg button.on{background:#f5c45133;border-color:#f5c451;color:#fde68a}.fblg button.lk{opacity:.55}
 .bank .gxb{display:block;margin:2px auto 4px;width:auto;height:24px;min-height:0;padding:0 12px;border-radius:12px;font-size:12px;font-weight:700;line-height:22px;background:#1e293b;border:1px solid #f5c45188;color:#f5c451;box-shadow:none}.gxl{display:grid;gap:8px;margin:10px 0}.gxo{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;text-align:start;gap:2px 10px;padding:10px 12px}
 .gxo b{font-size:16px}.gxo span{grid-row:2;font-size:12px;opacity:.8}.gxo i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800}.gxn{color:#fbbf24;font-weight:700}.gxnote{font-size:12px;opacity:.7}
-#gxBtn[hidden]{display:none!important}</style>
+#gxBtn[hidden]{display:none!important}.cidx .effgo{margin-top:6px;align-self:flex-start;min-height:36px;padding:0 14px;font-size:13px}.effbox h2{margin:0 0 4px}.efftot{color:var(--good,#34d399);font-weight:700;margin:6px 0}.effr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;display:flex;flex-direction:column;gap:6px;background:var(--glass)}.efft{display:flex;align-items:center;gap:10px}.efft>div{flex:1;display:flex;flex-direction:column}.efft small{color:var(--mute)}.effi{font-size:26px}.effl{font-size:12px;color:var(--mute);white-space:nowrap}.effd{display:flex;gap:4px}.effd i{flex:1;height:6px;border-radius:4px;background:var(--line2)}.effd i.on{background:var(--gold,#f5c451)}.effnow{color:#34d399;font-weight:700}.effnx{color:var(--mute)}.effmax{color:#34d399}.effr .pri{min-height:40px}</style>
 </head>
 <body class="onhome">
 <div id="boot" aria-hidden="true"><div class="bt-c"><img class="bt-l" src="/logo.svg" alt=""><b id="btN">إمبراطورية الثروة</b><i class="bt-b"><i></i></i><small id="btT">بنجهّز إمبراطوريتك…</small></div></div>
@@ -1725,7 +1725,7 @@ var WLAB={ae:1.1,sa:1,eg:.55,us:1.35,uk:1.25,cn:.8,in:.6,de:1.3};
 var WST=[['w','👷',.02,.009,40,1],['e','🛠️',.05,.024,12,3],['b','🎩',.03,.015,7,6]];
 
 // rent, insurance and licences: a small fixed share that also grows with size
-function costParts(sh,lm){const f=szF();return [sh[0]*labIdx()*(lm||1)*f,sh[1]*matIdx()*f,(sh[2]||.05)*enIdx()*f,.03*f]}
+function costParts(sh,lm){const f=szF(),k=j=>typeof effCut=='function'?1-effCut(j):1;return [sh[0]*labIdx()*(lm||1)*f*k(0),sh[1]*matIdx()*f*k(1),(sh[2]||.05)*enIdx()*f*k(2),.03*f*k(3)]}
 function costSh(sh,lm){const p=costParts(sh,lm);return Math.min(.8,p[0]+p[1]+p[2]+p[3])}
 function slotCost(i){return costSh(SLC[i]||SLC[0])}
 function secCost(s,lm){return costSh(SECC[s]||SECC[0],lm)}
@@ -5628,7 +5628,7 @@ function cxDraw(){const A=CXL[S.lang=='en'?'en':'ar'],t=Date.now()/20000,l=labId
   const tr=(a,b)=>a-b>.004?['▲',A.up,'dn1']:b-a>.004?['▼',A.dn,'up1']:['•',A.flat,''];
   let c=0,g=0;try{c=opCostRate();g=rate()+c}catch(e){}
   const tl=tr(l,l0),tm=tr(m,m0),te=tr(en,en0),pc=g>0?Math.round(c/g*100):0;
-  const h=`<b>${A.h}</b>`+(ev?`<span class="cxev">${A.ev[ev.k]} · ${fill(A.evEnd,{t:resWhen(ev.end)})}</span>`:'')+`<span class="cxr"><span>${A.lab} <b dir="ltr">${Math.round(l*100)}%</b> <i class="${tl[2]}">${tl[0]} ${tl[1]}</i></span><span>${A.mat} <b dir="ltr">${Math.round(m*100)}%</b> <i class="${tm[2]}">${tm[0]} ${tm[1]}</i></span><span>${A.en} <b dir="ltr">${Math.round(en*100)}%</b> <i class="${te[2]}">${te[0]} ${te[1]}</i></span><span>${A.rent}</span></span><small>${fill(A.sz,{f:szF().toFixed(2)})}</small>`+(c>0?`<small>${fill(A.eat,{p:pc,v:'-'+pmoney(c)+(S.lang=='en'?' /s':' / ث')})}</small>`:'')+`<small class="note">${A.tip}</small>`;
+  const h=`<b>${A.h}</b>`+(ev?`<span class="cxev">${A.ev[ev.k]} · ${fill(A.evEnd,{t:resWhen(ev.end)})}</span>`:'')+`<span class="cxr"><span>${A.lab} <b dir="ltr">${Math.round(l*100)}%</b> <i class="${tl[2]}">${tl[0]} ${tl[1]}</i></span><span>${A.mat} <b dir="ltr">${Math.round(m*100)}%</b> <i class="${tm[2]}">${tm[0]} ${tm[1]}</i></span><span>${A.en} <b dir="ltr">${Math.round(en*100)}%</b> <i class="${te[2]}">${te[0]} ${te[1]}</i></span><span>${A.rent}</span></span><small>${fill(A.sz,{f:szF().toFixed(2)})}</small>`+(c>0?`<small>${fill(A.eat,{p:pc,v:'-'+pmoney(c)+(S.lang=='en'?' /s':' / ث')})}</small>`:'')+`<small class="note">${A.tip}</small>`+(typeof effBtnHtml=='function'?effBtnHtml():'');
   document.querySelectorAll('.cidx').forEach(e=>{const sc=e.closest('section');if(sc&&!sc.hidden&&e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}})}
 setInterval(()=>{if(!document.hidden)try{cxDraw()}catch(e){}},2000);
 document.querySelectorAll('.shell>nav [data-t]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{try{cxDraw()}catch(e){}},0)));
@@ -9105,6 +9105,49 @@ async function gxBuy(h,c,b){const A=GXT();if(gemsHave()<c&&SH){toast(A.low);try{
 // when a buy the player tapped fails for cash, offer gems at once (not for automatic renewals)
 {const NOC=/كاش كفاية|الكاش مش كفاية|فلوسك (مش|لا) ت?كف|الفلوس مش كفاية|Not enough (cash|money)/;let gxLast=0;const o=toast;
   toast=function(m){const r=o.apply(this,arguments);try{if(typeof m=='string'&&NOC.test(m)&&Date.now()-calmBtn<2000&&Date.now()-gxLast>45000&&!$('#gxDlg:not([hidden])')){gxLast=Date.now();setTimeout(()=>gxOpen(0),350)}}catch(e){}return r}}
+
+/* ================= 🌱 efficiency (eff1): permanent investments that cut running costs =================
+   Four lines, 5 levels each: solar (energy), automation (wages), supply contracts (materials), own HQ (rent & insurance).
+   effCut(j) feeds costParts(), so projects, companies and world companies all pay less. A level's price is what it saves
+   per second × EFF_PB hours (measured by running opCostRate() with and without it), so it always pays back in that time. */
+// [key, icon, cost part (0 wages · 1 materials · 2 energy · 3 rent), cut per level]
+var EFF=[['s','☀️',2,.1],['a','🤖',0,.08],['m','🤝',1,.08],['h','🏢',3,.1]],EFF_MAX=5,EFF_PB=[4,6,9,13,18];
+const effLv=k=>Math.min(EFF_MAX,Math.max(0,+((S&&S.eff&&S.eff[k])||0)));
+function effCut(j){if(!EFF||!S||!S.eff)return 0;let c=0;for(const e of EFF)if(e[2]==j)c+=effLv(e[0])*e[3];return Math.min(.6,c)}
+function effWith(k,lv){const o=S.eff;S.eff=Object.assign({},o||{},{[k]:lv});let c=0;try{c=opCostRate()}catch(e){}S.eff=o;return c}
+function effSave(k){const lv=effLv(k);if(lv>=EFF_MAX)return 0;return Math.max(0,effWith(k,lv)-effWith(k,lv+1))}
+function effPrice(k){const lv=effLv(k);return Math.max(5e3,Math.ceil(effSave(k)*3600*EFF_PB[lv]))}
+function effTotal(){const o=S.eff;if(!o)return 0;S.eff={};let c0=0;try{c0=opCostRate()}catch(e){}S.eff=o;let c1=0;try{c1=opCostRate()}catch(e){}return Math.max(0,c0-c1)}
+const EFT=()=>S.lang=='en'?{btn:'🌱 Cut your costs',saving:'🌱 Efficiency saves you {v}/s',h:'🌱 Operating efficiency',
+  sub:'Permanent investments that cut your running costs in every project and company. Each pays for itself.',
+  n:{s:'Solar panels',a:'Automation',m:'Supplier contracts',h:'Own your HQ'},d:{s:'Energy −10% per level',a:'Wages −8% per level',m:'Materials −8% per level',h:'Rent & insurance −10% per level'},
+  lv:'Level {l}/{m}',now:'Now −{p}%',next:'Saves {v}/s · pays back in {h} h',buy:'Invest {v}',max:'✅ Maxed',none:'No running costs here yet',
+  ok:'{i} {n} level {l}: you now save {v}/s',noCash:'Not enough cash',close:'Close',tot:'Saving now: {v}/s'}
+ :{btn:'🌱 قلّل تكاليفك',saving:'🌱 الكفاءة بتوفّرلك {v} / ث',h:'🌱 كفاءة التشغيل',
+  sub:'استثمارات دايمة بتقلّل تكاليف التشغيل في كل مشاريعك وشركاتك. كل واحدة بترجّع تمنها.',
+  n:{s:'ألواح طاقة شمسية',a:'أتمتة المصانع',m:'عقود توريد طويلة',h:'امتلك مقرك'},d:{s:'الطاقة أقل 10% كل مستوى',a:'الأجور أقل 8% كل مستوى',m:'الخامات أقل 8% كل مستوى',h:'الإيجارات والتأمينات أقل 10% كل مستوى'},
+  lv:'مستوى {l}/{m}',now:'دلوقتي −{p}%',next:'هتوفّر {v} / ث · بترجّع تمنها في {h} ساعة',buy:'استثمر {v}',max:'✅ أعلى مستوى',none:'لسه مفيش تكاليف تشغيل',
+  ok:'{i} {n} مستوى {l}: بقيت بتوفّر {v} / ث',noCash:'الكاش مش كفاية',close:'إغلاق',tot:'بتوفّر دلوقتي: {v} / ث'};
+function effBtnHtml(){const A=EFT(),t=effTotal();return `<button type="button" class="sec effgo" data-effgo>${t>0?fill(A.saving,{v:pmoney(t)}):A.btn}</button>`}
+function effOpen(){evLog('eff_open');effDraw()}
+function effDraw(){const A=EFT(),bx=lrnDlg('effDlg','effbox');bx.textContent='';
+  bx.appendChild(H('h2','',A.h));bx.appendChild(H('p','note',A.sub));const t=effTotal();if(t>0)bx.appendChild(H('p','efftot',fill(A.tot,{v:pmoney(t)})));
+  for(const [k,ic,j,cut] of EFF){const lv=effLv(k),row=H('div','effr');
+    const top=H('div','efft');top.appendChild(H('span','effi',ic));const tx=H('div','');tx.appendChild(H('b','',A.n[k]));tx.appendChild(H('small','',A.d[k]));top.appendChild(tx);
+    top.appendChild(H('span','effl',fill(A.lv,{l:lv,m:EFF_MAX})));row.appendChild(top);
+    const dots=H('div','effd');for(let i=0;i<EFF_MAX;i++)dots.appendChild(H('i',i<lv?'on':''));row.appendChild(dots);
+    if(lv)row.appendChild(H('small','effnow',fill(A.now,{p:Math.round(lv*cut*100)})));
+    if(lv>=EFF_MAX){row.appendChild(H('small','effmax',A.max))}
+    else{const sv=effSave(k);if(sv<=0){row.appendChild(H('small','note',A.none))}else{const pr=effPrice(k);
+      row.appendChild(H('small','effnx',fill(A.next,{v:pmoney(sv),h:EFF_PB[lv]})));
+      const b=H('button','pri',fill(A.buy,{v:money(pr)}));b.type='button';b.addEventListener('click',()=>effBuy(k));row.appendChild(b)}}
+    bx.appendChild(row)}
+  const c=H('button','sec',A.close);c.type='button';c.dataset.close='1';bx.appendChild(c)}
+function effBuy(k){const A=EFT(),lv=effLv(k);if(lv>=EFF_MAX)return;const pr=effPrice(k);
+  if(S.cash<pr){sfx('err');toast(A.noCash);return}
+  S.cash-=pr;S.eff=Object.assign({},S.eff||{},{[k]:lv+1});save();sfx('buy');evLog('eff_buy_'+k);
+  const e=EFF.find(x=>x[0]==k);toast(fill(A.ok,{i:e[1],n:A.n[k],l:lv+1,v:pmoney(effTotal())}));effDraw();try{cxDraw()}catch(x){}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-effgo]'))effOpen()});
 
 /* loading screen (boot1): the main script reached its end */
 try{const b=document.getElementById('boot');if(b){clearInterval(window.__btI);b.classList.add('off');setTimeout(()=>b.remove(),380)}}catch(e){}

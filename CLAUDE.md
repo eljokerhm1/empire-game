@@ -675,3 +675,10 @@
   panel's new-players page: n_land → n_auth → n_autyp → n_acct.
 - fs2: the currency/language screen (#setup) no longer opens on the first visit for anyone (it did outside Egypt/Gulf time zones):
   S.cur and S.lang are already guessed from the phone's time zone and language; the player changes them from settings (#openSetup).
+
+## Operating efficiency (eff1)
+- 🌱 button in the running-costs card (.cidx, cxDraw) opens #effDlg: four permanent lines, 5 levels each, kept in S.eff {s,a,m,h}.
+  ☀️ solar −10%/lvl energy · 🤖 automation −8%/lvl wages · 🤝 supplier contracts −8%/lvl materials · 🏢 own HQ −10%/lvl rent & insurance.
+- effCut(j) is applied inside costParts(), so projects, companies and world companies all pay less (cap 60% per part).
+- Price = saving per second (opCostRate with/without the next level) × EFF_PB hours [4,6,9,13,18], min 5,000: always pays back.
+- Events: eff_open, eff_buy_<k>. UPD row eff1.
