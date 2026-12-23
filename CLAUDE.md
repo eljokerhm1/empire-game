@@ -619,3 +619,9 @@
 - Client: teams = real city names + made-up mascots (FBC cities, FBM mascots, `fbTeam(lg, t)`), never real club names, nicknames or
   badges (trademarks). League names FBLN, tabs `.fblg` in #fbDlg (locked tabs show the wealth needed). New country: add it to SPN_CC,
   FBC and FBLN. Events fb_lg_<k>.
+
+## Callers are original (call2)
+- Phone callers (`CALLC` in index.html) must stay original: no real person's name, look-alike name, biography details (company story,
+  age, catchphrases, famous quotes) or likeness, even with a letter changed. The g:1 group used to echo real billionaires; they now have
+  their own businesses (robots, shipping, mobile games, hotels, charity, spices). New archetype callers: noga (ar) and skye (en) vloggers.
+  Real influencers only through an official partnership with their written consent (creator codes), never as made-up callers.
