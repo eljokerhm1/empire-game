@@ -682,3 +682,5 @@
 - effCut(j) is applied inside costParts(), so projects, companies and world companies all pay less (cap 60% per part).
 - Price = saving per second (opCostRate with/without the next level) × EFF_PB hours [4,6,9,13,18], min 5,000: always pays back.
 - Events: eff_open, eff_buy_<k>. UPD row eff1.
+- Cost shocks (strike/minw → automation, fuel → solar, short → supplier contracts) show effShock(k) under the event line in the costs card:
+  how much the player's line already softens it, or which line would.
