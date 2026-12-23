@@ -740,3 +740,13 @@
 - #prestige used to need only a second tap (presSure). Now the first tap opens #prDlg (presAsk): points gained, income bonus before → after (<bdi> so RTL keeps '+N%'), what goes (money, projects, companies with how many are listed, companies abroad, mega/Arab projects, stocks, luxury) and what stays; «👑 أيوه» needs two taps, then sets `sure` and clicks #prestige. Events pres_ask/pres_no/pres_do.
 - Bug fixed: #repBonus showed rep×2%; income (rate) uses rep×1.5% (presTxt was right). fmtPct formats big percentages.
 - Owner chose (23 Dec) to cut late start-over gains: repFor = sqrt(life/1e10) up to life 1e16 (1000 points, unchanged for everyone below), then 1000·(life/1e16)^(1/6) (life 1e20 → 4,641; 6.5e20 → 6,340 ≈ ×96 income; 1e24 → 21,544). No save had rep > 0 when it changed.
+
+## Managers with gems + two new managers (mgr2)
+- Every business manager level can be paid with cash (as before) or gems: purple button `#mgG<k>` (`.mgg`) under the cash button → `gsAsk` →
+  `gem/buy {kind:'mgr', key:'<k>:<level>'}` (src/extra.js `MGR_GEMS`, mirrored in index.html: off 25/60/120, biz 30/70/140, trd 40/90/180,
+  ups and lux 25/60/120). Claim 'mgr:<k>:<level>' (gemlog the same key): a level paid once is never charged again; a repeat returns
+  `{ok, already}` so a lost or older save gets the level back free. Events mgr_gem_<k><level>. S.mgr is kept on start over (pr keep list).
+- New managers in `MGR`: `ups` (upgrades manager, `mgrUps` every 7 ticks: cheapest upgrades not owned, within 15/30/50% of cash, 3 a tick)
+  and `lux` (luxury manager, `mgrLux` every 11 ticks: cheapest luxury items not owned, within 5/10/20% of cash, 2 a tick, socSync).
+  Cash price = `mgrCost` like the others. On/off is `S.mgr[k+'On']` (old saves get ups/lux 0 and On true in X0).
+- The card text shows the level-1 numbers before hiring. UPD row mgr2 with go 'mgr' (updGo sets sub3.bank='mgr' and opens the bank tab).

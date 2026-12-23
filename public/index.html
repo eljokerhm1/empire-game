@@ -1172,6 +1172,7 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 .bank .gxb{display:block;margin:2px auto 4px;width:auto;height:24px;min-height:0;padding:0 12px;border-radius:12px;font-size:12px;font-weight:700;line-height:22px;background:#1e293b;border:1px solid #f5c45188;color:#f5c451;box-shadow:none}.gxl{display:grid;gap:8px;margin:10px 0}.gxo{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;text-align:start;gap:2px 10px;padding:10px 12px}
 .gxo b{font-size:16px}.gxo span{grid-row:2;font-size:12px;opacity:.8}.gxo i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800}.gxn{color:#fbbf24;font-weight:700}.gxnote{font-size:12px;opacity:.7}
 #gxBtn[hidden]{display:none!important}
+.vcard .mgg{background:linear-gradient(180deg,#7c5cff,#5b3fd6);color:#fff;border-color:#8f74ff}.vcard .mgg:disabled{opacity:.5}
 .prb h3{margin:14px 0 6px;font-size:14px}.prb ul{margin:0;padding-inline-start:20px;line-height:1.7;font-size:13.5px}.prb .prg{margin:0;line-height:1.7}.prb .prg b{color:#fbbf24;font-size:17px}.prb .prgo{background:linear-gradient(180deg,#f87171,#dc2626);color:#fff}
 #netPill{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:9000;background:#3f1d1d;color:#fecaca;border:1px solid #f8717166;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;max-width:92vw;text-align:center;box-shadow:0 4px 14px #0008;pointer-events:none}#netPill[hidden]{display:none}
 .wkb .wkr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;padding:10px 0;border-bottom:1px solid rgba(148,163,184,.15)}.wkb .wkr b{font-size:18px}.wkb .wkr small{flex:1 1 100%;font-size:12px}.wkU{color:#4ade80}.wkD{color:#f87171}.wkbest{text-align:center;font-weight:700;color:#fbbf24;margin:10px 0 0}.wkb .row{margin-top:14px}
@@ -3826,7 +3827,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   reH:'العقارات',reTxt:'اشتري أراضي وابني عليها. الإيجار دخل ثابت كل ثانية، والأسعار بتختلف من منطقة للتانية وبتتحرك.',reRent:'إيجار',reVal:'القيمة',reLand:'اشتري أرض {c}',reBuild:'ابني {n} بـ {c}',reSell:'بيع {v}',reMax:'وصلت لأقصى عدد أراضي',reTot:'دخل الإيجار',reCnt:'عدد الأراضي',
   reB:['أرض فضاء','عمارة سكنية','برج','مول'],
   mgrH:'مديرين الأعمال',mgrTxt:'وظّف مديرين يشتغلوا عنك وانت مش موجود.',hire:'وظّف بـ {c}',up:'رقّي بـ {c}',lvl:'مستوى {n}',maxL:'أعلى مستوى',on:'شغال',off:'متوقف',
-  mg:{off:['مدير الغياب','يزوّد ساعات أرباح الغياب ونسبتها'],biz:['مدير المشاريع','بيشتري المشاريع الأوفر لوحده بجزء من الكاش'],trd:['مدير التداول','بيشتري لما السعر ينزل ويبيع بربح، بالقواعد اللي تحددها']},
+  mg:{off:['مدير الغياب','يزوّد ساعات أرباح الغياب ونسبتها'],biz:['مدير المشاريع','بيشتري المشاريع الأوفر لوحده بجزء من الكاش'],trd:['مدير التداول','بيشتري لما السعر ينزل ويبيع بربح، بالقواعد اللي تحددها'],ups:['مدير التطوير','بيشتري التطويرات لوحده أول ما تبقى في حدود الميزانية'],lux:['مدير الرفاهية','بيشتري الحاجات الفاخرة لوحده، وكل حاجة بتزوّد دخلك']},mgGem:'💎 {c} جوهرة',mgUps:'بيصرف لحد {p}% من الكاش على التطويرات',mgLux:'بيصرف لحد {p}% من الكاش على الفخامة',mgUpsT:'🔧 مدير التطوير اشترى {n} تطوير',mgLuxT:'💎 مدير الرفاهية اشترى {n}',
   mgOff:'+{h} ساعة غياب · أرباح ×{x}',mgBiz:'بيصرف لحد {p}% من الكاش',mgTrd:'ميزانية {p}% من الكاش لكل صفقة',dip:'يشتري لما ينزل',tp:'يبيع بربح',mk:'السوق',bot:'صفقات المدير',botBuy:'🤖 المدير اشترى {n}',botSell:'🤖 المدير باع {n} بربح {v}',
   clanNone:'مش في تحالف لسه. اعمل تحالف أو انضم لواحد، والتحالف الأول كل أسبوع بياخد جايزة.',cName:'اسم التحالف',cTag:'الرمز (2-5 حروف)',cEmb:'الشعار',cMake:'اعمل التحالف ({c})',cJoin:'انضم',cLeave:'اخرج من التحالف',cBank:'خزنة التحالف',cLvl:'مستوى {n} · دخل +{n}% لكل الأعضاء',cRank:'ترتيب الأسبوع #{n}',
   cwT:'⚔️ حرب التحالفات',cwTx:'كل أسبوع تحالفك بيتقابل مع تحالف قريب منه في القوة. اللي متوسط نمو ثروة أعضائه أعلى بيكسب، وكل عضو فيه ياخد {g} 💎.',cwMe:'تحالفك',cwOp:'الخصم',cwG:'نمو {g}% · {n} عضو',cwEnd:'الحرب بتخلص بعد {t}',cwLead:'🔥 انتو متقدمين! حافظوا على الفرق',cwBehind:'💪 انتو متأخرين: كل واحد يكبّر ثروته ويستثمر',cwTie:'متعادلين لحد دلوقتي',cwNone:'الحرب للتحالفات اللي فيها {n} أعضاء أو أكتر من أول الأسبوع. التحالف الجديد يدخل الحرب من الأسبوع الجاي.',cwWait:'مالقيناش خصم الأسبوع ده. هتدخلوا الحرب الأسبوع الجاي.',cwWon:'🏆 الأسبوع اللي فات كسبتوا {o} ({a}% ضد {b}%)',cwLost:'الأسبوع اللي فات خسرتوا قدام {o} ({a}% ضد {b}%)',cwDraw:'الأسبوع اللي فات اتعادلتوا مع {o}',cwWins:'🏅 مرات الفوز: {n}',
@@ -3893,7 +3894,7 @@ const X={ar:{tEvt:'التحديات',stH:'🎬 قصة ياسين: من الصف�
   reH:'Real estate',reTxt:'Buy land and build on it. Rent is steady income every second; prices differ by district and keep moving.',reRent:'Rent',reVal:'Value',reLand:'Buy land {c}',reBuild:'Build {n} for {c}',reSell:'Sell {v}',reMax:'Most plots reached',reTot:'Rent income',reCnt:'Plots',
   reB:['Empty land','Apartments','Tower','Mall'],
   mgrH:'Business managers',mgrTxt:'Hire managers who work for you while you are away.',hire:'Hire for {c}',up:'Promote for {c}',lvl:'Level {n}',maxL:'Top level',on:'On',off:'Off',
-  mg:{off:['Away manager','More hours and more money while you are away'],biz:['Projects manager','Buys the best-value projects with part of your cash'],trd:['Trading manager','Buys dips and sells at a profit, by your rules']},
+  mg:{off:['Away manager','More hours and more money while you are away'],biz:['Projects manager','Buys the best-value projects with part of your cash'],trd:['Trading manager','Buys dips and sells at a profit, by your rules'],ups:['Upgrades manager','Buys upgrades by himself once they fit his budget'],lux:['Luxury manager','Buys luxury items by himself, each one adds to your income']},mgGem:'💎 {c} gems',mgUps:'Spends up to {p}% of cash on upgrades',mgLux:'Spends up to {p}% of cash on luxury',mgUpsT:'🔧 Upgrades manager bought {n} upgrade(s)',mgLuxT:'💎 Luxury manager bought {n}',
   mgOff:'+{h}h away · earnings ×{x}',mgBiz:'Spends up to {p}% of cash',mgTrd:'Budget {p}% of cash per trade',dip:'Buy after a drop of',tp:'Sell at a profit of',mk:'Market',bot:'Manager trades',botBuy:'🤖 Manager bought {n}',botSell:'🤖 Manager sold {n} for a {v} profit',
   clanNone:'You are not in an alliance yet. Make one or join one; the top alliance each week wins a prize.',cName:'Alliance name',cTag:'Tag (2-5 letters)',cEmb:'Emblem',cMake:'Create alliance ({c})',cJoin:'Join',cLeave:'Leave alliance',cBank:'Alliance vault',cLvl:'Level {n} · income +{n}% for every member',cRank:'Week rank #{n}',
   cwT:'⚔️ Alliance war',cwTx:'Every week your alliance meets one of similar power. The side whose members grow their wealth more on average wins, and each of its members gets {g} 💎.',cwMe:'Your alliance',cwOp:'Rival',cwG:'growth {g}% · {n} members',cwEnd:'The war ends in {t}',cwLead:'🔥 You are ahead! Hold the lead',cwBehind:'💪 You are behind: everyone grow your wealth and invest',cwTie:'Level so far',cwNone:'The war is for alliances with {n}+ members from the start of the week. A new alliance joins next week.',cwWait:'No rival this week. You will join the war next week.',cwWon:'🏆 Last week you beat {o} ({a}% vs {b}%)',cwLost:'Last week you lost to {o} ({a}% vs {b}%)',cwDraw:'Last week you drew with {o}',cwWins:'🏅 Wars won: {n}',
@@ -3959,7 +3960,7 @@ const DECE=[
  [{cash:.4,inc:[.97,60]},{risk:[.5,{inc:[1.15,60]},{inc:[.9,60]}]}]];
 const WEEKMS=7*864e5,weekNow=()=>Math.floor((Date.now()-4*864e5)/WEEKMS),weekEnd=()=>(weekNow()+1)*WEEKMS+4*864e5;
 const monthKey=(t=Date.now())=>{const d=new Date(t);return d.getUTCFullYear()*100+d.getUTCMonth()+1};
-function X0(){if(!S.mods)S.mods=[];if(!S.st)S.st={};if(!S.re)S.re=[];if(!S.mgr)S.mgr={off:0,biz:0,trd:0,bizOn:true,trdOn:true,tm:'fant',dip:2,tp:3,bot:{}};
+function X0(){if(!S.mods)S.mods=[];if(!S.st)S.st={};if(!S.re)S.re=[];for(const k of ['ups','lux']){if(S.mgr&&S.mgr[k]==null){S.mgr[k]=0;S.mgr[k+'On']=true}}if(!S.mgr)S.mgr={off:0,biz:0,trd:0,ups:0,lux:0,upsOn:true,luxOn:true,bizOn:true,trdOn:true,tm:'fant',dip:2,tp:3,bot:{}};
   if(!S.mgr.bot)S.mgr.bot={};if(!S.uniq)S.uniq=[];if(!S.sitems)S.sitems=[];if(!S.ipoH)S.ipoH={};if(!S.ach)S.ach=[];if(!S.decLog)S.decLog=[];
   const m=monthKey();if(!S.pass||S.pass.m!=m)S.pass={m,xp:0,cl:[]};const w=weekNow();if(!S.wk||S.wk.w!=w)S.wk={w,e:0};if(S.credit==null)S.credit=0;if(!S.skin)S.skin={}}
 
@@ -4018,7 +4019,9 @@ function reRate(){try{return (S.re||[]).reduce((a,p)=>a+reRent(p),0)}catch(e){re
 function reValue(){try{return (S.re||[]).reduce((a,p)=>a+reVal(p),0)}catch(e){return 0}}
 
 /* ---- managers ---- */
-const MGR=['off','biz','trd'],MGH=[2,6,18];
+const MGR=['off','biz','trd','ups','lux'],MGH=[2,6,18];
+// same table as src/extra.js MGR_GEMS (mgr2)
+const MGR_GEMS={off:[25,60,120],biz:[30,70,140],trd:[40,90,180],ups:[25,60,120],lux:[25,60,120]};
 const mgrCost=(k,l)=>Math.max(5e4*10**(l+(k=='trd'?1:0)),(rate()||0)*3600*MGH[l]*(k=='trd'?1.5:1));
 function mgrOffH(){try{return [0,4,8,12][S.mgr?.off||0]}catch(e){return 0}}
 function mgrOffX(){try{return [1,1.1,1.25,1.5][S.mgr?.off||0]}catch(e){return 1}}
@@ -4026,6 +4029,16 @@ function mgrBiz(){const l=S.mgr.biz;if(!l||!S.mgr.bizOn||adminOn)return;let budg
   for(let k=0;k<8;k++){let best=-1,bv=0;SLOT.forEach((b,i)=>{const locked=i>0&&S.own[i-1]==0&&S.own[i]==0;if(locked)return;const c=cost(i,1);if(c>budget)return;const v=SLOT[i][1]*2**msCount(S.own[i]+1)/c;if(v>bv){bv=v;best=i}});
     if(best<0)break;const c=cost(best,1);budget-=c;S.cash-=c;S.own[best]++;n++}
   if(n){drawCity();update()}}
+// upgrades manager (mgr2): cheapest upgrades first, within 15/30/50% of cash, 3 a tick
+function mgrUps(){const g=S.mgr,l=g.ups;if(!l||g.upsOn===false||adminOn)return;let budget=S.cash*[0,.15,.3,.5][l],n=0;
+  const todo=UPS.map((u,i)=>[pay(u[0]),i]).filter(([c,i])=>!has(i)).sort((a,b)=>a[0]-b[0]);
+  for(const [c,i] of todo){if(n>=3||c>budget)break;budget-=c;S.cash-=c;S.ups.push(i);n++}
+  if(n){try{renderUps()}catch(e){}update();save();toast(fill(XL().mgUpsT,{n}))}}
+// luxury manager (mgr2): cheapest luxury items not owned, within 5/10/20% of cash, 2 a tick
+function mgrLux(){const g=S.mgr,l=g.lux;if(!l||g.luxOn===false||adminOn)return;let budget=S.cash*[0,.05,.1,.2][l],n=0;if(!S.luxc)S.luxc={};
+  const todo=LUX.map((x,i)=>[pay(luxPrice(i)),i]).filter(([c,i])=>c>0&&!S.lux.includes(i)).sort((a,b)=>a[0]-b[0]);const got=[];
+  for(const [c,i] of todo){if(n>=2||c>budget)break;budget-=c;S.cash-=c;S.lux.push(i);S.luxc[i]=c;got.push(S.lang=='ar'?LUX[i][1]:LUX[i][2]);n++}
+  if(n){try{updLux()}catch(e){}try{socSync(true)}catch(e){}update();save();toast(fill(XL().mgLuxT,{n:got.join('، ')}))}}
 function mgrTrd(){const g=S.mgr,l=g.trd;if(!l||!g.trdOn||adminOn)return;const A=XL(),t=tickNow(),mk=MKT[g.tm]?g.tm:'fant',ids=MKT[mk].list.map(x=>x[0]);
   for(const id of Object.keys(g.bot)){const b=g.bot[id],h=S.stocks[id];if(!h||!STK[id]){delete g.bot[id];continue}const p=price(id),q=Math.min(b.q,h.q),avg=b.c/b.q;
     if(p>=avg*(1+g.tp/100)||p<=avg*(1-2*g.tp/100)){const gs=p*q*(1-FEE()),v=gs-cgTax(h,q,gs);h.c*=(h.q-q)/h.q;h.q-=q;if(h.q<1e-9)delete S.stocks[id];S.cash+=v;delete g.bot[id];
@@ -4229,15 +4242,16 @@ function uRe(box,force){const A=XL();if(!$('#reR'))return;$('#reR').textContent=
 
 /* managers */
 function rMgr(box){const A=XL();box.textContent='';panel(box,'🧑‍💼 '+A.mgrH,A.mgrTxt);const g=H('div','grid');box.appendChild(g);
-  MGR.forEach(k=>{const d=H('div','vcard');d.innerHTML=`<h3></h3><small class="note"></small><b class="gold" id="mgL${k}"></b><small id="mgI${k}"></small><button class="pri" data-mg="${k}" id="mgB${k}"></button>`+(k!='off'?`<button class="sec" data-mgt="${k}" id="mgT${k}"></button>`:'');
+  MGR.forEach(k=>{const d=H('div','vcard');d.innerHTML=`<h3></h3><small class="note"></small><b class="gold" id="mgL${k}"></b><small id="mgI${k}"></small><button class="pri" data-mg="${k}" id="mgB${k}"></button><button class="sec mgg" data-mgg="${k}" id="mgG${k}"></button>`+(k!='off'?`<button class="sec" data-mgt="${k}" id="mgT${k}"></button>`:'');
     d.querySelector('h3').textContent=A.mg[k][0];d.querySelector('small').textContent=A.mg[k][1];
     if(k=='trd'){const f=H('div','mgf');f.innerHTML=`<label><span></span><select id="mgM">${['fant','live','world',localKey()].map(m=>`<option value="${m}">${m=='fant'?'🦄':m=='live'?'🥇':m=='world'?'🌍':'🏠'} ${m}</option>`).join('')}</select></label><label><span></span><select id="mgD">${[1,2,3,5].map(v=>`<option value="${v}">${v}%</option>`).join('')}</select></label><label><span></span><select id="mgP">${[2,3,5,8].map(v=>`<option value="${v}">${v}%</option>`).join('')}</select></label>`;
       const sp=f.querySelectorAll('span');sp[0].textContent=A.mk;sp[1].textContent=A.dip;sp[2].textContent=A.tp;d.appendChild(f);setTimeout(()=>{$('#mgM').value=S.mgr.tm;$('#mgD').value=S.mgr.dip;$('#mgP').value=S.mgr.tp},0)}
     g.appendChild(d)});uMgr(box)}
 function uMgr(){const A=XL();MGR.forEach(k=>{const l=S.mgr[k],b=$('#mgB'+k);if(!b)return;$('#mgL'+k).textContent=l?xf(A.lvl,{n:l}):'—';
-  $('#mgI'+k).textContent=k=='off'?xf(A.mgOff,{h:[0,4,8,12][l],x:[1,1.1,1.25,1.5][l]}):k=='biz'?xf(A.mgBiz,{p:[0,10,20,35][l]}):xf(A.mgTrd,{p:[0,5,10,20][l]})+(Object.keys(S.mgr.bot).length?' · '+A.bot+': '+Object.keys(S.mgr.bot).map(stName).join('، '):'');
+  {const l1=Math.max(1,l);$('#mgI'+k).textContent=k=='off'?xf(A.mgOff,{h:[0,4,8,12][l1],x:[1,1.1,1.25,1.5][l1]}):k=='biz'?xf(A.mgBiz,{p:[0,10,20,35][l1]}):k=='ups'?xf(A.mgUps,{p:[0,15,30,50][l1]}):k=='lux'?xf(A.mgLux,{p:[0,5,10,20][l1]}):xf(A.mgTrd,{p:[0,5,10,20][l1]})}+(k=='trd'&&Object.keys(S.mgr.bot).length?' · '+A.bot+': '+Object.keys(S.mgr.bot).map(stName).join('، '):'');
+  const gb=$('#mgG'+k);if(gb){gb.hidden=l>=3;if(l<3)gb.textContent=fill(A.mgGem,{c:MGR_GEMS[k][l]})}
   if(l>=3){b.textContent=A.maxL;b.disabled=true}else{const c=mgrCost(k,l);b.textContent=xf(l?A.up:A.hire,{c:money(c)});b.disabled=S.cash<pay(c)}
-  const t=$('#mgT'+k);if(t){const on=k=='biz'?S.mgr.bizOn:S.mgr.trdOn;t.textContent=(on?'⏸ ':'▶ ')+(on?A.on:A.off);t.hidden=!l}})}
+  const t=$('#mgT'+k);if(t){const on=S.mgr[k+'On']!==false;t.textContent=(on?'⏸ ':'▶ ')+(on?A.on:A.off);t.hidden=!l}})}
 
 /* alliances */
 async function rMine(box){const A=XL();box.textContent='…';if(!ACCT){box.textContent='';need(box);return}const {ok,d}=await xApi('clan/mine');box.textContent='';if(!ok){box.textContent=xErr(d);return}clanC=d.clan;
@@ -4399,7 +4413,13 @@ $('#b3-bank').addEventListener('click',e=>{const A=XL(),t=e.target.closest('butt
   if(t.dataset.bld!=null){const p=S.re[+t.dataset.bld];if(!p||p.b>=3)return;const c=pay(buildCost(p.d,p.b+1));if(S.cash<c)return;S.cash-=c;p.b++;xp(20);toast('🏗️ '+A.reB[p.b]);drawCity();uRe(null,true);update();save();return}
   if(t.dataset.rs!=null){const k=+t.dataset.rs,p=S.re[k];if(!p)return;const v=reVal(p)*.9;S.cash+=v;S.re.splice(k,1);toast('+'+money(v));drawCity();uRe(null,true);update();save();return}
   if(t.dataset.mg){const k=t.dataset.mg,l=S.mgr[k];if(l>=3)return;const c=pay(mgrCost(k,l));if(S.cash<c)return;S.cash-=c;S.mgr[k]=l+1;toast('🧑‍💼 '+A.mg[k][0]+' · '+xf(A.lvl,{n:l+1}));try{celebrate()}catch(e){}uMgr();update();save();return}
-  if(t.dataset.mgt){const k=t.dataset.mgt;if(k=='biz')S.mgr.bizOn=!S.mgr.bizOn;else S.mgr.trdOn=!S.mgr.trdOn;uMgr();save()}});
+  if(t.dataset.mgt){const k=t.dataset.mgt;S.mgr[k+'On']=S.mgr[k+'On']===false;uMgr();save()}
+  if(t.dataset.mgg){const k=t.dataset.mgg,l=S.mgr[k];if(l>=3||!MGR_GEMS[k])return;const c=MGR_GEMS[k][l],G=GMT();
+    if(!ACCT){toast(xErr({error:'auth'}));return}
+    gsAsk('🧑‍💼 '+A.mg[k][0]+' · '+xf(A.lvl,{n:l+1}),c,async()=>{const {ok,d}=await xApi('gem/buy',{kind:'mgr',key:k+':'+(l+1)});
+      if(!ok){toast(d.error=='no_gems'?G.low:xErr(d));try{sfx('err')}catch(e){}return}
+      if(SH&&d.gems!=null){SH.gems=d.gems;try{setShop(SH)}catch(e){}}if(EXME&&d.gems!=null)EXME.gems=d.gems;
+      if(S.mgr[k]<l+1)S.mgr[k]=l+1;evLog('mgr_gem_'+k+(l+1));toast('🧑‍💼 '+A.mg[k][0]+' · '+xf(A.lvl,{n:l+1}));try{celebrate()}catch(e){}uMgr();update();save()});return}});
 $('#b3-bank').addEventListener('change',e=>{const id=e.target.id;if(id=='mgM')S.mgr.tm=e.target.value;if(id=='mgD')S.mgr.dip=+e.target.value;if(id=='mgP')S.mgr.tp=+e.target.value;save()});
 $('#b3-clan').addEventListener('click',async e=>{const A=XL(),t=e.target.closest('button,li.clk');if(!t)return;const box=$('#b3-clan');
   if(t.matches('li.clk')){openProf(t.dataset.pid);return}
@@ -4442,7 +4462,7 @@ setInterval(()=>{X0();tk++;const n=Date.now();S.mods=S.mods.filter(x=>x.u>n);
   const own=S.own.reduce((a,b)=>a+b,0),dc=S.clicks-lastClicks,dob=own-lastOwn,dt=S.total-lastTot;lastClicks=S.clicks;lastOwn=own;lastTot=S.total;
   if(!adminOn){if(dc>0)S.pass.xp+=dc/10;if(dob>0&&dob<1e4)S.pass.xp+=dob*2;if(dt>0)S.wk.e+=dt}
   const fz=Date.now()<fzUntil;if(fz&&!wasFz)S.st.fz=(S.st.fz||0)+1;wasFz=fz;if(crashOn())S.st.crashS=(S.st.crashS||0)+1;
-  loanCheck();chalTick();evTick();evBanner();if(tk%5==0){mgrBiz();achScan()}if(tk%15==0)mgrTrd();
+  loanCheck();chalTick();evTick();evBanner();if(tk%5==0){mgrBiz();achScan()}if(tk%15==0)mgrTrd();if(tk%7==0)mgrUps();if(tk%11==0)mgrLux();
   if(!document.hidden){exLive();if(!$('#t-co').hidden)ipoUpd()}
   if(tk%600==0)drawCity()},1000);
 setInterval(()=>{if(!document.hidden){exSync()}},120000);
@@ -6223,7 +6243,7 @@ function updShow(onlyNew){if($('#updM')||!UPD)return;evLog(onlyNew?'upd_auto':'u
   list.forEach(u=>{const c=H('div','upc'+(u.id>seen?' nu':''));const t=H('b','',en?u.en_t:u.ar_t);if(u.id>seen)t.appendChild(H('span','nut',A.nu));c.appendChild(t);c.appendChild(H('p','',en?u.en_b:u.ar_b));
     if(u.go){const g=H('button','pri',A.go);g.style.width='100%';g.addEventListener('click',()=>{close();evLog('upd_go');updGo(u.go)});c.appendChild(g)}bx.appendChild(c)});
   const ok=H('button','sec',A.ok);ok.style.width='100%';ok.addEventListener('click',close);bx.appendChild(ok);d.addEventListener('click',e=>{if(e.target===d)close()});d.appendChild(bx);document.body.appendChild(d)}
-function updGo(k){if(!k)return;if(k=='sup'){supOpen();return}if(k=='rm'){const nav=document.querySelector('.shell>nav');if(nav)nav.classList.remove('sheet');const t=document.querySelector('nav [data-t="home"]');if(t)t.click();setTimeout(()=>{const b=$('#rmBox');if(b&&!b.hidden)b.scrollIntoView({block:'center',behavior:'smooth'})},400);return}if(k=='coach'){S.coachOff=0;CO_IGN=0;save();setTimeout(()=>{if(!coShow(true))toast(S.lang=='en'?'🎓 Tips are on':'🎓 النصايح اشتغلت')},300);return}if(k=='upd'){updShow(false);return}
+function updGo(k){if(!k)return;if(k=='mgr'){sub3.bank='mgr';k='bank'}if(k=='sup'){supOpen();return}if(k=='rm'){const nav=document.querySelector('.shell>nav');if(nav)nav.classList.remove('sheet');const t=document.querySelector('nav [data-t="home"]');if(t)t.click();setTimeout(()=>{const b=$('#rmBox');if(b&&!b.hidden)b.scrollIntoView({block:'center',behavior:'smooth'})},400);return}if(k=='coach'){S.coachOff=0;CO_IGN=0;save();setTimeout(()=>{if(!coShow(true))toast(S.lang=='en'?'🎓 Tips are on':'🎓 النصايح اشتغلت')},300);return}if(k=='upd'){updShow(false);return}
   if(k=='ctl'){const nav=document.querySelector('.shell>nav');if(nav)nav.classList.remove('sheet');const t=document.querySelector('nav [data-t="lb"]');if(t)t.click();setTimeout(()=>{const b=document.querySelector('#lbk [data-kd="ctl"]');if(b)b.click();document.querySelector('main').scrollIntoView({block:'start',behavior:'smooth'})},400);return}
   const nav=document.querySelector('.shell>nav');if(nav)nav.classList.remove('sheet');
   const tb=document.querySelector(`nav [data-t="${k}"]`);if(tb){tb.click();document.querySelector('main').scrollIntoView({block:'start',behavior:'smooth'});return}
