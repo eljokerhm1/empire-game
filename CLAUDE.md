@@ -920,3 +920,5 @@
   The tap-frenzy toast and confetti show once a session (`window.__fz1`); the boost itself is unchanged.
 - Declining a call no longer says «مكالمة فائتة» (only an unanswered ring does).
 - Test note: a MutationObserver on the toast element re-reads its old text, so the same toast can look repeated across a test.
+- nb3: the live feed bar (`fdShow`) waits while any `.modal` is open (it covered the away-earnings title; one retry timer, `fdShow.w`).
+  The random cheer toast after a stage-up (`fdMotive`, FD().push) is gone: the stage-up toast already says it.

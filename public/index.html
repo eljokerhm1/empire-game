@@ -5732,7 +5732,8 @@ function fdText(e){const A=FD(),n='\u2068'+String(e.name||'').slice(0,24)+'\u206
   if(e.k=='lux'){const L=typeof LUX!='undefined'&&LUX[e.a];return L?fill(A.lux,{n,i:S.lang=='en'?L[2]:L[1]}):''}
   if(e.k=='co'){const c=typeof SEC!='undefined'&&SEC[e.a];return c?fill(A.co,{n,i:S.lang=='en'?c[1]:c[0]}):''}
   if(e.k=='top')return fill(A['top'+e.a]||A.top3,{n});return ''}
-function fdShow(){if(fdBusy||!fdQ.length)return;const bar=$('#feedBar');if(!bar)return;const e=fdQ.shift(),t=fdText(e);if(!t){fdShow();return}
+function fdShow(){if(fdBusy||!fdQ.length)return;const bar=$('#feedBar');if(!bar)return;
+  /* nb3: wait while a window is open (it covered the away-earnings title) */if([...document.querySelectorAll('.modal')].some(m=>!m.hidden)){if(!fdShow.w){fdShow.w=1;setTimeout(()=>{fdShow.w=0;fdShow()},3000)}return}const e=fdQ.shift(),t=fdText(e);if(!t){fdShow();return}
   fdBusy=true;bar.className='feedbar'+(e.k=='top'?' gold':e.k=='stage'?' up':e.k=='hi'?' hi':'');$('#feedT').textContent=t;bar.dir=S.lang=='en'?'ltr':'rtl';bar.hidden=false;
   requestAnimationFrame(()=>bar.classList.add('on'));const ms=e.k=='top'?7000:e.k=='hi'?3500:5000;
   setTimeout(()=>{bar.classList.remove('on');setTimeout(()=>{bar.hidden=true;fdBusy=false;fdShow()},450)},ms)}
@@ -5747,7 +5748,7 @@ function fdBuy(k,i){if(!me||adminOn)return;fetch('/api/feed/buy',{method:'POST',
 async function fdHi(){if(!me||adminOn)return;const n=(S.name||'').trim(),dk=new Date().toDateString();if(n&&localStorage.getItem('empire-hi')!==dk){localStorage.setItem('empire-hi',dk);toast(fill(FD().me,{n}))}
   try{await fetch('/api/feed/hi',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:me.id,token:me.token})})}catch(e){}fdPoll()}
 let fdStage=-1;
-function fdMotive(){try{const s=stageOf(S.best);if(fdStage>=0&&s>fdStage&&Date.now()-stT0>4000){const P=FD().push;setTimeout(()=>toast(P[Math.floor(Math.random()*P.length)]),2600)}fdStage=s}catch(e){}}
+function fdMotive(){try{const s=stageOf(S.best);if(fdStage>=0&&s>fdStage&&Date.now()-stT0>4000){/* nb3: no extra cheer toast; the stage-up toast already says it */}fdStage=s}catch(e){}}
 setTimeout(fdHi,5000);setInterval(fdPoll,8000);setInterval(fdMotive,2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fdPoll()});
 
