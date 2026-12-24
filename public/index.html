@@ -427,7 +427,7 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
 .aupt{list-style:none;margin:4px 0 14px;padding:0;display:grid;gap:7px;text-align:start;font-size:14px;color:#cbd5e1}.aumr{text-align:center;margin:12px 0 0;font-size:14px}.aumr .pwlnk{display:inline}
 .orl{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px}.orl::before,.orl::after{content:"";flex:1;height:1px;background:var(--line2)}
 #gBtn,#gLink{display:flex;justify-content:center;min-height:44px}
-#auErr{color:var(--red);min-height:1.4em;margin:0;font-weight:600}
+#auErr{color:var(--red);min-height:1.4em;margin:0;font-weight:600}#auQE{color:var(--red);margin:6px 0 0;font-weight:600;text-align:center}#auQE:empty{display:none}
 #acBox{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--glass);border:1px solid var(--line2);border-radius:14px;padding:10px 12px}
 #acBox b{color:var(--gold2)}#acG{color:var(--g2);font-weight:600;font-size:13px}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start}
@@ -1230,6 +1230,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
     <ul class="aupt" id="auPts"></ul>
     <div id="gBtn" hidden></div>
     <div id="qkW"><button type="button" class="sec big2" id="auQuick"></button><p class="qkn" id="auQkN"></p></div>
+    <p id="auQE" role="alert"></p>
     <p class="aumr" id="auMr"><button type="button" class="pwlnk" data-amx="login"></button> · <button type="button" class="pwlnk" data-amx="signup"></button></p>
     <div id="auMan" hidden>
     <div class="orl" data-ac="or"></div>
@@ -3288,9 +3289,9 @@ function gButton(sel){
   if(window.google&&google.accounts)return draw();
   if(!gLoaded){gLoaded=true;const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>{gButton('#gBtn');acctBox()};document.head.appendChild(s)}}
 async function gDone(r){try{const d=await post('auth/google',{credential:r.credential,id:me.id,token:me.token,cur:S.cur,wealth:S.best,src:srcGet()});if(d.created)pxEv('reg');
-  if(d.login&&d.id!=me.id){$('#auErr').textContent=AL_().loading;return adopt(d)}
+  if(d.login&&d.id!=me.id){$('#auQE').textContent=AL_().loading;return adopt(d)}
   if(d.linked){ACCT.google=true;acctBox();const qm=$('#qk2Dlg');if(qm&&!qm.hidden){qm.hidden=true;evLog('qk2_linked');toast(QK2().done);return}toast(AL_().linked);return}
-  joined({...d,google:true})}catch(err){$('#auErr').textContent=aErr(err);toast(aErr(err))}}
+  joined({...d,google:true})}catch(err){$('#auQE').textContent=aErr(err);toast(aErr(err))}}
 $('#acOut').addEventListener('click',async()=>{await cloudPush(true);try{await post('auth/logout',{id:me.id,token:me.token})}catch(e){}
   S=Object.assign(fresh(),{cur:S.cur,lang:S.lang});
   try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY);localStorage.removeItem(KEY+'-mode');localStorage.removeItem('empire-cloud-at')}catch(e){}location.reload()});
@@ -3322,13 +3323,13 @@ const QKT=()=>S.lang=='en'?{b:'▶️ Start playing now',n:'Your account is made
 function qkGet(){try{const q=JSON.parse(localStorage.getItem('empire-quick')||'null');return q&&q.u&&q.p?q:null}catch(e){return null}}
 function qkText(){const T=QKT();$('#auQuick').textContent=T.b;$('#auQuick').className=(GCID?'sec':'pri')+' big2';$('#auQkN').textContent=T.n;$('#qkW').hidden=authMode!='signup'}
 function qkRnd(n,a){const v=crypto.getRandomValues(new Uint32Array(n));return [...v].map(x=>a[x%a.length]).join('')}
-$('#auQuick').addEventListener('click',async()=>{const b=$('#auQuick'),T=QKT();if(b.disabled)return;b.disabled=true;b.textContent=T.busy;$('#auErr').textContent='';evLog('su_quick_try');
+$('#auQuick').addEventListener('click',async()=>{const b=$('#auQuick'),T=QKT();if(b.disabled)return;b.disabled=true;b.textContent=T.busy;$('#auQE').textContent='';evLog('su_quick_try');
   const password=qkRnd(10,'abcdefghjkmnpqrstuvwxyz23456789');let d=null,username='',last=null;
   for(let i=0;i<4&&!d;i++){username='we'+qkRnd(8,'0123456789');
     const rb={id:me.id,token:me.token,username,password,name:(S.lang=='en'?'Player ':'لاعب ')+qkRnd(4,'0123456789'),contact:'',cur:S.cur,wealth:S.best,src:srcGet()};
     try{d=await post('auth/register',rb)}catch(er){last=er;if(/^name_/.test(er.message)){rb.name='';try{d=await post('auth/register',rb)}catch(e2){last=e2}}else if(er.message!='taken')break}}
   b.disabled=false;qkText();
-  if(!d){$('#auErr').textContent=aErr(last||new Error('off'));sfx('err');evLog('auth_err');return}
+  if(!d){$('#auQE').textContent=aErr(last||new Error('off'));sfx('err');evLog('auth_err');return}
   try{localStorage.setItem('empire-quick',JSON.stringify({u:username,p:password}))}catch(e){}
   pxEv('reg');nOnce('n_acct');evLog('su_quick');evFlush();credSave(username,password,d.name);joined(d)});
 function qkBox(){const w=$('#acQk');if(!w)return;const q=qkGet();w.hidden=!(ACCT&&q&&q.u==ACCT.username);if(w.hidden)return;const T=QKT(),E=t=>String(t).replace(/[<&>"]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt;','"':'&quot;'})[c]);
