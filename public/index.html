@@ -423,6 +423,7 @@ nav button.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;
 #auth form{display:flex;flex-direction:column;gap:10px;text-align:start}
 #auth label{font-weight:600;font-size:14px;color:var(--mute)}
 #auTabs{justify-content:center}
+.aupt{list-style:none;margin:4px 0 14px;padding:0;display:grid;gap:7px;text-align:start;font-size:14px;color:#cbd5e1}.aumr{text-align:center;margin:12px 0 0;font-size:14px}.aumr .pwlnk{display:inline}
 .orl{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px}.orl::before,.orl::after{content:"";flex:1;height:1px;background:var(--line2)}
 #gBtn,#gLink{display:flex;justify-content:center;min-height:44px}
 #auErr{color:var(--red);min-height:1.4em;margin:0;font-weight:600}
@@ -1221,8 +1222,11 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
   <div class="sbox"><img src="/logo.svg" alt="" width="46" height="47" decoding="async">
     <h2 id="auT" data-ac="authT"></h2>
     <p class="ps" data-ac="authS"></p>
+    <ul class="aupt" id="auPts"></ul>
     <div id="gBtn" hidden></div>
     <div id="qkW"><button type="button" class="sec big2" id="auQuick"></button><p class="qkn" id="auQkN"></p></div>
+    <p class="aumr" id="auMr"><button type="button" class="pwlnk" data-amx="login"></button> · <button type="button" class="pwlnk" data-amx="signup"></button></p>
+    <div id="auMan" hidden>
     <div class="orl" data-ac="or"></div>
     <div class="subt" id="auTabs"><button data-am="signup" data-ac="signup"></button><button data-am="login" data-ac="login"></button></div>
     <form id="auForm">
@@ -1234,6 +1238,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
       <button type="button" id="auForgot" class="pwlnk" hidden></button>
       <button class="pri" id="auGo"></button>
     </form>
+    </div>
     <p class="aulk" id="auLk"><a href="/guide/" target="_blank" rel="noopener" data-sf="g">📘 دليل اللعبة</a> · <a href="/guide/about" target="_blank" rel="noopener" data-sf="a">ℹ️ مين احنا</a> · <a href="/privacy" target="_blank" rel="noopener" data-sf="pv">الخصوصية</a></p>
     <div class="alinks"><a href="/privacy.html" target="_blank" rel="noopener" data-ac="pvL">Privacy · الخصوصية</a><a href="/terms.html" target="_blank" rel="noopener" data-ac="tmL">Terms · الشروط</a><a href="/guide/" target="_blank" rel="noopener">Guide · الدليل</a></div>
   </div>
@@ -3187,7 +3192,7 @@ setInterval(()=>{if(!document.hidden){inbox();if(!$('#t-pm').hidden)pmLoad()}},6
 
 /* ---------- accounts, cloud save, daily reward / missions / wheel ---------- */
 const AC_={ar:{pvL:'سياسة الخصوصية',tmL:'شروط الاستخدام',
-  authT:'أهلاً بيك في الإمبراطورية 👑',authS:'اعمل حساب علشان تقدّمك يتحفظ وتلعب من أي جهاز.',signup:'حساب جديد',login:'تسجيل الدخول',
+  authT:'أهلاً بيك في الإمبراطورية 👑',authS:'ابدأ بكشك صغير وكبّره لإمبراطورية.',signup:'حساب جديد',login:'تسجيل الدخول',
   user:'اسم المستخدم',userPh:'3–20 حرف أو رقم',pass:'كلمة السر',passPh:'6 أحرف على الأقل',go1:'أنشئ الحساب',go2:'ادخل',or:'أو',
   acct:'حسابك',linkG:'اربط حسابك بـ Gmail',gOn:'مربوط بـ Gmail ✓',logout:'تسجيل الخروج',noAcct:'لسه معملتش حساب',makeAcct:'اعمل حساب',
   welcome:'أهلاً {n}! حسابك جاهز 🎉',linked:'تم ربط Gmail بحسابك ✓',loading:'جارِ تحميل حسابك…',
@@ -3202,7 +3207,7 @@ const AC_={ar:{pvL:'سياسة الخصوصية',tmL:'شروط الاستخدا�
   m:{taps:'دوس على العملة {n} مرة',biz:'اشتري {n} مشروع',ups:'اشتري ترقية',stock:'اشتري أسهم {n} مرات',lux:'اشتري حاجة من المتجر',earn:'اكسب دخل {n} دقيقة',play:'العب {n} دقايق',spin:'لف عجلة الحظ',chest:'افتح خزنة'},
   won:'كسبت {r}!',ready:'🎁 مكافأتك اليومية جاهزة!',needAcct:'اعمل حساب الأول علشان المكافآت اليومية',gid:'Google Client ID (لتسجيل Gmail)',gSave:'احفظ',cfb:'📈 Cloudflare Web Analytics',cfbNote:'الصق الـ token من Cloudflare ← Web Analytics ← Add a site ← كود JS (قيمة "token"). سيبه فاضي واحفظ علشان تقفله.',stH:'📊 إحصائيات اللعبة',stRef:'تحديث',stL:{online:'أونلاين دلوقتي',players:'كل اللاعبين',new1:'جداد النهارده',act1:'نشطين 24 ساعة',ret:'رجعوا تاني يوم',paid:'إجمالي الإيرادات',new7:'جداد · 7 أيام',act7:'نشطين · 7 أيام',accounts:'الحسابات',chat1:'رسائل الشات · 24 ساعة',refs:'الدعوات',pend:'مدفوعات محتاجة مراجعة',vsY:'امبارح {n}',p1:'النهارده {v}',ofP:'{p}% من اللاعبين',cNew:'لاعبين جداد كل يوم',cRev:'الإيرادات كل يوم ($)',reg:'اللاعبين حسب المنطقة',top:'أغنى اللاعبين',rec:'آخر اللاعبين',at:'آخر تحديث {t}',none:'لسه مفيش بيانات',rg:{gulf:'الخليج',egypt:'مصر',west:'الغرب'},srcH:'🎯 اللاعبين جايين منين',srcC:['المصدر','اللاعبين','جداد 7 أيام','نشطين 7 أيام','رجعوا تاني يوم','دفعوا','الإيرادات'],srcN:{facebook:'فيسبوك',instagram:'إنستجرام',tiktok:'تيك توك',google:'جوجل',youtube:'يوتيوب',whatsapp:'واتساب',snapchat:'سناب شات',x:'إكس',invite:'دعوة صاحب',card:'📸 صورة الإمبراطورية',chal:'⚔️ لينك تحدي',direct:'مباشر',other:'مواقع تانية'}},bcH:'📢 رسالة لكل اللاعبين',bcMinL:'دقيقة',bcGo:'ابعت',bcOk:'اتبعتت ✓',pxH:'🎯 بيكسلات الإعلانات (Meta و TikTok)',pxNote:'الصق رقم الـ Pixel ID بس (أرقام لـ Meta، وحروف وأرقام لـ TikTok). الأحداث اللي بتتبعت: فتح الصفحة، أول لعب (Lead / SubmitForm)، عمل حساب (CompleteRegistration)، بداية الدفع (InitiateCheckout). سيبهم فاضيين واحفظ علشان تقفلهم.',lnkH:'🔗 روابط الإعلانات',lnkNote:'استخدم الروابط دي في الإعلانات والبوستات علشان الداشبورد يعرف كل لاعب جه منين.',copied:'اتنسخ ✓'},
  en:{pvL:'Privacy policy',tmL:'Terms of use',
-  authT:'Welcome to the Empire 👑',authS:'Create an account so your progress is saved and you can play on any device.',signup:'New account',login:'Log in',
+  authT:'Welcome to the Empire 👑',authS:'Start with a small kiosk and grow it into an empire.',signup:'New account',login:'Log in',
   user:'Username',userPh:'3–20 letters or numbers',pass:'Password',passPh:'At least 6 characters',go1:'Create account',go2:'Log in',or:'or',
   acct:'Your account',linkG:'Link your account to Gmail',gOn:'Linked to Gmail ✓',logout:'Log out',noAcct:'No account yet',makeAcct:'Create account',
   welcome:'Welcome {n}! Your account is ready 🎉',linked:'Gmail linked to your account ✓',loading:'Loading your account…',
@@ -3224,7 +3229,7 @@ async function post(path,body){const r=await fetch('/api/'+path,{method:'POST',h
 const aErr=e=>navigator.onLine===false?NETT().err:fill(AL_().e[e.message]||AL_().e.off,{w:e.d?.wait||10});
 function acText(){try{pwForgotDraw()}catch(e){}document.querySelectorAll('[data-ac]').forEach(el=>el.textContent=AL_()[el.dataset.ac]);
   document.querySelectorAll('[data-acp]').forEach(el=>el.placeholder=AL_()[el.dataset.acp]);
-  $('#auGo').textContent=authMode=='signup'?AL_().go1:AL_().go2;try{qkText()}catch(e){}
+  $('#auGo').textContent=authMode=='signup'?AL_().go1:AL_().go2;try{qkText()}catch(e){}try{auxDraw()}catch(e){}
   document.querySelectorAll('#auTabs button').forEach(b=>b.classList.toggle('on',b.dataset.am==authMode));
   $('#auPass').autocomplete=authMode=='signup'?'new-password':'current-password';
   acctBox();if(!$('#t-daily').hidden)dRender()}
@@ -3246,7 +3251,14 @@ let abLT=0;function abLater(){clearInterval(abLT);abLT=setInterval(()=>{if(ACCT)
   if(!$('#setup').hidden||(()=>{const i=$('#intro');return !!(i&&!i.hidden)})()||[...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.getClientRects().length>0))return;
   clearInterval(abLT);evLog('ab_auth_late');showAuth()},5000)}
 function nOnce(k){try{const a=JSON.parse(localStorage.getItem('empire-ms')||'[]');if(a.includes(k))return;a.push(k);localStorage.setItem('empire-ms',JSON.stringify(a))}catch(e){}evLog(k)}
-function showAuth(){nOnce('n_auth');$('#auth').hidden=false;acText();if(GCID)gButton('#gBtn');setTimeout(()=>$('#auUser').focus(),50)}
+function showAuth(){nOnce('n_auth');if(authMode=='login')auxOpen();$('#auth').hidden=false;acText();if(GCID)gButton('#gBtn');setTimeout(()=>{if(!$('#auMan').hidden)$('#auUser').focus()},50)}
+/* au3: the first screen leads with what the game is and the one-tap buttons; the username form opens from a link (no keyboard on arrival) */
+const AUX={ar:{p:['🏗️ مشاريع بتكسبلك فلوس حتى وانت قافل اللعبة','📈 بورصة وعقارات وشركات تكبّر بيها ثروتك','🎁 ببلاش وبتشتغل من المتصفح من غير تحميل'],l:'🔑 عندي حساب',s:'✍️ حساب باسم وكلمة سر'},
+  en:{p:['🏗️ Businesses that earn even while the game is closed','📈 Stocks, property and companies to grow your wealth','🎁 Free, plays in the browser, no download'],l:'🔑 I have an account',s:'✍️ Sign up with a username'}};
+function auxDraw(){const T=AUX[S&&S.lang=='en'?'en':'ar'],u=$('#auPts');if(!u)return;u.innerHTML=T.p.map(x=>'<li>'+x+'</li>').join('');
+  document.querySelector('[data-amx="login"]').textContent=T.l;document.querySelector('[data-amx="signup"]').textContent=T.s}
+function auxOpen(){$('#auMan').hidden=false;$('#auMr').hidden=true}
+$('#auMr').addEventListener('click',e=>{const b=e.target.closest('[data-amx]');if(!b)return;authMode=b.dataset.amx;auxOpen();$('#auErr').textContent='';acText();try{evLog('au_more_'+authMode)}catch(x){}setTimeout(()=>$('#auUser').focus(),50)});
 // after logging in to an account that may live on another device: take its cloud save and restart
 async function adopt(d){
   try{localStorage.setItem(PKEY,JSON.stringify({id:d.id,token:d.token,tag:me.tag}))}catch(e){}

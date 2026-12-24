@@ -925,3 +925,9 @@
 - nb4: bug fixed: a player who never tapped «يلا بينا» stayed in beginner mode after a reload (TUT step resets), so home showed almost nothing.
   nbOn now counts the tutorial as done once 3 projects are owned. The chests box with no chest is one line (`.chests.emp`: «الجاية بعد N د لعب»,
   from S.chP; 900 = 15 min) instead of three empty slots.
+
+## First screen (au3)
+- The sign-up box (`#auth`) leads with the pitch (`authS`) and three points (`#auPts`, texts `AUX`), then Google and «ابدأ اللعب على طول».
+  The username/password form (`#auMan`: «أو» line, tabs, form) is folded behind two links `#auMr` [data-amx login|signup] (`auxOpen`,
+  event au_more_<mode>). Nothing gets focus on arrival (the phone keyboard used to open over the box). showAuth opens the form when
+  authMode is 'login'. No UPD row (only visitors see it).
