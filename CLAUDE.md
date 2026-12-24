@@ -903,7 +903,7 @@
 - Tutorial:
   - Step 0 ends at 10 taps AND cash ≥ the kiosk (or 30 taps). The 5-kiosk step is now 3.
   - In steps 1-2, if the player is on the home screen the bubble points at the coin («فاضلك X») until the kiosk is affordable, then at the projects tab.
-- `nbOn()`: !S.unlAll and (tutorial not done, or best < NB_AT=1e3 and play time `empire-pt` < 300 s). body.nb hides via CSS:
+- `nbOn()`: !S.unlAll and (tutorial not done AND fewer than 3 projects owned, or best < NB_AT=1e3 and play time `empire-pt` < 300 s). body.nb hides via CSS:
   feedBar, dcBtn, wxB, bkBack, fin, isrc, nw, fside, tpwB, ttB, chests, hmis, onB, yrC, tdB, calC, hgo, news, lgC, dvC, exC, appBar, home .paperc, gxBtn.
   When it ends there's one toast «✨ اتفتحلك حاجات جديدة». New boxes for new players go in that list.
 - The daily reward ready toast waits until the tutorial is done.
@@ -922,3 +922,6 @@
 - Test note: a MutationObserver on the toast element re-reads its old text, so the same toast can look repeated across a test.
 - nb3: the live feed bar (`fdShow`) waits while any `.modal` is open (it covered the away-earnings title; one retry timer, `fdShow.w`).
   The random cheer toast after a stage-up (`fdMotive`, FD().push) is gone: the stage-up toast already says it.
+- nb4: bug fixed: a player who never tapped «يلا بينا» stayed in beginner mode after a reload (TUT step resets), so home showed almost nothing.
+  nbOn now counts the tutorial as done once 3 projects are owned. The chests box with no chest is one line (`.chests.emp`: «الجاية بعد N د لعب»,
+  from S.chP; 900 = 15 min) instead of three empty slots.

@@ -108,6 +108,7 @@ h1{font-size:clamp(22px,4.4vw,32px);background:var(--gg);-webkit-background-clip
 .big{font-size:clamp(34px,6.4vw,50px);background:var(--gg);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
 .ps{color:var(--mute);font-weight:500;font-size:14px}
 #rate{color:var(--g2);font-weight:600;background:#10b98114;border:1px solid #10b98133;border-radius:999px;padding:2px 12px}
+.chests.emp{padding:10px 14px}.chests.emp .chg{display:none}.chests.emp .chh{margin:0}
 body.nb :is(#feedBar,#dcBtn,#wxB,#bkBack,#fin,#isrc,#nw,#fside,#tpwB,#ttB,#chests,#hmis,#onB,#yrC,#tdB,#calC,#hgo,#news,#lgC,#dvC,#exC,#appBar,#t-home .paperc,#gxBtn){display:none!important}
 #nw{font-weight:700;color:var(--gold2,#f7bd2b);font-size:15px;cursor:pointer;text-decoration:underline dotted 1px;text-underline-offset:4px}
 .nwd .nwtot{font-size:26px;font-weight:800;color:var(--gold2,#f7bd2b)}.nwd .nwup{color:#22c55e;font-weight:700}.nwd .nwdn{color:#ef4444;font-weight:700}
@@ -5110,9 +5111,9 @@ function lockSync(){if(!S||$('#setup').hidden===false&&!S.total)return;
 setInterval(()=>{if(!document.hidden)lockSync()},1500);
 /* nb1: beginner mode. A new player saw ~15 extra boxes, side buttons, a news bar and VIP cards on the first screen. Until the first
    1,000 of best wealth or 5 minutes of play after the tutorial, only the essentials show: cash, income, stage, the coin and the projects. Then everything appears. */
-const NB_AT=1e3;function nbOn(){if(!S||S.unlAll||adminOn)return false;if(!S.tut)return true;let pt=0;try{pt=+(localStorage.getItem('empire-pt')||0)}catch(e){}return (S.best||0)<NB_AT&&pt<300}
+const NB_AT=1e3;function nbOn(){if(!S||S.unlAll||adminOn)return false;if(!S.tut&&(S.own||[]).reduce((a,b)=>a+(+b||0),0)<3)return true;let pt=0;try{pt=+(localStorage.getItem('empire-pt')||0)}catch(e){}return (S.best||0)<NB_AT&&pt<300}
 function nbSync(){const on=nbOn(),was=document.body.classList.contains('nb');if(on===was)return;document.body.classList.toggle('nb',on);
-  if(was&&!on&&S.tut){toast(S.lang=='en'?'✨ New things opened on your home screen: daily missions, chests and more':'✨ اتفتحلك حاجات جديدة في الرئيسية: المهام اليومية والخزنات وحاجات تانية',5000);try{sfx('level')}catch(e){}}}
+  if(was&&!on){toast(S.lang=='en'?'✨ New things opened on your home screen: daily missions, chests and more':'✨ اتفتحلك حاجات جديدة في الرئيسية: المهام اليومية والخزنات وحاجات تانية',5000);try{sfx('level')}catch(e){}}}
 setInterval(()=>{try{nbSync()}catch(e){}},1000);
 /* nb2: start boost. All income ×2 while best wealth is under 1,000, fading to ×1 at 10,000 (a new player's first ~15 minutes). */
 {const o=ecoK;ecoK=function(){const k=o.apply(this,arguments);try{if(!S.unlAll){const b=Math.max(1e3,S.best||0);if(b<1e4)return k*(2-Math.log10(b/1e3))}}catch(e){}return k}}setTimeout(()=>{try{nbSync()}catch(e){}},50);
@@ -8112,6 +8113,9 @@ async function perkBuy(k){const A=GMT(),c=gPrice(k),nm=A.p[k][1];
   box.querySelectorAll('.chg>.chs').forEach((el,i)=>{const c=l[i];if(!c||(c.u&&c.u<=n))return;const left=c.u?(c.u-n)/6e4:chMin(CHT[c.k]);
     const b=H('button','sec gsk',fill(A.now,{c:gskCost('ch',left)}));b.dataset.chk=i;el.appendChild(b)});
   if(!perkOn('perk_ch4')&&l.length>=3){const b=H('button','sec gsk',fill(A.slot4c,{c:gPrice('perk_ch4')}));b.dataset.pk='perk_ch4';b.style.marginTop='8px';box.appendChild(b)}}}
+/* nb4: no chest yet = one short line (when the next one comes) instead of three empty slots */
+{const o=chestDraw;chestDraw=function(){o.apply(this,arguments);const box=$('#chests');if(!box)return;const em=!chList().length;box.classList.toggle('emp',em);
+  if(em){const sm=box.querySelector('.chh small');if(sm){const m=Math.max(1,Math.ceil((900-(S.chP||0))/60));sm.textContent=S.lang=='en'?'next one after '+m+' min of play':'الجاية بعد '+m+' د لعب'}}}}
 // buttons that are redrawn every second answer on pointerdown, so a tap is never lost between two redraws
 $('#chests').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-chk],[data-pk]');if(!b)return;e.preventDefault();
   if(b.dataset.pk){perkBuy(b.dataset.pk);return}const i=+b.dataset.chk,c=chList()[i];if(!c)return;const n=Date.now(),left=c.u?(c.u-n)/6e4:chMin(CHT[c.k]);
