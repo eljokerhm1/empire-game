@@ -41,6 +41,7 @@
 #boot b{font-size:24px;color:#f5c451;font-weight:800}.bt-b{display:block;width:100%;height:6px;border-radius:6px;background:#ffffff14;overflow:hidden}
 .bt-b>i{display:block;height:100%;width:100%;border-radius:6px;background:linear-gradient(90deg,#f5c451,#ffd76a);transform-origin:left;transform:scaleX(.04);animation:btG 9s cubic-bezier(.1,.7,.2,1) forwards}
 #boot[dir=ltr] .bt-b>i{transform-origin:left}#boot:not([dir=ltr]) .bt-b>i{transform-origin:right}#boot small{color:#c9c3b4;font-size:13.5px;min-height:2.6em;line-height:1.35}#boot.off .bt-b>i{transform:scaleX(1);animation:none;transition:transform .3s}
+#boot .bt-p{list-style:none;margin:0;padding:0;display:grid;gap:6px;color:#cbd5e1;font-size:14px;text-align:start}#boot .bt-p .h{color:#f1e7c8;font-size:15px;text-align:center;margin-bottom:4px}
 @keyframes btG{to{transform:scaleX(.92)}}@media (prefers-reduced-motion:reduce){.bt-l,.bt-b>i{animation:none}.bt-b>i{transform:scaleX(.6)}}
 
 .frr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -1202,6 +1203,10 @@ button.bkVip{border:0;cursor:pointer;font-family:inherit}button.bkVip:active{tra
 l=q=='en'||q=='ar'?q:m?m[1]:/^ar/i.test(navigator.language||'')?'ar':'en';if(l=='en'){document.getElementById('boot').dir='ltr';document.getElementById('btN').textContent='Wealth Empire';
 document.getElementById('btT').textContent='Getting your empire ready…'}var t=l=='en'?['Tip: start small, then buy upgrades that pay back fastest','Tip: your projects keep earning while you are away','Tip: join an alliance and grow faster together']
 :['نصيحة: ابدأ صغير، واشتري الترقيات اللي بترجّع فلوسها أسرع','نصيحة: مشاريعك بتكسب حتى وانت قافل اللعبة','نصيحة: ادخل تحالف وكبروا مع بعض أسرع'],i=0;
+/* au4: a first visit (no save yet) reads what the game is while the page loads, instead of tips for players */
+if(!s){var P=l=='en'?['Start with a small kiosk and grow it into an empire','🏗️ Businesses that earn even while the game is closed','📈 Stocks, property and companies','🎁 Free, no download']
+:['ابدأ بكشك صغير وكبّره لإمبراطورية','🏗️ مشاريع بتكسبلك فلوس حتى وانت قافل اللعبة','📈 بورصة وعقارات وشركات','🎁 ببلاش ومن غير تحميل'],u=document.createElement('ul');u.className='bt-p';
+P.forEach(function(x,k){var li=document.createElement('li');li.textContent=x;if(!k)li.className='h';u.appendChild(li)});var n=document.getElementById('btN');n.parentNode.insertBefore(u,n.nextSibling);t=[l=='en'?'Loading…':'بنحمّل اللعبة…']}
 window.__btI=setInterval(function(){var e=document.getElementById('btT');if(!e)return clearInterval(window.__btI);e.textContent=t[i++%t.length]},2600);
 setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},30000)}catch(e){}})();</script>
 <div id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="sTitle">

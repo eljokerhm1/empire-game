@@ -931,3 +931,5 @@
   The username/password form (`#auMan`: «أو» line, tabs, form) is folded behind two links `#auMr` [data-amx login|signup] (`auxOpen`,
   event au_more_<mode>). Nothing gets focus on arrival (the phone keyboard used to open over the box). showAuth opens the form when
   authMode is 'login'. No UPD row (only visitors see it).
+- au4: on a first visit (no 'egp-empire-v1' save) the loading screen `#boot` shows the pitch and three points (`.bt-p`) instead of player tips,
+  because the 1.29 MB page (468 KB gzip) takes ~4 s on slow 4G and ~12 s on 3G before the sign-up box (the loading screen paints at 0.4 / 1.2 s).
