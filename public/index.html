@@ -3256,7 +3256,7 @@ let abLT=0;function abLater(){clearInterval(abLT);abLT=setInterval(()=>{if(ACCT)
   const pt=+(localStorage.getItem('empire-pt')||0);if(pt<180||document.hidden)return;
   if(!$('#setup').hidden||(()=>{const i=$('#intro');return !!(i&&!i.hidden)})()||[...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.getClientRects().length>0))return;
   clearInterval(abLT);evLog('ab_auth_late');showAuth()},5000)}
-function nOnce(k){try{const a=JSON.parse(localStorage.getItem('empire-ms')||'[]');if(a.includes(k))return;a.push(k);localStorage.setItem('empire-ms',JSON.stringify(a))}catch(e){}evLog(k)}
+function nOnce(k){try{const a=JSON.parse(localStorage.getItem('empire-ms')||'[]');if(a.includes(k))return;a.push(k);localStorage.setItem('empire-ms',JSON.stringify(a))}catch(e){}evLog(k);/* au6: funnel steps go out at once, so a visitor who leaves in the first minute is still counted */clearTimeout(nOnce.t);nOnce.t=setTimeout(()=>{try{evFlush(false)}catch(e){}},1500)}
 function showAuth(){nOnce('n_auth');if(authMode=='login')auxOpen();$('#auth').hidden=false;acText();if(GCID)gButton('#gBtn');setTimeout(()=>{if(!$('#auMan').hidden)$('#auUser').focus()},50)}
 /* au3: the first screen leads with what the game is and the one-tap buttons; the username form opens from a link (no keyboard on arrival) */
 const AUX={ar:{p:['🏗️ مشاريع بتكسبلك فلوس حتى وانت قافل اللعبة','📈 بورصة وعقارات وشركات تكبّر بيها ثروتك','🎁 ببلاش وبتشتغل من المتصفح من غير تحميل'],l:'🔑 عندي حساب',s:'✍️ حساب باسم وكلمة سر'},

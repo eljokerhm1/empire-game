@@ -935,3 +935,5 @@
   because the 1.29 MB page (468 KB gzip) takes ~4 s on slow 4G and ~12 s on 3G before the sign-up box (the loading screen paints at 0.4 / 1.2 s).
 - au5: errors from «ابدأ اللعب على طول» and Google sign-in show in `#auQE` (under the quick button). `#auErr` sits inside the folded `#auMan`,
   so a failed quick start used to show nothing.
+- au6: `nOnce` (funnel steps n_*) flushes the event queue 1.5 s later, instead of waiting for the 60 s batch. 7 of 8 new visitors
+  had no events at all because they left within the first minute.
