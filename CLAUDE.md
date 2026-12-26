@@ -937,3 +937,10 @@
   so a failed quick start used to show nothing.
 - au6: `nOnce` (funnel steps n_*) flushes the event queue 1.5 s later, instead of waiting for the 60 s batch. 7 of 8 new visitors
   had no events at all because they left within the first minute.
+
+## Money articles (ads1, AdSense re-application)
+- AdSense did not approve the first application (generic "meet program policies", 25 Dec). The guide freeze is over: guide pages may change.
+- 6 new articles per language in public/guide/ and public/guide/en/: compound, budget, diversify, real-estate, inflation, profit-margin.
+  Built from the learn.html template (same head, nav, footer). Each ends with "for education only, not investment advice"; game money is virtual.
+- Guide index has an "articles" section (#articles), every guide nav has a «📖 مقالات / Articles» link, learn.html links to all six,
+  the game footer (.sfl, data-sf="ar") links to /guide/#articles, and the sitemap lists all 12.

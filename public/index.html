@@ -1541,7 +1541,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},300
   <h2 data-sf="h">إمبراطورية الثروة: لعبة بزنس واستثمار مجانية</h2>
   <p data-sf="p1">ابدأ بكشك صغير وابني مدينة كاملة: مشاريع بتكسب كل ثانية، بورصة فيها شموع وأوامر عند سعر، شركة تدرجها وتدافع عنها من الاستحواذ، تحالفات وحروب أسبوعية، ومسابقات كل أسبوع. اللعبة بتتلعب من المتصفح على الموبايل والكمبيوتر بالعربي والإنجليزي.</p>
   <p data-sf="p2">كل الشركات والماركات والأشخاص في اللعبة خيالية، والفلوس افتراضية ومش بتتحول لفلوس حقيقية.</p>
-  <nav class="sfl"><a href="/guide/" data-sf="g">📘 دليل اللعبة</a><a href="/guide/start" data-sf="s">🚀 البداية</a><a href="/guide/markets" data-sf="m">📈 البورصة</a><a href="/guide/learn" data-sf="l">📚 دروس فلوس</a><a href="/guide/faq" data-sf="f">❓ أسئلة شائعة</a><a href="/guide/about" data-sf="a">ℹ️ مين احنا</a><a href="/guide/contact" data-sf="c">✉️ تواصل معانا</a><a href="/privacy" data-sf="pv">الخصوصية</a><a href="/terms" data-sf="t">الشروط</a></nav>
+  <nav class="sfl"><a href="/guide/" data-sf="g">📘 دليل اللعبة</a><a href="/guide/start" data-sf="s">🚀 البداية</a><a href="/guide/markets" data-sf="m">📈 البورصة</a><a href="/guide/learn" data-sf="l">📚 دروس فلوس</a><a href="/guide/#articles" data-sf="ar">📖 مقالات</a><a href="/guide/faq" data-sf="f">❓ أسئلة شائعة</a><a href="/guide/about" data-sf="a">ℹ️ مين احنا</a><a href="/guide/contact" data-sf="c">✉️ تواصل معانا</a><a href="/privacy" data-sf="pv">الخصوصية</a><a href="/terms" data-sf="t">الشروط</a></nav>
   <small>© 2026 · support@wealth-empires.com</small>
 </footer>
 </div>
@@ -8378,7 +8378,7 @@ function decGiftOpen(to,name,has){const A=CFT(),G=G2T();let m=$('#dgDlg');
 
 /* the page footer and sign-up links (for players and for search engines): English text and English guide links */
 function sfLang(){try{if(S.lang!='en')return;const T={h:'Wealth Empire: a free business and investing game',p1:'Start with a small kiosk and build a whole city: businesses that earn every second, a stock market with candles and price orders, a company you list and defend from takeovers, alliances with weekly wars, and contests every week. Play in the browser on phone or computer, in Arabic and English.',
-  p2:'Every company, brand and person in the game is fictional, and the money is virtual: it can never become real money.',g:'📘 Game guide',s:'🚀 Getting started',m:'📈 Markets',l:'📚 Money lessons',f:'❓ FAQ',a:'ℹ️ About us',c:'✉️ Contact us',pv:'Privacy',t:'Terms'};
+  p2:'Every company, brand and person in the game is fictional, and the money is virtual: it can never become real money.',g:'📘 Game guide',s:'🚀 Getting started',m:'📈 Markets',l:'📚 Money lessons',ar:'📖 Articles',f:'❓ FAQ',a:'ℹ️ About us',c:'✉️ Contact us',pv:'Privacy',t:'Terms'};
   document.querySelectorAll('[data-sf]').forEach(el=>{const k=el.dataset.sf;if(T[k])el.textContent=T[k];if(el.tagName=='A'&&/^\/guide\//.test(el.getAttribute('href')))el.setAttribute('href',el.getAttribute('href').replace('/guide/','/guide/en/'))})}catch(e){}}
 sfLang();
 
