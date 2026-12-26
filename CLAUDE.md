@@ -944,3 +944,6 @@
   Built from the learn.html template (same head, nav, footer). Each ends with "for education only, not investment advice"; game money is virtual.
 - Guide index has an "articles" section (#articles), every guide nav has a «📖 مقالات / Articles» link, learn.html links to all six,
   the game footer (.sfl, data-sf="ar") links to /guide/#articles, and the sitemap lists all 12.
+- ads2: every static content page (guide ar/en, privacy, terms, creators) carries the AdSense account meta and the adsbygoogle.js
+  loader for ca-pub-9958394606132437 (public id, also in /ads.txt). The game page keeps its own meta (og.js) and loads the script itself.
+  story.html / story_en.html (video-only pages) are noindex so they are not judged as thin content.
